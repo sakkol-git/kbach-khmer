@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Lint, test, build and verify package
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6 # reads the pinned version from package.json "packageManager"
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm format:check
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+      - run: pnpm verify:package
+
+  node-compat:
+    name: Packed library on Node.js ${{ matrix.node }}
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter kbach-khmer build
+      - name: Pack the library
+        run: pnpm pack --pack-destination "$RUNNER_TEMP"
+        working-directory: packages/kbach-khmer
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+      - name: Render from the packed tarball outside the workspace
+        working-directory: ${{ runner.temp }}
+        run: |
+          mkdir consumer && cd consumer
+          echo '{"name":"consumer","private":true,"type":"module"}' > package.json
+          npm install ../kbach-khmer-*.tgz --ignore-scripts --no-audit --no-fund
+          node --input-type=module -e '
+            import { renderBorder, exportBorderSvg } from "kbach-khmer";
+            import { devGeometricBorder } from "kbach-khmer/fixtures/dev-geometric-border";
+            const css = renderBorder(devGeometricBorder, { color: "#8B5E34", motifSize: 47.3 });
+            if (css.backgroundSize !== "47.3px 15.7667px") throw new Error(css.backgroundSize);
+            const file = exportBorderSvg(devGeometricBorder, { width: 360 });
+            if (file.tileCount !== 8) throw new Error(String(file.tileCount));
+            console.log(process.version, "ok");
+          '

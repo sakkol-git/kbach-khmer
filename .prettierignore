@@ -1,0 +1,6 @@
+# Planning documents are maintained by the team; keep their formatting as written.
+document/
+pnpm-lock.yaml
+dist/
+coverage/
+.idea/

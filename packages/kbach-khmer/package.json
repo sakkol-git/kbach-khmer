@@ -1,0 +1,39 @@
+{
+  "name": "kbach-khmer",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Framework-independent JavaScript library for applying reviewed Khmer ornament to digital interfaces (pre-release foundation).",
+  "type": "module",
+  "sideEffects": false,
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./fixtures/dev-geometric-border": {
+      "types": "./dist/fixtures/dev-geometric-border.d.ts",
+      "import": "./dist/fixtures/dev-geometric-border.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "scripts": {
+    "dev": "vite build --watch",
+    "build": "vite build && tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.11",
+    "typescript": "6.0.3",
+    "vite": "8.4.1",
+    "vitest": "5.1.2"
+  }
+}

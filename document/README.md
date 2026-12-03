@@ -1,6 +1,6 @@
 # Kbach Khmer — Project documentation
 
-The ten documents below form the planning baseline for the library and its supporting platform. They are working proposals for team and supervisor review. Research results, approved artwork, dates and participant counts will be added when verified.
+The documents below form the planning baseline for the library and its supporting platform. They are working proposals for team and supervisor review. Research results, approved artwork, dates and participant counts will be added when verified.
 
 | Document | Purpose |
 | --- | --- |
@@ -14,6 +14,7 @@ The ten documents below form the planning baseline for the library and its suppo
 | [08. User flows and wireframes](<08-user-flows-and-wireframes.md>) | Public and administration workflows with functional wireframes |
 | [09. Evaluation plan](<09-evaluation-plan.md>) | Participant tasks, measurements, cultural assessment and analysis |
 | [10. Thesis outline and evidence log](<10-thesis-outline-and-evidence-log.md>) | Thesis chapter plan, decision log and evidence register |
+| [11. Foundation implementation record](<11-foundation-implementation-record.md>) | Library foundation decisions, verification evidence and next stage |
 
 ## How to use this set
 

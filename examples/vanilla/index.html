@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Kbach Khmer — plain JavaScript example</title>
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <main class="page">
+      <h1>Kbach Khmer — plain JavaScript example</h1>
+      <p class="notice">
+        <strong>Development fixture.</strong> This border uses simple geometric test shapes created
+        to exercise the software. It is not Khmer artwork and has not been culturally reviewed.
+      </p>
+
+      <!-- Decorative: hidden from assistive technology and outside the reading order. -->
+      <div id="border-full" class="border" aria-hidden="true"></div>
+
+      <section class="panel" aria-labelledby="settings-heading">
+        <h2 id="settings-heading">Border settings</h2>
+        <div class="fields">
+          <div class="field">
+            <label for="color-text">Foreground color (#RRGGBB)</label>
+            <div class="color-row">
+              <input id="color-picker" type="color" aria-label="Foreground color picker" />
+              <input
+                id="color-text"
+                type="text"
+                autocomplete="off"
+                spellcheck="false"
+                aria-describedby="color-help"
+              />
+            </div>
+            <p id="color-help" class="help">Six-digit hex value, for example #8B5E34.</p>
+          </div>
+          <div class="field">
+            <label for="motif-size">Motif size (CSS px)</label>
+            <input
+              id="motif-size"
+              type="number"
+              step="any"
+              inputmode="decimal"
+              aria-describedby="size-help"
+            />
+            <p id="size-help" class="help"></p>
+          </div>
+        </div>
+
+        <div class="export-row">
+          <div class="field">
+            <label for="export-width">Export width (px)</label>
+            <input id="export-width" type="number" step="1" min="1" value="1280" />
+          </div>
+          <div class="field">
+            <label for="export-height">Export height (px, optional)</label>
+            <input id="export-height" type="number" step="1" min="1" placeholder="Tile height" />
+          </div>
+          <button id="download" type="button">Download SVG</button>
+        </div>
+
+        <p id="status" class="status" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="panel" aria-labelledby="partial-heading">
+        <h2 id="partial-heading">Container ending partway through a repeat</h2>
+        <p class="help">
+          This container is at most 301.5px wide (narrower on small screens), so the final repeat
+          unit is clipped.
+        </p>
+        <div id="border-partial" class="border border--partial" aria-hidden="true"></div>
+      </section>
+
+      <section class="panel" aria-labelledby="code-heading">
+        <h2 id="code-heading">Apply the generated CSS values</h2>
+        <pre><code id="js-code"></code></pre>
+        <h2 style="margin-top: 16px">Generated CSS declarations</h2>
+        <pre><code id="css-code"></code></pre>
+      </section>
+    </main>
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,130 @@
+import type { BorderShape, HorizontalBorderAsset } from "./contract.js";
+import { escapeXmlAttribute, formatNumber as n } from "./format.js";
+
+export const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
+
+type Point = readonly [number, number];
+
+/** Placement of one repeat unit: user-space point (x, y) maps to (dx + x·scale, y·scale). */
+interface Placement {
+  readonly dx: number;
+  readonly scale: number;
+}
+
+/**
+ * Twice the signed area of a polygon. Positive means clockwise on screen
+ * (SVG's y axis points down).
+ */
+function signedArea2(points: readonly Point[]): number {
+  let sum = 0;
+  for (let i = 0; i < points.length; i += 1) {
+    const [x1, y1] = points[i]!;
+    const [x2, y2] = points[(i + 1) % points.length]!;
+    sum += x1 * y2 - x2 * y1;
+  }
+  return sum;
+}
+
+function polygonPath(points: readonly Point[], { dx, scale }: Placement): string {
+  // Wind every subpath clockwise so that overlapping shapes form a union under
+  // the default `nonzero` fill rule instead of cancelling each other out.
+  const ordered = signedArea2(points) < 0 ? [...points].reverse() : points;
+  const coords = ordered.map(([x, y]) => `${n(dx + x * scale)} ${n(y * scale)}`);
+  return `M${coords.join("L")}Z`;
+}
+
+function shapePath(shape: BorderShape, placement: Placement): string {
+  switch (shape.type) {
+    case "rect": {
+      const { x, y, width: w, height: h } = shape;
+      return polygonPath(
+        [
+          [x, y],
+          [x + w, y],
+          [x + w, y + h],
+          [x, y + h],
+        ],
+        placement,
+      );
+    }
+    case "polygon":
+      return polygonPath(shape.points, placement);
+    case "circle": {
+      const { dx, scale } = placement;
+      const cx = dx + shape.cx * scale;
+      const cy = shape.cy * scale;
+      const r = n(shape.r * scale);
+      // Two clockwise half-circle arcs (sweep-flag 1).
+      return (
+        `M${n(cx - shape.r * scale)} ${n(cy)}` +
+        `A${r} ${r} 0 1 1 ${n(cx + shape.r * scale)} ${n(cy)}` +
+        `A${r} ${r} 0 1 1 ${n(cx - shape.r * scale)} ${n(cy)}Z`
+      );
+    }
+  }
+}
+
+/** Path data for every shape of one repeat unit at the given placement. */
+function repeatUnitPath(asset: HorizontalBorderAsset, placement: Placement): string {
+  return asset.shapes.map((shape) => shapePath(shape, placement)).join("");
+}
+
+/**
+ * All geometry shares one color, so it is emitted as a SINGLE `<path>`.
+ * Renderers anti-alias one path as a whole, so shapes that meet exactly at a
+ * shared edge (including across repeat-unit boundaries at fractional pixel
+ * positions) do not show the faint seams that separate elements produce.
+ */
+function pathElement(color: string, d: string): string {
+  return `<path fill="${escapeXmlAttribute(color)}" d="${d}"/>`;
+}
+
+/**
+ * One repeat tile: viewBox equals the repeat unit, rendered at the requested
+ * pixel size. Contains no `id` attributes, so any number of tiles from any
+ * assets can share a document without collisions.
+ */
+export function tileSvg(
+  asset: HorizontalBorderAsset,
+  color: string,
+  tileWidth: number,
+  tileHeight: number,
+): string {
+  const { width, height } = asset.repeatUnit;
+  return (
+    `<svg xmlns="${SVG_NAMESPACE}" width="${n(tileWidth)}" height="${n(tileHeight)}" viewBox="0 0 ${n(width)} ${n(height)}">` +
+    pathElement(color, repeatUnitPath(asset, { dx: 0, scale: 1 })) +
+    `</svg>`
+  );
+}
+
+/**
+ * A complete border of `outputWidth` × `outputHeight` pixels. Repeat units are
+ * placed left to right from the top-left corner, matching
+ * `background-repeat: repeat-x; background-position: left top`. The last unit
+ * is clipped by the SVG viewport when the width ends partway through a repeat,
+ * and any height below the tile row is left transparent.
+ *
+ * Coordinates are written out in output pixels, one placement per repeat unit,
+ * rather than with `<pattern>`/`<use>`, so the file has no `id` references and
+ * opens the same way in any SVG viewer.
+ */
+export function borderSvg(
+  asset: HorizontalBorderAsset,
+  color: string,
+  tileWidth: number,
+  outputWidth: number,
+  outputHeight: number,
+): { svg: string; tileCount: number } {
+  const scale = tileWidth / asset.repeatUnit.width;
+  const tileCount = Math.ceil(outputWidth / tileWidth);
+  const parts: string[] = [];
+  for (let i = 0; i < tileCount; i += 1) {
+    parts.push(repeatUnitPath(asset, { dx: i * tileWidth, scale }));
+  }
+  const svg =
+    `<svg xmlns="${SVG_NAMESPACE}" width="${n(outputWidth)}" height="${n(outputHeight)}" viewBox="0 0 ${n(outputWidth)} ${n(outputHeight)}">` +
+    pathElement(color, parts.join("")) +
+    `</svg>`;
+  return { svg, tileCount };
+}

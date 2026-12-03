@@ -1,0 +1,31 @@
+{
+  "name": "kbach-khmer-workspace",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.25.1",
+  "engines": {
+    "node": ">=26.0.0 <27"
+  },
+  "scripts": {
+    "dev": "pnpm --filter kbach-khmer build && pnpm --parallel --filter kbach-khmer --filter \"./examples/*\" dev",
+    "dev:vanilla": "pnpm --filter kbach-khmer build && pnpm --filter example-vanilla dev",
+    "dev:vue": "pnpm --filter kbach-khmer build && pnpm --filter example-vue dev",
+    "build": "pnpm --filter kbach-khmer build && pnpm --filter \"./examples/*\" build",
+    "typecheck": "pnpm --filter kbach-khmer build && pnpm -r typecheck",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "pnpm --filter kbach-khmer test",
+    "verify:package": "node scripts/verify-package.mjs",
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm verify:package"
+  },
+  "devDependencies": {
+    "@eslint/js": "10.0.1",
+    "@types/node": "26.6.11",
+    "eslint": "10.16.0",
+    "globals": "17.15.0",
+    "prettier": "3.10.1",
+    "typescript": "6.0.3",
+    "typescript-eslint": "8.74.0"
+  }
+}

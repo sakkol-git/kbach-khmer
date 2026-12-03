@@ -1,0 +1,24 @@
+/**
+ * Kbach Khmer public API.
+ *
+ * Importing this module has no side effects: it does not touch the DOM,
+ * inject CSS, read globals or make network requests. Asset definitions are
+ * imported separately from their own subpaths.
+ */
+export { renderBorder, exportBorderSvg } from "./engine/render.js";
+export type {
+  RenderBorderOptions,
+  ExportBorderSvgOptions,
+  BorderRender,
+  BorderSvgExport,
+} from "./engine/render.js";
+export { validateBorderAsset, isHexColor } from "./engine/validate.js";
+export { KbachKhmerError } from "./engine/errors.js";
+export type { KbachKhmerErrorCode } from "./engine/errors.js";
+export { BORDER_SCHEMA_VERSION, TECHNICAL_LIMITS } from "./engine/contract.js";
+export type {
+  HorizontalBorderAsset,
+  BorderShape,
+  AssetProvenance,
+  AssetReviewStatus,
+} from "./engine/contract.js";

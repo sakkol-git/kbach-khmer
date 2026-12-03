@@ -1,0 +1,189 @@
+# kbach-khmer (pre-release foundation)
+
+A framework-independent JavaScript library for applying reviewed Khmer ornament
+and documented design principles to digital interfaces.
+
+> **Status: engineering foundation, version 0.0.0.** The package is not
+> published and is marked `private` to prevent accidental publication.
+> `kbach-khmer` is a provisional name. **No approved Khmer artwork is included
+> yet.** The only asset is a development fixture made of plain geometric test
+> shapes; it is not Khmer artwork and has not been culturally reviewed.
+
+- ESM only, with TypeScript declarations.
+- No runtime dependencies. No React, Vue, DOM, network or backend dependency.
+- No import side effects: nothing touches the DOM, injects CSS or reads globals.
+- Works in browsers, in Node.js ≥ 22.12 and during server rendering.
+- Assets are plain data bundled with the package, so rendering never contacts
+  a catalog server.
+
+## Entry points
+
+| Import path                                 | Contents                                                    |
+| ------------------------------------------- | ----------------------------------------------------------- |
+| `kbach-khmer`                               | Public API: rendering, export, validation, errors and types |
+| `kbach-khmer/fixtures/dev-geometric-border` | `devGeometricBorder` — **development fixture only**         |
+
+Approved assets will be published at their own subpaths (planned:
+`kbach-khmer/assets/<asset-id>`) once reviewed catalog snapshots exist. Other
+paths inside the package are not importable.
+
+## Usage
+
+```js
+import { renderBorder } from "kbach-khmer";
+// Development fixture — test geometry, NOT Khmer artwork.
+import { devGeometricBorder } from "kbach-khmer/fixtures/dev-geometric-border";
+
+const border = renderBorder(devGeometricBorder, {
+  color: "#8B5E34",
+  motifSize: 48,
+});
+
+element.style.backgroundImage = border.backgroundImage;
+element.style.backgroundRepeat = border.backgroundRepeat; // "repeat-x"
+element.style.backgroundSize = border.backgroundSize; // "48px 16px"
+element.style.backgroundPosition = border.backgroundPosition; // "left top"
+element.style.height = border.height; // "16px"
+element.setAttribute("aria-hidden", "true"); // the border is decorative
+```
+
+Or use the declaration block directly, for example in server-rendered HTML:
+
+```js
+const css = `.page-border { ${border.cssText} }`;
+```
+
+Export a complete border as a standalone SVG file:
+
+```js
+import { exportBorderSvg } from "kbach-khmer";
+
+const file = exportBorderSvg(devGeometricBorder, { color: "#8B5E34", width: 1280 });
+// file.svg       — complete SVG document, 1280 × 16 px
+// file.fileName  — "dev-geometric-border_dev-1_1280x16.svg"
+// file.mimeType  — "image/svg+xml"
+```
+
+## API
+
+### `renderBorder(asset, options?) → BorderRender`
+
+Renders **one repeat tile** and the CSS values that repeat it horizontally.
+
+| Option      | Type     | Default              | Rule                                                                                                                              |
+| ----------- | -------- | -------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `color`     | `string` | asset default color  | Exactly `#RRGGBB` hex (case-insensitive). Named colors, `#RGB`, alpha and functional notations are not supported in this version. |
+| `motifSize` | `number` | asset default (`48`) | Width of **one repeat unit in CSS pixels**. Finite, fractions allowed, within the asset's `motifSize.min`–`max`.                  |
+
+Height is always derived from the repeat unit's aspect ratio:
+`tileHeight = motifSize × repeatUnit.height / repeatUnit.width`.
+
+| Result field              | Meaning                                                                 |
+| ------------------------- | ----------------------------------------------------------------------- |
+| `assetId`, `revision`     | Identity of the rendered asset revision                                 |
+| `color`                   | Normalized lowercase `#rrggbb`                                          |
+| `motifSize`               | The motif size used                                                     |
+| `tileWidth`, `tileHeight` | Size of one tile in CSS pixels (unrounded numbers)                      |
+| `tileSvg`                 | Standalone SVG markup for a **single tile**                             |
+| `backgroundImage`         | `url("data:image/svg+xml,…")` — self-contained, percent-encoded tile    |
+| `backgroundRepeat`        | `"repeat-x"`                                                            |
+| `backgroundSize`          | e.g. `"47.3px 15.7667px"` (numbers rounded to at most 4 decimal places) |
+| `backgroundPosition`      | `"left top"`                                                            |
+| `height`                  | Suggested element height for exactly one row, e.g. `"16px"`             |
+| `cssText`                 | All of the above as one CSS declaration block                           |
+
+### `exportBorderSvg(asset, options) → BorderSvgExport`
+
+Exports a **complete border** at explicit pixel dimensions, as opposed to the
+single tile from `renderBorder`. Repeat units start at the left edge, exactly
+as in the CSS output, and the last unit is clipped where the width ends.
+
+| Option      | Type     | Required | Rule                                                         |
+| ----------- | -------- | -------- | ------------------------------------------------------------ |
+| `color`     | `string` | no       | As for `renderBorder`                                        |
+| `motifSize` | `number` | no       | As for `renderBorder`                                        |
+| `width`     | `number` | yes      | Whole pixels, 1–8192                                         |
+| `height`    | `number` | no       | Whole pixels, 1–8192. Defaults to the tile height rounded up |
+
+The result contains `svg`, `width`, `height`, `tileCount`, `tileWidth`,
+`tileHeight`, `color`, `motifSize`, `assetId`, `revision`, `mimeType` and a
+deterministic `fileName`. The SVG declares the SVG namespace, `width`,
+`height` and `viewBox`, and has no `id` attributes or external references.
+
+PNG export is intentionally not part of the core library. It needs a browser
+canvas and belongs to the future playground.
+
+### `validateBorderAsset(value) → HorizontalBorderAsset`
+
+Validates an unknown value against the asset contract and returns it typed.
+`renderBorder` and `exportBorderSvg` call it on every use.
+
+### `isHexColor(value) → boolean`
+
+`true` when `value` is a `#RRGGBB` string.
+
+### Constants
+
+- `BORDER_SCHEMA_VERSION` — the asset schema version this engine supports (`1`).
+- `TECHNICAL_LIMITS` — provisional engineering limits: motif size 4–512 CSS
+  px, export dimensions up to 8192 px, at most 256 shapes per repeat unit and
+  256 points per polygon. These protect memory and output size. **They are not
+  cultural or design rules.** Each asset declares its own narrower motif size
+  range.
+
+## Errors
+
+Invalid input throws `KbachKhmerError` with a `code`, the offending `path` and
+a readable `message`:
+
+| `code`                       | When                                                                               |
+| ---------------------------- | ---------------------------------------------------------------------------------- |
+| `INVALID_OPTION`             | Missing, non-finite, out-of-range or wrongly typed option, or a non-object options |
+| `UNKNOWN_OPTION`             | An option key the function does not support (e.g. `colour`)                        |
+| `INVALID_ASSET`              | Malformed asset definition                                                         |
+| `UNSUPPORTED_SCHEMA_VERSION` | An asset `schemaVersion` other than `1`                                            |
+
+```js
+try {
+  renderBorder(devGeometricBorder, { color: "red" });
+} catch (error) {
+  if (error instanceof KbachKhmerError) {
+    error.code; // "INVALID_OPTION"
+    error.path; // "options.color"
+    error.message; // 'options.color: must be a hex color in #RRGGBB format …'
+  }
+}
+```
+
+## Asset contract (schema version 1)
+
+A horizontal border is plain data (`HorizontalBorderAsset`):
+
+| Field           | Meaning                                                                                       |
+| --------------- | --------------------------------------------------------------------------------------------- |
+| `schemaVersion` | `1`                                                                                           |
+| `kind`          | `"horizontal-border"`                                                                         |
+| `id`            | Stable lowercase kebab-case identifier, kept across revisions                                 |
+| `revision`      | Identifier of this exact geometry and metadata revision                                       |
+| `label`         | Plain technical label. **Not** a reviewed Khmer or English name                               |
+| `repeatUnit`    | `{ width, height }` in user units. A tile's viewBox is `0 0 width height`                     |
+| `shapes`        | `rect`, `polygon` or `circle` shapes inside the repeat unit, filled with the foreground color |
+| `color`         | `{ default }` — the single editable color slot, `#RRGGBB`                                     |
+| `motifSize`     | `{ default, min, max }` in CSS pixels of repeat-unit width                                    |
+| `provenance`    | `development-fixture` (test geometry) or `release-snapshot` (reserved for approved assets)    |
+| `review`        | `{ status: "not-reviewed" \| "approved" }`. Fixtures must be `not-reviewed`                   |
+
+Geometry is a deliberately narrow, validated vocabulary. The library does not
+parse or sanitize arbitrary SVG; uploaded-artwork validation is future backend
+work. Shapes must lie inside the repeat unit, so tiles join edge to edge.
+
+## Determinism
+
+The same asset revision and options always produce byte-identical output.
+Numbers are rounded to at most four decimal places, with no exponent notation.
+No random IDs are generated, so several borders can share a page.
+
+## Licensing
+
+The code license and artwork reuse terms have **not yet been decided** by the
+project team. Do not redistribute until a license is recorded.
