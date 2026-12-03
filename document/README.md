@@ -1,0 +1,26 @@
+# Kbach Khmer — Project documentation
+
+The ten documents below form the planning baseline for the library and its supporting platform. They are working proposals for team and supervisor review. Research results, approved artwork, dates and participant counts will be added when verified.
+
+| Document | Purpose |
+| --- | --- |
+| [01. Project Brief and Thesis Proposal](<01-kbach-khmer — project-brief-and-thesis-proposal.md>) | Project definition, research question and deliverables |
+| [02. First-release scope and success criteria](<02-first-release-scope-and-success-criteria.md>) | Release boundaries and acceptance checks |
+| [03. Team work plan and milestones](<03-team-work-plan-and-milestones.md>) | Responsibilities, handoffs and provisional milestones |
+| [04. Technical architecture and first border pilot](<04-technical-architecture-and-border-pilot.md>) | Technology stack, component contracts and border pilot |
+| [05. User needs and related-work study](<05-user-needs-and-related-work.md>) | Interview protocol and related-work assessment method |
+| [06. Asset and cultural documentation guide](<06-asset-and-cultural-documentation-guide.md>) | Asset metadata, source records and cultural review |
+| [07. Artwork and export standard](<07-artwork-and-export-standard.md>) | Drawing, SVG intake, customization and export rules |
+| [08. User flows and wireframes](<08-user-flows-and-wireframes.md>) | Public and administration workflows with functional wireframes |
+| [09. Evaluation plan](<09-evaluation-plan.md>) | Participant tasks, measurements, cultural assessment and analysis |
+| [10. Thesis outline and evidence log](<10-thesis-outline-and-evidence-log.md>) | Thesis chapter plan, decision log and evidence register |
+
+## How to use this set
+
+Review documents 1–3 with the team and supervisor. Use document 4 to implement the first complete border. Apply documents 6–8 while preparing the artwork and interface. Begin document 5 research early, and agree document 9 before external evaluation. Maintain document 10 throughout the project.
+
+The technical architecture is document 4 because it was written before the other supporting guides. The original checklist topics are all covered in this sequence.
+
+## Current evidence status
+
+Planning drafts and functional wireframes are complete. Interviews, related-work findings, reviewed cultural claims, pilot implementation and evaluation results remain pending. The 12-week schedule and 25–40 asset range are provisional. Document 10 identifies the owners of outstanding decisions.

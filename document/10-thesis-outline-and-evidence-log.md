@@ -1,0 +1,63 @@
+# Kbach Khmer — Thesis outline and evidence log
+
+**Status** — Working structure pending the university's thesis template. Chapters describing results will be written from collected evidence. All three members contribute and review each other's work.
+
+## Proposed thesis structure
+
+| Chapter | Content and evidence | Lead |
+| --- | --- | --- |
+| Introduction | Context, observed problem, research question, objectives, scope and expected contribution | Engineering, with whole-team review |
+| Related work | Cultural sources, existing collections, developer tools and evidence supporting the selected gap | Documentation, with engineering and design |
+| Methodology | User research, asset review, iterative pilot, evaluation design, recruitment and data handling | Whole team |
+| Design and implementation | Library API, shared engine, asset representation, backend lifecycle, website flows and design decisions | Engineering and design |
+| Evaluation and findings | Actual technical checks, participant outcomes, cultural feedback and revisions | Each evaluation lead |
+| Discussion and conclusion | Answers supported by results, limitations, contributions and future work | Whole team |
+| References and appendices | Source bibliography, instruments, approved samples, release manifest and permitted evidence | Documentation coordinates |
+
+Use the department's required chapter names and submission format when available. Keep the official title and research question consistent across the manuscript, proposal and presentation.
+
+## Evidence register
+
+Maintain the following table as work occurs. Add real records with stable identifiers and links to the actual artifacts.
+
+| ID | Date | Type | Claim or decision supported | Artifact and version | Owner | Review status |
+| --- | --- | --- | --- | --- | --- | --- |
+| Pending | Pending | Pending | Add the first pilot record when work begins | Pending | Pending | Pending |
+
+Evidence types include interview observation, related-work source, artwork source, permission, cultural review, API verification, rendered screenshot, export sample, participant result and release manifest. Record where evidence came from and what it can establish. A source inspection, automated check and live end-to-end demonstration should be identified accurately.
+
+## Decision log
+
+| Decision | Current position | Evidence or next confirmation |
+| --- | --- | --- |
+| Core product | Framework-independent JavaScript library | Agreed project direction |
+| Supporting platform | Catalog, shared engine and managed backend | Architecture document 4 |
+| Proposed stack | TypeScript, Vite, Next.js, NestJS, PostgreSQL and object storage | Validate through pilot and pin versions at setup |
+| Package behavior | Approved versioned snapshots bundled for independent rendering | Verify release and offline-backend checks |
+| Collection | Planning range of 25–40 distinct assets | Set final count after measuring pilot effort |
+| Second integration | Vue proposed alongside plain JavaScript | Confirm through pilot |
+| Schedule | Illustrative 12 weeks | Confirm deadline, availability and backend effort |
+| Cultural coverage | Selected reviewed motifs and sourced principles | Agree categories and reviewers |
+
+For a revised decision, retain the previous position, date, reason, alternatives considered and affected documents. Update the scope and plan together when a decision changes deliverables.
+
+## Open decisions and owners
+
+| Decision required | Owner | Needed before |
+| --- | --- | --- |
+| Thesis rubric, official deadline and approval process | Engineering with supervisor | Final proposal approval |
+| Named team responsibilities and available hours | Whole team | Committing milestone dates |
+| Pilot motif, source, rights evidence and reviewer | Design and documentation | Publishing pilot artwork |
+| YAD pilot page and integration arrangements | Engineering with YAD contact | Demonstrating the YAD integration |
+| Participant numbers and university procedures | Evaluation leads with supervisor | External participant sessions |
+| Hosting provider and supported dependency versions | Engineering | Deployment setup |
+
+## Contribution record
+
+Each member records the date, task, linked output, review performed and hours spent. Include drawing revisions, terminology research, permissions, testing and thesis writing. Summarize contributions using the department's assessment criteria.
+
+## Submission checks
+
+Check the manuscript against the actual evaluated release and source register. Every result must have evidence, every cultural claim must retain its scope and source, and every cited work must appear in the bibliography. Confirm figures are readable, bilingual text renders correctly and screenshots identify the relevant build. Explain remaining limitations and distinguish planned features from delivered behavior.
+
+Rehearse a short library integration and the border publishing workflow. Prepare explanations of how the research question shaped implementation, what the evaluation found and what each teammate contributed. Assemble the final materials according to the university's submission requirements.
