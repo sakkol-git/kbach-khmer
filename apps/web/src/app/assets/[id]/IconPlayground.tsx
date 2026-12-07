@@ -83,13 +83,18 @@ export function IconPlayground({ entry, initialColor }: IconPlaygroundProps) {
   );
   const render = renders.get(size) ?? renderIcon(asset, { size, color });
 
+  // A package import example only exists for assets the package exports.
   const tabs: CodeTab[] = [
-    {
-      id: "js",
-      label: "JavaScript",
-      fileName: "main.js",
-      code: iconJavascriptSnippet(entry, { size, color }),
-    },
+    ...(entry.importPath
+      ? [
+          {
+            id: "js",
+            label: "JavaScript",
+            fileName: "main.js",
+            code: iconJavascriptSnippet(entry, { size, color }),
+          },
+        ]
+      : []),
     {
       id: "a11y",
       label: "Accessible HTML",
@@ -132,9 +137,7 @@ export function IconPlayground({ entry, initialColor }: IconPlaygroundProps) {
           </div>
 
           <div className="grid gap-2">
-            <span className="text-xs font-semibold text-fg-muted sm:text-center">
-              Actual size
-            </span>
+            <span className="text-xs font-semibold text-fg-muted sm:text-center">Actual size</span>
             <ul
               className="m-0 flex list-none items-end justify-between gap-2 p-0 sm:justify-center sm:gap-5"
               aria-label={`${entry.nameEn} at actual size`}
@@ -178,8 +181,8 @@ export function IconPlayground({ entry, initialColor }: IconPlaygroundProps) {
           <span className="font-mono">
             {size} × {size} px · {color} · transparent
           </span>{" "}
-          · The outlined sample is the selected size at actual size; the enlarged view is for
-          detail only.
+          · The outlined sample is the selected size at actual size; the enlarged view is for detail
+          only.
         </figcaption>
       </figure>
 
@@ -267,10 +270,15 @@ export function IconPlayground({ entry, initialColor }: IconPlaygroundProps) {
           <h2 id={`${ids}-code`} className="text-lg">
             Code
           </h2>
+          {entry.importPath ? null : (
+            <p className="text-sm text-fg-muted">
+              This icon has no package export, so there is no import example. Use the SVG markup or
+              the downloads.
+            </p>
+          )}
           <p className="text-sm text-fg-muted">
             Uses the size and color above. The HTML example shows the icon hidden from assistive
-            technology next to visible text, and alone in a button that carries the accessible
-            name.
+            technology next to visible text, and alone in a button that carries the accessible name.
           </p>
         </div>
         <CodeTabs tabs={tabs} label="Code for these settings" wrap />

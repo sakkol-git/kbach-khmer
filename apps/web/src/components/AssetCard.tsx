@@ -130,6 +130,8 @@ export function AssetCard({ entry }: { readonly entry: CatalogEntry }) {
           </span>
           {entry.isDevelopmentFixture ? (
             <span className={`${badgeClass("warning")} ml-auto`}>Development fixture</span>
+          ) : entry.isDemo ? (
+            <span className={`${badgeClass("warning")} ml-auto`}>Demonstration content</span>
           ) : (
             <span className="ml-auto">
               <StatusBadge status={entry.asset.review.status} />

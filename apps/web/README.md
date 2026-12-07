@@ -17,7 +17,9 @@ built on the workspace `kbach-khmer` library. See the
 | `/assets/[id]` | Border in context first, then color and size, then Download SVG; PNG and size options, code, credits, review and technical details below  |
 | `/docs`        | Install from a local tarball, quick start, API, errors, asset contract, framework examples, accessibility, fixtures and versions          |
 
-All routes are statically generated at build time (`next build`).
+Package assets are statically generated at build time (`next build`). Other `/assets/[id]`
+URLs render on request so a published workflow demo icon can open; outside the demo they 404.
+The development-only `/studio` screens are described under Notes.
 
 ## Stack
 
@@ -99,6 +101,15 @@ generated files are not committed.
   applied before first paint by a small inline script.
 - **PNG export** runs in the browser through a canvas and is limited to 4096 px per side. SVG
   export uses the library and allows up to 8192 px.
-- **Not here yet:** contributor accounts, the review and publication screens, and data from
-  `apps/api`. They need the backend.
+- **Icon workflow demo (development only).** `pnpm dev:web`, then open
+  http://localhost:3000/studio. A bar under the header labelled "Demo workflow" switches between
+  Designer, Reviewer, Publisher and Visitor. Designers draft and submit icons
+  (`/studio/designer`), reviewers request changes or approve (`/studio/review`), publishers
+  publish (`/studio/publish`), and published demo icons then appear in `/catalog` and at
+  `/assets/demo-…`. Records persist in this browser's `localStorage` only; "Delete demo records…"
+  on `/studio` clears them. It is a simulation with no real sign-in: the future API must enforce
+  permissions and visibility. Production builds leave it out unless built with
+  `NEXT_PUBLIC_DEMO_WORKFLOW=true`. Rules live in `src/lib/workflow/model.ts`; what the API
+  needs is in [document 13](../../document/13-icon-workflow-ui-and-api-handoff.md).
+- **Not here yet:** contributor accounts and data from `apps/api`. They need the backend.
 - **Licensing** is not decided. The site states that nothing on it grants reuse rights.

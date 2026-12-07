@@ -48,10 +48,18 @@ interface EntryBase {
   readonly reuseTerms: string | null;
   /** Sourced and reviewed cultural statements. */
   readonly culturalNotes: readonly string[];
-  /** Package subpath and export name a developer imports. */
-  readonly importPath: string;
-  readonly exportName: string;
+  /**
+   * Package subpath and export name a developer imports, or `null` when the
+   * asset has no package export (web publication alone does not create one).
+   */
+  readonly importPath: string | null;
+  readonly exportName: string | null;
   readonly isDevelopmentFixture: boolean;
+  /**
+   * Synthetic record published through the local workflow demonstration.
+   * Never reviewed Khmer artwork.
+   */
+  readonly isDemo: boolean;
 }
 
 /** A border: one repeat unit tiled along a line. */
@@ -59,6 +67,8 @@ export interface BorderEntry extends EntryBase {
   readonly kind: "border";
   readonly category: "border";
   readonly asset: HorizontalBorderAsset;
+  readonly importPath: string;
+  readonly exportName: string;
 }
 
 /** An icon: one square drawing at a chosen size. */
@@ -116,6 +126,7 @@ function fixtureRecord(asset: HorizontalBorderAsset | IconAsset, text: FixtureTe
     importPath: `kbach-khmer/fixtures/${asset.id}`,
     exportName: text.exportName,
     isDevelopmentFixture: true,
+    isDemo: false,
   } as const;
 }
 
@@ -191,6 +202,13 @@ export const CATALOG: readonly CatalogEntry[] = [
     exampleAction: null,
   }),
 ];
+
+/** Entries the public catalog lists: package assets plus any extra (published) ones. */
+export function catalogWith(extra: readonly CatalogEntry[]): readonly CatalogEntry[] {
+  if (extra.length === 0) return CATALOG;
+  const taken = new Set(CATALOG.map((entry) => entry.id));
+  return [...CATALOG, ...extra.filter((entry) => !taken.has(entry.id))];
+}
 
 /** Borders only, e.g. for the homepage border demo. */
 export const BORDERS: readonly BorderEntry[] = CATALOG.filter(isBorderEntry);

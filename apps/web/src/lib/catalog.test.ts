@@ -42,7 +42,10 @@ describe("catalog integrity", () => {
 
   it("uses import paths the library actually exports", () => {
     for (const item of CATALOG) {
-      const subpath = `./${item.importPath.replace(/^kbach-khmer\//, "")}`;
+      // Every static entry is a package fixture; only published demo records lack an export.
+      expect(item.importPath, item.id).not.toBeNull();
+      expect(item.isDemo).toBe(false);
+      const subpath = `./${(item.importPath ?? "").replace(/^kbach-khmer\//, "")}`;
       expect(libraryManifest.exports, item.id).toHaveProperty([subpath]);
     }
   });
@@ -65,7 +68,10 @@ describe("catalog integrity", () => {
     expect(BORDERS.length + ICONS.length).toBe(CATALOG.length);
     expect(ICONS.map((i) => i.id)).toEqual(["dev-doorway", "dev-book", "dev-woven-tile"]);
     for (const category of CATEGORIES) {
-      expect(CATALOG.some((item) => item.category === category.id), category.id).toBe(true);
+      expect(
+        CATALOG.some((item) => item.category === category.id),
+        category.id,
+      ).toBe(true);
     }
   });
 

@@ -9,6 +9,7 @@ import "../../../../design/tokens.css";
 import "./globals.css";
 
 import { SiteNav } from "../components/SiteNav";
+import { DemoBar } from "../components/workflow/DemoBar";
 import { badgeClass } from "../components/ui";
 import { ThemeToggle } from "../components/ThemeToggle";
 import { THEME_INIT_SCRIPT } from "../lib/theme";
@@ -65,6 +66,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             </div>
           </div>
         </header>
+        <DemoBar />
         <main id="main" tabIndex={-1} className="block min-h-[60vh]">
           {children}
         </main>

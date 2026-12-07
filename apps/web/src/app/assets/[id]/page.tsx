@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { BORDER_SCHEMA_VERSION, ICON_SCHEMA_VERSION } from "kbach-khmer";
-import { StatusBadge } from "../../../components/StatusBadge";
-import { CARD, badgeClass, cx } from "../../../components/ui";
-import { CATALOG, PURPOSE_LABEL, findEntry } from "../../../lib/catalog";
+import { CATALOG, findEntry } from "../../../lib/catalog";
+import { DEMO_WORKFLOW_ENABLED } from "../../../lib/workflow/flag";
+import { DEMO_ID_PREFIX } from "../../../lib/workflow/model";
+import { AssetDetail } from "./AssetDetail";
+import { DemoAssetView } from "./DemoAssetView";
 import { IconPlayground } from "./IconPlayground";
 import { IconPlaygroundFromParams } from "./IconPlaygroundFromParams";
 import { Playground } from "./Playground";
@@ -15,209 +15,49 @@ interface AssetPageProps {
   readonly params: Promise<{ id: string }>;
 }
 
-const INFO_CARD = cx(CARD, "grid content-start gap-4 p-6");
-// Term/definition grid; stacks on narrow screens.
-const DL =
-  "m-0 grid grid-cols-1 gap-x-4 gap-y-1 text-sm sm:grid-cols-[minmax(7rem,auto)_1fr] sm:gap-y-3 [&_dt]:text-fg-muted [&_dd]:m-0 [&_dd]:mb-2 sm:[&_dd]:mb-0 [&_dd]:min-w-0";
-
-export const dynamicParams = false;
+/**
+ * Package assets are prerendered. Other IDs are allowed through only so a
+ * published demonstration icon (stored in the visitor's browser by the local
+ * workflow simulation) can open by URL; everything else is a 404.
+ */
+export const dynamicParams = true;
 
 export function generateStaticParams() {
   return CATALOG.map((entry) => ({ id: entry.id }));
 }
 
+function isDemoId(id: string): boolean {
+  return DEMO_WORKFLOW_ENABLED && id.startsWith(DEMO_ID_PREFIX);
+}
+
 export async function generateMetadata({ params }: AssetPageProps): Promise<Metadata> {
-  const entry = findEntry((await params).id);
-  if (!entry) return { title: "Asset not found" };
-  return { title: entry.nameEn, description: entry.summary };
+  const { id } = await params;
+  const entry = findEntry(id);
+  if (entry) return { title: entry.nameEn, description: entry.summary };
+  return { title: isDemoId(id) ? "Asset" : "Asset not found" };
 }
 
 export default async function AssetPage({ params }: AssetPageProps) {
-  const entry = findEntry((await params).id);
-  if (!entry) notFound();
-  const { asset } = entry;
-  const provenanceNote = asset.provenance.note;
-
+  const { id } = await params;
+  const entry = findEntry(id);
+  if (!entry) {
+    if (isDemoId(id)) return <DemoAssetView id={id} />;
+    notFound();
+  }
   return (
-    <div className="container-page pt-5 pb-20 sm:pt-10">
-      <nav aria-label="Breadcrumb">
-        <ol className="m-0 mb-3 flex list-none flex-wrap gap-2 p-0 text-sm text-fg-muted [&_li+li]:before:mr-2 [&_li+li]:before:content-['/']">
-          <li>
-            <Link href="/catalog">Catalog</Link>
-          </li>
-          <li aria-current="page">{entry.nameEn}</li>
-        </ol>
-      </nav>
-
-      <header className="mb-5 grid gap-2 sm:mb-8">
-        <h1>{entry.nameEn}</h1>
-        {entry.nameKm ? (
-          <p className="text-lg" lang="km">
-            {entry.nameKm}
-          </p>
-        ) : null}
-        {entry.isDevelopmentFixture ? (
-          // The one fixture notice on this page; the details below say the same in context.
-          <p role="note" className="max-w-md text-sm text-fg-muted">
-            <span className={cx(badgeClass("warning"), "mr-2 align-[0.1em]")}>
-              Development fixture
-            </span>
-            {entry.kind === "icon"
-              ? "A geometric test icon for checking the renderer, not Khmer artwork. Do not present it as a Khmer symbol."
-              : "A geometric test pattern for checking layouts, not Khmer artwork. Do not present it as Khmer ornament."}
-          </p>
+    <AssetDetail
+      entry={entry}
+      playground={
+        entry.kind === "icon" ? (
+          <Suspense fallback={<IconPlayground entry={entry} />}>
+            <IconPlaygroundFromParams entry={entry} />
+          </Suspense>
         ) : (
-          <StatusBadge status={asset.review.status} />
-        )}
-      </header>
-
-      {entry.kind === "icon" ? (
-        <Suspense fallback={<IconPlayground entry={entry} />}>
-          <IconPlaygroundFromParams entry={entry} />
-        </Suspense>
-      ) : (
-        <Suspense fallback={<Playground entry={entry} />}>
-          <PlaygroundFromParams entry={entry} />
-        </Suspense>
-      )}
-
-      <section className="mt-16 grid gap-6" aria-labelledby="about-title">
-        <h2 id="about-title">About this asset</h2>
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,380px),1fr))] gap-4">
-          <section className={INFO_CARD} aria-labelledby="names-title">
-            <h3 id="names-title" className="text-lg">
-              Description and names
-            </h3>
-            <p>{entry.summary}</p>
-            <dl className={DL}>
-              <dt>English name</dt>
-              <dd>{entry.nameEn}</dd>
-              <dt>Khmer name</dt>
-              <dd>
-                {entry.nameKm ? (
-                  <span lang="km">{entry.nameKm}</span>
-                ) : (
-                  <span className="text-fg-muted">Not assigned. No reviewed name exists.</span>
-                )}
-              </dd>
-              {entry.kind === "icon" ? (
-                <>
-                  <dt>Intended use</dt>
-                  <dd>
-                    {PURPOSE_LABEL[entry.asset.purpose]}. {entry.intendedUse}
-                  </dd>
-                </>
-              ) : null}
-              <dt>Cultural context</dt>
-              <dd>
-                {entry.culturalNotes.length > 0 ? (
-                  <ul className="m-0 pl-5">
-                    {entry.culturalNotes.map((note) => (
-                      <li key={note}>{note}</li>
-                    ))}
-                  </ul>
-                ) : (
-                  <span className="text-fg-muted">
-                    None. Cultural notes are published only for reviewed artwork, with their
-                    sources.
-                  </span>
-                )}
-              </dd>
-            </dl>
-          </section>
-
-          <section
-            id="credits"
-            className={cx(INFO_CARD, "scroll-mt-24")}
-            aria-labelledby="credits-title"
-          >
-            <h3 id="credits-title" className="text-lg">
-              Credits and reuse
-            </h3>
-            <dl className={DL}>
-              <dt>Creator</dt>
-              <dd>{entry.creator || "Not recorded"}</dd>
-              <dt>Source</dt>
-              <dd>{entry.source ?? "None. Drawn for testing; not based on a source artwork."}</dd>
-              <dt>Reuse terms</dt>
-              <dd>
-                {entry.reuseTerms ??
-                  "Not decided. Code and artwork licensing need a project decision; nothing on this page grants reuse rights."}
-              </dd>
-            </dl>
-          </section>
-
-          <section className={INFO_CARD} aria-labelledby="review-title">
-            <h3 id="review-title" className="text-lg">
-              Review and provenance
-            </h3>
-            <dl className={DL}>
-              <dt>Status</dt>
-              <dd>
-                <StatusBadge status={asset.review.status} />
-              </dd>
-              <dt>History</dt>
-              <dd>No review has been recorded.</dd>
-              <dt>Provenance</dt>
-              <dd>{provenanceNote}</dd>
-            </dl>
-          </section>
-
-          <section className={INFO_CARD} aria-labelledby="tech-title">
-            <h3 id="tech-title" className="text-lg">
-              Technical details
-            </h3>
-            <dl className={DL}>
-              <dt>Asset ID</dt>
-              <dd>
-                <code>{asset.id}</code>
-              </dd>
-              <dt>Revision</dt>
-              <dd>
-                <code>{asset.revision}</code>
-              </dd>
-              <dt>Schema</dt>
-              <dd>
-                Version {asset.kind === "icon" ? ICON_SCHEMA_VERSION : BORDER_SCHEMA_VERSION},{" "}
-                <code>{asset.kind}</code>
-              </dd>
-              {asset.kind === "icon" ? (
-                <>
-                  <dt>Grid</dt>
-                  <dd>
-                    {asset.grid} × {asset.grid} units, {asset.shapes.length} shapes
-                  </dd>
-                  <dt>Size</dt>
-                  <dd>
-                    {asset.size.min}–{asset.size.max}px (default {asset.size.default}px)
-                  </dd>
-                </>
-              ) : (
-                <>
-                  <dt>Repeat unit</dt>
-                  <dd>
-                    {asset.repeatUnit.width} × {asset.repeatUnit.height} units,{" "}
-                    {asset.shapes.length} shapes
-                  </dd>
-                  <dt>Motif size</dt>
-                  <dd>
-                    {asset.motifSize.min}–{asset.motifSize.max}px (default{" "}
-                    {asset.motifSize.default}px)
-                  </dd>
-                </>
-              )}
-              <dt>Default color</dt>
-              <dd>
-                <code>{asset.color.default}</code>
-              </dd>
-              <dt>Import</dt>
-              <dd>
-                <code>{entry.importPath}</code>
-              </dd>
-            </dl>
-          </section>
-        </div>
-      </section>
-    </div>
+          <Suspense fallback={<Playground entry={entry} />}>
+            <PlaygroundFromParams entry={entry} />
+          </Suspense>
+        )
+      }
+    />
   );
 }

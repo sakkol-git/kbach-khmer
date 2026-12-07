@@ -2,8 +2,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 import {
-  CATALOG,
   CATEGORIES,
+  catalogWith,
   DEFAULT_FILTERS,
   filterCatalog,
   filtersToSearch,
@@ -13,6 +13,8 @@ import {
   type ReviewFilter,
 } from "../../lib/catalog";
 import { AssetCard } from "../../components/AssetCard";
+import { publicDemoEntries } from "../../lib/workflow/public";
+import { useWorkflowState } from "../../lib/workflow/store";
 import {
   CARD,
   FIELD,
@@ -26,8 +28,12 @@ import {
 
 export function CatalogView({ initial }: { readonly initial: CatalogFilters }) {
   const [filters, setFilters] = useState<CatalogFilters>(initial);
-  const results = useMemo(() => filterCatalog(CATALOG, filters), [filters]);
-  const counts = useMemo(() => reviewCounts(CATALOG, filters), [filters]);
+  // Published demonstration icons join the package assets (empty when the
+  // local workflow demo is off, and on the server).
+  const workflow = useWorkflowState();
+  const entries = useMemo(() => catalogWith(publicDemoEntries(workflow)), [workflow]);
+  const results = useMemo(() => filterCatalog(entries, filters), [entries, filters]);
+  const counts = useMemo(() => reviewCounts(entries, filters), [entries, filters]);
   const isFiltered =
     filters.query.trim() !== "" ||
     filters.category !== DEFAULT_FILTERS.category ||
