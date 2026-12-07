@@ -1,0 +1,23 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "example-vanilla",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["--filter", "example-vanilla", "preview", "--strictPort"],
+      "port": 4173
+    },
+    {
+      "name": "example-vue",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["--filter", "example-vue", "preview", "--strictPort"],
+      "port": 4174
+    },
+    {
+      "name": "web",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["--filter", "web", "start"],
+      "port": 3000
+    }
+  ]
+}
