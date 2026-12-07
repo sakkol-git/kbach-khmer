@@ -9,6 +9,12 @@ spring:
     url: jdbc:postgresql://localhost:${POSTGRES_PORT:5434}/${POSTGRES_DB}
     username: ${POSTGRES_USER}
     password: ${POSTGRES_PASSWORD}
+  flyway:
+    # Flyway's own connection. It points at the same database as the datasource;
+    # note that the property is "user", not "username".
+    url: ${spring.datasource.url}
+    user: ${spring.datasource.username}
+    password: ${spring.datasource.password}
   jpa:
     # Flyway owns the schema (src/main/resources/db/migration). Hibernate only checks it.
     hibernate:

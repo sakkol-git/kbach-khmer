@@ -1,7 +1,7 @@
-# apps/api — KhmerCanvas backend
+q# apps/api — KhmerCanvas backend
 
-A Spring Boot application that starts and connects to PostgreSQL. It has **no domain code yet**:
-no entities, tables, migrations, endpoints or authentication.
+A Spring Boot application with the data model for applications, their revisions and history. It
+has **no endpoints, business logic or authentication yet**.
 
 | Component   | Version                                  |
 | ----------- | ---------------------------------------- |
@@ -74,10 +74,9 @@ A successful connection shows Flyway naming the database it reached:
 Database: jdbc:postgresql://localhost:5434/<your database> (PostgreSQL 18.6)
 ```
 
-Check the port and database name in that line against your `.env`. Until you add a migration,
-Flyway also warns `No migrations found`; that is expected. On the first run it creates its own
-`flyway_schema_history` table. There are no endpoints, so every HTTP request returns 404. Press
-`Ctrl+C` to stop the API.
+Check the port and database name in that line against your `.env`. Flyway then applies any new
+migrations. There are no endpoints, so every HTTP request returns 404. Press `Ctrl+C` to stop the
+API.
 
 ## 4. Run Maven checks
 
@@ -100,9 +99,10 @@ The data volume is kept. Adding `-v` would delete the database.
 
 ## Database schema
 
-Flyway owns the schema. Add migrations under `src/main/resources/db/migration/`, named like
-`V1__description.sql`. Hibernate is set to `validate`: it checks entities against the schema and
-never creates or changes tables.
+Flyway owns the schema. Migrations are in `src/main/resources/db/migration/`. Once a migration
+has been applied to a database, do not edit it; add the next one (`V2__description.sql`).
+Hibernate is set to `validate`: it checks entities against the schema and never creates or changes
+tables.
 
 ## Future work
 
@@ -111,7 +111,7 @@ None of the following is implemented. See
 [document 06](../../document/06-asset-and-cultural-documentation-guide.md).
 
 - Authenticated team accounts and permissions.
-- Asset, revision, source and reuse, review and design-guidance records.
+- Uploaded source files and design-guidance records.
 - Submission of artwork, with SVG intake validation (rejecting scripts, event handlers and
   external references) before previews.
 - Review: draft → submitted → changes requested or approved.
