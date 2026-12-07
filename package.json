@@ -10,7 +10,7 @@
     "dev": "pnpm --filter kbach-khmer build && pnpm --parallel --filter kbach-khmer --filter \"./examples/*\" dev",
     "dev:vanilla": "pnpm --filter kbach-khmer build && pnpm --filter example-vanilla dev",
     "dev:vue": "pnpm --filter kbach-khmer build && pnpm --filter example-vue dev",
-    "build": "pnpm --filter kbach-khmer build && pnpm --filter \"./examples/*\" --filter web build",
+    "build": "pnpm --filter web build && pnpm --filter \"./examples/*\" build",
     "typecheck": "pnpm --filter kbach-khmer build && pnpm -r typecheck",
     "lint": "eslint .",
     "format": "prettier --write .",

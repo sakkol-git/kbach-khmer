@@ -69,6 +69,9 @@ Builds the library, then starts the dev server at http://localhost:3000.
 pnpm --filter web build
 ```
 
+Builds the library (JavaScript and declarations) before building the website, including on a
+fresh checkout without `packages/kbach-khmer/dist`.
+
 ```bash
 pnpm --filter web start
 ```
@@ -78,6 +81,13 @@ types and type-checks. The root `pnpm check` includes all of them.
 
 Next.js collects anonymous telemetry by default. To opt out locally, run
 `pnpm --filter web exec next telemetry disable` or set `NEXT_TELEMETRY_DISABLED=1`. CI sets it.
+
+## Vercel
+
+Use `apps/web` as the project root and `pnpm run build` as the build command. Include files
+outside the root directory so the build can access `packages/kbach-khmer` and `design`.
+The web build generates the library's exported `dist` files before running Next.js; these
+generated files are not committed.
 
 ## Notes
 
