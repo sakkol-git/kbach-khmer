@@ -66,6 +66,7 @@ Selected tool versions (checked against the npm registry and the Node.js release
 | vue                          | 3.5.46           | Example only. 3.5.47 was also inside the minimum-release-age window                        |
 | @vitejs/plugin-vue / vue-tsc | 6.1.1 / 3.3.14   | Example only                                                                               |
 | next / react                 | 16.5.0 / 19.3.1  | Website only. See [apps/web/README.md](apps/web/README.md) for its full dependency list    |
+| tailwindcss                  | 4.3.5            | Website only. Reads the shared design tokens; see [apps/web/README.md](apps/web/README.md) |
 
 ## Setup
 

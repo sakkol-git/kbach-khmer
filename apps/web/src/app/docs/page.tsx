@@ -4,10 +4,10 @@ import type { ReactNode } from "react";
 import { BORDER_SCHEMA_VERSION, TECHNICAL_LIMITS } from "kbach-khmer";
 import { CodeBlock } from "../../components/CodeBlock";
 import { CodeTabs } from "../../components/CodeTabs";
+import { LEAD, NOTICE, TABLE, TABLE_WRAP, TD, TH } from "../../components/ui";
 import { CATALOG } from "../../lib/catalog";
 import { javascriptSnippet, reactSnippet, vueSnippet } from "../../lib/snippets";
 import { LIBRARY_VERSION } from "../../lib/version";
-import styles from "./docs.module.css";
 
 export const metadata: Metadata = {
   title: "Documentation",
@@ -32,9 +32,13 @@ type SectionId = (typeof SECTIONS)[number]["id"];
 function Section({ id, children }: { readonly id: SectionId; readonly children: ReactNode }) {
   const title = SECTIONS.find((section) => section.id === id)?.title ?? id;
   return (
-    <section id={id} className={styles.section} aria-labelledby={`${id}-title`}>
-      <h2 id={`${id}-title`}>
-        <a href={`#${id}`} className={styles.anchor}>
+    <section
+      id={id}
+      className="grid min-w-0 gap-4 [&_h3]:mt-2 [&_h3]:text-lg [&_ol]:m-0 [&_ol]:grid [&_ol]:gap-2 [&_ol]:pl-5 [&_ul]:m-0 [&_ul]:grid [&_ul]:gap-2 [&_ul]:pl-5"
+      aria-labelledby={`${id}-title`}
+    >
+      <h2 id={`${id}-title`} className="pt-2">
+        <a href={`#${id}`} className="text-inherit no-underline hover:underline">
           {title}
         </a>
       </h2>
@@ -89,30 +93,43 @@ export default function DocsPage() {
   const settings = { color: first.asset.color.default, motifSize: first.asset.motifSize.default };
 
   return (
-    <div className="container page">
-      <header className="page-header">
+    <div className="container-page pt-12 pb-20">
+      <header className="mb-8 grid max-w-md gap-3">
         <h1>Documentation</h1>
-        <p className="lead">
+        <p className={LEAD}>
           How to install and use the library during pre-release. Everything here describes version{" "}
           {LIBRARY_VERSION}.
         </p>
       </header>
 
-      <div className={styles.layout}>
-        <nav className={styles.toc} aria-labelledby="toc-title">
-          <h2 id="toc-title">On this page</h2>
-          <ol>
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-8 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-12">
+        <nav
+          className="grid gap-2 rounded-lg border border-border bg-surface px-5 py-4 text-sm lg:sticky lg:top-22 lg:border-0 lg:bg-transparent lg:p-0"
+          aria-labelledby="toc-title"
+        >
+          <h2
+            id="toc-title"
+            className="text-xs font-semibold tracking-[0.06em] text-fg-muted uppercase"
+          >
+            On this page
+          </h2>
+          <ol className="m-0 grid list-none gap-1 border-l border-border-subtle p-0">
             {SECTIONS.map((section) => (
               <li key={section.id}>
-                <a href={`#${section.id}`}>{section.title}</a>
+                <a
+                  href={`#${section.id}`}
+                  className="-ml-px block border-l border-transparent px-3 py-1 text-fg-muted no-underline hover:border-border-control hover:text-fg hover:no-underline"
+                >
+                  {section.title}
+                </a>
               </li>
             ))}
           </ol>
         </nav>
 
-        <div className={styles.content}>
+        <div className="grid max-w-md min-w-0 gap-16">
           <Section id="status">
-            <div className="notice" role="note">
+            <div className={NOTICE} role="note">
               <strong>Pre-release</strong>
               <span>
                 The package is not published to npm, and its name is provisional. No reviewed Khmer
@@ -132,7 +149,7 @@ export default function DocsPage() {
               repository. Node.js 22.12 or later is required.
             </p>
             <CodeBlock code={INSTALL} title="Terminal" label="install commands" />
-            <p className="muted">
+            <p className="text-fg-muted">
               The package is ESM-only, ships TypeScript declarations and has no runtime
               dependencies.
             </p>
@@ -157,32 +174,38 @@ export default function DocsPage() {
             <h3>
               <code>renderBorder(asset, options?)</code>
             </h3>
-            <div className="table-wrap">
-              <table>
+            <div className={TABLE_WRAP}>
+              <table className={TABLE}>
                 <thead>
                   <tr>
-                    <th scope="col">Option</th>
-                    <th scope="col">Type</th>
-                    <th scope="col">Rule</th>
+                    <th scope="col" className={TH}>
+                      Option
+                    </th>
+                    <th scope="col" className={TH}>
+                      Type
+                    </th>
+                    <th scope="col" className={TH}>
+                      Rule
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr>
-                    <td>
+                    <td className={TD}>
                       <code>color</code>
                     </td>
-                    <td>string</td>
-                    <td>
+                    <td className={TD}>string</td>
+                    <td className={TD}>
                       <code>#RRGGBB</code> hex, case-insensitive. Defaults to the asset&apos;s
                       color.
                     </td>
                   </tr>
                   <tr>
-                    <td>
+                    <td className={TD}>
                       <code>motifSize</code>
                     </td>
-                    <td>number</td>
-                    <td>
+                    <td className={TD}>number</td>
+                    <td className={TD}>
                       Width of one repeat unit in CSS pixels. Fractions allowed, within the
                       asset&apos;s own range. Height follows the aspect ratio.
                     </td>
@@ -227,48 +250,52 @@ export default function DocsPage() {
             </ul>
 
             <h3>Technical limits</h3>
-            <p className="muted">
+            <p className="text-fg-muted">
               These protect memory and output size. They are not cultural or design rules, and each
               asset declares a narrower motif range.
             </p>
-            <div className="table-wrap">
-              <table>
+            <div className={TABLE_WRAP}>
+              <table className={TABLE}>
                 <thead>
                   <tr>
-                    <th scope="col">Limit</th>
-                    <th scope="col">Value</th>
+                    <th scope="col" className={TH}>
+                      Limit
+                    </th>
+                    <th scope="col" className={TH}>
+                      Value
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr>
-                    <td>Motif size</td>
-                    <td>
+                    <td className={TD}>Motif size</td>
+                    <td className={TD}>
                       {TECHNICAL_LIMITS.minMotifSize}–{TECHNICAL_LIMITS.maxMotifSize} CSS px
                     </td>
                   </tr>
                   <tr>
-                    <td>SVG export width and height</td>
-                    <td>up to {TECHNICAL_LIMITS.maxExportDimension} px</td>
+                    <td className={TD}>SVG export width and height</td>
+                    <td className={TD}>up to {TECHNICAL_LIMITS.maxExportDimension} px</td>
                   </tr>
                   <tr>
-                    <td>PNG export (website only)</td>
-                    <td>up to 4096 px per side</td>
+                    <td className={TD}>PNG export (website only)</td>
+                    <td className={TD}>up to 4096 px per side</td>
                   </tr>
                   <tr>
-                    <td>Shapes per repeat unit</td>
-                    <td>{TECHNICAL_LIMITS.maxShapes}</td>
+                    <td className={TD}>Shapes per repeat unit</td>
+                    <td className={TD}>{TECHNICAL_LIMITS.maxShapes}</td>
                   </tr>
                   <tr>
-                    <td>Points per polygon</td>
-                    <td>{TECHNICAL_LIMITS.maxPolygonPoints}</td>
+                    <td className={TD}>Points per polygon</td>
+                    <td className={TD}>{TECHNICAL_LIMITS.maxPolygonPoints}</td>
                   </tr>
                   <tr>
-                    <td>Repeat-unit dimension</td>
-                    <td>{TECHNICAL_LIMITS.maxRepeatUnitDimension} user units</td>
+                    <td className={TD}>Repeat-unit dimension</td>
+                    <td className={TD}>{TECHNICAL_LIMITS.maxRepeatUnitDimension} user units</td>
                   </tr>
                   <tr>
-                    <td>Identifier length</td>
-                    <td>{TECHNICAL_LIMITS.maxIdentifierLength} characters</td>
+                    <td className={TD}>Identifier length</td>
+                    <td className={TD}>{TECHNICAL_LIMITS.maxIdentifierLength} characters</td>
                   </tr>
                 </tbody>
               </table>
@@ -280,40 +307,44 @@ export default function DocsPage() {
               Invalid input throws a <code>KbachKhmerError</code> with a <code>code</code>, the
               offending <code>path</code> and a readable message.
             </p>
-            <div className="table-wrap">
-              <table>
+            <div className={TABLE_WRAP}>
+              <table className={TABLE}>
                 <thead>
                   <tr>
-                    <th scope="col">Code</th>
-                    <th scope="col">When</th>
+                    <th scope="col" className={TH}>
+                      Code
+                    </th>
+                    <th scope="col" className={TH}>
+                      When
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr>
-                    <td>
+                    <td className={TD}>
                       <code>INVALID_OPTION</code>
                     </td>
-                    <td>A missing, wrongly typed or out-of-range option</td>
+                    <td className={TD}>A missing, wrongly typed or out-of-range option</td>
                   </tr>
                   <tr>
-                    <td>
+                    <td className={TD}>
                       <code>UNKNOWN_OPTION</code>
                     </td>
-                    <td>
+                    <td className={TD}>
                       An option the function does not support, such as <code>colour</code>
                     </td>
                   </tr>
                   <tr>
-                    <td>
+                    <td className={TD}>
                       <code>INVALID_ASSET</code>
                     </td>
-                    <td>A malformed asset definition</td>
+                    <td className={TD}>A malformed asset definition</td>
                   </tr>
                   <tr>
-                    <td>
+                    <td className={TD}>
                       <code>UNSUPPORTED_SCHEMA_VERSION</code>
                     </td>
-                    <td>
+                    <td className={TD}>
                       An asset <code>schemaVersion</code> other than {BORDER_SCHEMA_VERSION}
                     </td>
                   </tr>
@@ -328,12 +359,16 @@ export default function DocsPage() {
               An asset is plain data. Schema version {BORDER_SCHEMA_VERSION} supports one kind,{" "}
               <code>horizontal-border</code>.
             </p>
-            <div className="table-wrap">
-              <table>
+            <div className={TABLE_WRAP}>
+              <table className={TABLE}>
                 <thead>
                   <tr>
-                    <th scope="col">Field</th>
-                    <th scope="col">Meaning</th>
+                    <th scope="col" className={TH}>
+                      Field
+                    </th>
+                    <th scope="col" className={TH}>
+                      Meaning
+                    </th>
                   </tr>
                 </thead>
                 <tbody>
@@ -349,16 +384,16 @@ export default function DocsPage() {
                     ["review", "{ status: not-reviewed | approved }"],
                   ].map(([field, meaning]) => (
                     <tr key={field}>
-                      <td>
+                      <td className={TD}>
                         <code>{field}</code>
                       </td>
-                      <td>{meaning}</td>
+                      <td className={TD}>{meaning}</td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
-            <p className="muted">
+            <p className="text-fg-muted">
               The library does not parse arbitrary SVG. Validating uploaded artwork is future
               backend work.
             </p>
@@ -392,7 +427,7 @@ export default function DocsPage() {
                 },
               ]}
             />
-            <p className="muted">
+            <p className="text-fg-muted">
               Runnable vanilla and Vue examples live in <code>examples/</code> in the repository.
             </p>
           </Section>
@@ -441,26 +476,34 @@ export default function DocsPage() {
           </Section>
 
           <Section id="versions">
-            <div className="table-wrap">
-              <table>
+            <div className={TABLE_WRAP}>
+              <table className={TABLE}>
                 <tbody>
                   <tr>
-                    <th scope="row">Library</th>
-                    <td>
+                    <th scope="row" className={TH}>
+                      Library
+                    </th>
+                    <td className={TD}>
                       <code>kbach-khmer</code> {LIBRARY_VERSION} (unpublished)
                     </td>
                   </tr>
                   <tr>
-                    <th scope="row">Asset schema</th>
-                    <td>Version {BORDER_SCHEMA_VERSION}</td>
+                    <th scope="row" className={TH}>
+                      Asset schema
+                    </th>
+                    <td className={TD}>Version {BORDER_SCHEMA_VERSION}</td>
                   </tr>
                   <tr>
-                    <th scope="row">Node.js</th>
-                    <td>22.12 or later</td>
+                    <th scope="row" className={TH}>
+                      Node.js
+                    </th>
+                    <td className={TD}>22.12 or later</td>
                   </tr>
                   <tr>
-                    <th scope="row">Module format</th>
-                    <td>ESM with TypeScript declarations</td>
+                    <th scope="row" className={TH}>
+                      Module format
+                    </th>
+                    <td className={TD}>ESM with TypeScript declarations</td>
                   </tr>
                 </tbody>
               </table>

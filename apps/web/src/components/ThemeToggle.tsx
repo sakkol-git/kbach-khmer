@@ -80,12 +80,12 @@ function Icon({ choice }: { choice: ThemeChoice }) {
 export function ThemeToggle() {
   const choice = useSyncExternalStore(subscribe, readChoice, () => "system" as ThemeChoice);
   return (
-    <div className="theme-toggle" role="group" aria-label="Color theme">
+    <div className="inline-flex rounded-md bg-fill p-0.5" role="group" aria-label="Color theme">
       {THEME_CHOICES.map((option) => (
         <button
           key={option}
           type="button"
-          className="theme-toggle__button"
+          className="grid size-7 cursor-pointer place-items-center rounded-sm border-0 bg-transparent p-0 text-fg-muted hover:text-fg aria-pressed:bg-control-selected aria-pressed:text-fg aria-pressed:shadow-sm min-[401px]:size-[30px]"
           aria-pressed={choice === option}
           aria-label={LABELS[option]}
           title={LABELS[option]}

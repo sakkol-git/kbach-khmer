@@ -4,6 +4,22 @@ import { useId, useMemo, useState } from "react";
 import { exportBorderSvg, isHexColor, renderBorder, type BorderRender } from "kbach-khmer";
 import { borderStyle } from "../../../components/BorderStrip";
 import { CodeTabs, type CodeTab } from "../../../components/CodeTabs";
+import {
+  CANVAS,
+  CARD,
+  COLOR_INPUT,
+  FIELD,
+  FIELD_HELP,
+  FIELD_LABEL,
+  INPUT_MONO,
+  SEGMENT_ITEM,
+  SEGMENT_TRACK,
+  STATUS,
+  STATUS_ERROR,
+  STATUS_SUCCESS,
+  buttonClass,
+  cx,
+} from "../../../components/ui";
 import type { CatalogEntry } from "../../../lib/catalog";
 import { describeError } from "../../../lib/errors";
 import { PNG_LIMITS, checkPngSize, saveBlob, svgToPng } from "../../../lib/export";
@@ -14,7 +30,6 @@ import {
   vueSnippet,
   type SnippetSettings,
 } from "../../../lib/snippets";
-import styles from "./asset.module.css";
 
 const WIDTH_PRESETS = [
   { id: "360", label: "360", width: 360 },
@@ -104,30 +119,31 @@ export function Playground({ entry }: { readonly entry: CatalogEntry }) {
   const presetWidth = WIDTH_PRESETS.find((p) => p.id === preset)?.width ?? null;
 
   return (
-    <section className={styles.playground} aria-labelledby={`${ids}-title`}>
-      <div className={styles.playgroundHeader}>
+    <section className="grid gap-6" aria-labelledby={`${ids}-title`}>
+      <div className="grid gap-2">
         <h2 id={`${ids}-title`}>Playground</h2>
-        <p className="muted">
+        <p className="text-fg-muted">
           Adjust the color and size. The preview, code and exports all use these settings.
         </p>
       </div>
 
-      <div className={styles.workbench}>
-        <div className={`card ${styles.controls}`}>
-          <div className="field">
-            <label className="field__label" htmlFor={`${ids}-color`}>
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(260px,320px)_minmax(0,1fr)]">
+        <div className={cx(CARD, "grid gap-6 p-5")}>
+          <div className={FIELD}>
+            <label className={FIELD_LABEL} htmlFor={`${ids}-color`}>
               Color
             </label>
-            <div className={styles.colorRow}>
+            <div className="flex items-center gap-2">
               <input
                 type="color"
+                className={COLOR_INPUT}
                 value={color}
                 onChange={(event) => onColorText(event.target.value)}
                 aria-label="Color picker"
               />
               <input
                 id={`${ids}-color`}
-                className="input input--mono"
+                className={INPUT_MONO}
                 value={colorText}
                 onChange={(event) => onColorText(event.target.value.trim())}
                 aria-invalid={colorError ? true : undefined}
@@ -137,21 +153,19 @@ export function Playground({ entry }: { readonly entry: CatalogEntry }) {
                 maxLength={7}
               />
             </div>
-            <span
-              id={`${ids}-color-msg`}
-              className={colorError ? "status status--error" : "field__help"}
-            >
+            <span id={`${ids}-color-msg`} className={colorError ? STATUS_ERROR : FIELD_HELP}>
               {colorError ?? `Default ${asset.color.default}. One color slot per asset.`}
             </span>
           </div>
 
-          <div className="field">
-            <label className="field__label" htmlFor={`${ids}-size`}>
+          <div className={FIELD}>
+            <label className={FIELD_LABEL} htmlFor={`${ids}-size`}>
               Motif size (px)
             </label>
-            <div className={styles.sizeRow}>
+            <div className="flex items-center gap-2">
               <input
                 type="range"
+                className="w-full accent-accent"
                 min={asset.motifSize.min}
                 max={asset.motifSize.max}
                 step={0.1}
@@ -162,7 +176,7 @@ export function Playground({ entry }: { readonly entry: CatalogEntry }) {
               />
               <input
                 id={`${ids}-size`}
-                className={`input input--mono ${styles.sizeInput}`}
+                className={cx(INPUT_MONO, "w-26! flex-none")}
                 type="number"
                 inputMode="decimal"
                 min={asset.motifSize.min}
@@ -174,16 +188,13 @@ export function Playground({ entry }: { readonly entry: CatalogEntry }) {
                 aria-describedby={`${ids}-size-msg`}
               />
             </div>
-            <span
-              id={`${ids}-size-msg`}
-              className={sizeError ? "status status--error" : "field__help"}
-            >
+            <span id={`${ids}-size-msg`} className={sizeError ? STATUS_ERROR : FIELD_HELP}>
               {sizeError ??
                 `Width of one repeat unit. Allowed ${asset.motifSize.min}–${asset.motifSize.max}px.`}
             </span>
           </div>
 
-          <dl className={styles.readout}>
+          <dl className="m-0 grid grid-cols-2 gap-3 rounded-md bg-fill px-4 py-3 text-sm [&_dd]:m-0 [&_dd]:font-mono [&_dt]:text-xs [&_dt]:text-fg-muted">
             <div>
               <dt>Tile</dt>
               <dd>
@@ -200,7 +211,7 @@ export function Playground({ entry }: { readonly entry: CatalogEntry }) {
 
           <button
             type="button"
-            className="button button--secondary"
+            className={buttonClass("secondary")}
             onClick={reset}
             disabled={
               isDefault &&
@@ -212,17 +223,22 @@ export function Playground({ entry }: { readonly entry: CatalogEntry }) {
           </button>
         </div>
 
-        <div className={styles.previews}>
-          <figure className={styles.figure}>
-            <figcaption className={styles.figcaption}>
+        <div className="grid min-w-0 gap-6">
+          <figure className="m-0 grid min-w-0 gap-3">
+            <figcaption className="flex flex-wrap items-center justify-between gap-3 text-sm text-fg-muted">
               <span>One tile</span>
               <span>
                 {formatPx(render.tileWidth)} × {formatPx(render.tileHeight)} px, magnified
               </span>
             </figcaption>
-            <div className={`canvas canvas--grid ${styles.zoomStage}`}>
+            <div
+              className={cx(
+                CANVAS,
+                "grid min-h-55 grid-cols-[minmax(0,1fr)] place-items-center canvas-grid px-4 py-8",
+              )}
+            >
               <div
-                className={styles.zoomTile}
+                className="justify-self-center bg-size-[100%_100%] bg-no-repeat outline-1 outline-border-control outline-dashed"
                 role="img"
                 aria-label={`One repeat tile of ${entry.nameEn}, magnified`}
                 style={{
@@ -234,51 +250,60 @@ export function Playground({ entry }: { readonly entry: CatalogEntry }) {
             </div>
           </figure>
 
-          <figure className={styles.figure}>
-            <figcaption className={styles.figcaption}>
+          <figure className="m-0 grid min-w-0 gap-3">
+            <figcaption className="flex flex-wrap items-center justify-between gap-3 text-sm text-fg-muted">
               <span id={`${ids}-repeat-label`}>Repeated at actual size</span>
-              <div className="tabs__list" role="group" aria-label="Preview width">
+              <div className={SEGMENT_TRACK} role="group" aria-label="Preview width">
                 {WIDTH_PRESETS.map((option) => (
                   <button
                     key={option.id}
                     type="button"
-                    className="tabs__tab"
+                    className={SEGMENT_ITEM}
                     aria-pressed={preset === option.id}
                     onClick={() => setPreset(option.id)}
                   >
                     {option.label}
-                    {option.width ? <span className="visually-hidden"> pixels</span> : null}
+                    {option.width ? <span className="sr-only"> pixels</span> : null}
                   </button>
                 ))}
               </div>
             </figcaption>
-            <div className={`canvas ${styles.repeatStage}`}>
+            <div className={cx(CANVAS, "overflow-x-auto p-6")}>
               <div
-                className={styles.mockPage}
+                className="mx-auto overflow-hidden rounded-md border border-border bg-surface-raised shadow-sm transition-[width] duration-(--duration-base) ease-out"
                 style={presetWidth ? { width: `${presetWidth}px` } : undefined}
               >
                 <div
-                  className="ornament"
+                  className="block w-full"
                   style={borderStyle(render)}
                   role="img"
                   aria-label={`${entry.nameEn} repeated across ${presetWidth ? `${presetWidth} pixels` : "the full width"}`}
                 />
-                <div className={styles.mockContent} aria-hidden="true">
-                  <span className={styles.mockLine} style={{ width: "40%" }} />
-                  <span className={styles.mockLine} style={{ width: "85%" }} />
-                  <span className={styles.mockLine} style={{ width: "70%" }} />
+                <div className="grid gap-3 px-6 py-8" aria-hidden="true">
+                  <span
+                    className="block h-2.5 rounded-full bg-fill-hover"
+                    style={{ width: "40%" }}
+                  />
+                  <span
+                    className="block h-2.5 rounded-full bg-fill-hover"
+                    style={{ width: "85%" }}
+                  />
+                  <span
+                    className="block h-2.5 rounded-full bg-fill-hover"
+                    style={{ width: "70%" }}
+                  />
                 </div>
-                <div className="ornament" style={borderStyle(render)} aria-hidden="true" />
+                <div className="block w-full" style={borderStyle(render)} aria-hidden="true" />
               </div>
             </div>
           </figure>
         </div>
       </div>
 
-      <div className={styles.lower}>
+      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(260px,320px)_minmax(0,1fr)]">
         <ExportPanel entry={entry} color={color} motifSize={motifSize} render={render} />
-        <div className={styles.code}>
-          <h3>Code</h3>
+        <div className="grid min-w-0 gap-3">
+          <h3 className="text-lg">Code</h3>
           <CodeTabs tabs={tabs} label="Code for these settings" />
         </div>
       </div>
@@ -352,7 +377,7 @@ function ExportPanel({
 
   return (
     <form
-      className={`card ${styles.exportPanel}`}
+      className={cx(CARD, "grid gap-4 p-5")}
       aria-labelledby={`${ids}-title`}
       noValidate
       onSubmit={(event) => {
@@ -360,34 +385,39 @@ function ExportPanel({
         void download();
       }}
     >
-      <h3 id={`${ids}-title`}>Export</h3>
+      <h3 id={`${ids}-title`} className="text-lg">
+        Export
+      </h3>
 
-      <fieldset className={styles.fieldset}>
-        <legend className="field__label">Format</legend>
-        <div className={styles.segmented}>
+      <fieldset className="m-0 grid min-w-0 gap-2 border-0 p-0">
+        <legend className={cx(FIELD_LABEL, "mb-2 p-0")}>Format</legend>
+        <div className="grid grid-cols-2 rounded-md bg-fill p-1">
           {(["svg", "png"] as const).map((value) => (
-            <label key={value} className={styles.segment}>
+            <label key={value} className="relative grid">
               <input
                 type="radio"
+                className="peer absolute inset-0 m-0 cursor-pointer opacity-0"
                 name={`${ids}-format`}
                 value={value}
                 checked={format === value}
                 onChange={() => setFormat(value)}
               />
-              <span>{value.toUpperCase()}</span>
+              <span className="grid min-h-8 place-items-center rounded-sm text-sm font-semibold text-fg-muted peer-checked:bg-control-selected peer-checked:text-fg peer-checked:shadow-sm peer-focus-visible:ring-2 peer-focus-visible:ring-accent peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-bg">
+                {value.toUpperCase()}
+              </span>
             </label>
           ))}
         </div>
       </fieldset>
 
-      <div className={styles.dimensions}>
-        <div className="field">
-          <label className="field__label" htmlFor={`${ids}-width`}>
+      <div className="grid grid-cols-2 gap-3">
+        <div className={FIELD}>
+          <label className={FIELD_LABEL} htmlFor={`${ids}-width`}>
             Width (px)
           </label>
           <input
             id={`${ids}-width`}
-            className="input input--mono"
+            className={INPUT_MONO}
             type="number"
             inputMode="numeric"
             min={1}
@@ -398,13 +428,13 @@ function ExportPanel({
             onChange={(event) => setWidthText(event.target.value)}
           />
         </div>
-        <div className="field">
-          <label className="field__label" htmlFor={`${ids}-height`}>
+        <div className={FIELD}>
+          <label className={FIELD_LABEL} htmlFor={`${ids}-height`}>
             Height (px)
           </label>
           <input
             id={`${ids}-height`}
-            className="input input--mono"
+            className={INPUT_MONO}
             type="number"
             inputMode="numeric"
             min={1}
@@ -416,25 +446,27 @@ function ExportPanel({
           />
         </div>
       </div>
-      <span id={`${ids}-height-help`} className="field__help">
+      <span id={`${ids}-height-help`} className={FIELD_HELP}>
         Leave height empty to fit one row. Extra height stays transparent.
       </span>
 
       {format === "png" ? (
-        <fieldset className={styles.fieldset}>
-          <legend className="field__label">Background</legend>
-          <label className={styles.check}>
+        <fieldset className="m-0 grid min-w-0 gap-2 border-0 p-0">
+          <legend className={cx(FIELD_LABEL, "mb-2 p-0")}>Background</legend>
+          <label className="inline-flex items-center gap-2 text-sm">
             <input
               type="checkbox"
+              className="size-4.5 accent-accent"
               checked={transparent}
               onChange={(event) => setTransparent(event.target.checked)}
             />
             Transparent
           </label>
           {!transparent ? (
-            <div className={styles.colorRow}>
+            <div className="flex items-center gap-2">
               <input
                 type="color"
+                className={COLOR_INPUT}
                 value={background}
                 onChange={(event) => setBackground(event.target.value)}
                 aria-label="Background color"
@@ -444,19 +476,19 @@ function ExportPanel({
           ) : null}
         </fieldset>
       ) : (
-        <p className="field__help">SVG exports are always transparent and scale without loss.</p>
+        <p className={FIELD_HELP}>SVG exports are always transparent and scale without loss.</p>
       )}
 
-      <button type="submit" className="button button--primary" disabled={status.kind === "working"}>
+      <button type="submit" className={buttonClass("primary")} disabled={status.kind === "working"}>
         Download {format.toUpperCase()}
       </button>
       <p
         className={
           status.kind === "error"
-            ? "status status--error"
+            ? STATUS_ERROR
             : status.kind === "success"
-              ? "status status--success"
-              : "status"
+              ? STATUS_SUCCESS
+              : STATUS
         }
         role="status"
         aria-live="polite"

@@ -1,4 +1,5 @@
 import type { AssetReviewStatus } from "kbach-khmer";
+import { badgeClass } from "./ui";
 
 const TEXT: Record<AssetReviewStatus, string> = {
   approved: "Approved",
@@ -13,11 +14,11 @@ export function StatusBadge({
   readonly fixture?: boolean;
 }) {
   return (
-    <span className="badge-row">
-      <span className={status === "approved" ? "badge badge--success" : "badge badge--warning"}>
+    <span className="inline-flex flex-wrap gap-2">
+      <span className={badgeClass(status === "approved" ? "success" : "warning")}>
         {TEXT[status]}
       </span>
-      {fixture ? <span className="badge">Development fixture</span> : null}
+      {fixture ? <span className={badgeClass()}>Development fixture</span> : null}
     </span>
   );
 }

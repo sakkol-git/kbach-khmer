@@ -4,6 +4,8 @@ Draft design tokens for the future website (`apps/web`) and the examples, prepar
 2026-12-07 for the design lead to review. Nothing here is final.
 
 - [`tokens.css`](tokens.css) is the source of truth: plain CSS custom properties, no build step.
+  The website (`apps/web`) exposes these tokens to Tailwind CSS through a theme block; it never
+  redefines a value, so edit the tokens here.
 - [`check-contrast.mjs`](check-contrast.mjs) checks WCAG contrast for every semantic color pair in
   both themes (`pnpm design:contrast`). It also runs as part of `pnpm check`.
 

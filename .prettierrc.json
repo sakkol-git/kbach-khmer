@@ -1,3 +1,13 @@
 {
-  "printWidth": 100
+  "printWidth": 100,
+  "overrides": [
+    {
+      "files": "apps/web/**/*.{ts,tsx}",
+      "options": {
+        "plugins": ["prettier-plugin-tailwindcss"],
+        "tailwindStylesheet": "./apps/web/src/app/globals.css",
+        "tailwindFunctions": ["cx", "buttonClass", "badgeClass"]
+      }
+    }
+  ]
 }

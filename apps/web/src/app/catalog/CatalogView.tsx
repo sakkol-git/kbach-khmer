@@ -12,6 +12,16 @@ import {
   type ReviewFilter,
 } from "../../lib/catalog";
 import { AssetCard } from "../../components/AssetCard";
+import {
+  CARD,
+  FIELD,
+  FIELD_HELP,
+  FIELD_LABEL,
+  INPUT,
+  SELECT,
+  buttonClass,
+  cx,
+} from "../../components/ui";
 
 export function CatalogView({ initial }: { readonly initial: CatalogFilters }) {
   const [filters, setFilters] = useState<CatalogFilters>(initial);
@@ -34,15 +44,19 @@ export function CatalogView({ initial }: { readonly initial: CatalogFilters }) {
   }
 
   return (
-    <div className="catalog">
-      <form className="catalog__filters card" role="search" onSubmit={(e) => e.preventDefault()}>
-        <div className="field catalog__search">
-          <label className="field__label" htmlFor="catalog-search">
+    <div className="grid gap-6">
+      <form
+        className={cx(CARD, "grid grid-cols-2 items-start gap-4 p-5 md:grid-cols-[2fr_1fr_1fr]")}
+        role="search"
+        onSubmit={(e) => e.preventDefault()}
+      >
+        <div className={cx(FIELD, "col-span-2 md:col-span-1")}>
+          <label className={FIELD_LABEL} htmlFor="catalog-search">
             Search
           </label>
           <input
             id="catalog-search"
-            className="input"
+            className={INPUT}
             type="search"
             value={filters.query}
             onChange={(event) => update({ query: event.target.value })}
@@ -51,17 +65,17 @@ export function CatalogView({ initial }: { readonly initial: CatalogFilters }) {
             autoComplete="off"
             spellCheck={false}
           />
-          <span id="catalog-search-help" className="field__help">
+          <span id="catalog-search-help" className={FIELD_HELP}>
             Matches Khmer and English names, aliases and asset IDs.
           </span>
         </div>
-        <div className="field">
-          <label className="field__label" htmlFor="catalog-category">
+        <div className={FIELD}>
+          <label className={FIELD_LABEL} htmlFor="catalog-category">
             Category
           </label>
           <select
             id="catalog-category"
-            className="select"
+            className={SELECT}
             value={filters.category}
             onChange={(event) => update({ category: event.target.value as CategoryId | "all" })}
           >
@@ -73,13 +87,13 @@ export function CatalogView({ initial }: { readonly initial: CatalogFilters }) {
             ))}
           </select>
         </div>
-        <div className="field">
-          <label className="field__label" htmlFor="catalog-review">
+        <div className={FIELD}>
+          <label className={FIELD_LABEL} htmlFor="catalog-review">
             Review status
           </label>
           <select
             id="catalog-review"
-            className="select"
+            className={SELECT}
             value={filters.review}
             onChange={(event) => update({ review: event.target.value as ReviewFilter })}
           >
@@ -90,8 +104,8 @@ export function CatalogView({ initial }: { readonly initial: CatalogFilters }) {
         </div>
       </form>
 
-      <div className="catalog__summary">
-        <p role="status" aria-live="polite" className="muted">
+      <div className="flex min-h-8 items-center justify-between gap-3 text-sm">
+        <p role="status" aria-live="polite" className="text-fg-muted">
           {results.length === 1 ? "1 asset" : `${results.length} assets`}
           {isFiltered
             ? results.length === 1
@@ -102,7 +116,7 @@ export function CatalogView({ initial }: { readonly initial: CatalogFilters }) {
         {isFiltered ? (
           <button
             type="button"
-            className="button button--ghost button--small"
+            className={buttonClass("ghost", "sm")}
             onClick={() => setFilters(DEFAULT_FILTERS)}
           >
             Clear filters
@@ -111,22 +125,22 @@ export function CatalogView({ initial }: { readonly initial: CatalogFilters }) {
       </div>
 
       {results.length > 0 ? (
-        <ul className="asset-grid">
+        <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(100%,300px),1fr))] gap-5 p-0">
           {results.map((entry) => (
             <AssetCard key={entry.id} entry={entry} />
           ))}
         </ul>
       ) : (
-        <div className="empty-state card">
-          <h2>No assets match</h2>
-          <p className="muted">
+        <div className={cx(CARD, "grid justify-items-center gap-3 px-6 py-16 text-center")}>
+          <h2 className="text-xl">No assets match</h2>
+          <p className="text-fg-muted">
             {filters.review === "approved"
               ? "No artwork has been approved yet. The catalog currently holds development fixtures only."
               : "Try a different name or spelling, or clear the filters."}
           </p>
           <button
             type="button"
-            className="button button--secondary"
+            className={buttonClass("secondary")}
             onClick={() => setFilters(DEFAULT_FILTERS)}
           >
             Clear filters

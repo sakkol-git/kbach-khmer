@@ -1,5 +1,6 @@
 import type { CSSProperties } from "react";
 import type { BorderRender } from "kbach-khmer";
+import { cx } from "./ui";
 
 /** Inline style that repeats a rendered border tile across an element. */
 export function borderStyle(render: BorderRender): CSSProperties {
@@ -21,7 +22,7 @@ interface BorderStripProps {
 
 /** A full-width strip showing one row of a rendered border. */
 export function BorderStrip({ render, label, className }: BorderStripProps) {
-  const classes = ["ornament", className].filter(Boolean).join(" ");
+  const classes = cx("block w-full", className);
   if (label) {
     return <div className={classes} style={borderStyle(render)} role="img" aria-label={label} />;
   }

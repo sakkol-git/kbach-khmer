@@ -9,6 +9,7 @@ import "../../../../design/tokens.css";
 import "./globals.css";
 
 import { SiteNav } from "../components/SiteNav";
+import { badgeClass } from "../components/ui";
 import { ThemeToggle } from "../components/ThemeToggle";
 import { THEME_INIT_SCRIPT } from "../lib/theme";
 import { LIBRARY_VERSION } from "../lib/version";
@@ -39,49 +40,64 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
       <body>
-        <a className="skip-link" href="#main">
+        <a
+          className="absolute top-[-100px] left-4 z-60 rounded-md bg-accent px-4 py-2 font-semibold text-on-accent no-underline focus:top-4 focus:ring-accent-text"
+          href="#main"
+        >
           Skip to content
         </a>
-        <header className="site-header">
-          <div className="container site-header__inner">
-            <Link href="/" className="brand" aria-label="Kbach Khmer home">
+        <header className="sticky top-0 z-10 border-b border-border-subtle bg-bg/82 backdrop-blur-md backdrop-saturate-150">
+          <div className="container-page flex min-h-16 flex-wrap items-center gap-x-2 gap-y-1 py-2 sm:gap-x-6">
+            <Link
+              href="/"
+              className="inline-flex items-baseline gap-2 text-base font-bold tracking-[-0.01em] whitespace-nowrap text-fg no-underline hover:no-underline min-[401px]:text-lg"
+              aria-label="Kbach Khmer home"
+            >
               <span>Kbach Khmer</span>
               {/* Wordmark spelling pending documentation-lead review (document 10). */}
-              <span className="brand__km" lang="km">
+              <span className="hidden text-sm font-medium text-fg-muted sm:inline" lang="km">
                 ក្បាច់ខ្មែរ
               </span>
             </Link>
             <SiteNav />
-            <div className="header-meta">
-              <span className="badge badge--warning">v{LIBRARY_VERSION} · pre-release</span>
+            <div className="flex items-center gap-3">
+              <span className="hidden sm:block">
+                <span className={badgeClass("warning")}>v{LIBRARY_VERSION} · pre-release</span>
+              </span>
               <ThemeToggle />
             </div>
           </div>
         </header>
-        <main id="main" tabIndex={-1}>
+        <main id="main" tabIndex={-1} className="block min-h-[60vh]">
           {children}
         </main>
-        <footer className="site-footer">
-          <div className="container site-footer__inner">
-            <div className="stack">
-              <strong className="footer-title">Kbach Khmer</strong>
+        <footer className="border-t border-border-subtle bg-surface py-10 text-sm text-fg-muted">
+          <div className="container-page grid grid-cols-[repeat(auto-fit,minmax(min(100%,260px),1fr))] gap-4">
+            <div className="grid gap-4">
+              <strong className="font-semibold text-fg">Kbach Khmer</strong>
               <p>
                 Pre-release. The package is not published, and the catalog contains development test
                 fixtures only. No Khmer artwork has been reviewed or released yet.
               </p>
             </div>
-            <div className="stack">
-              <strong className="footer-title">Licensing</strong>
+            <div className="grid gap-4">
+              <strong className="font-semibold text-fg">Licensing</strong>
               <p>
                 Code and artwork licensing have not been decided by the project. Nothing on this
                 site grants reuse rights.
               </p>
             </div>
-            <nav className="stack footer-links" aria-label="Footer">
-              <strong className="footer-title">Explore</strong>
-              <Link href="/catalog">Catalog</Link>
-              <Link href="/docs">Documentation</Link>
-              <Link href="/docs#fixtures">About the development fixtures</Link>
+            <nav className="grid content-start gap-2" aria-label="Footer">
+              <strong className="font-semibold text-fg">Explore</strong>
+              <Link href="/catalog" className="w-fit text-fg-muted hover:text-fg">
+                Catalog
+              </Link>
+              <Link href="/docs" className="w-fit text-fg-muted hover:text-fg">
+                Documentation
+              </Link>
+              <Link href="/docs#fixtures" className="w-fit text-fg-muted hover:text-fg">
+                About the development fixtures
+              </Link>
             </nav>
           </div>
         </footer>

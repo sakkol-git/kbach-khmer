@@ -3,13 +3,18 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { BORDER_SCHEMA_VERSION } from "kbach-khmer";
 import { StatusBadge } from "../../../components/StatusBadge";
+import { CARD, LEAD, NOTICE, cx } from "../../../components/ui";
 import { CATALOG, findEntry } from "../../../lib/catalog";
 import { Playground } from "./Playground";
-import styles from "./asset.module.css";
 
 interface AssetPageProps {
   readonly params: Promise<{ id: string }>;
 }
+
+const INFO_CARD = cx(CARD, "grid content-start gap-4 p-6");
+// Term/definition grid; stacks on narrow screens.
+const DL =
+  "m-0 grid grid-cols-1 gap-x-4 gap-y-1 text-sm sm:grid-cols-[minmax(7rem,auto)_1fr] sm:gap-y-3 [&_dt]:text-fg-muted [&_dd]:m-0 [&_dd]:mb-2 sm:[&_dd]:mb-0 [&_dd]:min-w-0";
 
 export const dynamicParams = false;
 
@@ -30,9 +35,9 @@ export default async function AssetPage({ params }: AssetPageProps) {
   const provenanceNote = asset.provenance.note;
 
   return (
-    <div className="container page">
-      <nav aria-label="Breadcrumb" className={styles.breadcrumb}>
-        <ol>
+    <div className="container-page pt-12 pb-20">
+      <nav aria-label="Breadcrumb">
+        <ol className="m-0 mb-6 flex list-none flex-wrap gap-2 p-0 text-sm text-fg-muted [&_li+li]:before:mr-2 [&_li+li]:before:content-['/']">
           <li>
             <Link href="/catalog">Catalog</Link>
           </li>
@@ -40,21 +45,23 @@ export default async function AssetPage({ params }: AssetPageProps) {
         </ol>
       </nav>
 
-      <header className={styles.header}>
-        <div className="stack">
+      <header className="mb-12 grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+        <div className="grid gap-4">
           <h1>{entry.nameEn}</h1>
-          <p className={styles.kmName}>
+          <p className="text-lg">
             {entry.nameKm ? (
               <span lang="km">{entry.nameKm}</span>
             ) : (
-              <span className="muted">Khmer name: not assigned (no reviewed name exists)</span>
+              <span className="text-fg-muted">
+                Khmer name: not assigned (no reviewed name exists)
+              </span>
             )}
           </p>
           <StatusBadge status={asset.review.status} fixture={entry.isDevelopmentFixture} />
-          <p className="lead">{entry.summary}</p>
+          <p className={LEAD}>{entry.summary}</p>
         </div>
         {entry.isDevelopmentFixture ? (
-          <div className="notice" role="note">
+          <div className={NOTICE} role="note">
             <strong>Development fixture — not Khmer artwork</strong>
             <span>Use it to test layouts and the engine. Do not present it as Khmer ornament.</span>
           </div>
@@ -63,10 +70,12 @@ export default async function AssetPage({ params }: AssetPageProps) {
 
       <Playground entry={entry} />
 
-      <div className={styles.info}>
-        <section className={`card ${styles.infoCard}`} aria-labelledby="credits-title">
-          <h2 id="credits-title">Credits and reuse</h2>
-          <dl className={styles.dl}>
+      <div className="mt-16 grid grid-cols-[repeat(auto-fit,minmax(min(100%,380px),1fr))] gap-4">
+        <section className={INFO_CARD} aria-labelledby="credits-title">
+          <h2 id="credits-title" className="text-lg">
+            Credits and reuse
+          </h2>
+          <dl className={DL}>
             <dt>Creator</dt>
             <dd>{entry.creator || "Not recorded"}</dd>
             <dt>Source</dt>
@@ -79,25 +88,29 @@ export default async function AssetPage({ params }: AssetPageProps) {
           </dl>
         </section>
 
-        <section className={`card ${styles.infoCard}`} aria-labelledby="culture-title">
-          <h2 id="culture-title">Cultural context</h2>
+        <section className={INFO_CARD} aria-labelledby="culture-title">
+          <h2 id="culture-title" className="text-lg">
+            Cultural context
+          </h2>
           {entry.culturalNotes.length > 0 ? (
-            <ul>
+            <ul className="m-0 pl-5">
               {entry.culturalNotes.map((note) => (
                 <li key={note}>{note}</li>
               ))}
             </ul>
           ) : (
-            <p className="muted">
+            <p className="text-fg-muted">
               None. This is a development fixture, so it has no cultural meaning to describe.
               Cultural notes are published only for reviewed artwork, with their sources.
             </p>
           )}
         </section>
 
-        <section className={`card ${styles.infoCard}`} aria-labelledby="review-title">
-          <h2 id="review-title">Review history</h2>
-          <dl className={styles.dl}>
+        <section className={INFO_CARD} aria-labelledby="review-title">
+          <h2 id="review-title" className="text-lg">
+            Review history
+          </h2>
+          <dl className={DL}>
             <dt>Status</dt>
             <dd>
               <StatusBadge status={asset.review.status} />
@@ -109,9 +122,11 @@ export default async function AssetPage({ params }: AssetPageProps) {
           </dl>
         </section>
 
-        <section className={`card ${styles.infoCard}`} aria-labelledby="tech-title">
-          <h2 id="tech-title">Technical details</h2>
-          <dl className={styles.dl}>
+        <section className={INFO_CARD} aria-labelledby="tech-title">
+          <h2 id="tech-title" className="text-lg">
+            Technical details
+          </h2>
+          <dl className={DL}>
             <dt>Asset ID</dt>
             <dd>
               <code>{asset.id}</code>

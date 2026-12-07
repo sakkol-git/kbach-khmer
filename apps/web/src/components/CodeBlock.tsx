@@ -1,4 +1,5 @@
 import { CopyButton } from "./CopyButton";
+import { cx } from "./ui";
 
 interface CodeBlockProps {
   readonly code: string;
@@ -9,14 +10,19 @@ interface CodeBlockProps {
   readonly wrap?: boolean;
 }
 
+export const CODE_FRAME = "border-border bg-surface min-w-0 overflow-hidden rounded-lg border";
+export const CODE_BAR =
+  "border-border-subtle text-fg-muted flex items-center justify-between gap-3 border-b py-1 pr-1 pl-4 text-xs";
+export const CODE_PRE = "m-0 max-h-112 overflow-auto p-4 text-sm leading-[1.6] [tab-size:2]";
+
 export function CodeBlock({ code, title, label, wrap = false }: CodeBlockProps) {
   return (
-    <div className={wrap ? "code-block code-block--wrap" : "code-block"}>
-      <div className="code-block__bar">
+    <div className={CODE_FRAME}>
+      <div className={CODE_BAR}>
         <span>{title}</span>
         <CopyButton text={code} label={label ?? `${title} code`} />
       </div>
-      <pre tabIndex={0}>
+      <pre tabIndex={0} className={cx(CODE_PRE, wrap && "break-all whitespace-pre-wrap")}>
         <code>{code}</code>
       </pre>
     </div>

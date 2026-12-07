@@ -21,27 +21,36 @@ All routes are statically generated at build time (`next build`).
 
 ## Stack
 
-| Package                         | Version | Note                                                                                                              |
-| ------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------- |
-| next                            | 16.5.0  | App Router, Turbopack                                                                                             |
-| react / react-dom               | 19.3.1  |                                                                                                                   |
-| @fontsource-variable/\*         | 5.3.0   | Self-hosted Geist, Geist Mono and Kantumruy Pro (all SIL OFL). 5.3.1 was inside pnpm's minimum-release-age window |
-| eslint-plugin-react-hooks       | 7.1.1   | Wired directly in the root `eslint.config.js`                                                                     |
-| @next/eslint-plugin-next        | 16.5.0  | Wired directly; `eslint-config-next` does not yet support ESLint 10                                               |
-| typescript / vitest / @types/\* | pinned  | Same TypeScript and Vitest versions as the rest of the workspace                                                  |
+| Package                            | Version | Note                                                                                                              |
+| ---------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------- |
+| next                               | 16.5.0  | App Router, Turbopack                                                                                             |
+| react / react-dom                  | 19.3.1  |                                                                                                                   |
+| @fontsource-variable/\*            | 5.3.0   | Self-hosted Geist, Geist Mono and Kantumruy Pro (all SIL OFL). 5.3.1 was inside pnpm's minimum-release-age window |
+| eslint-plugin-react-hooks          | 7.1.1   | Wired directly in the root `eslint.config.js`                                                                     |
+| @next/eslint-plugin-next           | 16.5.0  | Wired directly; `eslint-config-next` does not yet support ESLint 10                                               |
+| tailwindcss / @tailwindcss/postcss | 4.3.5   | Utility CSS through PostCSS (`postcss.config.mjs`), with postcss 8.5.34                                           |
+| typescript / vitest / @types/\*    | pinned  | Same TypeScript and Vitest versions as the rest of the workspace                                                  |
 
-Styling is plain CSS: the shared tokens in [`/design/tokens.css`](../../design/tokens.css),
-site-wide rules in `src/app/globals.css` and CSS modules for page layouts. No CSS framework.
+Styling is Tailwind CSS v4 on the shared tokens in [`/design/tokens.css`](../../design/tokens.css),
+which stay the single source of truth. A `@theme inline` block in `src/app/globals.css` exposes
+each token as a utility (`bg-surface`, `text-fg`, `rounded-lg`, `shadow-sm`) and removes
+Tailwind's default palette and scales, so only token-backed values exist. Light and dark themes
+switch through the token variables, so no `dark:` variants are needed. Repeated patterns
+(buttons, badges, cards, form fields) are class recipes in `src/components/ui.ts`.
+
+Two rules to keep in mind: Tailwind does not let a later class override an earlier one for the
+same CSS property, so variants and sizes must be mutually exclusive; and `design/tokens.css` must
+stay unlayered (a unit test checks this). Prettier sorts classes with `prettier-plugin-tailwindcss`.
 
 ## Structure
 
 ```text
 src/
-  app/                 # Routes (layout, pages, not-found) and their CSS modules
+  app/                 # Routes (layout, pages, not-found) and globals.css (Tailwind theme)
     catalog/           # CatalogView (client): search, filters, URL sync
     assets/[id]/       # Asset page and Playground (client): preview, export, code tabs
     docs/              # Documentation page
-  components/          # Header nav, theme toggle, border strip, cards, code blocks and tabs
+  components/          # Header nav, theme toggle, border strip, cards, code blocks, tabs, ui.ts recipes
   lib/                 # Catalog data and filtering, code snippets, PNG export, theme, errors
                        # (*.test.ts files are Vitest unit tests)
 ```

@@ -13,7 +13,7 @@
 | Docs (`/docs`) | Status, installing from a local tarball (the package is not published), quick start, API and technical limits taken from `TECHNICAL_LIMITS`, errors, the asset contract, framework examples, accessibility guidance, development fixtures and versions. A table of contents stays visible on wide screens. |
 | Shared shell | Skip link, sticky header with the bilingual wordmark, navigation with the current page marked, library version badge and a system, light or dark theme switch. The footer states pre-release status, fixture-only content and that licensing is undecided. A custom 404 page. |
 | Library additions | Two more development fixtures, `dev-stepped-border` and `dev-dotted-border`, at their own subpaths, so the catalog, search and filters can be tested with more than one asset. Both are `development-fixture` and `not-reviewed`. Package verification now covers all three. |
-| Tests and tooling | 27 Vitest unit tests for the website. The React Hooks and Next.js ESLint plugins are wired into the root flat config. CI runs the contrast check and disables Next.js telemetry. |
+| Tests and tooling | 31 Vitest unit tests for the website. The React Hooks and Next.js ESLint plugins are wired into the root flat config. Prettier sorts Tailwind classes. CI runs the contrast check and disables Next.js telemetry. |
 
 ## Decisions
 
@@ -22,7 +22,8 @@
 | The interface text is English for this version. Asset names are bilingual fields, and a missing Khmer name is shown as "not assigned". | Inventing Khmer interface text or names would break the rule against unreviewed cultural content. A Khmer locale needs reviewed translations. Recorded in document 10. |
 | The catalog is a static list (`src/lib/catalog.ts`) that pairs each library asset with the documentation record from [document 6](06-asset-and-cultural-documentation-guide.md). Source, reuse terms and cultural notes are empty for fixtures. | There is no backend yet. The record shape is ready for API data, and the empty fields are shown honestly instead of being filled with placeholder claims. |
 | Fonts are self-hosted with Fontsource packages (Geist, Geist Mono, Kantumruy Pro). | No requests to third-party font servers, and the versions are fixed in the lockfile. All three fonts use the SIL Open Font License. |
-| Plain CSS on the shared tokens, with CSS modules for page layouts. No CSS framework. | `/design/tokens.css` stays the single source of truth, and the site has no styling dependency to upgrade. |
+| Tailwind CSS v4 on the shared tokens. A theme block in `globals.css` exposes each token as a utility (`bg-surface`, `text-fg`, `rounded-lg`) and removes Tailwind's default palette and scales, so only token-backed values exist. Shared recipes for buttons, badges, cards and form fields live in `src/components/ui.ts`. | The team asked for Tailwind. Tokens remain the single source of truth and the themes still switch through CSS variables, so no `dark:` variants are needed. The first version used plain CSS with CSS modules; that choice is recorded in document 10 as the previous position. |
+| Tailwind classes never override each other, so variants and sizes are mutually exclusive. | Two classes that set the same CSS property are resolved by Tailwind's stylesheet order, not by their order in the markup. Building this exposed that for `hidden` with `inline-flex`, and for button sizes and border colors. A unit test checks that every token the theme points at exists. |
 | A new token, `--color-control-selected`, marks the selected item in segmented controls and tab lists. | In the dark theme, raised surfaces and control fills share the same step, so the selected item was invisible. The new pair is in the contrast check. |
 | The playground keeps each field's text separate from its last valid value. | The preview, code and exports stay usable while someone is typing, and an invalid value shows an error without clearing the preview. |
 | PNG export runs in the browser through a canvas, limited to 4096 px per side and 16.7 megapixels. | A canvas that size already needs about 64 MB. SVG export, which comes from the library, stays the route for larger files (up to 8192 px). |
@@ -39,13 +40,16 @@ The following checks were run locally on macOS with Node.js 26.3.0 and pnpm 12.2
 | ID | Check | Result |
 | --- | --- | --- |
 | W1 | `pnpm check`: format, lint, contrast, typecheck, tests, build and package verification | Pass. The type check includes `next typegen` route types for the website. All contrast pairs pass in both themes, including the new selected-control pair. |
-| W2 | Unit tests | 66 library tests and 27 website tests pass. Website tests cover catalog integrity (assets validate, IDs are unique, every import path exists in the library's `exports`, fixtures carry no Khmer name, reuse terms or cultural notes), search across English, aliases, IDs and Khmer text including decomposed input, filters, URL round trips, generated code for every tab, PNG size limits, error messages and theme parsing. |
+| W2 | Unit tests | 66 library tests and 31 website tests pass. Website tests cover the Tailwind theme mapping (every token it points at exists, and `tokens.css` stays unlayered so its values outrank Tailwind's), catalog integrity (assets validate, IDs are unique, every import path exists in the library's `exports`, fixtures carry no Khmer name, reuse terms or cultural notes), search across English, aliases, IDs and Khmer text including decomposed input, filters, URL round trips, generated code for every tab, PNG size limits, error messages and theme parsing. |
 | W3 | `next build` | Every route is prerendered as static HTML: home, catalog, docs, the 404 page and one page per catalog asset. |
 | W4 | `pnpm verify:package` | Pass with all three fixture subpaths importing and validating from the packed tarball. |
 | W5 | Browser checks of the production build (`next start`) in Chromium at 360 and 1280 px | Home, catalog, docs, two asset pages and a 404 have no horizontal page overflow at either width. Each page has one `h1`, and every input, select and button has an accessible name. The skip link is the first Tab stop. The theme switch persists across pages. `/catalog?q=dot` opens with the search filled and one matching result. Ornament previews are announced as images with text alternatives, and decorative repeats are hidden. |
 | W6 | Playground behavior and exports | An invalid hex color and a motif size of 500 px show field errors while the preview keeps the last valid border. At a fractional size (47.3 px) and a custom color, SVG export produced a 1280 × 24 file with the chosen fill. PNG export produced a 1280 × 24 image whose decoded pixels contain the chosen color and keep transparency. A 9000 px width shows the library's limit message. |
 
-During these checks, four problems were found and fixed: the selected segment was invisible in the dark theme, the header crowded the theme switch at 360 px, long code lines widened the docs and asset pages on small screens, and the result count read "1 asset match".
+| W7 | Conversion from plain CSS to Tailwind, compared with the first version | Before changing styles, text, size and position were recorded for four pages at 360 and 1280 px in both themes. After the change, the desktop catalog and docs pages measured identically. Remaining differences were checked one by one: the removed default margin around the home page's specimen card (an unintended browser default in the first version), a 4 px scrollbar-width difference in the baseline, native form controls now inheriting the text color, code in tables no longer splitting mid-word, and text colors that looked wrong only because a hidden test frame does not run transitions. After a real theme switch in the page, colors matched. No horizontal overflow from 320 to 1600 px on the home, catalog, docs, two asset and 404 pages. SVG and PNG exports and validation messages behave as before (the PNG still contains the same 13,059 colored pixels). |
+| W8 | Keyboard focus ring, checked with real Tab key presses | The ring (2 px page-colored offset plus 2 px accent) shows on links, primary and secondary buttons, copy buttons and the theme switch, and it combines with the element's own shadow. The first version lost the ring on secondary buttons, because their shadow replaced it. The Tailwind version fixes that. |
+
+During the first checks, four problems were found and fixed: the selected segment was invisible in the dark theme, the header crowded the theme switch at 360 px, long code lines widened the docs and asset pages on small screens, and the result count read "1 asset match".
 
 ## Checks not run here
 
@@ -55,6 +59,7 @@ During these checks, four problems were found and fixed: the selected segment wa
 - The site was not deployed, and no performance audit (for example Lighthouse) was run.
 - Behavior with JavaScript turned off was not checked. Pages are prerendered, but the playground and filters need JavaScript.
 - The GitHub Actions workflow has not run, because nothing was pushed.
+- The Tailwind conversion was compared by measured styles and layout, not by pixel-diff screenshots. A few pixels of anti-aliasing difference would not be caught.
 
 ## Limitations
 
@@ -63,6 +68,7 @@ During these checks, four problems were found and fixed: the selected segment wa
 - The Khmer wordmark in the header (ក្បាច់ខ្មែរ) has not been reviewed by the documentation lead.
 - The interface is English only.
 - The accent color is still the provisional token value from `/design`.
+- Tailwind's default spacing scale includes steps (such as 7 and 9) that are not in the token spacing list. Using them would not be caught automatically.
 - Code and artwork licensing is undecided, and the site says that nothing on it grants reuse rights.
 
 ## Next stage
@@ -72,4 +78,4 @@ During these checks, four problems were found and fixed: the selected segment wa
 3. Replace the static catalog with `apps/api` data once the backend exists, then add the contributor, review and publication screens from document 8.
 4. Add the first reviewed asset when it is approved, and repeat checks W2, W5 and W6 with it.
 5. Run screen-reader, Firefox and Safari checks before any external evaluation in [document 9](09-evaluation-plan.md).
-6. Add entries W1–W6 to the evidence register in document 10 once the team accepts this record.
+6. Add entries W1–W8 to the evidence register in document 10 once the team accepts this record.

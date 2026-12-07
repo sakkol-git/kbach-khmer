@@ -1,7 +1,9 @@
 "use client";
 
 import { useId, useRef, useState, type KeyboardEvent } from "react";
+import { CODE_BAR, CODE_FRAME, CODE_PRE } from "./CodeBlock";
 import { CopyButton } from "./CopyButton";
+import { SEGMENT_ITEM, SEGMENT_TRACK, cx } from "./ui";
 
 export interface CodeTab {
   readonly id: string;
@@ -39,9 +41,9 @@ export function CodeTabs({ tabs, label, wrap = false }: CodeTabsProps) {
   }
 
   return (
-    <div className="tabs">
-      <div className="tabs__header">
-        <div className="tabs__list" role="tablist" aria-label={label} onKeyDown={onKeyDown}>
+    <div className="min-w-0">
+      <div className="flex items-center justify-between gap-3">
+        <div className={SEGMENT_TRACK} role="tablist" aria-label={label} onKeyDown={onKeyDown}>
           {tabs.map((tab, index) => (
             <button
               key={tab.id}
@@ -54,7 +56,7 @@ export function CodeTabs({ tabs, label, wrap = false }: CodeTabsProps) {
               aria-selected={index === selected}
               aria-controls={`${baseId}-panel`}
               tabIndex={index === selected ? 0 : -1}
-              className="tabs__tab"
+              className={SEGMENT_ITEM}
               onClick={() => setSelected(index)}
             >
               {tab.label}
@@ -63,16 +65,16 @@ export function CodeTabs({ tabs, label, wrap = false }: CodeTabsProps) {
         </div>
       </div>
       <div
-        className={wrap ? "code-block code-block--wrap tabs__panel" : "code-block tabs__panel"}
+        className={cx(CODE_FRAME, "mt-3")}
         role="tabpanel"
         id={`${baseId}-panel`}
         aria-labelledby={`${baseId}-tab-${current.id}`}
       >
-        <div className="code-block__bar">
+        <div className={CODE_BAR}>
           <span>{current.fileName}</span>
           <CopyButton text={current.code} label={`${current.label} code`} />
         </div>
-        <pre tabIndex={0}>
+        <pre tabIndex={0} className={cx(CODE_PRE, wrap && "break-all whitespace-pre-wrap")}>
           <code>{current.code}</code>
         </pre>
       </div>

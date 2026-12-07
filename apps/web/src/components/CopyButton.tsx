@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { buttonClass } from "./ui";
 
 interface CopyButtonProps {
   readonly text: string;
@@ -31,13 +32,13 @@ export function CopyButton({ text, label }: CopyButtonProps) {
     <>
       <button
         type="button"
-        className="button button--ghost button--small"
+        className={buttonClass("ghost", "sm")}
         onClick={copy}
         aria-label={`Copy ${label}`}
       >
         {state === "copied" ? "Copied" : state === "failed" ? "Copy failed" : "Copy"}
       </button>
-      <span className="visually-hidden" role="status">
+      <span className="sr-only" role="status">
         {state === "copied"
           ? `${label} copied to clipboard`
           : state === "failed"
