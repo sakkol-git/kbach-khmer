@@ -43,6 +43,7 @@ Evidence types include interview observation, related-work source, artwork sourc
 | Website fonts | Geist, Geist Mono and Kantumruy Pro self-hosted through Fontsource packages; no font requests to third-party servers. Recorded 2026-12-07 | Confirm that the OFL notices ship with any deployed build |
 | Website styling | Tailwind CSS v4 utility classes, reading the shared design tokens. `/design/tokens.css` stays the source of truth: Tailwind only exposes the tokens as utilities, and light and dark themes need no `dark:` variants. Revised 2026-12-07 at the team's request. **Previous position (2026-12-07, earlier the same day):** plain CSS with CSS modules and no framework, chosen by engineering without a team decision, to avoid a styling dependency. Alternative considered: keeping plain CSS. Affected: document 12 and the `apps/web` README | Revisit if the administration screens need a component library |
 | Administration screens | Deferred: no contributor, review or publication screens in the first web client. Recorded 2026-12-07 | Build them with `apps/api` |
+| Umbrella name | **KhmerCanvas**, chosen by the team on 2026-12-07 as the umbrella name for a wider scope (ornaments, icons, frames, illustrations, graphics, costume and emoji assets). **Kbach Khmer** stays as the name of the first collection, the ornament and border library. Previous position: "Kbach Khmer" for the whole project, because the scope was borders only. Alternatives considered: Rachana, Rachana UI, Khmer UI (clashes with Microsoft's Khmer UI typeface), Khmerkit and CamKit (an existing camera toolkit on npm). No rename has been applied to code, packages, the site or documents yet. | Check before use: a registrar check of the domain and package names (on 2026-12-07 `khmercanvas` was not found on npm, PyPI or GitHub and `khmercanvas.com` showed no registration, which reserves nothing); a trademark search, since the name is close to Canva and Canvas LMS; and review of any Khmer-language form by the documentation lead. Do not describe the project as open source until the licensing decision is made |
 
 For a revised decision, retain the previous position, date, reason, alternatives considered and affected documents. Update the scope and plan together when a decision changes deliverables.
 
@@ -56,6 +57,7 @@ For a revised decision, retain the previous position, date, reason, alternatives
 | YAD pilot page and integration arrangements | Engineering with YAD contact | Demonstrating the YAD integration |
 | Participant numbers and university procedures | Evaluation leads with supervisor | External participant sessions |
 | Hosting provider and supported dependency versions | Engineering | Deployment setup |
+| Apply the KhmerCanvas rename: domain, package scope, site wordmark, documents, import paths in code snippets | Engineering with documentation lead | Publishing anything under the name |
 
 ## Contribution record
 
