@@ -6,8 +6,8 @@ and documented design principles to digital interfaces.
 > **Status: engineering foundation, version 0.0.0.** The package is not
 > published and is marked `private` to prevent accidental publication.
 > `kbach-khmer` is a provisional name. **No approved Khmer artwork is included
-> yet.** The only asset is a development fixture made of plain geometric test
-> shapes; it is not Khmer artwork and has not been culturally reviewed.
+> yet.** The only assets are three development fixtures made of plain geometric
+> test shapes; they are not Khmer artwork and have not been culturally reviewed.
 
 - ESM only, with TypeScript declarations.
 - No runtime dependencies. No React, Vue, DOM, network or backend dependency.
@@ -22,6 +22,8 @@ and documented design principles to digital interfaces.
 | ------------------------------------------- | ----------------------------------------------------------- |
 | `kbach-khmer`                               | Public API: rendering, export, validation, errors and types |
 | `kbach-khmer/fixtures/dev-geometric-border` | `devGeometricBorder` — **development fixture only**         |
+| `kbach-khmer/fixtures/dev-stepped-border`   | `devSteppedBorder` — **development fixture only**           |
+| `kbach-khmer/fixtures/dev-dotted-border`    | `devDottedBorder` — **development fixture only**            |
 
 Approved assets will be published at their own subpaths (planned:
 `kbach-khmer/assets/<asset-id>`) once reviewed catalog snapshots exist. Other
@@ -111,7 +113,7 @@ deterministic `fileName`. The SVG declares the SVG namespace, `width`,
 `height` and `viewBox`, and has no `id` attributes or external references.
 
 PNG export is intentionally not part of the core library. It needs a browser
-canvas and belongs to the future playground.
+canvas, so it lives in the website playground (`apps/web`).
 
 ### `validateBorderAsset(value) → HorizontalBorderAsset`
 

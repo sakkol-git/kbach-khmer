@@ -39,6 +39,10 @@ Evidence types include interview observation, related-work source, artwork sourc
 | Schedule | Illustrative 12 weeks | Confirm deadline, availability and backend effort |
 | Cultural coverage | Selected reviewed motifs and sourced principles | Agree categories and reviewers |
 | Khmer interface typeface | Kantumruy Pro, chosen by the team on 2026-12-07 (SIL OFL, variable weight, Khmer and Latin subsets, per the Google Fonts repository) | Pair with a Latin typeface in the design lead's tokens, test Khmer and English line heights at every size, and bundle the font files with the OFL text |
+| Website interface language | First version: English interface text, with bilingual (Khmer and English) asset-name fields. A Khmer name shows as "not assigned" until a reviewed name exists. Recorded 2026-12-07 | Add a Khmer interface locale once reviewed translations exist. The documentation lead reviews the Khmer wordmark in the header |
+| Website fonts | Geist, Geist Mono and Kantumruy Pro self-hosted through Fontsource packages; no font requests to third-party servers. Recorded 2026-12-07 | Confirm that the OFL notices ship with any deployed build |
+| Website styling | Plain CSS on the shared design tokens, with CSS modules for page layouts; no CSS framework. Recorded 2026-12-07 | Revisit if the administration screens need a component library |
+| Administration screens | Deferred: no contributor, review or publication screens in the first web client. Recorded 2026-12-07 | Build them with `apps/api` |
 
 For a revised decision, retain the previous position, date, reason, alternatives considered and affected documents. Update the scope and plan together when a decision changes deliverables.
 

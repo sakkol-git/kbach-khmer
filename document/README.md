@@ -15,6 +15,7 @@ The documents below form the planning baseline for the library and its supportin
 | [09. Evaluation plan](<09-evaluation-plan.md>) | Participant tasks, measurements, cultural assessment and analysis |
 | [10. Thesis outline and evidence log](<10-thesis-outline-and-evidence-log.md>) | Thesis chapter plan, decision log and evidence register |
 | [11. Foundation implementation record](<11-foundation-implementation-record.md>) | Library foundation decisions, verification evidence and next stage |
+| [12. Web client implementation record](<12-web-client-implementation-record.md>) | First website version: pages, decisions, verification evidence and limitations |
 
 ## How to use this set
 

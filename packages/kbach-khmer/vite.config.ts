@@ -13,6 +13,8 @@ export default defineConfig({
       entry: {
         index: "src/index.ts",
         "fixtures/dev-geometric-border": "src/fixtures/dev-geometric-border.ts",
+        "fixtures/dev-stepped-border": "src/fixtures/dev-stepped-border.ts",
+        "fixtures/dev-dotted-border": "src/fixtures/dev-dotted-border.ts",
       },
       formats: ["es"],
       fileName: (_format, entryName) => `${entryName}.js`,

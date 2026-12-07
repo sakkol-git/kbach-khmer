@@ -44,6 +44,7 @@ const PAIRS = [
   ["neutral-12", "neutral-1", 4.5, "body text on page"],
   ["neutral-12", "neutral-2", 4.5, "body text on surface / canvas"],
   ["neutral-12", "neutral-3", 4.5, "body text on raised card (dark) / fill"],
+  ["neutral-12", "neutral-6", 4.5, "text on selected segment (dark)"],
   ["neutral-11", "neutral-1", 4.5, "muted text on page"],
   ["neutral-11", "neutral-2", 4.5, "muted text on surface"],
   ["neutral-11", "neutral-3", 4.5, "muted text on fill"],

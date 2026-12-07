@@ -8,6 +8,10 @@ on:
 permissions:
   contents: read
 
+env:
+  # Next.js collects anonymous usage data by default; CI opts out.
+  NEXT_TELEMETRY_DISABLED: 1
+
 jobs:
   check:
     name: Lint, test, build and verify package
@@ -22,6 +26,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm format:check
       - run: pnpm lint
+      - run: pnpm design:contrast
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build

@@ -18,11 +18,16 @@
  * Font files are not bundled yet. Production must self-host the OFL font
  * files and their license text; do not load them from a third-party CDN.
  * Latin glyphs come from Geist; Khmer glyphs fall through to Kantumruy Pro.
+ * The "Variable" names are the self-hosted Fontsource packages used by apps/web.
  */
 :root {
-  --font-sans: "Geist", "Kantumruy Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
-  --font-khmer: "Kantumruy Pro", "Geist", system-ui, sans-serif;
-  --font-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --font-sans:
+    "Geist Variable", "Geist", "Kantumruy Pro Variable", "Kantumruy Pro", system-ui, -apple-system,
+    "Segoe UI", sans-serif;
+  --font-khmer:
+    "Kantumruy Pro Variable", "Kantumruy Pro", "Geist Variable", "Geist", system-ui, sans-serif;
+  --font-mono:
+    "Geist Mono Variable", "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
   /* Type scale (rem; 1rem = 16px). Ratio ~1.2, rounded to whole pixels. */
   --text-xs: 0.75rem; /* 12 */
@@ -324,6 +329,8 @@
   --color-fill: var(--neutral-3); /* subtle control fill */
   --color-fill-hover: var(--neutral-4);
   --color-fill-active: var(--neutral-5);
+  /* Selected item inside a segmented control or tab list (track = fill) */
+  --color-control-selected: var(--neutral-1);
   /* Neutral stage behind ornament previews, so the artwork carries the color. */
   --color-canvas: var(--neutral-2);
   --color-canvas-grid: var(--neutral-4); /* transparency checkerboard */
@@ -365,6 +372,7 @@
 
 [data-theme="dark"] {
   --color-surface-raised: var(--neutral-3);
+  --color-control-selected: var(--neutral-6);
   --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
   --shadow-md: 0 1px 2px rgb(0 0 0 / 0.4), 0 4px 12px rgb(0 0 0 / 0.35);
   --shadow-lg: 0 2px 4px rgb(0 0 0 / 0.4), 0 12px 32px rgb(0 0 0 / 0.5);
@@ -373,6 +381,7 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --color-surface-raised: var(--neutral-3);
+    --color-control-selected: var(--neutral-6);
     --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
     --shadow-md: 0 1px 2px rgb(0 0 0 / 0.4), 0 4px 12px rgb(0 0 0 / 0.35);
     --shadow-lg: 0 2px 4px rgb(0 0 0 / 0.4), 0 12px 32px rgb(0 0 0 / 0.5);

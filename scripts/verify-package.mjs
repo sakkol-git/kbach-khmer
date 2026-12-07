@@ -63,8 +63,12 @@ try {
     "package/dist/engine/render.d.ts",
     "package/dist/engine/svg.d.ts",
     "package/dist/engine/validate.d.ts",
+    "package/dist/fixtures/dev-dotted-border.d.ts",
+    "package/dist/fixtures/dev-dotted-border.js",
     "package/dist/fixtures/dev-geometric-border.d.ts",
     "package/dist/fixtures/dev-geometric-border.js",
+    "package/dist/fixtures/dev-stepped-border.d.ts",
+    "package/dist/fixtures/dev-stepped-border.js",
     "package/dist/index.d.ts",
     "package/dist/index.js",
     "package/package.json",
@@ -109,6 +113,13 @@ console.log("  ✓ kbach-khmer resolves to " + rootPath);
 
 const lib = await import("kbach-khmer");
 const { devGeometricBorder } = await import("kbach-khmer/fixtures/dev-geometric-border");
+const { devSteppedBorder } = await import("kbach-khmer/fixtures/dev-stepped-border");
+const { devDottedBorder } = await import("kbach-khmer/fixtures/dev-dotted-border");
+for (const fixture of [devGeometricBorder, devSteppedBorder, devDottedBorder]) {
+  assert.equal(lib.validateBorderAsset(fixture), fixture);
+  assert.equal(fixture.provenance.kind, "development-fixture");
+}
+console.log("  ✓ all three fixture subpaths import and validate");
 
 assert.deepEqual(Object.keys(lib).sort(), [
   "BORDER_SCHEMA_VERSION", "KbachKhmerError", "TECHNICAL_LIMITS",

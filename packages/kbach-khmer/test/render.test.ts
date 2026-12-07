@@ -380,3 +380,21 @@ describe("asset validation", () => {
     expect(fixture).toEqual(before);
   });
 });
+
+describe("additional development fixtures", () => {
+  it("are valid, unreviewed fixtures that render at their defaults", async () => {
+    const { devSteppedBorder } = await import("../src/fixtures/dev-stepped-border.js");
+    const { devDottedBorder } = await import("../src/fixtures/dev-dotted-border.js");
+    for (const asset of [devSteppedBorder, devDottedBorder]) {
+      expect(validateBorderAsset(asset)).toBe(asset);
+      expect(asset.provenance.kind).toBe("development-fixture");
+      expect(asset.review.status).toBe("not-reviewed");
+      expect(asset.label).toMatch(/not Khmer artwork/);
+      const result = renderBorder(asset);
+      expect(result.tileWidth / result.tileHeight).toBeCloseTo(
+        asset.repeatUnit.width / asset.repeatUnit.height,
+        12,
+      );
+    }
+  });
+});

@@ -17,6 +17,14 @@
       "types": "./dist/fixtures/dev-geometric-border.d.ts",
       "import": "./dist/fixtures/dev-geometric-border.js"
     },
+    "./fixtures/dev-stepped-border": {
+      "types": "./dist/fixtures/dev-stepped-border.d.ts",
+      "import": "./dist/fixtures/dev-stepped-border.js"
+    },
+    "./fixtures/dev-dotted-border": {
+      "types": "./dist/fixtures/dev-dotted-border.d.ts",
+      "import": "./dist/fixtures/dev-dotted-border.js"
+    },
     "./package.json": "./package.json"
   },
   "files": [

@@ -1,17 +1,85 @@
-# apps/web — catalog, documentation and playground (reserved)
+# apps/web — catalog, documentation and playground (first version)
 
-Not implemented yet. This directory is reserved for the future website described in
-[document 04](../../document/04-technical-architecture-and-border-pilot.md) and
-[document 08](../../document/08-user-flows-and-wireframes.md).
+The Kbach Khmer website: a catalog, developer documentation and a customization playground,
+built on the workspace `kbach-khmer` library. See the
+[web client implementation record](../../document/12-web-client-implementation-record.md).
 
-**Future responsibilities**
+> **Pre-release.** Every asset shown is a **development fixture** (geometric test shapes), not
+> Khmer artwork. The site says so on every page that shows one. There is no backend yet, so the
+> catalog is a static list in `src/lib/catalog.ts`.
 
-- Public bilingual (Khmer and English) catalog with search, filters and asset detail pages.
-- Developer documentation for the installed `kbach-khmer` package version.
-- Customization playground that calls the library's shared engine (`renderBorder`,
-  `exportBorderSvg`) so previews match installed-package output.
-- Browser-only PNG export via canvas, kept outside the core library.
-- Team administration screens for draft, review and publication, backed by `apps/api`.
+## Pages
 
-**Planned dependencies** (versions to be pinned when the app is scaffolded): Next.js with
-TypeScript (App Router), the workspace `kbach-khmer` package, and the `apps/api` REST API.
+| Route          | What it does                                                                                                                                  |
+| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`            | Project overview, live fixture specimens, a code sample and the current project status                                                        |
+| `/catalog`     | Search (Khmer or English names, aliases, IDs), category and review-status filters, shareable URL (`?q=&category=&review=`)                    |
+| `/assets/[id]` | Playground (color, motif size, tile and repeat previews), SVG/PNG export, code for JavaScript, Vue, React and CSS, credits, review, technical |
+| `/docs`        | Install from a local tarball, quick start, API, errors, asset contract, framework examples, accessibility, fixtures and versions              |
+
+All routes are statically generated at build time (`next build`).
+
+## Stack
+
+| Package                         | Version | Note                                                                                                              |
+| ------------------------------- | ------- | ----------------------------------------------------------------------------------------------------------------- |
+| next                            | 16.5.0  | App Router, Turbopack                                                                                             |
+| react / react-dom               | 19.3.1  |                                                                                                                   |
+| @fontsource-variable/\*         | 5.3.0   | Self-hosted Geist, Geist Mono and Kantumruy Pro (all SIL OFL). 5.3.1 was inside pnpm's minimum-release-age window |
+| eslint-plugin-react-hooks       | 7.1.1   | Wired directly in the root `eslint.config.js`                                                                     |
+| @next/eslint-plugin-next        | 16.5.0  | Wired directly; `eslint-config-next` does not yet support ESLint 10                                               |
+| typescript / vitest / @types/\* | pinned  | Same TypeScript and Vitest versions as the rest of the workspace                                                  |
+
+Styling is plain CSS: the shared tokens in [`/design/tokens.css`](../../design/tokens.css),
+site-wide rules in `src/app/globals.css` and CSS modules for page layouts. No CSS framework.
+
+## Structure
+
+```text
+src/
+  app/                 # Routes (layout, pages, not-found) and their CSS modules
+    catalog/           # CatalogView (client): search, filters, URL sync
+    assets/[id]/       # Asset page and Playground (client): preview, export, code tabs
+    docs/              # Documentation page
+  components/          # Header nav, theme toggle, border strip, cards, code blocks and tabs
+  lib/                 # Catalog data and filtering, code snippets, PNG export, theme, errors
+                       # (*.test.ts files are Vitest unit tests)
+```
+
+## Commands
+
+Run from the repository root:
+
+```bash
+pnpm dev:web
+```
+
+Builds the library, then starts the dev server at http://localhost:3000.
+
+```bash
+pnpm --filter web build
+```
+
+```bash
+pnpm --filter web start
+```
+
+`pnpm --filter web test` runs the unit tests. `pnpm --filter web typecheck` generates route
+types and type-checks. The root `pnpm check` includes all of them.
+
+Next.js collects anonymous telemetry by default. To opt out locally, run
+`pnpm --filter web exec next telemetry disable` or set `NEXT_TELEMETRY_DISABLED=1`. CI sets it.
+
+## Notes
+
+- **Language.** The interface chrome is English. Asset names are bilingual fields; a Khmer name
+  shows as "not assigned" until a reviewed name exists. A Khmer interface locale waits for
+  reviewed translations. The Khmer wordmark in the header still needs review by the
+  documentation lead.
+- **Theme.** System, light and dark. The choice is stored in `localStorage` (`kbach-theme`) and
+  applied before first paint by a small inline script.
+- **PNG export** runs in the browser through a canvas and is limited to 4096 px per side. SVG
+  export uses the library and allows up to 8192 px.
+- **Not here yet:** contributor accounts, the review and publication screens, and data from
+  `apps/api`. They need the backend.
+- **Licensing** is not decided. The site states that nothing on it grants reuse rights.
