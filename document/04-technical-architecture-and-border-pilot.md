@@ -2,6 +2,8 @@
 
 **Status** — Proposed implementation direction for team discussion. This document develops the agreed library-first direction and follows the [release scope](02-first-release-scope-and-success-criteria.md) and [team plan](03-team-work-plan-and-milestones.md). Technology versions and hosting choices will be pinned when implementation begins.
 
+**Backend decision, 2026-12-07** — The backend uses Spring Boot (Java 21) instead of the previously proposed NestJS (TypeScript). `apps/api` currently holds only a startable application connected to PostgreSQL, with Flyway set up to own schema migrations; pinned versions and commands are in its [README](../apps/api/README.md). **Submission, review and publication are future work**: the descriptions of them below are a design, not implemented behaviour. The same applies to the data model, authorization and artwork storage.
+
 ## Architecture goal
 
 The central product is a framework-independent JavaScript library that helps frontend developers apply reviewed Khmer ornament and documented design principles to interfaces. The catalog, customization playground and asset-management backend support its development and use.
@@ -16,7 +18,7 @@ The website and installed library use the same customization engine. For an iden
 | Library build | Vite library mode, with a declaration-generation step | Build the package and verify its actual distributable contents in consumer projects. Vite library mode supplies the JavaScript build. |
 | Customization engine | TypeScript module inside the library | Validate options and generate SVG and CSS using shared, deterministic logic. Keep browser DOM dependencies outside this module. |
 | Website | Next.js with TypeScript | Build public catalog and documentation pages, interactive previews and team administration screens. |
-| Backend | NestJS with TypeScript, REST API | Own asset persistence, authorization, review transitions and publication. Organize one backend into focused modules for assets, reviews, team access and releases. |
+| Backend | Spring Boot with Java 21, REST API | Own asset persistence, authorization, review transitions and publication. Organize one backend into focused modules for assets, reviews, team access and releases. |
 | Database | PostgreSQL | Store related catalog records, revisions, review decisions and release membership. Use validated JSONB for asset customization configuration where its structure varies by asset type. |
 | Artwork storage | S3-compatible object storage | Hold original files, validated SVGs and preview images. Store file keys and checksums in PostgreSQL. Select a provider against the deployment budget. |
 | PNG export | Browser canvas in the playground | Convert generated SVG into a PNG at explicit pixel dimensions. Keep this browser-specific operation outside the core renderer. |
@@ -75,7 +77,9 @@ The engine generates SVG and CSS from these definitions. A standalone SVG export
 
 Reviewed guidance accompanies the asset. It can explain motif context, composition, proportions and customary use. Enforce a constraint in code only when the team has a documented, reviewable rule for it. Contextual advice and uncertain interpretations remain explicit in the documentation.
 
-### Asset administration and publication
+### Asset administration and publication (future work)
+
+Submission, review and publication are not implemented.
 
 1. An authorized team member uploads artwork and creates a draft revision with bilingual metadata, creator, source and reuse terms.
 2. The backend validates the file and required fields. SVG validation rejects scripts, event handlers and unwanted external references before the website previews uploaded artwork. Optimization must preserve the reviewed appearance and editable color slots.
@@ -119,7 +123,7 @@ examples/
   vue/                    # Proposed second-framework integration
 ```
 
-The backend is authoritative for catalog business rules and authorization. The website calls its API for administrative operations. Shared asset types and validation can be exported from a documented library subpath when both applications need them. Extract another package only when it clarifies an actual dependency.
+The backend is authoritative for catalog business rules and authorization. The website calls its API for administrative operations. The Java backend cannot import the library's TypeScript types and validation, so how both sides stay consistent with the asset contract is still to be decided. Extract another package only when it clarifies an actual dependency.
 
 ## First border pilot
 
@@ -154,7 +158,7 @@ The pilot establishes the complete path from artwork to an installed developer l
 
 - Vite library mode and production builds — https://vite.dev/guide/build.html#library-mode
 - Next.js App Router — https://nextjs.org/docs/app
-- NestJS backend framework — https://docs.nestjs.com/
+- Spring Boot reference documentation — https://docs.spring.io/spring-boot/
 - PostgreSQL JSON types — https://www.postgresql.org/docs/current/datatype-json.html
 
 These references informed the proposed stack in the architecture discussion. Confirm supported versions and pin dependencies during project setup.

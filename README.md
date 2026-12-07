@@ -24,7 +24,7 @@ backend will manage artwork, metadata, review and publication.
 ```text
 apps/
   web/                  # Website: catalog, playground and docs (Next.js)
-  api/                  # Reserved: future asset management API (README only)
+  api/                  # Backend scaffold (Spring Boot); no features yet
 packages/
   kbach-khmer/          # The library (TypeScript → ESM + declarations)
     src/
@@ -115,13 +115,20 @@ pnpm --filter example-vue preview
 Next.js, used by the website, collects anonymous telemetry by default. Set
 `NEXT_TELEMETRY_DISABLED=1` or see [apps/web/README.md](apps/web/README.md) to opt out. CI sets it.
 
+## Backend development
+
+The API in `apps/api` uses Java 21, Spring Boot and PostgreSQL, separately from the pnpm
+workspace. See [apps/api/README.md](apps/api/README.md) to start the database and the
+application.
+
 ## Status and open decisions
 
 - **Artwork and cultural review.** No original or approved Khmer artwork exists in the repository
   yet. The pilot motif, names, sources, permissions and reviewers are pending (documents 06
   and 10).
-- **Future work.** Backend, database, object storage, authentication, uploads, the review
-  workflow and its administration screens, a Khmer interface locale and package publication.
+- **Future work.** Backend features and data model, object storage, authentication, uploads, the
+  review workflow and its administration screens, a Khmer interface locale and package
+  publication.
 - **Licensing.** Code and artwork licenses are **not yet decided**. No license file is included.
   The team must make that decision explicitly. Until then, do not assume any license or reuse terms.
 - **Package name.** `kbach-khmer` is provisional and is not published. The package is marked
