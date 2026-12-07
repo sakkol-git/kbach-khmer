@@ -17,7 +17,8 @@
     "format:check": "prettier --check .",
     "test": "pnpm --filter kbach-khmer test",
     "verify:package": "node scripts/verify-package.mjs",
-    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm verify:package"
+    "design:contrast": "node design/check-contrast.mjs",
+    "check": "pnpm format:check && pnpm lint && pnpm design:contrast && pnpm typecheck && pnpm test && pnpm build && pnpm verify:package"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

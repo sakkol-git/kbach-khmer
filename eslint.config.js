@@ -14,6 +14,7 @@ export default tseslint.config(
     files: [
       "packages/kbach-khmer/test/**/*.ts",
       "scripts/**/*.mjs",
+      "design/**/*.mjs",
       "*.config.{js,ts}",
       "**/*.config.{js,ts}",
     ],

@@ -29,6 +29,9 @@ packages/
 examples/
   vanilla/              # Plain HTML + JavaScript consumer (Vite)
   vue/                  # Minimal Vue 3 consumer (Vite)
+design/
+  tokens.css            # Draft design tokens for the future website
+  check-contrast.mjs    # WCAG contrast check for the tokens
 scripts/
   verify-package.mjs    # Packs the library and tests it in an isolated consumer
 document/               # Planning and thesis documents
@@ -69,19 +72,20 @@ pnpm install --frozen-lockfile
 
 ## Commands
 
-| Command               | What it does                                                                                                     |
-| --------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| `pnpm dev`            | Builds the library, then runs library watch build and both example dev servers                                   |
-| `pnpm dev:vanilla`    | Builds the library and starts the plain JavaScript example (http://localhost:5173)                               |
-| `pnpm dev:vue`        | Builds the library and starts the Vue example (http://localhost:5174)                                            |
-| `pnpm build`          | Builds the library (JS + declarations), then both examples                                                       |
-| `pnpm typecheck`      | Builds the library, then type-checks library, tests and both examples                                            |
-| `pnpm lint`           | ESLint                                                                                                           |
-| `pnpm format`         | Prettier (write)                                                                                                 |
-| `pnpm format:check`   | Prettier (check only)                                                                                            |
-| `pnpm test`           | Library unit tests (Vitest, Node.js environment)                                                                 |
-| `pnpm verify:package` | Packs the library, inspects the tarball, installs it outside the workspace and checks runtime, exports and types |
-| `pnpm check`          | All of the above checks in CI order                                                                              |
+| Command                | What it does                                                                                                     |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `pnpm dev`             | Builds the library, then runs library watch build and both example dev servers                                   |
+| `pnpm dev:vanilla`     | Builds the library and starts the plain JavaScript example (http://localhost:5173)                               |
+| `pnpm dev:vue`         | Builds the library and starts the Vue example (http://localhost:5174)                                            |
+| `pnpm build`           | Builds the library (JS + declarations), then both examples                                                       |
+| `pnpm typecheck`       | Builds the library, then type-checks library, tests and both examples                                            |
+| `pnpm lint`            | ESLint                                                                                                           |
+| `pnpm format`          | Prettier (write)                                                                                                 |
+| `pnpm format:check`    | Prettier (check only)                                                                                            |
+| `pnpm test`            | Library unit tests (Vitest, Node.js environment)                                                                 |
+| `pnpm design:contrast` | Checks WCAG contrast of the draft design tokens in both themes                                                   |
+| `pnpm verify:package`  | Packs the library, inspects the tarball, installs it outside the workspace and checks runtime, exports and types |
+| `pnpm check`           | All of the above checks in CI order                                                                              |
 
 The examples consume `kbach-khmer` through its package `exports` (the built `dist/`), not its
 source, so the library is built before they run. To preview the production builds:

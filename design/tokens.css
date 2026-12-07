@@ -1,0 +1,396 @@
+/*
+ * Kbach Khmer design tokens: DRAFT for design lead review.
+ *
+ * Plain CSS custom properties with no build step. Layers:
+ *   1. Primitive scales: 12 steps per color, generated in OKLCH (see README).
+ *   2. Semantic tokens: what components use. Change these, not the scales.
+ *
+ * The accent hue is a provisional, culturally neutral placeholder. It is not
+ * a traditional Khmer color. Any accent with claimed cultural meaning must be
+ * confirmed by the documentation lead first (document 06).
+ *
+ * The kbach-khmer library ships no CSS. These tokens are for the future
+ * website (apps/web) and the examples only.
+ */
+
+/* ---------------------------------------------------------------- Fonts */
+/*
+ * Font files are not bundled yet. Production must self-host the OFL font
+ * files and their license text; do not load them from a third-party CDN.
+ * Latin glyphs come from Geist; Khmer glyphs fall through to Kantumruy Pro.
+ */
+:root {
+  --font-sans: "Geist", "Kantumruy Pro", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-khmer: "Kantumruy Pro", "Geist", system-ui, sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  /* Type scale (rem; 1rem = 16px). Ratio ~1.2, rounded to whole pixels. */
+  --text-xs: 0.75rem; /* 12 */
+  --text-sm: 0.875rem; /* 14 */
+  --text-base: 1rem; /* 16 */
+  --text-lg: 1.125rem; /* 18 */
+  --text-xl: 1.25rem; /* 20 */
+  --text-2xl: 1.5rem; /* 24 */
+  --text-3xl: 1.875rem; /* 30 */
+  --text-4xl: 2.25rem; /* 36 */
+  --text-5xl: 3rem; /* 48 */
+  --text-6xl: 3.75rem; /* 60 */
+
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  /* Latin line heights */
+  --leading-tight: 1.15; /* display headings */
+  --leading-snug: 1.3; /* headings */
+  --leading-normal: 1.55; /* body */
+  /* Khmer needs more room for stacked subscripts and vowel signs above and below. */
+  --leading-khmer-snug: 1.5;
+  --leading-khmer-normal: 1.8;
+
+  --tracking-tight: -0.02em; /* Latin display sizes only; never on Khmer */
+  --tracking-normal: 0;
+
+  /* ---------------------------------------------------------- Spacing */
+  /* 4px base grid */
+  --space-0: 0;
+  --space-px: 1px;
+  --space-0-5: 0.125rem; /* 2 */
+  --space-1: 0.25rem; /* 4 */
+  --space-2: 0.5rem; /* 8 */
+  --space-3: 0.75rem; /* 12 */
+  --space-4: 1rem; /* 16 */
+  --space-5: 1.25rem; /* 20 */
+  --space-6: 1.5rem; /* 24 */
+  --space-8: 2rem; /* 32 */
+  --space-10: 2.5rem; /* 40 */
+  --space-12: 3rem; /* 48 */
+  --space-16: 4rem; /* 64 */
+  --space-20: 5rem; /* 80 */
+  --space-24: 6rem; /* 96 */
+
+  /* ----------------------------------------------------------- Radius */
+  --radius-sm: 4px; /* tags, small controls */
+  --radius-md: 6px; /* buttons, inputs */
+  --radius-lg: 10px; /* cards, panels */
+  --radius-xl: 16px; /* large previews, dialogs */
+  --radius-full: 9999px;
+
+  /* ----------------------------------------------------------- Layout */
+  --container-sm: 40rem; /* 640: reading width */
+  --container-md: 48rem; /* 768 */
+  --container-lg: 64rem; /* 1024: docs */
+  --container-xl: 80rem; /* 1280: catalog */
+  --gutter: clamp(1rem, 4vw, 2rem);
+  /* Breakpoints (for reference; custom properties cannot be used in media queries):
+     sm 640px, md 768px, lg 1024px, xl 1280px. Test at 360px and 1280px (document 07). */
+
+  /* ----------------------------------------------------------- Motion */
+  --duration-fast: 120ms; /* hover, press */
+  --duration-base: 200ms; /* menus, tabs */
+  --duration-slow: 320ms; /* panels, page transitions */
+  --ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* ---------------------------------------------------------- Z-index */
+  --z-sticky: 10;
+  --z-dropdown: 20;
+  --z-overlay: 40;
+  --z-dialog: 50;
+  --z-toast: 60;
+
+  color-scheme: light;
+}
+
+/* ------------------------------------------------------ Primitive scales */
+/* Steps: 1-2 backgrounds, 3-5 component fills, 6-8 borders, 9-10 solid
+   fills, 11 secondary or colored text, 12 primary text. */
+:root,
+[data-theme="light"] {
+  /* neutral */
+  --neutral-1: #fdfdfc;
+  --neutral-2: #f8f8f6;
+  --neutral-3: #f2f1ef;
+  --neutral-4: #eceae7;
+  --neutral-5: #e5e2df;
+  --neutral-6: #dddad6;
+  --neutral-7: #d1cec9;
+  --neutral-8: #bdb8b2;
+  --neutral-9: #79746d;
+  --neutral-10: #6d6861;
+  --neutral-11: #5f5a54;
+  --neutral-12: #201e1b;
+  /* accent */
+  --accent-1: #fcfdfe;
+  --accent-2: #f5f8fe;
+  --accent-3: #eaf2ff;
+  --accent-4: #e0ebfe;
+  --accent-5: #d5e4fe;
+  --accent-6: #c8dbfe;
+  --accent-7: #b5cffe;
+  --accent-8: #93b9ff;
+  --accent-9: #4170cb;
+  --accent-10: #3664be;
+  --accent-11: #2b56a9;
+  --accent-12: #061b44;
+  /* danger */
+  --danger-1: #fefcfc;
+  --danger-2: #fef5f4;
+  --danger-3: #ffecea;
+  --danger-4: #ffe3df;
+  --danger-5: #fed9d4;
+  --danger-6: #ffcdc6;
+  --danger-7: #ffbbb2;
+  --danger-8: #ff998e;
+  --danger-9: #c44039;
+  --danger-10: #b6322d;
+  --danger-11: #a22523;
+  --danger-12: #400103;
+  /* success */
+  --success-1: #f8fffa;
+  --success-2: #effcf2;
+  --success-3: #e3f7e7;
+  --success-4: #d6f3dd;
+  --success-5: #c9eed2;
+  --success-6: #bbe8c5;
+  --success-7: #a9deb6;
+  --success-8: #89cb9b;
+  --success-9: #318850;
+  --success-10: #227c45;
+  --success-11: #156c39;
+  --success-12: #00260e;
+  /* warning */
+  --warning-1: #fffcfa;
+  --warning-2: #fff6ed;
+  --warning-3: #ffeedc;
+  --warning-4: #ffe6ca;
+  --warning-5: #fdddb9;
+  --warning-6: #fad3a7;
+  --warning-7: #f3c592;
+  --warning-8: #e4ad6c;
+  --warning-9: #a06604;
+  --warning-10: #915b02;
+  --warning-11: #7e4f01;
+  --warning-12: #2d1901;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  /* neutral */
+  --neutral-1: #0d0d0d;
+  --neutral-2: #141413;
+  --neutral-3: #1d1c1a;
+  --neutral-4: #232220;
+  --neutral-5: #2a2826;
+  --neutral-6: #33302d;
+  --neutral-7: #403d39;
+  --neutral-8: #56524d;
+  --neutral-9: #77726b;
+  --neutral-10: #6c6760;
+  --neutral-11: #c2bdb6;
+  --neutral-12: #f1eeea;
+  /* accent */
+  --accent-1: #0a0d13;
+  --accent-2: #0e141e;
+  --accent-3: #121c2d;
+  --accent-4: #14213b;
+  --accent-5: #16284a;
+  --accent-6: #182f5a;
+  --accent-7: #1f3b70;
+  --accent-8: #2c4f94;
+  --accent-9: #406fca;
+  --accent-10: #3463bc;
+  --accent-11: #9abeff;
+  --accent-12: #e6effe;
+  /* danger */
+  --danger-1: #130b0a;
+  --danger-2: #1e0f0e;
+  --danger-3: #2d1311;
+  --danger-4: #3a1512;
+  --danger-5: #481613;
+  --danger-6: #571815;
+  --danger-7: #6c1e1a;
+  --danger-8: #8f2a26;
+  --danger-9: #c33e38;
+  --danger-10: #b5302c;
+  --danger-11: #ffa196;
+  --danger-12: #fee9e6;
+  /* success */
+  --success-1: #0a0e0b;
+  --success-2: #0e1610;
+  --success-3: #112015;
+  --success-4: #112818;
+  --success-5: #11301b;
+  --success-6: #113a1f;
+  --success-7: #164828;
+  --success-8: #1f6137;
+  --success-9: #2f874e;
+  --success-10: #207a43;
+  --success-11: #83d399;
+  --success-12: #cffcd9;
+  /* warning */
+  --warning-1: #100d09;
+  --warning-2: #19120a;
+  --warning-3: #25190a;
+  --warning-4: #301e07;
+  --warning-5: #3b2302;
+  --warning-6: #462a00;
+  --warning-7: #563502;
+  --warning-8: #734803;
+  --warning-9: #9f6401;
+  --warning-10: #8f5a04;
+  --warning-11: #f0af5f;
+  --warning-12: #ffebd5;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    /* neutral */
+    --neutral-1: #0d0d0d;
+    --neutral-2: #141413;
+    --neutral-3: #1d1c1a;
+    --neutral-4: #232220;
+    --neutral-5: #2a2826;
+    --neutral-6: #33302d;
+    --neutral-7: #403d39;
+    --neutral-8: #56524d;
+    --neutral-9: #77726b;
+    --neutral-10: #6c6760;
+    --neutral-11: #c2bdb6;
+    --neutral-12: #f1eeea;
+    /* accent */
+    --accent-1: #0a0d13;
+    --accent-2: #0e141e;
+    --accent-3: #121c2d;
+    --accent-4: #14213b;
+    --accent-5: #16284a;
+    --accent-6: #182f5a;
+    --accent-7: #1f3b70;
+    --accent-8: #2c4f94;
+    --accent-9: #406fca;
+    --accent-10: #3463bc;
+    --accent-11: #9abeff;
+    --accent-12: #e6effe;
+    /* danger */
+    --danger-1: #130b0a;
+    --danger-2: #1e0f0e;
+    --danger-3: #2d1311;
+    --danger-4: #3a1512;
+    --danger-5: #481613;
+    --danger-6: #571815;
+    --danger-7: #6c1e1a;
+    --danger-8: #8f2a26;
+    --danger-9: #c33e38;
+    --danger-10: #b5302c;
+    --danger-11: #ffa196;
+    --danger-12: #fee9e6;
+    /* success */
+    --success-1: #0a0e0b;
+    --success-2: #0e1610;
+    --success-3: #112015;
+    --success-4: #112818;
+    --success-5: #11301b;
+    --success-6: #113a1f;
+    --success-7: #164828;
+    --success-8: #1f6137;
+    --success-9: #2f874e;
+    --success-10: #207a43;
+    --success-11: #83d399;
+    --success-12: #cffcd9;
+    /* warning */
+    --warning-1: #100d09;
+    --warning-2: #19120a;
+    --warning-3: #25190a;
+    --warning-4: #301e07;
+    --warning-5: #3b2302;
+    --warning-6: #462a00;
+    --warning-7: #563502;
+    --warning-8: #734803;
+    --warning-9: #9f6401;
+    --warning-10: #8f5a04;
+    --warning-11: #f0af5f;
+    --warning-12: #ffebd5;
+  }
+}
+
+/* ------------------------------------------------------- Semantic tokens */
+:root {
+  /* Surfaces */
+  --color-bg: var(--neutral-1);
+  --color-surface: var(--neutral-2); /* panels, sidebars */
+  --color-surface-raised: var(--neutral-1); /* cards above the page (with shadow) */
+  --color-fill: var(--neutral-3); /* subtle control fill */
+  --color-fill-hover: var(--neutral-4);
+  --color-fill-active: var(--neutral-5);
+  /* Neutral stage behind ornament previews, so the artwork carries the color. */
+  --color-canvas: var(--neutral-2);
+  --color-canvas-grid: var(--neutral-4); /* transparency checkerboard */
+
+  /* Borders */
+  --color-border-subtle: var(--neutral-5); /* dividers (decorative) */
+  --color-border: var(--neutral-6); /* cards, panels (decorative) */
+  --color-border-control: var(--neutral-9); /* inputs: >= 3:1 against bg */
+
+  /* Text */
+  --color-text: var(--neutral-12);
+  --color-text-muted: var(--neutral-11);
+  --color-text-link: var(--accent-11);
+
+  /* Accent (provisional) */
+  --color-accent: var(--accent-9);
+  --color-accent-hover: var(--accent-10);
+  --color-accent-subtle: var(--accent-3);
+  --color-accent-text: var(--accent-11);
+  --color-on-accent: #ffffff;
+
+  /* Status */
+  --color-danger: var(--danger-9);
+  --color-danger-text: var(--danger-11);
+  --color-danger-subtle: var(--danger-3);
+  --color-success-text: var(--success-11);
+  --color-success-subtle: var(--success-3);
+  --color-warning-text: var(--warning-11);
+  --color-warning-subtle: var(--warning-3);
+
+  /* Focus: always visible, >= 3:1 against bg in both themes */
+  --focus-ring: 0 0 0 2px var(--color-bg), 0 0 0 4px var(--accent-9);
+
+  /* Elevation: soft and layered. Dark theme relies more on surface steps. */
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.06);
+  --shadow-md: 0 1px 2px rgb(0 0 0 / 0.05), 0 4px 12px rgb(0 0 0 / 0.06);
+  --shadow-lg: 0 2px 4px rgb(0 0 0 / 0.05), 0 12px 32px rgb(0 0 0 / 0.1);
+}
+
+[data-theme="dark"] {
+  --color-surface-raised: var(--neutral-3);
+  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-md: 0 1px 2px rgb(0 0 0 / 0.4), 0 4px 12px rgb(0 0 0 / 0.35);
+  --shadow-lg: 0 2px 4px rgb(0 0 0 / 0.4), 0 12px 32px rgb(0 0 0 / 0.5);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --color-surface-raised: var(--neutral-3);
+    --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
+    --shadow-md: 0 1px 2px rgb(0 0 0 / 0.4), 0 4px 12px rgb(0 0 0 / 0.35);
+    --shadow-lg: 0 2px 4px rgb(0 0 0 / 0.4), 0 12px 32px rgb(0 0 0 / 0.5);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --duration-fast: 0ms;
+    --duration-base: 0ms;
+    --duration-slow: 0ms;
+  }
+}
+
+/* ------------------------------------------------------ Khmer text rules */
+/* Apply lang="km" to Khmer content so line height and font adjust. */
+:lang(km) {
+  font-family: var(--font-khmer);
+  line-height: var(--leading-khmer-normal);
+  letter-spacing: 0;
+}
