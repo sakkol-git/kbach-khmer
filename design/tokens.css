@@ -1,5 +1,5 @@
 /*
- * Kbach Khmer design tokens: DRAFT for design lead review.
+ * KhmerCanvas design tokens: DRAFT for design lead review.
  *
  * Plain CSS custom properties with no build step. Layers:
  *   1. Primitive scales: 12 steps per color, generated in OKLCH (see README).

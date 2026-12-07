@@ -66,7 +66,7 @@ During the first checks, four problems were found and fixed: the selected segmen
 
 - All content is development fixtures. There is no Khmer artwork, Khmer name, source, reuse permission or cultural note to show yet.
 - The catalog is static. Adding an asset currently means a library release and a code change.
-- The Khmer wordmark in the header (ក្បាច់ខ្មែរ) has not been reviewed by the documentation lead.
+- The site name changed from Kbach Khmer to KhmerCanvas after this record was written (document 10). The header no longer shows the Khmer-script wordmark ក្បាច់ខ្មែរ, which spelled the old name; no reviewed Khmer form of the new name exists. The numbered documents keep their original "Kbach Khmer" titles.
 - The interface is English only.
 - The accent color is still the provisional token value from `/design`.
 - Tailwind's default spacing scale includes steps (such as 7 and 9) that are not in the token spacing list. Using them would not be caught automatically.
@@ -75,7 +75,7 @@ During the first checks, four problems were found and fixed: the selected segmen
 ## Next stage
 
 1. Review this version with the team and supervisor, especially the wording on fixtures, licensing and project status.
-2. Have the documentation lead review the Khmer wordmark and confirm how bilingual names are displayed.
+2. Have the documentation lead confirm how bilingual names are displayed and whether KhmerCanvas needs a Khmer-script form.
 3. Replace the static catalog with `apps/api` data once the backend exists, then add the contributor, review and publication screens from document 8.
 4. Add the first reviewed asset when it is approved, and repeat checks W2, W5 and W6 with it.
 5. Run screen-reader, Firefox and Safari checks before any external evaluation in [document 9](09-evaluation-plan.md).

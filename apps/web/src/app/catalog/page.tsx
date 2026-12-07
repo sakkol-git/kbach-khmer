@@ -9,7 +9,7 @@ import { CatalogView } from "./CatalogView";
 export const metadata: Metadata = {
   title: "Catalog",
   description:
-    "Browse Kbach Khmer assets. The catalog currently contains development fixtures only.",
+    "Browse KhmerCanvas assets (first collection: Kbach Khmer). The catalog currently contains development fixtures only.",
 };
 
 export default function CatalogPage() {

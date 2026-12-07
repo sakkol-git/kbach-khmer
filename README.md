@@ -1,4 +1,9 @@
-# Kbach Khmer
+# KhmerCanvas
+
+KhmerCanvas is the umbrella name for this project's Khmer design assets and tools (see the
+naming decision in [document 10](document/10-thesis-outline-and-evidence-log.md)). Its first
+collection is **Kbach Khmer**, described below. The `kbach-khmer` package and its import paths
+keep that collection name.
 
 Kbach Khmer is a framework-independent JavaScript library that helps frontend developers use
 reviewed Khmer ornament and documented design principles in digital interfaces. The library is

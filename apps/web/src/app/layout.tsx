@@ -16,11 +16,11 @@ import { LIBRARY_VERSION } from "../lib/version";
 
 export const metadata: Metadata = {
   title: {
-    default: "Kbach Khmer — ornament for digital interfaces (pre-release)",
-    template: "%s · Kbach Khmer",
+    default: "KhmerCanvas — Khmer design assets for digital interfaces (pre-release)",
+    template: "%s · KhmerCanvas",
   },
   description:
-    "Pre-release library and catalog for applying Khmer ornament to digital interfaces. The current catalog contains development test fixtures only.",
+    "Pre-release design assets for Khmer interfaces. The first collection, Kbach Khmer, is a library of ornamental borders; the current catalog contains development test fixtures only.",
   robots: { index: false, follow: false },
 };
 
@@ -51,13 +51,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             <Link
               href="/"
               className="inline-flex items-baseline gap-2 text-base font-bold tracking-[-0.01em] whitespace-nowrap text-fg no-underline hover:no-underline min-[401px]:text-lg"
-              aria-label="Kbach Khmer home"
+              aria-label="KhmerCanvas home"
             >
-              <span>Kbach Khmer</span>
-              {/* Wordmark spelling pending documentation-lead review (document 10). */}
-              <span className="hidden text-sm font-medium text-fg-muted sm:inline" lang="km">
-                ក្បាច់ខ្មែរ
-              </span>
+              {/* No Khmer-script wordmark: none has been reviewed for this name (document 10). */}
+              <span>KhmerCanvas</span>
             </Link>
             <SiteNav />
             <div className="flex items-center gap-3">
@@ -74,10 +71,11 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <footer className="border-t border-border-subtle bg-surface py-10 text-sm text-fg-muted">
           <div className="container-page grid grid-cols-[repeat(auto-fit,minmax(min(100%,260px),1fr))] gap-4">
             <div className="grid gap-4">
-              <strong className="font-semibold text-fg">Kbach Khmer</strong>
+              <strong className="font-semibold text-fg">KhmerCanvas</strong>
               <p>
-                Pre-release. The package is not published, and the catalog contains development test
-                fixtures only. No Khmer artwork has been reviewed or released yet.
+                Pre-release. The first collection is Kbach Khmer, a library of ornamental borders.
+                The package is not published, and the catalog contains development test fixtures
+                only. No Khmer artwork has been reviewed or released yet.
               </p>
             </div>
             <div className="grid gap-4">

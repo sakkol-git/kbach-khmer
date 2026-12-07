@@ -46,8 +46,9 @@ export default function HomePage() {
               Khmer ornament for digital interfaces
             </h1>
             <p className="max-w-[46ch] text-lg text-fg-muted">
-              A JavaScript library and catalog for ornamental borders on websites and apps. Reviewed
-              Khmer artwork is not in yet, so every pattern here is a labelled test fixture.
+              KhmerCanvas is a catalog of Khmer design assets for websites and apps. Its first
+              collection, Kbach Khmer, is a JavaScript library of ornamental borders. Reviewed Khmer
+              artwork is not in yet, so every pattern here is a labelled test fixture.
             </p>
             <div className="flex flex-wrap gap-3">
               <Link href="/catalog" className={buttonClass("secondary")}>

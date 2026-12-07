@@ -1,4 +1,4 @@
-# Kbach Khmer — Project documentation
+# KhmerCanvas — Project documentation
 
 The documents below form the planning baseline for the library and its supporting platform. They are working proposals for team and supervisor review. Research results, approved artwork, dates and participant counts will be added when verified.
 

@@ -1,6 +1,6 @@
 # apps/web — catalog, documentation and playground (first version)
 
-The Kbach Khmer website: a catalog, developer documentation and a customization playground,
+The KhmerCanvas website: a catalog, developer documentation and a customization playground,
 built on the workspace `kbach-khmer` library. See the
 [web client implementation record](../../document/12-web-client-implementation-record.md).
 
@@ -93,8 +93,8 @@ generated files are not committed.
 
 - **Language.** The interface chrome is English. Asset names are bilingual fields; a Khmer name
   shows as "not assigned" until a reviewed name exists. A Khmer interface locale waits for
-  reviewed translations. The Khmer wordmark in the header still needs review by the
-  documentation lead.
+  reviewed translations. The header has no Khmer-script wordmark, because none has been
+  reviewed for the name KhmerCanvas.
 - **Theme.** System, light and dark. The choice is stored in `localStorage` (`kbach-theme`) and
   applied before first paint by a small inline script.
 - **PNG export** runs in the browser through a canvas and is limited to 4096 px per side. SVG
