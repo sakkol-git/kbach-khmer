@@ -23,6 +23,7 @@ export default tseslint.config(
   {
     files: [
       "packages/kbach-khmer/test/**/*.ts",
+      "packages/svg-import/test/**/*.ts",
       "scripts/**/*.mjs",
       "design/**/*.mjs",
       "*.config.{js,ts}",

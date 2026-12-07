@@ -11,15 +11,16 @@
     "dev:vanilla": "pnpm --filter kbach-khmer build && pnpm --filter example-vanilla dev",
     "dev:vue": "pnpm --filter kbach-khmer build && pnpm --filter example-vue dev",
     "build": "pnpm --filter web build && pnpm --filter \"./examples/*\" build",
-    "typecheck": "pnpm --filter kbach-khmer build && pnpm -r typecheck",
+    "typecheck": "pnpm build:packages && pnpm -r typecheck",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test": "pnpm --filter kbach-khmer --filter web test",
+    "test": "pnpm --filter kbach-khmer --filter kbach-khmer-svg-import --filter web test",
     "verify:package": "node scripts/verify-package.mjs",
     "design:contrast": "node design/check-contrast.mjs",
     "check": "pnpm format:check && pnpm lint && pnpm design:contrast && pnpm typecheck && pnpm test && pnpm build && pnpm verify:package",
-    "dev:web": "pnpm --filter kbach-khmer build && pnpm --filter web dev"
+    "dev:web": "pnpm build:packages && pnpm --filter web dev",
+    "build:packages": "pnpm --filter kbach-khmer build && pnpm --filter kbach-khmer-svg-import build"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",

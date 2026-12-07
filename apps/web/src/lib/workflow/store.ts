@@ -11,9 +11,19 @@
 import { useSyncExternalStore } from "react";
 import { DEMO_WORKFLOW_ENABLED } from "./flag";
 import * as model from "./model";
-import type { Actor, IconFields, Role, Target, WorkflowAsset, WorkflowState } from "./model";
+import type {
+  Actor,
+  AssetFields,
+  AssetKind,
+  Role,
+  Target,
+  WorkflowAsset,
+  WorkflowState,
+} from "./model";
 
 const STATE_KEY = "khmercanvas.demo-workflow.v1";
+/** Original uploaded files (source evidence), base64 by SHA-256. */
+const SOURCES_KEY = "khmercanvas.demo-sources.v1";
 const ROLE_KEY = "khmercanvas.demo-role.v1";
 
 const ACTOR_NAMES: Record<Role, string> = {
@@ -108,12 +118,86 @@ function commit(update: (state: WorkflowState, actor: Actor) => WorkflowState): 
   // Read fresh from storage, so an action from a stale screen is detected.
   cachedRaw = undefined;
   const next = update(readState(), actorFor(readRole()));
+  persistSources(next);
   writeState(next);
+}
+
+// Source evidence ---------------------------------------------------------------
+// The original file is kept apart from the converted revision, addressed by
+// its SHA-256. A file is staged when it is converted and stored only when a
+// draft that refers to it is saved, so a failed or abandoned import leaves
+// nothing behind. The API will store these bytes as an immutable object.
+
+const staged = new Map<string, Uint8Array>();
+
+/** Keep a converted file's bytes until a draft that uses it is saved. */
+export function stageSource(sha256: string, bytes: Uint8Array): void {
+  staged.set(sha256, bytes);
+}
+
+function readSources(): Record<string, string> {
+  try {
+    const value = JSON.parse(readRaw(SOURCES_KEY) ?? "{}") as unknown;
+    return value && typeof value === "object" ? (value as Record<string, string>) : {};
+  } catch {
+    return {};
+  }
+}
+
+function toBase64(bytes: Uint8Array): string {
+  let binary = "";
+  for (let i = 0; i < bytes.length; i += 0x8000) {
+    binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  }
+  return btoa(binary);
+}
+
+function persistSources(state: WorkflowState): void {
+  const sources = readSources();
+  const referenced = new Set<string>();
+  for (const asset of state.assets) {
+    for (const revision of asset.revisions) {
+      const origin = revision.fields.artwork?.origin;
+      if (origin?.type === "svg-import") referenced.add(origin.source.sha256);
+    }
+  }
+  let changed = false;
+  for (const sha of referenced) {
+    const bytes = staged.get(sha);
+    if (!(sha in sources) && bytes) {
+      sources[sha] = toBase64(bytes);
+      changed = true;
+    }
+  }
+  if (!changed) return;
+  try {
+    window.localStorage.setItem(SOURCES_KEY, JSON.stringify(sources));
+  } catch {
+    throw new model.WorkflowError(
+      "VALIDATION",
+      "This browser's storage for the demo is full, so the original file could not be kept.",
+      { artwork: "Delete demo records on the Studio page, then try again." },
+    );
+  }
+}
+
+/** The stored original file, or `null` if this browser does not have it. */
+export function readSource(sha256: string): Uint8Array | null {
+  const base64 = readSources()[sha256] ?? null;
+  if (base64 === null) return staged.get(sha256) ?? null;
+  const binary = atob(base64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
+  return bytes;
 }
 
 // Named operations -----------------------------------------------------------
 
-export function createDraft(input: { id: string; fields: IconFields }): WorkflowAsset {
+export function createDraft(input: {
+  id: string;
+  kind: AssetKind;
+  fields: AssetFields;
+}): WorkflowAsset {
   let created: WorkflowAsset | undefined;
   commit((state, actor) => {
     const result = model.createDraft(state, actor, input, now());
@@ -123,11 +207,11 @@ export function createDraft(input: { id: string; fields: IconFields }): Workflow
   return created as WorkflowAsset;
 }
 
-export function saveDraft(target: Target, fields: IconFields): void {
+export function saveDraft(target: Target, fields: AssetFields): void {
   commit((state, actor) => model.saveDraft(state, actor, target, fields, now()));
 }
 
-export function submitRevision(target: Target, fields: IconFields): void {
+export function submitRevision(target: Target, fields: AssetFields): void {
   commit((state, actor) => model.submitRevision(state, actor, target, fields, now()));
 }
 
@@ -150,5 +234,7 @@ export function publishRevision(target: Target): void {
 /** Development only: remove every demonstration record from this browser. */
 export function resetDemo(): void {
   window.localStorage.removeItem(STATE_KEY);
+  window.localStorage.removeItem(SOURCES_KEY);
+  staged.clear();
   emit();
 }

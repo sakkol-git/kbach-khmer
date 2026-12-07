@@ -15,8 +15,8 @@ import {
 import {
   EmptyState,
   FeedbackCallout,
-  IconSpecimen,
-  IconThumb,
+  ArtworkSpecimen,
+  ArtworkThumb,
   RevisionHistory,
   RevisionSummary,
   RoleGate,
@@ -25,11 +25,15 @@ import {
   formatTime,
 } from "../../../components/workflow/parts";
 import {
+  KIND_LABEL,
   WorkflowError,
+  artworkKey,
   getRevision,
   latestRevision,
   reviewQueue,
-  type IconFields,
+  reviewableRevision,
+  type Artwork,
+  type AssetFields,
   type Revision,
 } from "../../../lib/workflow/model";
 import * as store from "../../../lib/workflow/store";
@@ -69,7 +73,7 @@ export function ReviewQueue() {
                   key={asset.id}
                   className={cx(CARD, "flex flex-wrap items-center gap-4 p-4 sm:p-5")}
                 >
-                  <IconThumb asset={asset} revision={revision} />
+                  <ArtworkThumb revision={revision} />
                   <div className="grid min-w-0 flex-1 gap-1">
                     <h2 className="text-lg">
                       {revision.fields.nameEn}{" "}
@@ -78,6 +82,7 @@ export function ReviewQueue() {
                       </span>
                     </h2>
                     <div className="flex flex-wrap items-center gap-2 text-xs text-fg-muted">
+                      <span>{KIND_LABEL[asset.kind]}</span>
                       <WorkflowStatusBadge status={revision.status} />
                       <span>
                         Submitted {formatTime(revision.submittedAt)} by {asset.createdBy.name}
@@ -86,7 +91,7 @@ export function ReviewQueue() {
                     </div>
                   </div>
                   <Link
-                    href={`/studio/review/${asset.id}`}
+                    href={`/studio/review/${asset.id}/${revision.number}`}
                     className={buttonClass("primary", "md", "max-sm:w-full")}
                   >
                     Review revision {revision.number}
@@ -102,17 +107,28 @@ export function ReviewQueue() {
   );
 }
 
-const FIELD_NAMES: Record<keyof IconFields, string> = {
-  nameEn: "English name",
+type TextField = Exclude<keyof AssetFields, "artwork">;
+
+const FIELD_NAMES: Record<TextField, string> = {
+  nameEn: "Working name",
   nameKm: "Khmer name",
   purpose: "Purpose",
   summary: "Description",
+  culturalNotes: "Cultural notes",
   creator: "Creator",
   source: "Source",
   reuseTerms: "Reuse terms",
   color: "Default color",
-  geometry: "Artwork geometry",
 };
+
+function describeArtwork(artwork: Artwork | null): string {
+  if (!artwork) return "no artwork";
+  if (artwork.origin.type === "svg-import") {
+    const { fileName, sha256 } = artwork.origin.source;
+    return `${fileName} (SHA-256 ${sha256.slice(0, 12)}…)`;
+  }
+  return "a demonstration sample";
+}
 
 /** What changed since the previous revision, so the reviewer can check the correction. */
 function ChangesSince({
@@ -124,7 +140,8 @@ function ChangesSince({
   readonly previous: Revision;
   readonly current: Revision;
 }) {
-  const changed = (Object.keys(FIELD_NAMES) as (keyof IconFields)[]).filter(
+  const artworkChanged = artworkKey(previous.fields.artwork) !== artworkKey(current.fields.artwork);
+  const changed = (Object.keys(FIELD_NAMES) as TextField[]).filter(
     (key) => previous.fields[key] !== current.fields[key],
   );
   return (
@@ -132,19 +149,31 @@ function ChangesSince({
       <h2 id="changes-title" className="text-lg">
         Changes since revision {previous.number}
       </h2>
+      {artworkChanged ? (
+        <p className="text-sm">
+          <strong>Artwork replaced:</strong> {describeArtwork(previous.fields.artwork)} →{" "}
+          {describeArtwork(current.fields.artwork)}. The earlier review does not cover the new
+          drawing; review it in full.
+        </p>
+      ) : (
+        <p className="text-sm">
+          Artwork unchanged (same{" "}
+          {current.fields.artwork?.origin.type === "svg-import" ? "file checksum" : "geometry"}).
+        </p>
+      )}
       {changed.length === 0 ? (
-        <p className="text-sm">No fields changed.</p>
+        <p className="text-sm">No other fields changed.</p>
       ) : (
         <p className="text-sm">Changed: {changed.map((key) => FIELD_NAMES[key]).join(", ")}.</p>
       )}
-      {changed.includes("geometry") ? (
-        <div className="grid gap-2">
+      {artworkChanged && previous.fields.artwork ? (
+        <div className="grid gap-2" data-asset={asset.id}>
           <span className="text-xs font-semibold text-fg-muted">
             Revision {previous.number} artwork
           </span>
-          <IconSpecimen
-            asset={asset}
-            revision={previous}
+          <ArtworkSpecimen
+            artwork={previous.fields.artwork}
+            color={previous.fields.color}
             enlarged={72}
             label={`Revision ${previous.number}`}
           />
@@ -154,7 +183,14 @@ function ChangesSince({
   );
 }
 
-export function ReviewAsset({ id }: { readonly id: string }) {
+export function ReviewAsset({
+  id,
+  revisionNumber,
+}: {
+  readonly id: string;
+  /** A specific revision; otherwise the latest one that is not a private draft. */
+  readonly revisionNumber?: number;
+}) {
   const ids = useId();
   const { ready, asset, stale, refresh } = usePinnedAsset(id);
   const [reason, setReason] = useState("");
@@ -176,7 +212,27 @@ export function ReviewAsset({ id }: { readonly id: string }) {
     );
   }
 
-  const revision = latestRevision(asset);
+  const found = reviewableRevision(asset, revisionNumber);
+  if (!found || found.status === "draft") {
+    return (
+      <RoleGate role="reviewer">
+        <EmptyState
+          title={
+            found ? `Revision ${found.number} is a private draft` : "This revision does not exist"
+          }
+        >
+          <p>Reviewers see a revision once the designer submits it.</p>
+          <Link href="/studio/review" className={buttonClass("primary")}>
+            Review queue
+          </Link>
+        </EmptyState>
+      </RoleGate>
+    );
+  }
+  const revision: Revision = found;
+  const latest = latestRevision(asset);
+  // Decisions apply only to the latest revision while it awaits review.
+  const decidable = revision.number === latest.number && revision.status === "submitted";
   const previous = getRevision(asset, revision.number - 1);
   const earlierFeedback = [...asset.history]
     .reverse()
@@ -215,10 +271,17 @@ export function ReviewAsset({ id }: { readonly id: string }) {
         </nav>
         <RevisionSummary asset={asset} revision={revision}>
           <p className="text-xs text-fg-muted">
-            Submitted {formatTime(revision.submittedAt)} by {asset.createdBy.name}. You are
-            reviewing exactly this revision.
+            Submitted {formatTime(revision.submittedAt)} by {asset.createdBy.name}. You are viewing
+            exactly this revision; it is read-only.
           </p>
-          {revision.status === "submitted" ? (
+          {revision.number !== latest.number ? (
+            <p className="text-sm">
+              The designer has since started revision {latest.number} (
+              {latest.status === "draft" ? "a private draft" : latest.status}). This page still
+              shows revision {revision.number} as submitted.
+            </p>
+          ) : null}
+          {decidable ? (
             <a href="#decision" className={buttonClass("secondary", "md", "w-fit")}>
               Go to decision ↓
             </a>
@@ -257,7 +320,7 @@ export function ReviewAsset({ id }: { readonly id: string }) {
 
         {previous ? <ChangesSince asset={asset} previous={previous} current={revision} /> : null}
 
-        {revision.status === "submitted" ? (
+        {decidable ? (
           <section
             id="decision"
             className={cx(CARD, "grid scroll-mt-24 gap-3 p-4 sm:p-5")}
@@ -330,7 +393,10 @@ export function ReviewAsset({ id }: { readonly id: string }) {
           </section>
         ) : null}
 
-        <RevisionHistory events={asset.history} />
+        <RevisionHistory
+          events={asset.history}
+          revisionHref={(number) => `/studio/review/${asset.id}/${number}`}
+        />
       </div>
     </RoleGate>
   );

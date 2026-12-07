@@ -8,7 +8,7 @@ import { CANVAS, CARD, FIELD_HELP, STATUS_ERROR, buttonClass, cx } from "../../.
 import {
   DemoContentBadge,
   EmptyState,
-  IconThumb,
+  ArtworkThumb,
   RevisionHistory,
   RevisionSummary,
   RoleGate,
@@ -18,26 +18,30 @@ import {
 } from "../../../components/workflow/parts";
 import { PURPOSE_LABEL } from "../../../lib/catalog";
 import {
+  KIND_LABEL,
   WorkflowError,
+  approvalOf as findApproval,
+  demoPublishable,
   latestRevision,
   publishQueue,
+  releaseQueue,
   type Revision,
   type WorkflowAsset,
 } from "../../../lib/workflow/model";
 import { demoEntry } from "../../../lib/workflow/public";
 import * as store from "../../../lib/workflow/store";
 import { usePinnedAsset } from "../../../lib/workflow/usePinnedAsset";
+import { RevisionDetails } from "../designer/DesignerScreens";
 
 function approvalOf(asset: WorkflowAsset, revision: Revision) {
-  return [...asset.history]
-    .reverse()
-    .find((event) => event.kind === "approved" && event.revision === revision.number);
+  return findApproval(asset, revision.number);
 }
 
 export function PublishQueue() {
   const state = store.useWorkflowState();
   const hydrated = store.useHydrated();
   const queue = publishQueue(state);
+  const release = releaseQueue(state);
 
   return (
     <RoleGate role="publisher">
@@ -65,7 +69,7 @@ export function PublishQueue() {
                   key={asset.id}
                   className={cx(CARD, "flex flex-wrap items-center gap-4 p-4 sm:p-5")}
                 >
-                  <IconThumb asset={asset} revision={revision} />
+                  <ArtworkThumb revision={revision} />
                   <div className="grid min-w-0 flex-1 gap-1">
                     <h2 className="text-lg">
                       {revision.fields.nameEn}{" "}
@@ -97,6 +101,45 @@ export function PublishQueue() {
             })}
           </ul>
         )}
+        {hydrated && release.length > 0 ? (
+          <section className="grid gap-3" aria-labelledby="release-title">
+            <h2 id="release-title" className="text-lg">
+              Approved imported artwork: waiting for the release step
+            </h2>
+            <p className="text-sm text-fg-muted">
+              Imported artwork becomes public through a release snapshot created by the API. This
+              local demo does not simulate that step, so these cannot be published here.
+            </p>
+            <ul className="m-0 grid list-none gap-3 p-0">
+              {release.map((asset) => {
+                const revision = latestRevision(asset);
+                return (
+                  <li key={asset.id} className={cx(CARD, "flex flex-wrap items-center gap-4 p-4")}>
+                    <ArtworkThumb revision={revision} />
+                    <div className="grid min-w-0 flex-1 gap-1">
+                      <h3 className="text-base">
+                        {revision.fields.nameEn}{" "}
+                        <span className="font-normal text-fg-muted">
+                          · revision {revision.number}
+                        </span>
+                      </h3>
+                      <span className="text-xs text-fg-muted">
+                        {KIND_LABEL[asset.kind]} · approved, not published
+                      </span>
+                    </div>
+                    <Link
+                      href={`/studio/publish/${asset.id}`}
+                      className={buttonClass("secondary", "md", "max-sm:w-full")}
+                    >
+                      View
+                      <span className="sr-only">: {revision.fields.nameEn}</span>
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        ) : null}
       </div>
     </RoleGate>
   );
@@ -257,7 +300,18 @@ export function PublishAsset({ id }: { readonly id: string }) {
           />
         ) : null}
 
-        {revision.status === "approved" ? (
+        {revision.status === "approved" && !demoPublishable(asset, revision) ? (
+          <section className={cx(CARD, "grid gap-2 p-4 sm:p-5")}>
+            <h2 className="text-lg">Waiting for the release step</h2>
+            <p className="text-sm">
+              Revision {revision.number} uses imported artwork. It becomes public through a release
+              snapshot that the API will create after cultural and rights review; this local demo
+              does not simulate that, so there is nothing to publish here.
+            </p>
+          </section>
+        ) : null}
+
+        {revision.status === "approved" && demoPublishable(asset, revision) ? (
           <section className={cx(CARD, "grid gap-2 p-4 sm:p-5")}>
             <button
               type="button"
@@ -286,7 +340,11 @@ export function PublishAsset({ id }: { readonly id: string }) {
           </section>
         ) : null}
 
-        <PublicPreview asset={asset} revision={revision} />
+        {demoPublishable(asset, revision) ? (
+          <PublicPreview asset={asset} revision={revision} />
+        ) : (
+          <RevisionDetails asset={asset} revision={revision} />
+        )}
         <RevisionHistory events={asset.history} />
       </div>
     </RoleGate>

@@ -36,6 +36,19 @@ export type BorderShape =
       readonly r: number;
     };
 
+/**
+ * Plain geometry with no asset record around it: a drawing area of
+ * `width` × `height` user units (viewBox `0 0 width height`) and the shapes
+ * inside it. Authoring tools use it for artwork that is not a package asset
+ * yet, such as an imported, unreviewed draft. It carries no identity,
+ * provenance or review status.
+ */
+export interface Drawing {
+  readonly width: number;
+  readonly height: number;
+  readonly shapes: readonly BorderShape[];
+}
+
 /** Where an asset definition came from. */
 export type AssetProvenance =
   | {

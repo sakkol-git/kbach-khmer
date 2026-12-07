@@ -1,0 +1,32 @@
+{
+  "name": "kbach-khmer-svg-import",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Converts a designer's SVG file into Kbach Khmer drawing geometry, or explains why it cannot (authoring tool; not part of the runtime library).",
+  "type": "module",
+  "sideEffects": false,
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "kbach-khmer": "workspace:*",
+    "saxes": "6.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "26.6.11",
+    "typescript": "6.0.3",
+    "vitest": "5.1.2"
+  }
+}

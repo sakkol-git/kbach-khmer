@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Original test drawing with a curved segment, which the importer must refuse. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <path id="leaf" d="M4 20 C4 10 10 4 20 4 C20 14 14 20 4 20 Z" fill="#3b7a2a"/>
+</svg>

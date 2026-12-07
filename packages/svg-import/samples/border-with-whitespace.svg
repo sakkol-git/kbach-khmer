@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Original test repeat unit for the importer. Plain geometry, not Khmer artwork.
+     The unit is 48 x 16; the shapes stop 6 units short of each side edge, so
+     neighbouring repeats sit 12 units apart. That gap is part of the design. -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 16">
+  <path d="M6 8 L14 2 L22 8 L14 14 Z" fill="#2f4b7c"/>
+  <rect x="22" y="7" width="4" height="2" fill="#2f4b7c"/>
+  <polygon points="26,8 34,2 42,8 34,14" fill="#2f4b7c"/>
+</svg>

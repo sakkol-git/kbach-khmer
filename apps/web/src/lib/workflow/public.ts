@@ -6,6 +6,7 @@
  */
 import type { IconEntry } from "../catalog";
 import {
+  demoPublishable,
   publicRevisions,
   revisionAsset,
   type Revision,
@@ -46,7 +47,9 @@ export function demoEntry(asset: WorkflowAsset, revision: Revision): IconEntry {
 
 /** Catalog entries for every published demonstration icon (published revision only). */
 export function publicDemoEntries(state: WorkflowState): IconEntry[] {
-  return publicRevisions(state).map(({ asset, revision }) => demoEntry(asset, revision));
+  return publicRevisions(state)
+    .filter(({ asset, revision }) => demoPublishable(asset, revision))
+    .map(({ asset, revision }) => demoEntry(asset, revision));
 }
 
 /** The public entry for an ID, or `undefined` if nothing is published under it. */

@@ -124,6 +124,22 @@ Validates an unknown value against the asset contract and returns it typed.
 
 `true` when `value` is a `#RRGGBB` string.
 
+### `renderDrawing(drawing, { color, width? }) → DrawingRender`
+
+Renders plain geometry — `{ width, height, shapes }`, the drawing area and
+shapes in document order — as one standalone SVG with `color`, `width`,
+`height`, `svg` and `dataUrl`. `color` is required; `width` defaults to the
+drawing area's width and the height follows its aspect ratio. The SVG has the
+same form as the asset renderers' output (one filled path, `aria-hidden`, no
+ids or external references). It is used to preview imported artwork before it
+becomes an asset; the importer itself is the separate `kbach-khmer-svg-import`
+workspace package, so this library still has no XML parser.
+
+### `validateDrawing(value) → Drawing`
+
+Validates a drawing with the same shape rules and limits as asset geometry.
+Error paths start with `drawing.`.
+
 ### Constants
 
 - `BORDER_SCHEMA_VERSION` — the asset schema version this engine supports (`1`).

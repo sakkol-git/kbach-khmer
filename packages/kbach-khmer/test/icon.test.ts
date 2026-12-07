@@ -113,7 +113,9 @@ describe("renderIcon", () => {
 
   it("adds role and accessible name when a label is given, escaping it", () => {
     const r = renderIcon(devBook, { label: '  Read "chapter" <1> & more  ' });
-    expect(r.svg).toContain('role="img" aria-label="Read &quot;chapter&quot; &lt;1&gt; &amp; more"');
+    expect(r.svg).toContain(
+      'role="img" aria-label="Read &quot;chapter&quot; &lt;1&gt; &amp; more"',
+    );
     expect(r.svg).not.toContain("aria-hidden");
   });
 
@@ -139,7 +141,11 @@ describe("renderIcon", () => {
 
   it("rejects invalid sizes clearly", () => {
     for (const size of [15, 257, 0, -24, 24.5, Number.NaN, Infinity]) {
-      const e = expectError(() => renderIcon(devDoorway, { size }), "INVALID_OPTION", "options.size");
+      const e = expectError(
+        () => renderIcon(devDoorway, { size }),
+        "INVALID_OPTION",
+        "options.size",
+      );
       expect(e.message.length).toBeGreaterThan(20);
     }
     expectError(

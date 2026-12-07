@@ -22,8 +22,9 @@ import {
 import {
   EmptyState,
   FeedbackCallout,
-  IconSpecimen,
-  IconThumb,
+  ArtworkSpecimen,
+  ArtworkThumb,
+  SourceEvidence,
   RevisionHistory,
   RevisionSummary,
   RoleGate,
@@ -41,13 +42,18 @@ import {
   submissionErrors,
   suggestId,
   type FieldErrors,
-  type IconFields,
+  KIND_LABEL,
+  type Artwork,
+  type AssetFields,
+  type AssetKind,
   type Revision,
   type RevisionStatus,
   type Target,
   type WorkflowAsset,
 } from "../../../lib/workflow/model";
-import { GEOMETRY_SAMPLES, geometryText } from "../../../lib/workflow/samples";
+import { GEOMETRY_SAMPLES, sampleArtwork } from "../../../lib/workflow/samples";
+import { ArtworkImport } from "./ArtworkImport";
+import { SvgGuide } from "./SvgGuide";
 import * as store from "../../../lib/workflow/store";
 import { usePinnedAsset } from "../../../lib/workflow/usePinnedAsset";
 
@@ -75,11 +81,11 @@ export function MySubmissions() {
           <div className="grid gap-2">
             <h1>My submissions</h1>
             <p className="text-fg-muted">
-              Icons you have drafted or submitted, with what to do next.
+              Icons and borders you have drafted or submitted, with what to do next.
             </p>
           </div>
           <Link href="/studio/designer/new" className={buttonClass("primary")}>
-            New icon
+            Import artwork
           </Link>
         </header>
 
@@ -87,9 +93,11 @@ export function MySubmissions() {
           <p className="text-fg-muted">Loading…</p>
         ) : assets.length === 0 ? (
           <EmptyState title="No submissions yet">
-            <p>Start an icon draft. You can save it incomplete and come back later.</p>
+            <p>
+              Import an SVG icon or border. You can save the draft incomplete and come back later.
+            </p>
             <Link href="/studio/designer/new" className={buttonClass("primary")}>
-              Create your first icon
+              Import your first artwork
             </Link>
           </EmptyState>
         ) : (
@@ -102,15 +110,17 @@ export function MySubmissions() {
               return (
                 <li key={asset.id} className={cx(CARD, "grid gap-3 p-4 sm:p-5")}>
                   <div className="flex flex-wrap items-center gap-4">
-                    <IconThumb asset={asset} revision={revision} />
+                    <ArtworkThumb revision={revision} />
                     <div className="grid min-w-0 flex-1 gap-1">
                       <h2 className="text-lg">
-                        {revision.fields.nameEn || "Untitled icon"}{" "}
+                        {revision.fields.nameEn ||
+                          `Untitled ${KIND_LABEL[asset.kind].toLowerCase()}`}{" "}
                         <span className="font-normal text-fg-muted">
                           · revision {revision.number}
                         </span>
                       </h2>
                       <div className="flex flex-wrap items-center gap-2 text-xs text-fg-muted">
+                        <span>{KIND_LABEL[asset.kind]}</span>
                         <WorkflowStatusBadge status={revision.status} />
                         <span>Updated {formatTime(revision.updatedAt)}</span>
                         {asset.publishedRevision !== null &&
@@ -151,26 +161,28 @@ export function MySubmissions() {
 // Draft form (new icon or working draft)
 
 const FIELD_ORDER: (keyof FieldErrors)[] = [
-  "geometry",
+  "artwork",
   "color",
   "nameEn",
   "id",
   "nameKm",
   "purpose",
   "summary",
+  "culturalNotes",
   "creator",
   "source",
   "reuseTerms",
 ];
 
 const FIELD_NAMES: Record<keyof FieldErrors, string> = {
-  geometry: "Artwork geometry",
+  artwork: "Artwork",
   color: "Default color",
-  nameEn: "English name",
+  nameEn: "Working name",
   id: "Asset ID",
   nameKm: "Khmer name",
   purpose: "Purpose",
   summary: "Description",
+  culturalNotes: "Cultural notes",
   creator: "Creator",
   source: "Source",
   reuseTerms: "Reuse terms",
@@ -190,7 +202,7 @@ function TextField({
   multiline = false,
   lang,
 }: {
-  readonly name: keyof IconFields | "id";
+  readonly name: keyof AssetFields | "id";
   readonly label: string;
   readonly value: string;
   readonly onChange: (value: string) => void;
@@ -250,7 +262,7 @@ function DraftForm({
   revision,
   onSubmitted,
 }: {
-  /** `undefined` for a new icon that has not been saved yet. */
+  /** `undefined` for a new asset that has not been saved yet. */
   readonly asset: WorkflowAsset | undefined;
   readonly revision: Revision | undefined;
   readonly onSubmitted: (id: string, revision: number) => void;
@@ -258,19 +270,38 @@ function DraftForm({
   const ids = useId();
   const router = useRouter();
   const isNew = asset === undefined;
-  const [fields, setFields] = useState<IconFields>(revision?.fields ?? EMPTY_FIELDS);
+  const [fields, setFields] = useState<AssetFields>(revision?.fields ?? EMPTY_FIELDS);
+  const [chosenKind, setChosenKind] = useState<AssetKind>("icon");
+  const kind = asset?.kind ?? chosenKind;
   const [idText, setIdText] = useState(asset?.id ?? "");
   const [idEdited, setIdEdited] = useState(false);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [message, setMessage] = useState<Message>(null);
   const [stale, setStale] = useState<string | null>(null);
+  // Artwork before the latest replacement in this session, to undo it.
+  const [previous, setPrevious] = useState<{ artwork: Artwork; color: string } | null>(null);
   const summaryRef = useRef<HTMLDivElement>(null);
   const number = revision?.number ?? 1;
-  const assetId = asset?.id ?? (idEdited ? idText : suggestId(fields.nameEn));
-  const sampleId = GEOMETRY_SAMPLES.find((s) => geometryText(s.shapes) === fields.geometry)?.id;
+  const assetId = asset?.id ?? (idEdited ? idText : suggestId(fields.nameEn, kind));
+  const sampleId =
+    fields.artwork?.origin.type === "demo-sample" ? fields.artwork.origin.sampleId : null;
 
-  function update(patch: Partial<IconFields>) {
+  function update(patch: Partial<AssetFields>) {
     setFields((current) => ({ ...current, ...patch }));
+    setMessage(null);
+  }
+
+  function replaceArtwork(next: AssetFields) {
+    if (fields.artwork && next.artwork !== fields.artwork) {
+      setPrevious({ artwork: fields.artwork, color: fields.color });
+    }
+    setFields(next);
+    setErrors((current) => {
+      const rest = { ...current };
+      delete rest.artwork;
+      delete rest.color;
+      return rest;
+    });
     setMessage(null);
   }
 
@@ -298,7 +329,7 @@ function DraftForm({
   function save() {
     try {
       if (isNew) {
-        store.createDraft({ id: assetId, fields });
+        store.createDraft({ id: assetId, kind, fields });
         router.replace(`/studio/designer/${assetId}?saved=1`);
         return;
       }
@@ -315,7 +346,7 @@ function DraftForm({
 
   function submit() {
     // Check first, so nothing is created or saved while information is missing.
-    const problems = submissionErrors(fields);
+    const problems = submissionErrors(fields, kind);
     if (isNew && !/^demo-[a-z0-9]+(?:-[a-z0-9]+)*$/.test(assetId)) {
       problems.id = 'Use lowercase letters, digits and hyphens, starting with "demo-".';
     }
@@ -325,7 +356,7 @@ function DraftForm({
     }
     try {
       let current = asset;
-      if (current === undefined) current = store.createDraft({ id: assetId, fields });
+      if (current === undefined) current = store.createDraft({ id: assetId, kind, fields });
       store.submitRevision(target(current), fields);
       onSubmitted(current.id, number);
       if (isNew) router.replace(`/studio/designer/${current.id}?submitted=1`);
@@ -373,41 +404,48 @@ function DraftForm({
         </div>
       ) : null}
 
-      {/* Artwork first: the preview, then samples; raw geometry is secondary. */}
+      {/* Artwork first: choose the file, then see the converted preview. */}
       <section className="grid min-w-0 gap-4" aria-labelledby={`${ids}-art`}>
         <h2 id={`${ids}-art`} className="text-lg">
           Artwork
         </h2>
-        <IconSpecimen
-          asset={{ id: assetId || "demo-icon" }}
-          revision={{ number, fields }}
-          label={fields.nameEn || "Untitled icon"}
+        <ArtworkImport
+          kind={kind}
+          kindFixed={!isNew}
+          onKindChange={(next) => {
+            setChosenKind(next);
+            setMessage(null);
+          }}
+          fields={fields}
+          onFields={(next) => replaceArtwork(next)}
+          error={errors.artwork}
         />
-        <div className={FIELD}>
-          <span id={`${ids}-samples`} className={FIELD_LABEL}>
-            Start from a sample drawing
-          </span>
-          <div
-            className={cx(SEGMENT_TRACK, "flex-wrap")}
-            role="group"
-            aria-labelledby={`${ids}-samples`}
-          >
-            {GEOMETRY_SAMPLES.map((sample) => (
-              <button
-                key={sample.id}
-                type="button"
-                className={SEGMENT_ITEM}
-                aria-pressed={sampleId === sample.id}
-                onClick={() => update({ geometry: geometryText(sample.shapes) })}
-              >
-                {sample.label}
-              </button>
-            ))}
+        <ArtworkSpecimen
+          artwork={fields.artwork}
+          color={fields.color}
+          label={fields.nameEn || `Untitled ${KIND_LABEL[kind].toLowerCase()}`}
+        />
+        {previous ? (
+          <div className="flex flex-wrap items-center gap-3 text-sm">
+            <span>Artwork replaced (not saved yet).</span>
+            <button
+              type="button"
+              className={buttonClass("secondary", "sm")}
+              onClick={() => {
+                update({ artwork: previous.artwork, color: previous.color });
+                setPrevious(null);
+              }}
+            >
+              Restore the previous artwork
+            </button>
           </div>
-          <span className={FIELD_HELP}>
-            Plain test shapes for the demonstration, not Khmer artwork.
-          </span>
-        </div>
+        ) : null}
+        {fields.artwork?.origin.type === "svg-import" ? (
+          <p className={FIELD_HELP}>
+            Source file kept as evidence: {fields.artwork.origin.source.fileName}, SHA-256{" "}
+            <code>{fields.artwork.origin.source.sha256.slice(0, 16)}…</code>
+          </p>
+        ) : null}
         <div className={FIELD}>
           <label className={FIELD_LABEL} htmlFor="field-color">
             Default color
@@ -427,50 +465,51 @@ function DraftForm({
               maxLength={7}
               onChange={(event) => update({ color: event.target.value.trim() })}
               aria-invalid={errors.color ? true : undefined}
-              aria-describedby={errors.color ? "field-color-error" : undefined}
+              aria-describedby={`field-color-help${errors.color ? " field-color-error" : ""}`}
             />
           </div>
+          <span id="field-color-help" className={FIELD_HELP}>
+            Set from the file&apos;s fill color. Developers can choose another color when they use
+            the asset.
+          </span>
           {errors.color ? (
             <span id="field-color-error" className={STATUS_ERROR}>
               {errors.color}
             </span>
           ) : null}
         </div>
-        <details
-          className="group rounded-md border border-border-subtle"
-          open={Boolean(errors.geometry)}
-        >
-          <summary className="flex min-h-10 cursor-pointer list-none items-center justify-between gap-3 rounded-md px-3 text-sm font-semibold [&::-webkit-details-marker]:hidden">
-            Edit geometry (JSON, advanced)
-            <span aria-hidden="true" className="text-fg-muted group-open:rotate-180">
-              ▾
-            </span>
-          </summary>
-          <div className="grid gap-2 border-t border-border-subtle p-3">
-            <label className={FIELD_LABEL} htmlFor="field-geometry">
-              Shapes on a 24 × 24 grid{" "}
-              <span className="font-normal text-fg-muted">(required to submit)</span>
-            </label>
-            <textarea
-              id="field-geometry"
-              className={cx(INPUT_MONO, "min-h-56 py-2 text-xs")}
-              value={fields.geometry}
-              spellCheck={false}
-              onChange={(event) => update({ geometry: event.target.value })}
-              aria-invalid={errors.geometry ? true : undefined}
-              aria-describedby="field-geometry-help"
-            />
-            <span id="field-geometry-help" className={FIELD_HELP}>
-              An array of <code>rect</code>, <code>polygon</code> and <code>circle</code> shapes,
-              all inside the grid. Overlapping shapes merge into one filled drawing.
-            </span>
-          </div>
-        </details>
-        {errors.geometry ? (
-          <span className={STATUS_ERROR}>
-            <span aria-hidden="true">! </span>
-            {errors.geometry}
-          </span>
+        {kind === "icon" ? (
+          <details className="group rounded-md border border-border-subtle">
+            <summary className="flex min-h-10 cursor-pointer list-none items-center justify-between gap-3 rounded-md px-3 text-sm font-semibold [&::-webkit-details-marker]:hidden">
+              No SVG file? Use a demonstration sample
+              <span aria-hidden="true" className="text-fg-muted group-open:rotate-180">
+                ▾
+              </span>
+            </summary>
+            <div className="grid gap-2 border-t border-border-subtle p-3">
+              <div
+                className={cx(SEGMENT_TRACK, "flex-wrap")}
+                role="group"
+                aria-label="Demonstration samples"
+              >
+                {GEOMETRY_SAMPLES.map((sample) => (
+                  <button
+                    key={sample.id}
+                    type="button"
+                    className={SEGMENT_ITEM}
+                    aria-pressed={sampleId === sample.id}
+                    onClick={() => replaceArtwork({ ...fields, artwork: sampleArtwork(sample) })}
+                  >
+                    {sample.label}
+                  </button>
+                ))}
+              </div>
+              <span className={FIELD_HELP}>
+                Plain test shapes, not Khmer artwork. Only samples can be published in this local
+                demo; imported artwork waits for the API&apos;s release step.
+              </span>
+            </div>
+          </details>
         ) : null}
       </section>
 
@@ -479,11 +518,11 @@ function DraftForm({
         aria-labelledby={`${ids}-meta`}
       >
         <h2 id={`${ids}-meta`} className="text-lg">
-          Names, purpose and credit
+          {kind === "icon" ? "Names, purpose and credit" : "Names and credit"}
         </h2>
         <TextField
           name="nameEn"
-          label="English name"
+          label="Working name (English)"
           required
           value={fields.nameEn}
           onChange={(nameEn) => update({ nameEn })}
@@ -512,52 +551,54 @@ function DraftForm({
           error={errors.nameKm}
           help="Only a name a Khmer speaker has provided or confirmed. Never machine-translate."
         />
-        <fieldset
-          className="m-0 grid min-w-0 gap-2 border-0 p-0"
-          aria-describedby={errors.purpose ? "field-purpose-error" : undefined}
-        >
-          <legend id="field-purpose" tabIndex={-1} className={cx(FIELD_LABEL, "mb-2 p-0")}>
-            Purpose <span className="font-normal text-fg-muted">(required to submit)</span>
-          </legend>
-          {(
-            [
+        {kind === "icon" ? (
+          <fieldset
+            className="m-0 grid min-w-0 gap-2 border-0 p-0"
+            aria-describedby={errors.purpose ? "field-purpose-error" : undefined}
+          >
+            <legend id="field-purpose" tabIndex={-1} className={cx(FIELD_LABEL, "mb-2 p-0")}>
+              Purpose <span className="font-normal text-fg-muted">(required to submit)</span>
+            </legend>
+            {(
               [
-                "functional",
-                "Functional",
-                "Labels an action or object, like “Open”. Needs an accessible name where used.",
-              ],
-              [
-                "decorative",
-                "Decorative",
-                "Adds visual character only. Hidden from assistive technology.",
-              ],
-            ] as const
-          ).map(([value, label, help]) => (
-            <label
-              key={value}
-              className="flex cursor-pointer items-start gap-3 rounded-md border border-border-subtle p-3 text-sm has-checked:border-fg"
-            >
-              <input
-                type="radio"
-                name="purpose"
-                className="mt-0.5 size-4.5 accent-accent"
-                value={value}
-                checked={fields.purpose === value}
-                onChange={() => update({ purpose: value })}
-              />
-              <span className="grid gap-0.5">
-                <strong>{label}</strong>
-                <span className="text-fg-muted">{help}</span>
+                [
+                  "functional",
+                  "Functional",
+                  "Labels an action or object, like “Open”. Needs an accessible name where used.",
+                ],
+                [
+                  "decorative",
+                  "Decorative",
+                  "Adds visual character only. Hidden from assistive technology.",
+                ],
+              ] as const
+            ).map(([value, label, help]) => (
+              <label
+                key={value}
+                className="flex cursor-pointer items-start gap-3 rounded-md border border-border-subtle p-3 text-sm has-checked:border-fg"
+              >
+                <input
+                  type="radio"
+                  name="purpose"
+                  className="mt-0.5 size-4.5 accent-accent"
+                  value={value}
+                  checked={fields.purpose === value}
+                  onChange={() => update({ purpose: value })}
+                />
+                <span className="grid gap-0.5">
+                  <strong>{label}</strong>
+                  <span className="text-fg-muted">{help}</span>
+                </span>
+              </label>
+            ))}
+            {errors.purpose ? (
+              <span id="field-purpose-error" className={STATUS_ERROR}>
+                <span aria-hidden="true">! </span>
+                {errors.purpose}
               </span>
-            </label>
-          ))}
-          {errors.purpose ? (
-            <span id="field-purpose-error" className={STATUS_ERROR}>
-              <span aria-hidden="true">! </span>
-              {errors.purpose}
-            </span>
-          ) : null}
-        </fieldset>
+            ) : null}
+          </fieldset>
+        ) : null}
         <TextField
           name="summary"
           label="Short description"
@@ -565,6 +606,16 @@ function DraftForm({
           value={fields.summary}
           onChange={(summary) => update({ summary })}
           error={errors.summary}
+        />
+        <TextField
+          name="culturalNotes"
+          label="Khmer terminology and cultural notes"
+          multiline
+          lang="km"
+          value={fields.culturalNotes}
+          onChange={(culturalNotes) => update({ culturalNotes })}
+          error={errors.culturalNotes}
+          help="For human review: names, meanings or sources a Khmer speaker or expert has given. Leave empty rather than guess."
         />
         <TextField
           name="creator"
@@ -634,20 +685,29 @@ function DraftForm({
 // ---------------------------------------------------------------------------
 // One asset as the designer sees it
 
-function FieldList({ revision }: { readonly revision: Revision }) {
+function FieldList({ kind, revision }: { readonly kind: AssetKind; readonly revision: Revision }) {
   const { fields } = revision;
   const rows: [string, ReactNode][] = [
-    ["English name", fields.nameEn],
+    ["Asset type", KIND_LABEL[kind]],
+    ["Working name", fields.nameEn],
     ["Khmer name", fields.nameKm ? <span lang="km">{fields.nameKm}</span> : "Not provided"],
-    [
-      "Purpose",
-      fields.purpose === ""
-        ? "Not chosen"
-        : fields.purpose === "functional"
-          ? "Functional"
-          : "Decorative",
-    ],
+    ...(kind === "icon"
+      ? ([
+          [
+            "Purpose",
+            fields.purpose === ""
+              ? "Not chosen"
+              : fields.purpose === "functional"
+                ? "Functional"
+                : "Decorative",
+          ],
+        ] as [string, ReactNode][])
+      : []),
     ["Description", fields.summary || "None"],
+    [
+      "Cultural notes",
+      fields.culturalNotes ? <span lang="km">{fields.culturalNotes}</span> : "None given",
+    ],
     ["Creator", fields.creator],
     ["Source", fields.source],
     ["Reuse terms", fields.reuseTerms],
@@ -669,20 +729,30 @@ export function RevisionDetails({
   asset,
   revision,
 }: {
-  readonly asset: WorkflowAsset | { id: string };
+  readonly asset: Pick<WorkflowAsset, "id" | "kind">;
   readonly revision: Revision;
 }) {
+  const { artwork } = revision.fields;
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
-      <IconSpecimen asset={asset} revision={revision} label={revision.fields.nameEn} />
+      <div className="grid min-w-0 gap-6">
+        <ArtworkSpecimen
+          artwork={artwork}
+          color={revision.fields.color}
+          label={revision.fields.nameEn}
+        />
+        {artwork?.origin.type === "svg-import" ? (
+          <SourceEvidence source={artwork.origin.source} />
+        ) : null}
+      </div>
       <section className={cx(CARD, "grid gap-4 p-4 sm:p-6")} aria-label="Metadata and provenance">
-        <FieldList revision={revision} />
+        <FieldList kind={asset.kind} revision={revision} />
       </section>
     </div>
   );
 }
 
-export function NewIcon() {
+export function NewAsset() {
   return (
     <RoleGate role="designer">
       <div className="grid gap-6">
@@ -696,13 +766,15 @@ export function NewIcon() {
             </span>
           </div>
           <h1 className="text-3xl">
-            New icon <span className="font-normal text-fg-muted">· revision 1</span>
+            Import artwork <span className="font-normal text-fg-muted">· revision 1</span>
           </h1>
           <p className="text-sm">
-            Not saved yet. Save a draft to keep it, or submit it for review.
+            Choose an SVG file, check the preview, complete the details, then save a draft or submit
+            it for review. Nothing is saved until you do.
           </p>
         </header>
         <DraftForm asset={undefined} revision={undefined} onSubmitted={() => undefined} />
+        <SvgGuide />
       </div>
     </RoleGate>
   );
@@ -801,16 +873,19 @@ export function DesignerAsset({
         {showFeedback && feedback ? <FeedbackCallout event={feedback} /> : null}
 
         {revision.status === "draft" ? (
-          <DraftForm
-            key={`${revision.number}`}
-            asset={asset}
-            revision={revision}
-            onSubmitted={(_, number) => {
-              setSubmitted(number);
-              refresh();
-              window.scrollTo({ top: 0 });
-            }}
-          />
+          <>
+            <DraftForm
+              key={`${revision.number}`}
+              asset={asset}
+              revision={revision}
+              onSubmitted={(_, number) => {
+                setSubmitted(number);
+                refresh();
+                window.scrollTo({ top: 0 });
+              }}
+            />
+            <SvgGuide />
+          </>
         ) : (
           <>
             {revision.status === "changes-requested" || revision.status === "published" ? (

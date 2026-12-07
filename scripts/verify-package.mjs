@@ -59,6 +59,7 @@ try {
   const expected = [
     "package/README.md",
     "package/dist/engine/contract.d.ts",
+    "package/dist/engine/drawing.d.ts",
     "package/dist/engine/errors.d.ts",
     "package/dist/engine/format.d.ts",
     "package/dist/engine/icon.d.ts",
@@ -142,8 +143,8 @@ console.log("  ✓ all three icon fixture subpaths import and validate");
 
 assert.deepEqual(Object.keys(lib).sort(), [
   "BORDER_SCHEMA_VERSION", "ICON_SCHEMA_VERSION", "KbachKhmerError", "TECHNICAL_LIMITS",
-  "exportBorderSvg", "isHexColor", "renderBorder", "renderIcon",
-  "validateBorderAsset", "validateIconAsset",
+  "exportBorderSvg", "isHexColor", "renderBorder", "renderDrawing", "renderIcon",
+  "validateBorderAsset", "validateDrawing", "validateIconAsset",
 ]);
 assert.equal("devGeometricBorder" in lib, false);
 assert.equal("devDoorway" in lib, false);

@@ -22,7 +22,10 @@ export function readOptions(value: unknown, allowed: readonly string[]): Unknown
   return record;
 }
 
-export function resolveColor(asset: { readonly color: { readonly default: string } }, value: unknown): string {
+export function resolveColor(
+  asset: { readonly color: { readonly default: string } },
+  value: unknown,
+): string {
   const color = value === undefined ? asset.color.default : value;
   if (!isHexColor(color)) {
     throw new KbachKhmerError(
@@ -33,4 +36,3 @@ export function resolveColor(asset: { readonly color: { readonly default: string
   }
   return color.toLowerCase();
 }
-

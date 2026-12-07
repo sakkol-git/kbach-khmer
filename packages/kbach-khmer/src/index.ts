@@ -14,7 +14,14 @@ export type {
 } from "./engine/render.js";
 export { renderIcon } from "./engine/icon.js";
 export type { RenderIconOptions, IconRender } from "./engine/icon.js";
-export { validateBorderAsset, validateIconAsset, isHexColor } from "./engine/validate.js";
+export { renderDrawing } from "./engine/drawing.js";
+export type { RenderDrawingOptions, DrawingRender } from "./engine/drawing.js";
+export {
+  validateBorderAsset,
+  validateIconAsset,
+  validateDrawing,
+  isHexColor,
+} from "./engine/validate.js";
 export { KbachKhmerError } from "./engine/errors.js";
 export type { KbachKhmerErrorCode } from "./engine/errors.js";
 export { BORDER_SCHEMA_VERSION, ICON_SCHEMA_VERSION, TECHNICAL_LIMITS } from "./engine/contract.js";
@@ -26,4 +33,5 @@ export type {
   IconAsset,
   IconShape,
   IconPurpose,
+  Drawing,
 } from "./engine/contract.js";

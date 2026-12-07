@@ -66,8 +66,10 @@ describe("Node.js import and rendering without browser globals", () => {
       "exportBorderSvg",
       "isHexColor",
       "renderBorder",
+      "renderDrawing",
       "renderIcon",
       "validateBorderAsset",
+      "validateDrawing",
       "validateIconAsset",
     ]);
   });

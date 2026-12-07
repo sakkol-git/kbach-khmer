@@ -7,6 +7,7 @@ import {
   ROLES,
   publicRevisions,
   publishQueue,
+  releaseQueue,
   reviewQueue,
   type Role,
 } from "../../lib/workflow/model";
@@ -32,26 +33,27 @@ export function StudioHome() {
   const [confirmReset, setConfirmReset] = useState(false);
 
   const counts: Record<Role, string> = {
-    designer: `${state.assets.length} icon${state.assets.length === 1 ? "" : "s"} in the workflow`,
+    designer: `${state.assets.length} asset${state.assets.length === 1 ? "" : "s"} in the workflow`,
     reviewer: `${reviewQueue(state).length} awaiting review`,
-    publisher: `${publishQueue(state).length} ready to publish`,
+    publisher: `${publishQueue(state).length} ready to publish${releaseQueue(state).length > 0 ? `, ${releaseQueue(state).length} waiting for the release step` : ""}`,
     visitor: `${publicRevisions(state).length} published demo icon${publicRevisions(state).length === 1 ? "" : "s"}`,
   };
 
   return (
     <div className="grid gap-8">
       <header className="max-w-2xl grid gap-3">
-        <h1>Icon workflow studio</h1>
+        <h1>Asset workflow studio</h1>
         <p className={LEAD}>
-          A designer submits an icon, a reviewer approves it or asks for changes, and a publisher
-          puts the approved revision in the public catalog.
+          A designer imports an SVG icon or border and submits it, a reviewer approves it or asks
+          for changes, and a publisher puts approved demonstration samples in the public catalog.
         </p>
         <div className={NOTICE} role="note">
           <strong>Local simulation for development</strong>
           <span>
             Records live only in this browser&apos;s storage, and the role switcher stands in for
-            sign-in. Everything created here is demonstration content, not reviewed Khmer artwork.
-            The future API must enforce permissions and public visibility on the server.
+            sign-in. Nothing here is reviewed Khmer artwork: imported files stay unreviewed
+            submissions, and samples are plain test shapes. The future API must enforce permissions
+            and public visibility on the server.
           </span>
         </div>
       </header>

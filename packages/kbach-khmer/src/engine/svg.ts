@@ -159,3 +159,22 @@ export function iconSvg(
     `</svg>`
   );
 }
+
+/**
+ * A plain drawing (no asset record) scaled to `outputWidth` × `outputHeight`
+ * pixels. Decorative (`aria-hidden="true"`); used for authoring previews.
+ */
+export function drawingSvg(
+  shapes: readonly BorderShape[],
+  width: number,
+  height: number,
+  color: string,
+  outputWidth: number,
+  outputHeight: number,
+): string {
+  return (
+    `<svg xmlns="${SVG_NAMESPACE}" width="${n(outputWidth)}" height="${n(outputHeight)}" viewBox="0 0 ${n(width)} ${n(height)}" aria-hidden="true">` +
+    pathElement(color, shapesPath(shapes, { dx: 0, scale: 1 })) +
+    `</svg>`
+  );
+}

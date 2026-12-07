@@ -16,6 +16,8 @@ The documents below form the planning baseline for the library and its supportin
 | [10. Thesis outline and evidence log](<10-thesis-outline-and-evidence-log.md>) | Thesis chapter plan, decision log and evidence register |
 | [11. Foundation implementation record](<11-foundation-implementation-record.md>) | Library foundation decisions, verification evidence and next stage |
 | [12. Web client implementation record](<12-web-client-implementation-record.md>) | First website version: pages, decisions, verification evidence and limitations |
+| [13. Icon workflow UI and API handoff](<13-icon-workflow-ui-and-api-handoff.md>) | Submission, review and publication states, operations and the validations the API must repeat |
+| [14. Importing SVG artwork: designer guide](<14-svg-import-designer-guide.md>) | Preparing and exporting SVG files, a working sample and common corrections |
 
 ## How to use this set
 

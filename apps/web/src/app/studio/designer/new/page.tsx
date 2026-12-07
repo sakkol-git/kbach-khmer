@@ -1,7 +1,7 @@
-import { NewIcon } from "../DesignerScreens";
+import { NewAsset } from "../DesignerScreens";
 
-export const metadata = { title: "New icon" };
+export const metadata = { title: "Import artwork" };
 
-export default function NewIconPage() {
-  return <NewIcon />;
+export default function NewAssetPage() {
+  return <NewAsset />;
 }

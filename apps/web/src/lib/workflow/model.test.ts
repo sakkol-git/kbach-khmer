@@ -1,4 +1,8 @@
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { renderIcon } from "kbach-khmer";
+import { importSvg } from "kbach-khmer-svg-import";
 import { describe, expect, it } from "vitest";
 import { CATALOG, DEFAULT_FILTERS, catalogWith, filterCatalog, reviewCounts } from "../catalog";
 import {
@@ -23,12 +27,16 @@ import {
   submitRevision,
   suggestId,
   type Actor,
-  type IconFields,
+  artworkKey,
+  releaseQueue,
+  reviewableRevision,
+  type AssetFields,
   type Target,
   type WorkflowState,
 } from "./model";
 import { findPublicDemoEntry, publicDemoEntries } from "./public";
-import { GEOMETRY_SAMPLES, geometryText } from "./samples";
+import { applyImport } from "./importArtwork";
+import { GEOMETRY_SAMPLES, sampleArtwork } from "./samples";
 
 const designer: Actor = { role: "designer", name: "Demo designer" };
 const reviewer: Actor = { role: "reviewer", name: "Demo reviewer" };
@@ -37,14 +45,14 @@ const visitor: Actor = { role: "visitor", name: "Visitor" };
 const T = "2026-12-07T00:00:00.000Z";
 const ID = "demo-framed-diamond";
 
-const complete: IconFields = {
+const complete: AssetFields = {
   ...EMPTY_FIELDS,
   nameEn: "Framed diamond",
   purpose: "decorative",
   creator: "Demo designer",
   source: "Original drawing for the demonstration",
   reuseTerms: "Not decided (demonstration)",
-  geometry: geometryText(GEOMETRY_SAMPLES[0]!.shapes),
+  artwork: sampleArtwork(GEOMETRY_SAMPLES[0]!),
 };
 
 function target(state: WorkflowState, id = ID): Target {
@@ -65,7 +73,12 @@ function expectCode(fn: () => unknown, code: WorkflowError["code"]): WorkflowErr
 
 /** Draft → submitted. */
 function submitted(): WorkflowState {
-  let state = createDraft(EMPTY_STATE, designer, { id: ID, fields: complete }, T).state;
+  let state = createDraft(
+    EMPTY_STATE,
+    designer,
+    { id: ID, kind: "icon", fields: complete },
+    T,
+  ).state;
   state = submitRevision(state, designer, target(state), complete, T);
   return state;
 }
@@ -82,7 +95,7 @@ describe("drafts", () => {
     let state = createDraft(
       EMPTY_STATE,
       designer,
-      { id: ID, fields: { ...EMPTY_FIELDS, nameEn: "Half done" } },
+      { id: ID, kind: "icon", fields: { ...EMPTY_FIELDS, nameEn: "Half done" } },
       T,
     ).state;
     state = saveDraft(state, designer, target(state), { ...EMPTY_FIELDS, nameEn: "Still half" }, T);
@@ -95,17 +108,31 @@ describe("drafts", () => {
 
   it("rejects bad or duplicate IDs and non-designers", () => {
     expectCode(
-      () => createDraft(EMPTY_STATE, designer, { id: "Framed", fields: complete }, T),
+      () => createDraft(EMPTY_STATE, designer, { id: "Framed", kind: "icon", fields: complete }, T),
       "VALIDATION",
     );
     expectCode(
-      () => createDraft(EMPTY_STATE, designer, { id: "dev-doorway", fields: complete }, T),
+      () =>
+        createDraft(
+          EMPTY_STATE,
+          designer,
+          { id: "dev-doorway", kind: "icon", fields: complete },
+          T,
+        ),
       "VALIDATION",
     );
-    const state = createDraft(EMPTY_STATE, designer, { id: ID, fields: complete }, T).state;
-    expectCode(() => createDraft(state, designer, { id: ID, fields: complete }, T), "VALIDATION");
+    const state = createDraft(
+      EMPTY_STATE,
+      designer,
+      { id: ID, kind: "icon", fields: complete },
+      T,
+    ).state;
     expectCode(
-      () => createDraft(EMPTY_STATE, reviewer, { id: ID, fields: complete }, T),
+      () => createDraft(state, designer, { id: ID, kind: "icon", fields: complete }, T),
+      "VALIDATION",
+    );
+    expectCode(
+      () => createDraft(EMPTY_STATE, reviewer, { id: ID, kind: "icon", fields: complete }, T),
       "FORBIDDEN",
     );
   });
@@ -118,27 +145,38 @@ describe("drafts", () => {
 
 describe("submission", () => {
   it("lists every missing required field and saves nothing", () => {
-    const state = createDraft(EMPTY_STATE, designer, { id: ID, fields: EMPTY_FIELDS }, T).state;
+    const state = createDraft(
+      EMPTY_STATE,
+      designer,
+      { id: ID, kind: "icon", fields: EMPTY_FIELDS },
+      T,
+    ).state;
     const edits = { ...EMPTY_FIELDS, nameEn: "Unsaved edit" };
     const error = expectCode(
       () => submitRevision(state, designer, target(state), edits, T),
       "VALIDATION",
     );
     expect(Object.keys(error.fieldErrors).sort()).toEqual(
-      ["creator", "geometry", "purpose", "reuseTerms", "source"].sort(),
+      ["artwork", "creator", "purpose", "reuseTerms", "source"].sort(),
     );
     expect(findAsset(state, ID)!.revisions[0]!.fields.nameEn).toBe("");
   });
 
-  it("reports invalid geometry with its location", () => {
-    expect(submissionErrors({ ...complete, geometry: "[" }).geometry).toMatch(/not valid JSON/);
-    expect(
-      submissionErrors({
-        ...complete,
-        geometry: '[{"type":"rect","x":20,"y":0,"width":10,"height":2}]',
-      }).geometry,
-    ).toMatch(/shapes\[0\]/);
-    expect(submissionErrors(complete)).toEqual({});
+  it("reports invalid artwork with its location", () => {
+    const outside = {
+      ...complete,
+      artwork: {
+        ...complete.artwork!,
+        drawing: {
+          width: 24,
+          height: 24,
+          shapes: [{ type: "rect", x: 20, y: 0, width: 10, height: 2 }],
+        },
+      },
+    } as AssetFields;
+    expect(submissionErrors(outside, "icon").artwork).toMatch(/shapes\[0\]/);
+    expect(submissionErrors(complete, "horizontal-border").artwork).toMatch(/converted as icon/);
+    expect(submissionErrors(complete, "icon")).toEqual({});
   });
 
   it("makes the revision read-only and hands it to the reviewer", () => {
@@ -174,7 +212,7 @@ describe("review", () => {
     expect(latestChangeRequest(findAsset(state, ID)!)?.comment).toBe(reason);
 
     state = startRevision(state, designer, target(state), T);
-    const corrected = { ...complete, geometry: geometryText(GEOMETRY_SAMPLES[1]!.shapes) };
+    const corrected = { ...complete, artwork: sampleArtwork(GEOMETRY_SAMPLES[1]!) };
     state = submitRevision(state, designer, target(state), corrected, T);
 
     const asset = findAsset(state, ID)!;
@@ -182,8 +220,9 @@ describe("review", () => {
       [1, "changes-requested"],
       [2, "submitted"],
     ]);
-    expect(asset.revisions[0]!.fields.geometry).toBe(complete.geometry);
+    expect(asset.revisions[0]!.fields.artwork).toEqual(complete.artwork);
     expect(asset.history.filter((e) => e.kind === "changes-requested")).toHaveLength(1);
+    expect(asset.history.filter((e) => e.kind === "artwork-replaced")).toHaveLength(1);
   });
 
   it("approval sends the revision to the publisher and keeps it private", () => {
@@ -295,5 +334,163 @@ describe("public entries", () => {
     expect(reviewCounts(entries, { ...DEFAULT_FILTERS, category: "icon" }).all).toBe(4);
     // Approval in the workflow never counts as an approved (culturally reviewed) asset.
     expect(reviewCounts(entries, DEFAULT_FILTERS).approved).toBe(0);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Imported SVG artwork
+
+const samples = join(
+  import.meta.dirname,
+  "..",
+  "..",
+  "..",
+  "..",
+  "..",
+  "packages",
+  "svg-import",
+  "samples",
+);
+const file = (name: string) => new Uint8Array(readFileSync(join(samples, name)));
+
+function imported(name: string, kind: "icon" | "horizontal-border", fields = EMPTY_FIELDS) {
+  const bytes = file(name);
+  const sha256 = createHash("sha256").update(bytes).digest("hex");
+  const result = importSvg(bytes, { kind });
+  return applyImport(fields, result, { fileName: name, sha256, byteLength: bytes.byteLength }, T);
+}
+
+const metadata = {
+  nameEn: "Gate test",
+  purpose: "functional" as const,
+  creator: "Test designer",
+  source: "Original drawing",
+  reuseTerms: "Not decided",
+};
+
+describe("imported artwork", () => {
+  it("records the converted geometry with a source-file reference, never as a fixture", () => {
+    const fields = { ...imported("icon-supported.svg", "icon"), ...metadata };
+    expect(fields.color).toBe("#8b5e34");
+    expect(fields.artwork?.origin).toMatchObject({
+      type: "svg-import",
+      source: {
+        fileName: "icon-supported.svg",
+        converter: "kbach-khmer-svg-import/1",
+        viewBox: "0 0 24 24",
+      },
+    });
+    expect(submissionErrors(fields, "icon")).toEqual({});
+    expect(JSON.stringify(fields)).not.toMatch(/development-fixture|release-snapshot|approved/);
+  });
+
+  it("keeps metadata and the earlier artwork when a replacement file fails", () => {
+    const before = {
+      ...imported("icon-supported.svg", "icon"),
+      ...metadata,
+      culturalNotes: "Note",
+    };
+    const after = imported("unsupported-curve.svg", "icon", before);
+    expect(after).toBe(before);
+    const notSquare = imported("border-with-whitespace.svg", "icon", before);
+    expect(notSquare).toBe(before);
+  });
+
+  it("keeps a border's whole repeat unit and requires a matching asset type", () => {
+    const fields = { ...imported("border-with-whitespace.svg", "horizontal-border"), ...metadata };
+    expect(fields.artwork?.drawing.width).toBe(48);
+    expect(submissionErrors(fields, "horizontal-border")).toEqual({});
+    expect(submissionErrors(fields, "icon").artwork).toBeDefined();
+    const state = createDraft(
+      EMPTY_STATE,
+      designer,
+      { id: "demo-border", kind: "icon", fields: EMPTY_FIELDS },
+      T,
+    ).state;
+    expectCode(
+      () => saveDraft(state, designer, target(state, "demo-border"), fields, T),
+      "VALIDATION",
+    );
+  });
+
+  it("lets the reviewer reopen the exact submitted revision after the designer starts another", () => {
+    const id = "demo-gate";
+    const first = { ...imported("icon-supported.svg", "icon"), ...metadata };
+    let state = createDraft(EMPTY_STATE, designer, { id, kind: "icon", fields: first }, T).state;
+    state = submitRevision(state, designer, target(state, id), first, T);
+    state = requestChanges(
+      state,
+      reviewer,
+      target(state, id),
+      "Use straight edges on the base.",
+      T,
+    );
+    state = startRevision(state, designer, target(state, id), T);
+    const replacement = {
+      ...first,
+      artwork: imported("closed-path.svg", "icon").artwork,
+    };
+    state = saveDraft(state, designer, target(state, id), replacement, T);
+
+    const asset = findAsset(state, id)!;
+    expect(reviewableRevision(asset)?.number).toBe(1);
+    expect(reviewableRevision(asset, 1)?.fields.artwork).toEqual(first.artwork);
+    expect(reviewableRevision(asset, 2)?.status).toBe("draft");
+    const replaced = asset.history.find((e) => e.kind === "artwork-replaced");
+    expect(replaced?.revision).toBe(2);
+    expect(replaced?.comment).toMatch(/icon-supported\.svg.*closed-path\.svg/);
+  });
+
+  it("binds approval to the artwork and never publishes imported artwork in the demo", () => {
+    const id = "demo-gate";
+    const fields = { ...imported("icon-supported.svg", "icon"), ...metadata };
+    let state = createDraft(EMPTY_STATE, designer, { id, kind: "icon", fields }, T).state;
+    state = submitRevision(state, designer, target(state, id), fields, T);
+    state = approveRevision(state, reviewer, target(state, id), "", T);
+    const asset = findAsset(state, id)!;
+    expect(asset.history.at(-1)?.artworkKey).toBe(artworkKey(fields.artwork));
+    expect(publishQueue(state)).toEqual([]);
+    expect(releaseQueue(state).map((a) => a.id)).toEqual([id]);
+    expectCode(() => publishRevision(state, publisher, target(state, id), T), "INVALID_STATE");
+    expect(publicDemoEntries(state)).toEqual([]);
+  });
+
+  it("migrates records saved by the first demo version", () => {
+    const v1 = {
+      schemaVersion: 1,
+      assets: [
+        {
+          id: ID,
+          createdBy: designer,
+          createdAt: T,
+          version: 3,
+          publishedRevision: null,
+          revisions: [
+            {
+              number: 1,
+              status: "approved",
+              createdAt: T,
+              updatedAt: T,
+              fields: {
+                ...metadata,
+                nameKm: "",
+                summary: "",
+                color: "#112233",
+                geometry: JSON.stringify(GEOMETRY_SAMPLES[0]!.shapes),
+              },
+            },
+          ],
+          history: [{ kind: "approved", revision: 1, at: T, by: reviewer }],
+        },
+      ],
+    };
+    const state = parseState(JSON.stringify(v1));
+    const asset = findAsset(state, ID)!;
+    expect(asset.kind).toBe("icon");
+    expect(latestRevision(asset).fields.artwork?.drawing.shapes).toEqual(
+      GEOMETRY_SAMPLES[0]!.shapes,
+    );
+    expect(publishQueue(state).map((a) => a.id)).toEqual([ID]);
+    expect(() => publishRevision(state, publisher, target(state), T)).not.toThrow();
   });
 });

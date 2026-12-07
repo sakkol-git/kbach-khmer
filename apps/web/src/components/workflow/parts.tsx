@@ -1,22 +1,35 @@
 "use client";
 
 import Link from "next/link";
-import type { ReactNode } from "react";
-import { renderIcon, type IconAsset } from "kbach-khmer";
+import { useState, type ReactNode } from "react";
+import { isHexColor, renderDrawing, type Drawing } from "kbach-khmer";
+import { sha256Hex } from "../../lib/workflow/hash";
 import {
   EVENT_LABEL,
+  KIND_LABEL,
   ROLES,
   STATUS_LABEL,
   nextActor,
-  previewAsset,
+  type Artwork,
+  type AssetKind,
   type HistoryEvent,
   type Revision,
   type RevisionStatus,
   type Role,
+  type SourceFile,
   type WorkflowAsset,
 } from "../../lib/workflow/model";
-import { setRole, useRole } from "../../lib/workflow/store";
-import { CANVAS, CARD, badgeClass, buttonClass, cx } from "../ui";
+import { readSource, setRole, useRole } from "../../lib/workflow/store";
+import {
+  CANVAS,
+  CARD,
+  FIELD_HELP,
+  STATUS_ERROR,
+  STATUS_SUCCESS,
+  badgeClass,
+  buttonClass,
+  cx,
+} from "../ui";
 
 export const ROLE_LABEL: Record<Role, string> = Object.fromEntries(
   ROLES.map((role) => [role.id, role.label]),
@@ -47,6 +60,19 @@ export function WorkflowStatusBadge({ status }: { readonly status: RevisionStatu
 
 export function DemoContentBadge() {
   return <span className={badgeClass("warning")}>Demonstration content</span>;
+}
+
+/** Where the artwork came from, stated plainly: never "reviewed" or "fixture". */
+export function OriginBadge({ artwork }: { readonly artwork: Artwork | null }) {
+  if (artwork?.origin.type === "svg-import") {
+    return <span className={badgeClass("warning")}>Imported SVG · not culturally reviewed</span>;
+  }
+  if (artwork?.origin.type === "demo-sample") return <DemoContentBadge />;
+  return <span className={badgeClass("neutral")}>No artwork yet</span>;
+}
+
+export function KindBadge({ kind }: { readonly kind: AssetKind }) {
+  return <span className={badgeClass("neutral")}>{KIND_LABEL[kind]}</span>;
 }
 
 export function formatTime(iso: string | undefined): string {
@@ -80,100 +106,269 @@ export function nextStepText(status: RevisionStatus): string {
 
 const SPECIMEN_SIZES = [16, 24, 32, 48] as const;
 
-function iconBackground(asset: IconAsset, size: number) {
-  const render = renderIcon(asset, { size });
+/** A preview made from validated geometry by the library renderer (never uploaded markup). */
+function drawingStyle(drawing: Drawing, color: string, width: number) {
+  const render = renderDrawing(drawing, { color: isHexColor(color) ? color : "#000000", width });
   return {
-    width: size,
-    height: size,
+    width: render.width,
+    height: render.height,
     backgroundImage: render.dataUrl,
     backgroundSize: "100% 100%",
     backgroundRepeat: "no-repeat",
   };
 }
 
-/** The artwork enlarged and at 16–48 px actual size, or why it cannot be drawn yet. */
-export function IconSpecimen({
-  asset,
-  revision,
-  enlarged = 144,
-  label,
-}: {
-  readonly asset: WorkflowAsset | { id: string };
-  readonly revision: Pick<Revision, "number" | "fields">;
-  readonly enlarged?: number;
-  readonly label: string;
-}) {
-  const preview = previewAsset(asset.id, revision.number, revision.fields);
-  if ("error" in preview) {
-    return (
-      <div
-        className={cx(
-          CANVAS,
-          "grid min-h-44 place-items-center gap-2 p-6 text-center text-sm text-fg-muted",
-        )}
-      >
-        <span aria-hidden="true" className="text-2xl">
-          ◇
-        </span>
-        <span>No artwork to show yet. {preview.error}</span>
-      </div>
-    );
-  }
-  const icon = preview.asset;
+function repeatStyle(drawing: Drawing, color: string, tileWidth: number, tiles: number | null) {
+  const render = renderDrawing(drawing, {
+    color: isHexColor(color) ? color : "#000000",
+    width: tileWidth,
+  });
+  return {
+    width: tiles === null ? "100%" : tileWidth * tiles,
+    height: render.height,
+    backgroundImage: render.dataUrl,
+    backgroundSize: `${render.width}px ${render.height}px`,
+    backgroundRepeat: "repeat-x",
+    backgroundPosition: "left top",
+  };
+}
+
+function NoArtwork({ reason }: { readonly reason?: string }) {
   return (
     <div
       className={cx(
         CANVAS,
-        "grid grid-cols-[minmax(0,1fr)] gap-4 p-4 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-center sm:gap-6 sm:p-6",
+        "grid min-h-44 place-items-center gap-2 p-6 text-center text-sm text-fg-muted",
       )}
     >
-      <div
-        className="justify-self-center rounded-md bg-surface-raised p-3 outline-1 outline-border-subtle"
-        role="img"
-        aria-label={`${label}, enlarged`}
-      >
-        <div style={iconBackground(icon, enlarged)} className="max-sm:size-28!" />
-      </div>
-      <div className="grid gap-2">
-        <span className="text-xs font-semibold text-fg-muted">Actual size</span>
-        <ul
-          className="m-0 flex list-none items-end gap-4 p-0"
-          aria-label={`${label} at actual size`}
-        >
-          {SPECIMEN_SIZES.map((size) => (
-            <li key={size} className="grid justify-items-center gap-1">
-              <div style={iconBackground(icon, size)} role="img" aria-label={`${size} pixels`} />
-              <span className="font-mono text-xs text-fg-muted" aria-hidden="true">
-                {size}
-              </span>
-            </li>
-          ))}
-        </ul>
-      </div>
+      <span aria-hidden="true" className="text-2xl">
+        ◇
+      </span>
+      <span>{reason ?? "No artwork yet. Import an SVG file to see the preview."}</span>
     </div>
   );
 }
 
-/** Small thumbnail for queue rows. Decorative: the row names the icon. */
-export function IconThumb({
-  asset,
-  revision,
+/**
+ * The artwork as it will be used. Icons: enlarged and at 16–48 px actual size.
+ * Borders: one repeat unit with its edges marked, then several units side by
+ * side (enlarged and at actual size) so the seam can be inspected.
+ */
+export function ArtworkSpecimen({
+  artwork,
+  color,
+  label,
+  enlarged = 144,
 }: {
-  readonly asset: WorkflowAsset;
-  readonly revision: Revision;
+  readonly artwork: Artwork | null;
+  readonly color: string;
+  readonly label: string;
+  readonly enlarged?: number;
 }) {
-  const preview = previewAsset(asset.id, revision.number, revision.fields);
+  if (!artwork) return <NoArtwork />;
+  const { drawing } = artwork;
+  if (artwork.kind === "icon") {
+    return (
+      <div
+        className={cx(
+          CANVAS,
+          "grid grid-cols-[minmax(0,1fr)] gap-4 p-4 sm:grid-cols-[auto_minmax(0,1fr)] sm:items-center sm:gap-6 sm:p-6",
+        )}
+      >
+        <div
+          className="justify-self-center rounded-md bg-surface-raised p-3 outline-1 outline-border-subtle"
+          role="img"
+          aria-label={`${label}, enlarged`}
+        >
+          <div style={drawingStyle(drawing, color, enlarged)} className="max-sm:size-28!" />
+        </div>
+        <div className="grid gap-2">
+          <span className="text-xs font-semibold text-fg-muted">Actual size</span>
+          <ul
+            className="m-0 flex list-none items-end gap-4 p-0"
+            aria-label={`${label} at actual size`}
+          >
+            {SPECIMEN_SIZES.map((size) => (
+              <li key={size} className="grid justify-items-center gap-1">
+                <div
+                  style={drawingStyle(drawing, color, size)}
+                  role="img"
+                  aria-label={`${size} pixels`}
+                />
+                <span className="font-mono text-xs text-fg-muted" aria-hidden="true">
+                  {size}
+                </span>
+              </li>
+            ))}
+          </ul>
+          <span className={FIELD_HELP}>
+            Drawing area {drawing.width} × {drawing.height}
+          </span>
+        </div>
+      </div>
+    );
+  }
+
+  // Horizontal border: one unit about 160 px wide on screen, at most 120 px tall.
+  const tile = Math.max(48, Math.round(Math.min(160, (120 * drawing.width) / drawing.height)));
+  const repeats = 4;
+  return (
+    <div className={cx(CANVAS, "grid min-w-0 gap-5 p-4 sm:p-6")}>
+      <figure className="m-0 grid gap-2">
+        <figcaption className="text-xs font-semibold text-fg-muted">
+          One repeat unit ({drawing.width} × {drawing.height}), edges dashed
+        </figcaption>
+        <div
+          className="w-fit max-w-full overflow-x-auto bg-surface-raised outline-1 outline-offset-0 outline-fg-muted outline-dashed"
+          role="img"
+          aria-label={`${label}, one repeat unit enlarged`}
+        >
+          <div style={drawingStyle(drawing, color, tile)} />
+        </div>
+      </figure>
+      <figure className="m-0 grid min-w-0 gap-2">
+        <figcaption className="text-xs font-semibold text-fg-muted">
+          {repeats} units side by side: check that the seams join as intended
+        </figcaption>
+        <div className="max-w-full overflow-x-auto">
+          <div
+            className="bg-surface-raised"
+            role="img"
+            aria-label={`${label}, ${repeats} repeat units side by side`}
+            style={repeatStyle(drawing, color, tile, repeats)}
+          />
+          <div className="flex" aria-hidden="true" style={{ width: tile * repeats }}>
+            {Array.from({ length: repeats }, (_, i) => (
+              <span
+                key={i}
+                className="h-2 border-l border-fg-muted last:border-r"
+                style={{ width: tile }}
+              />
+            ))}
+          </div>
+        </div>
+      </figure>
+      <figure className="m-0 grid min-w-0 gap-2">
+        <figcaption className="text-xs font-semibold text-fg-muted">
+          Actual size: 48 px per unit and 24 px per unit
+        </figcaption>
+        <div
+          className="grid gap-3 bg-surface-raised p-2"
+          role="img"
+          aria-label={`${label} repeated at actual size`}
+        >
+          <div style={repeatStyle(drawing, color, 48, null)} />
+          <div style={repeatStyle(drawing, color, 24, null)} />
+        </div>
+      </figure>
+    </div>
+  );
+}
+
+/** Small thumbnail for list rows. Decorative: the row names the asset. */
+export function ArtworkThumb({ revision }: { readonly revision: Revision }) {
+  const { artwork, color } = revision.fields;
   return (
     <div
-      className={cx(CANVAS, "grid size-14 flex-none place-items-center rounded-md")}
+      className={cx(CANVAS, "grid size-14 flex-none place-items-center overflow-hidden rounded-md")}
       aria-hidden="true"
     >
-      {"asset" in preview ? (
-        <div style={iconBackground(preview.asset, 32)} />
+      {artwork ? (
+        artwork.kind === "icon" ? (
+          <div style={drawingStyle(artwork.drawing, color, 32)} />
+        ) : (
+          <div style={repeatStyle(artwork.drawing, color, 24, 2)} />
+        )
       ) : (
         <span className="text-fg-muted">◇</span>
       )}
     </div>
+  );
+}
+
+function formatBytes(bytes: number): string {
+  return bytes < 1024 ? `${bytes} bytes` : `${(bytes / 1024).toFixed(1)} KB`;
+}
+
+/**
+ * The original file kept as source evidence. It is offered as a download
+ * after its checksum is verified, and never shown or inserted as markup.
+ */
+export function SourceEvidence({ source }: { readonly source: SourceFile }) {
+  const [status, setStatus] = useState<{ ok: boolean; text: string } | null>(null);
+
+  async function download() {
+    const bytes = readSource(source.sha256);
+    if (!bytes) {
+      setStatus({ ok: false, text: "This browser does not have the original file." });
+      return;
+    }
+    const actual = await sha256Hex(bytes);
+    if (actual !== source.sha256) {
+      setStatus({
+        ok: false,
+        text: "The stored file does not match its checksum, so it was not downloaded.",
+      });
+      return;
+    }
+    const url = URL.createObjectURL(
+      new Blob([bytes as Uint8Array<ArrayBuffer>], { type: "application/octet-stream" }),
+    );
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = source.fileName;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    setStatus({ ok: true, text: "✓ Checksum verified. Original file downloaded." });
+  }
+
+  return (
+    <section className={cx(CARD, "grid gap-3 p-4 sm:p-5")} aria-labelledby="source-title">
+      <h2 id="source-title" className="text-lg">
+        Source file (evidence)
+      </h2>
+      <dl className="m-0 grid grid-cols-1 gap-x-4 gap-y-1 text-sm sm:grid-cols-[minmax(8rem,auto)_1fr] [&_dd]:m-0 [&_dd]:mb-2 sm:[&_dd]:mb-0 [&_dt]:text-fg-muted">
+        <dt>File</dt>
+        <dd className="break-all">{source.fileName}</dd>
+        <dt>Size</dt>
+        <dd>{formatBytes(source.byteLength)}</dd>
+        <dt>SHA-256</dt>
+        <dd className="font-mono text-xs break-all">{source.sha256}</dd>
+        <dt>File viewBox</dt>
+        <dd className="font-mono text-xs">{source.viewBox}</dd>
+        <dt>Converted by</dt>
+        <dd className="font-mono text-xs">{source.converter}</dd>
+        <dt>Imported</dt>
+        <dd>{formatTime(source.importedAt)}</dd>
+      </dl>
+      {source.notes.length > 0 ? (
+        <div className="grid gap-1 text-sm">
+          <span className="text-fg-muted">Conversion notes</span>
+          <ul className="m-0 grid gap-1 pl-5">
+            {source.notes.map((text) => (
+              <li key={text}>{text}</li>
+            ))}
+          </ul>
+        </div>
+      ) : null}
+      <div className="flex flex-wrap items-center gap-3">
+        <button
+          type="button"
+          className={buttonClass("secondary", "sm")}
+          onClick={() => void download()}
+        >
+          Download original file
+        </button>
+        <span className={FIELD_HELP}>
+          Downloaded, never displayed: the preview is drawn from the converted geometry.
+        </span>
+      </div>
+      {status ? (
+        <p role="status" className={status.ok ? STATUS_SUCCESS : STATUS_ERROR}>
+          {status.text}
+        </p>
+      ) : null}
+    </section>
   );
 }
 
@@ -187,7 +382,7 @@ export function RevisionSummary({
   title,
   children,
 }: {
-  readonly asset: Pick<WorkflowAsset, "id">;
+  readonly asset: Pick<WorkflowAsset, "id" | "kind">;
   readonly revision: Pick<Revision, "number" | "status" | "fields">;
   readonly title?: string;
   readonly children?: ReactNode;
@@ -195,11 +390,12 @@ export function RevisionSummary({
   return (
     <header className="grid gap-3">
       <div className="flex flex-wrap items-center gap-2">
-        <DemoContentBadge />
+        <KindBadge kind={asset.kind} />
+        <OriginBadge artwork={revision.fields.artwork} />
         <WorkflowStatusBadge status={revision.status} />
       </div>
       <h1 className="text-3xl">
-        {title ?? (revision.fields.nameEn || "Untitled icon")}{" "}
+        {title ?? (revision.fields.nameEn || `Untitled ${KIND_LABEL[asset.kind].toLowerCase()}`)}{" "}
         <span className="font-normal text-fg-muted">· revision {revision.number}</span>
       </h1>
       <p className="font-mono text-xs text-fg-muted">{asset.id}</p>
@@ -210,7 +406,14 @@ export function RevisionSummary({
 }
 
 /** Compact decision history, newest first. Shows comments in full. */
-export function RevisionHistory({ events }: { readonly events: readonly HistoryEvent[] }) {
+export function RevisionHistory({
+  events,
+  revisionHref,
+}: {
+  readonly events: readonly HistoryEvent[];
+  /** Link each entry to its revision, e.g. for reviewers. */
+  readonly revisionHref?: (revision: number) => string;
+}) {
   const visible = [...events].reverse().filter((event) => event.kind !== "saved");
   return (
     <section className={cx(CARD, "grid gap-3 p-4 sm:p-5")} aria-labelledby="history-title">
@@ -227,7 +430,12 @@ export function RevisionHistory({ events }: { readonly events: readonly HistoryE
               className="grid gap-1 border-l-2 border-border pl-3 text-sm"
             >
               <span>
-                <strong>{EVENT_LABEL[event.kind]}</strong> · revision {event.revision}
+                <strong>{EVENT_LABEL[event.kind]}</strong> ·{" "}
+                {revisionHref ? (
+                  <Link href={revisionHref(event.revision)}>revision {event.revision}</Link>
+                ) : (
+                  <>revision {event.revision}</>
+                )}
               </span>
               <span className="text-xs text-fg-muted">
                 {event.by.name} ({ROLE_LABEL[event.by.role]}) · {formatTime(event.at)}

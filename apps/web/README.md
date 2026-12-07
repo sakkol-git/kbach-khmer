@@ -65,14 +65,14 @@ Run from the repository root:
 pnpm dev:web
 ```
 
-Builds the library, then starts the dev server at http://localhost:3000.
+Builds the library and the SVG importer, then starts the dev server at http://localhost:3000.
 
 ```bash
 pnpm --filter web build
 ```
 
-Builds the library (JavaScript and declarations) before building the website, including on a
-fresh checkout without `packages/kbach-khmer/dist`.
+Builds the library and the SVG importer (JavaScript and declarations) before building the
+website, including on a fresh checkout without their `dist` folders.
 
 ```bash
 pnpm --filter web start
@@ -111,5 +111,14 @@ generated files are not committed.
   permissions and visibility. Production builds leave it out unless built with
   `NEXT_PUBLIC_DEMO_WORKFLOW=true`. Rules live in `src/lib/workflow/model.ts`; what the API
   needs is in [document 13](../../document/13-icon-workflow-ui-and-api-handoff.md).
+- **SVG import (development only).** "Import artwork" (`/studio/designer/new`) takes an SVG for an
+  icon or a horizontal border, converts it in the browser with the workspace package
+  `kbach-khmer-svg-import`, and previews only the converted geometry (rendered by the library's
+  `renderDrawing`); uploaded markup is never inserted into the page. A failed file changes
+  nothing. The original file is kept as evidence (name and SHA-256) and reviewers can download
+  it. Reviewers open an exact revision at `/studio/review/{id}/{revision}`. Imported artwork can
+  be approved but not published in the demo: it waits for the API's release step. Designer
+  guide: [document 14](../../document/14-svg-import-designer-guide.md); samples in
+  `public/samples/`.
 - **Not here yet:** contributor accounts and data from `apps/api`. They need the backend.
 - **Licensing** is not decided. The site states that nothing on it grants reuse rights.

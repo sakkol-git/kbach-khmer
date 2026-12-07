@@ -1,9 +1,10 @@
 /**
- * Sample geometry for the demonstration editor, so a teammate can try the
- * workflow without writing JSON. Plain geometric shapes drawn for testing on
+ * Sample geometry for the demonstration, so a teammate can try the workflow
+ * without an SVG file. Plain geometric shapes drawn for testing on
  * the 24-unit grid; they carry no Khmer name, meaning or source.
  */
 import type { IconShape } from "kbach-khmer";
+import type { Artwork } from "./model";
 
 export interface GeometrySample {
   readonly id: string;
@@ -52,7 +53,11 @@ export const GEOMETRY_SAMPLES: readonly GeometrySample[] = [
   },
 ];
 
-/** Pretty JSON for the geometry field. */
-export function geometryText(shapes: readonly IconShape[]): string {
-  return JSON.stringify(shapes, null, 2);
+/** The sample as demonstration artwork on its 24-unit grid. */
+export function sampleArtwork(sample: GeometrySample): Artwork {
+  return {
+    kind: "icon",
+    drawing: { width: 24, height: 24, shapes: sample.shapes },
+    origin: { type: "demo-sample", sampleId: sample.id },
+  };
 }

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Original test drawing: closed, straight-line paths only (absolute and relative). -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <path d="M4 20 L12 4 L20 20 Z" fill="#1f6f5c"/>
+  <path d="m9 21 h6 v2 h-6 z" fill="#1f6f5c"/>
+</svg>

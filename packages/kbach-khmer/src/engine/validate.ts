@@ -1,5 +1,6 @@
 import {
   BORDER_SCHEMA_VERSION,
+  type Drawing,
   ICON_SCHEMA_VERSION,
   TECHNICAL_LIMITS,
   type HorizontalBorderAsset,
@@ -137,16 +138,20 @@ function validateIdentity(asset: UnknownRecord): void {
   expectString(asset.label, "asset.label", MAX_TEXT_LENGTH);
 }
 
-function validateShapes(shapes: unknown, width: number, height: number, area: string): void {
+function validateShapes(
+  shapes: unknown,
+  width: number,
+  height: number,
+  area: string,
+  path = "asset.shapes",
+): void {
   if (!Array.isArray(shapes) || shapes.length === 0) {
-    invalid("asset.shapes", "must be a non-empty array");
+    invalid(path, "must be a non-empty array");
   }
   if (shapes.length > TECHNICAL_LIMITS.maxShapes) {
-    invalid("asset.shapes", `must contain at most ${TECHNICAL_LIMITS.maxShapes} shapes`);
+    invalid(path, `must contain at most ${TECHNICAL_LIMITS.maxShapes} shapes`);
   }
-  shapes.forEach((shape: unknown, i) =>
-    validateShape(shape, `asset.shapes[${i}]`, width, height, area),
-  );
+  shapes.forEach((shape: unknown, i) => validateShape(shape, `${path}[${i}]`, width, height, area));
 }
 
 function validateColor(value: unknown): void {
@@ -180,7 +185,6 @@ function validateProvenanceAndReview(asset: UnknownRecord): void {
   if (provenance.kind === "release-snapshot" && review.status !== "approved") {
     invalid("asset.review.status", 'a release snapshot asset must be "approved"');
   }
-
 }
 
 /**
@@ -313,4 +317,30 @@ export function validateIconAsset(value: unknown): IconAsset {
   validateProvenanceAndReview(asset);
 
   return value as IconAsset;
+}
+
+/**
+ * Validate plain geometry that is not (yet) a package asset: a drawing area
+ * and the shapes inside it, using the same shape rules and technical limits
+ * as icons and borders. Authoring tools use it to check imported or draft
+ * artwork before any asset record, provenance or review status exists.
+ *
+ * Throws {@link KbachKhmerError} (code `INVALID_ASSET`, paths starting with
+ * `drawing.`) describing the first problem found.
+ */
+export function validateDrawing(value: unknown): Drawing {
+  const drawing = expectObject(value, "drawing");
+  expectKeys(drawing, "drawing", ["width", "height", "shapes"]);
+  const width = expectFinite(drawing.width, "drawing.width");
+  const height = expectFinite(drawing.height, "drawing.height");
+  for (const [v, p] of [
+    [width, "drawing.width"],
+    [height, "drawing.height"],
+  ] as const) {
+    if (v <= 0 || v > TECHNICAL_LIMITS.maxRepeatUnitDimension) {
+      invalid(p, `must be greater than 0 and at most ${TECHNICAL_LIMITS.maxRepeatUnitDimension}`);
+    }
+  }
+  validateShapes(drawing.shapes, width, height, "drawing area", "drawing.shapes");
+  return value as Drawing;
 }
