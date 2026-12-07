@@ -44,6 +44,19 @@ Developer documentation
 
 On smaller screens, place controls below the preview, keep labels visible, and allow code blocks to scroll within their own area. Treat decorative previews appropriately for assistive technology and give each asset a descriptive text alternative. Announce results and errors without moving keyboard focus unexpectedly.
 
+## Interaction references
+
+The team agreed to study the following public sites for interaction patterns. Borrow how each workflow behaves. Do not copy layouts exactly, and do not copy logos, branding, artwork or visual identity. Kbach Khmer's visual identity comes from the design lead and the reviewed ornaments. Check each site's current version before relying on a detail.
+
+| Screen | References | Patterns to study |
+| --- | --- | --- |
+| Catalog | Lucide or Icônes, with the Google Fonts script filter | Searchable asset grid, collection and category filters, filtering by Khmer or English |
+| Asset detail and playground | Hero Patterns, Phosphor Icons and Haikei | Live tiling preview with CSS copying (Hero Patterns), customization controls and export actions (Phosphor), export at chosen dimensions (Haikei) |
+| Credits and cultural context | Google Fonts "about" section, The Noun Project and museum collection pages such as Cooper Hewitt or Smithsonian Open Access | Creator and contributor credit, attribution and reuse terms, and structured source and provenance records ([document 06](<06-asset-and-cultural-documentation-guide.md>)) |
+| Developer documentation | shadcn/ui and Radix UI documentation | Preview and code tabs, install steps, copy buttons and one runnable example per page (shadcn/ui). Option tables with types, defaults and valid ranges, an accessibility section and a version selector (Radix) |
+
+Record any pattern the team adopts, and the reason, in the [document 10](<10-thesis-outline-and-evidence-log.md>) decision log.
+
 ## Team workflow
 
 Sign in → create draft → upload source and SVG → complete metadata → validate → submit for review → address feedback → approve revision → publish catalog entry → select revision for a package release.
