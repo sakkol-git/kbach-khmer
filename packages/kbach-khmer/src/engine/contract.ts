@@ -87,6 +87,58 @@ export interface HorizontalBorderAsset {
   readonly review: { readonly status: AssetReviewStatus };
 }
 
+/** The only icon schema version this release of the engine understands. */
+export const ICON_SCHEMA_VERSION = 1;
+
+/**
+ * Icons use the same narrow geometry vocabulary as borders: rectangles,
+ * polygons and circles, all filled with one color, in the icon's square grid.
+ */
+export type IconShape = BorderShape;
+
+/**
+ * What an icon is for. The distinction decides how it must be used:
+ *
+ * - `"functional"`: communicates an action or object in an interface (for
+ *   example open, read, settings). It needs an accessible name wherever it is
+ *   the only content of a control.
+ * - `"decorative"`: a visual or cultural symbol that adds character but no
+ *   meaning a user needs. It should be hidden from assistive technology.
+ */
+export type IconPurpose = "functional" | "decorative";
+
+/**
+ * A single-color icon drawn on a square grid. Unlike a border it never
+ * repeats: one definition renders one standalone, square SVG.
+ */
+export interface IconAsset {
+  readonly schemaVersion: typeof ICON_SCHEMA_VERSION;
+  readonly kind: "icon";
+  /** Stable machine identifier, kept across revisions. Lowercase kebab-case. */
+  readonly id: string;
+  /** Identifier of this exact geometry and metadata revision. */
+  readonly revision: string;
+  /** Plain technical label for developers. Not a reviewed Khmer or English name. */
+  readonly label: string;
+  /**
+   * Side of the square drawing grid in user units. The SVG viewBox is
+   * `0 0 grid grid`, and every shape must lie inside it.
+   */
+  readonly grid: number;
+  readonly shapes: readonly IconShape[];
+  readonly purpose: IconPurpose;
+  /** The single editable color slot. */
+  readonly color: { readonly default: string };
+  /**
+   * Supported rendered sizes: the width and height of the square icon in CSS
+   * pixels. `min` should be the smallest size at which the drawing was
+   * reviewed as legible.
+   */
+  readonly size: { readonly default: number; readonly min: number; readonly max: number };
+  readonly provenance: AssetProvenance;
+  readonly review: { readonly status: AssetReviewStatus };
+}
+
 /**
  * Provisional technical limits. They protect memory and output size and are
  * NOT cultural or design rules. An asset may declare a narrower motif range.
@@ -106,4 +158,10 @@ export const TECHNICAL_LIMITS = Object.freeze({
   maxPolygonPoints: 256,
   /** Largest length of `id`, `revision` and `label` strings. */
   maxIdentifierLength: 128,
+  /** Smallest icon size the engine will render, in CSS pixels. */
+  minIconSize: 8,
+  /** Largest icon size the engine will render, in CSS pixels. */
+  maxIconSize: 1024,
+  /** Largest icon grid accepted in an asset definition, in user units. */
+  maxIconGrid: 1000,
 });

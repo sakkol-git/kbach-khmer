@@ -50,18 +50,25 @@ describe("Node.js import and rendering without browser globals", () => {
     expect(() => lib.renderBorder(devGeometricBorder, { color: "blue" })).toThrow(
       lib.KbachKhmerError,
     );
+
+    const { devDoorway } = await import("../src/fixtures/dev-doorway.js");
+    const icon = lib.renderIcon(devDoorway, { size: 32, color: "#224466" });
+    expect(icon.svg).toContain('width="32" height="32"');
   });
 
-  it("does not export the development fixture from the package root", async () => {
+  it("does not export development fixtures from the package root", async () => {
     const lib = await import("../src/index.js");
     expect(Object.keys(lib).sort()).toEqual([
       "BORDER_SCHEMA_VERSION",
+      "ICON_SCHEMA_VERSION",
       "KbachKhmerError",
       "TECHNICAL_LIMITS",
       "exportBorderSvg",
       "isHexColor",
       "renderBorder",
+      "renderIcon",
       "validateBorderAsset",
+      "validateIconAsset",
     ]);
   });
 });

@@ -12,13 +12,18 @@ export type {
   BorderRender,
   BorderSvgExport,
 } from "./engine/render.js";
-export { validateBorderAsset, isHexColor } from "./engine/validate.js";
+export { renderIcon } from "./engine/icon.js";
+export type { RenderIconOptions, IconRender } from "./engine/icon.js";
+export { validateBorderAsset, validateIconAsset, isHexColor } from "./engine/validate.js";
 export { KbachKhmerError } from "./engine/errors.js";
 export type { KbachKhmerErrorCode } from "./engine/errors.js";
-export { BORDER_SCHEMA_VERSION, TECHNICAL_LIMITS } from "./engine/contract.js";
+export { BORDER_SCHEMA_VERSION, ICON_SCHEMA_VERSION, TECHNICAL_LIMITS } from "./engine/contract.js";
 export type {
   HorizontalBorderAsset,
   BorderShape,
   AssetProvenance,
   AssetReviewStatus,
+  IconAsset,
+  IconShape,
+  IconPurpose,
 } from "./engine/contract.js";

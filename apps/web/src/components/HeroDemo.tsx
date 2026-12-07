@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useId, useMemo, useState } from "react";
 import { renderBorder } from "kbach-khmer";
-import type { CatalogEntry } from "../lib/catalog";
+import type { BorderEntry } from "../lib/catalog";
 import { playgroundHref } from "../lib/playground-link";
 import { BorderStrip } from "./BorderStrip";
 import { CANVAS, CARD, badgeClass, buttonClass, cx } from "./ui";
@@ -24,7 +24,7 @@ const DEMO_MOTIF_SIZE = 56;
  * A visitor picks a color, then opens the same asset in the playground with
  * that color already applied (`?color=rrggbb`).
  */
-export function HeroDemo({ entry }: { readonly entry: CatalogEntry }) {
+export function HeroDemo({ entry }: { readonly entry: BorderEntry }) {
   const ids = useId();
   const [color, setColor] = useState(entry.asset.color.default.toLowerCase());
   const render = useMemo(

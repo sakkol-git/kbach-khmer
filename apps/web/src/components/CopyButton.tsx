@@ -1,17 +1,29 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { buttonClass } from "./ui";
+import { buttonClass, type ButtonVariant } from "./ui";
 
 interface CopyButtonProps {
   readonly text: string;
   /** What is copied, for the accessible name, e.g. "JavaScript code". */
   readonly label: string;
+  /** Visible text when idle. Defaults to "Copy", with `label` as the accessible name. */
+  readonly children?: string;
+  readonly variant?: ButtonVariant;
+  readonly size?: "md" | "sm";
+  readonly className?: string;
 }
 
 type CopyState = "idle" | "copied" | "failed";
 
-export function CopyButton({ text, label }: CopyButtonProps) {
+export function CopyButton({
+  text,
+  label,
+  children,
+  variant = "ghost",
+  size = "sm",
+  className,
+}: CopyButtonProps) {
   const [state, setState] = useState<CopyState>("idle");
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
@@ -32,11 +44,12 @@ export function CopyButton({ text, label }: CopyButtonProps) {
     <>
       <button
         type="button"
-        className={buttonClass("ghost", "sm")}
+        className={buttonClass(variant, size, className)}
         onClick={copy}
-        aria-label={`Copy ${label}`}
+        // A visible label is already a full name; otherwise name what is copied.
+        aria-label={children ? undefined : `Copy ${label}`}
       >
-        {state === "copied" ? "Copied" : state === "failed" ? "Copy failed" : "Copy"}
+        {state === "copied" ? "Copied" : state === "failed" ? "Copy failed" : (children ?? "Copy")}
       </button>
       <span className="sr-only" role="status">
         {state === "copied"

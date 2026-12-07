@@ -4,7 +4,7 @@ import { BorderStrip } from "../components/BorderStrip";
 import { CodeBlock } from "../components/CodeBlock";
 import { HeroDemo } from "../components/HeroDemo";
 import { CARD, EYEBROW, badgeClass, buttonClass, cx } from "../components/ui";
-import { CATALOG } from "../lib/catalog";
+import { BORDERS } from "../lib/catalog";
 import { javascriptSnippet } from "../lib/snippets";
 
 const FEATURES = [
@@ -28,7 +28,7 @@ const SPLIT =
   "container-page grid grid-cols-[minmax(0,1fr)] items-start gap-10 md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)]";
 
 export default function HomePage() {
-  const [first] = CATALOG;
+  const [first] = BORDERS;
   if (!first) throw new Error("The catalog is empty.");
   const demo = renderBorder(first.asset, { motifSize: 32 });
   const code = javascriptSnippet(first, { color: first.asset.color.default, motifSize: 32 });

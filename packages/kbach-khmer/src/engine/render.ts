@@ -2,7 +2,8 @@ import { TECHNICAL_LIMITS, type HorizontalBorderAsset } from "./contract.js";
 import { KbachKhmerError } from "./errors.js";
 import { formatNumber, toCssDataUrl } from "./format.js";
 import { borderSvg, tileSvg } from "./svg.js";
-import { isHexColor, validateBorderAsset } from "./validate.js";
+import { readOptions, resolveColor, type UnknownRecord } from "./options.js";
+import { validateBorderAsset } from "./validate.js";
 
 /** Options accepted by {@link renderBorder}. */
 export interface RenderBorderOptions {
@@ -74,38 +75,6 @@ export interface BorderSvgExport {
   readonly mimeType: "image/svg+xml";
   /** Suggested deterministic file name, e.g. `dev-geometric-border_dev-1_1280x16.svg`. */
   readonly fileName: string;
-}
-
-type UnknownRecord = Record<string, unknown>;
-
-function readOptions(value: unknown, allowed: readonly string[]): UnknownRecord {
-  if (value === undefined) return {};
-  if (typeof value !== "object" || value === null || Array.isArray(value)) {
-    throw new KbachKhmerError("INVALID_OPTION", "options", "must be an object");
-  }
-  const record = value as UnknownRecord;
-  for (const key of Object.keys(record)) {
-    if (!allowed.includes(key)) {
-      throw new KbachKhmerError(
-        "UNKNOWN_OPTION",
-        `options.${key}`,
-        `is not a supported option; supported options are ${allowed.join(", ")}`,
-      );
-    }
-  }
-  return record;
-}
-
-function resolveColor(asset: HorizontalBorderAsset, value: unknown): string {
-  const color = value === undefined ? asset.color.default : value;
-  if (!isHexColor(color)) {
-    throw new KbachKhmerError(
-      "INVALID_OPTION",
-      "options.color",
-      `must be a hex color in #RRGGBB format (for example "#8B5E34"); received ${JSON.stringify(color)}`,
-    );
-  }
-  return color.toLowerCase();
 }
 
 function resolveMotifSize(asset: HorizontalBorderAsset, value: unknown): number {

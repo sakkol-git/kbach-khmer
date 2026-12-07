@@ -1,4 +1,10 @@
-import { BORDER_SCHEMA_VERSION, TECHNICAL_LIMITS, type HorizontalBorderAsset } from "./contract.js";
+import {
+  BORDER_SCHEMA_VERSION,
+  ICON_SCHEMA_VERSION,
+  TECHNICAL_LIMITS,
+  type HorizontalBorderAsset,
+  type IconAsset,
+} from "./contract.js";
 import { KbachKhmerError } from "./errors.js";
 
 const ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -57,7 +63,13 @@ export function isHexColor(color: unknown): color is string {
   return typeof color === "string" && HEX_COLOR_PATTERN.test(color);
 }
 
-function validateShape(raw: unknown, path: string, width: number, height: number): void {
+function validateShape(
+  raw: unknown,
+  path: string,
+  width: number,
+  height: number,
+  area = "repeat unit",
+): void {
   const shape = expectObject(raw, path);
   const inX = (v: unknown, p: string) => expectInRange(expectFinite(v, p), p, 0, width);
   const inY = (v: unknown, p: string) => expectInRange(expectFinite(v, p), p, 0, height);
@@ -71,8 +83,8 @@ function validateShape(raw: unknown, path: string, width: number, height: number
       const h = expectFinite(shape.height, `${path}.height`);
       if (w <= 0) invalid(`${path}.width`, "must be greater than 0");
       if (h <= 0) invalid(`${path}.height`, "must be greater than 0");
-      if ((shape.x as number) + w > width) invalid(path, "extends beyond the repeat unit width");
-      if ((shape.y as number) + h > height) invalid(path, "extends beyond the repeat unit height");
+      if ((shape.x as number) + w > width) invalid(path, `extends beyond the ${area} width`);
+      if ((shape.y as number) + h > height) invalid(path, `extends beyond the ${area} height`);
       return;
     }
     case "polygon": {
@@ -102,13 +114,73 @@ function validateShape(raw: unknown, path: string, width: number, height: number
       const r = expectFinite(shape.r, `${path}.r`);
       if (r <= 0) invalid(`${path}.r`, "must be greater than 0");
       if (cx - r < 0 || cx + r > width || cy - r < 0 || cy + r > height) {
-        invalid(path, "must lie entirely inside the repeat unit");
+        invalid(path, `must lie entirely inside the ${area}`);
       }
       return;
     }
     default:
       invalid(`${path}.type`, 'must be one of "rect", "polygon" or "circle"');
   }
+}
+
+function validateIdentity(asset: UnknownRecord): void {
+  const id = expectString(asset.id, "asset.id", TECHNICAL_LIMITS.maxIdentifierLength);
+  if (!ID_PATTERN.test(id)) invalid("asset.id", "must be lowercase kebab-case, e.g. pilot-border");
+  const revision = expectString(
+    asset.revision,
+    "asset.revision",
+    TECHNICAL_LIMITS.maxIdentifierLength,
+  );
+  if (!REVISION_PATTERN.test(revision)) {
+    invalid("asset.revision", "may contain only letters, digits, '.', '_' and '-'");
+  }
+  expectString(asset.label, "asset.label", MAX_TEXT_LENGTH);
+}
+
+function validateShapes(shapes: unknown, width: number, height: number, area: string): void {
+  if (!Array.isArray(shapes) || shapes.length === 0) {
+    invalid("asset.shapes", "must be a non-empty array");
+  }
+  if (shapes.length > TECHNICAL_LIMITS.maxShapes) {
+    invalid("asset.shapes", `must contain at most ${TECHNICAL_LIMITS.maxShapes} shapes`);
+  }
+  shapes.forEach((shape: unknown, i) =>
+    validateShape(shape, `asset.shapes[${i}]`, width, height, area),
+  );
+}
+
+function validateColor(value: unknown): void {
+  const color = expectObject(value, "asset.color");
+  expectKeys(color, "asset.color", ["default"]);
+  if (!isHexColor(color.default)) invalid("asset.color.default", "must be a #RRGGBB hex color");
+}
+
+function validateProvenanceAndReview(asset: UnknownRecord): void {
+  const provenance = expectObject(asset.provenance, "asset.provenance");
+  if (provenance.kind === "development-fixture") {
+    expectKeys(provenance, "asset.provenance", ["kind", "author", "note"]);
+    expectString(provenance.author, "asset.provenance.author", MAX_TEXT_LENGTH);
+    expectString(provenance.note, "asset.provenance.note", MAX_TEXT_LENGTH);
+  } else if (provenance.kind === "release-snapshot") {
+    expectKeys(provenance, "asset.provenance", ["kind", "releaseManifest", "note"]);
+    expectString(provenance.releaseManifest, "asset.provenance.releaseManifest", MAX_TEXT_LENGTH);
+    expectString(provenance.note, "asset.provenance.note", MAX_TEXT_LENGTH);
+  } else {
+    invalid("asset.provenance.kind", 'must be "development-fixture" or "release-snapshot"');
+  }
+
+  const review = expectObject(asset.review, "asset.review");
+  expectKeys(review, "asset.review", ["status"]);
+  if (review.status !== "not-reviewed" && review.status !== "approved") {
+    invalid("asset.review.status", 'must be "not-reviewed" or "approved"');
+  }
+  if (provenance.kind === "development-fixture" && review.status !== "not-reviewed") {
+    invalid("asset.review.status", 'a development fixture must be "not-reviewed"');
+  }
+  if (provenance.kind === "release-snapshot" && review.status !== "approved") {
+    invalid("asset.review.status", 'a release snapshot asset must be "approved"');
+  }
+
 }
 
 /**
@@ -146,17 +218,7 @@ export function validateBorderAsset(value: unknown): HorizontalBorderAsset {
 
   if (asset.kind !== "horizontal-border") invalid("asset.kind", 'must be "horizontal-border"');
 
-  const id = expectString(asset.id, "asset.id", TECHNICAL_LIMITS.maxIdentifierLength);
-  if (!ID_PATTERN.test(id)) invalid("asset.id", "must be lowercase kebab-case, e.g. pilot-border");
-  const revision = expectString(
-    asset.revision,
-    "asset.revision",
-    TECHNICAL_LIMITS.maxIdentifierLength,
-  );
-  if (!REVISION_PATTERN.test(revision)) {
-    invalid("asset.revision", "may contain only letters, digits, '.', '_' and '-'");
-  }
-  expectString(asset.label, "asset.label", MAX_TEXT_LENGTH);
+  validateIdentity(asset);
 
   const unit = expectObject(asset.repeatUnit, "asset.repeatUnit");
   expectKeys(unit, "asset.repeatUnit", ["width", "height"]);
@@ -171,19 +233,8 @@ export function validateBorderAsset(value: unknown): HorizontalBorderAsset {
     }
   }
 
-  if (!Array.isArray(asset.shapes) || asset.shapes.length === 0) {
-    invalid("asset.shapes", "must be a non-empty array");
-  }
-  if (asset.shapes.length > TECHNICAL_LIMITS.maxShapes) {
-    invalid("asset.shapes", `must contain at most ${TECHNICAL_LIMITS.maxShapes} shapes`);
-  }
-  asset.shapes.forEach((shape: unknown, i) =>
-    validateShape(shape, `asset.shapes[${i}]`, width, height),
-  );
-
-  const color = expectObject(asset.color, "asset.color");
-  expectKeys(color, "asset.color", ["default"]);
-  if (!isHexColor(color.default)) invalid("asset.color.default", "must be a #RRGGBB hex color");
+  validateShapes(asset.shapes, width, height, "repeat unit");
+  validateColor(asset.color);
 
   const size = expectObject(asset.motifSize, "asset.motifSize");
   expectKeys(size, "asset.motifSize", ["default", "min", "max"]);
@@ -196,30 +247,70 @@ export function validateBorderAsset(value: unknown): HorizontalBorderAsset {
   if (min > max) invalid("asset.motifSize", "min must not be greater than max");
   expectInRange(def, "asset.motifSize.default", min, max);
 
-  const provenance = expectObject(asset.provenance, "asset.provenance");
-  if (provenance.kind === "development-fixture") {
-    expectKeys(provenance, "asset.provenance", ["kind", "author", "note"]);
-    expectString(provenance.author, "asset.provenance.author", MAX_TEXT_LENGTH);
-    expectString(provenance.note, "asset.provenance.note", MAX_TEXT_LENGTH);
-  } else if (provenance.kind === "release-snapshot") {
-    expectKeys(provenance, "asset.provenance", ["kind", "releaseManifest", "note"]);
-    expectString(provenance.releaseManifest, "asset.provenance.releaseManifest", MAX_TEXT_LENGTH);
-    expectString(provenance.note, "asset.provenance.note", MAX_TEXT_LENGTH);
-  } else {
-    invalid("asset.provenance.kind", 'must be "development-fixture" or "release-snapshot"');
-  }
-
-  const review = expectObject(asset.review, "asset.review");
-  expectKeys(review, "asset.review", ["status"]);
-  if (review.status !== "not-reviewed" && review.status !== "approved") {
-    invalid("asset.review.status", 'must be "not-reviewed" or "approved"');
-  }
-  if (provenance.kind === "development-fixture" && review.status !== "not-reviewed") {
-    invalid("asset.review.status", 'a development fixture must be "not-reviewed"');
-  }
-  if (provenance.kind === "release-snapshot" && review.status !== "approved") {
-    invalid("asset.review.status", 'a release snapshot asset must be "approved"');
-  }
+  validateProvenanceAndReview(asset);
 
   return value as HorizontalBorderAsset;
+}
+
+/**
+ * Validate an unknown value against the icon contract and return it typed.
+ * Throws {@link KbachKhmerError} describing the first problem found.
+ *
+ * The grid is square and every shape must lie inside it, so an icon renders
+ * the same at any size without clipping.
+ */
+export function validateIconAsset(value: unknown): IconAsset {
+  const asset = expectObject(value, "asset");
+
+  if (asset.schemaVersion !== ICON_SCHEMA_VERSION) {
+    throw new KbachKhmerError(
+      "UNSUPPORTED_SCHEMA_VERSION",
+      "asset.schemaVersion",
+      `schema version ${JSON.stringify(asset.schemaVersion)} is not supported; this engine supports icon version ${ICON_SCHEMA_VERSION}`,
+    );
+  }
+
+  expectKeys(asset, "asset", [
+    "schemaVersion",
+    "kind",
+    "id",
+    "revision",
+    "label",
+    "grid",
+    "shapes",
+    "purpose",
+    "color",
+    "size",
+    "provenance",
+    "review",
+  ]);
+
+  if (asset.kind !== "icon") invalid("asset.kind", 'must be "icon"');
+  validateIdentity(asset);
+
+  const grid = expectFinite(asset.grid, "asset.grid");
+  if (grid <= 0 || grid > TECHNICAL_LIMITS.maxIconGrid) {
+    invalid("asset.grid", `must be greater than 0 and at most ${TECHNICAL_LIMITS.maxIconGrid}`);
+  }
+  validateShapes(asset.shapes, grid, grid, "icon grid");
+
+  if (asset.purpose !== "functional" && asset.purpose !== "decorative") {
+    invalid("asset.purpose", 'must be "functional" or "decorative"');
+  }
+  validateColor(asset.color);
+
+  const size = expectObject(asset.size, "asset.size");
+  expectKeys(size, "asset.size", ["default", "min", "max"]);
+  const min = expectFinite(size.min, "asset.size.min");
+  const max = expectFinite(size.max, "asset.size.max");
+  const def = expectFinite(size.default, "asset.size.default");
+  const { minIconSize, maxIconSize } = TECHNICAL_LIMITS;
+  expectInRange(min, "asset.size.min", minIconSize, maxIconSize);
+  expectInRange(max, "asset.size.max", minIconSize, maxIconSize);
+  if (min > max) invalid("asset.size", "min must not be greater than max");
+  expectInRange(def, "asset.size.default", min, max);
+
+  validateProvenanceAndReview(asset);
+
+  return value as IconAsset;
 }

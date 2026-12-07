@@ -1,8 +1,11 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { validateBorderAsset } from "kbach-khmer";
+import { renderIcon, validateBorderAsset, validateIconAsset } from "kbach-khmer";
 import {
+  BORDERS,
   CATALOG,
+  CATEGORIES,
+  ICONS,
   DEFAULT_FILTERS,
   filterCatalog,
   filtersFromParams,
@@ -10,6 +13,7 @@ import {
   findEntry,
   normalizeQuery,
   reviewCounts,
+  type BorderEntry,
   type CatalogEntry,
 } from "./catalog";
 
@@ -17,16 +21,21 @@ const libraryManifest = JSON.parse(
   readFileSync(new URL("../../../../packages/kbach-khmer/package.json", import.meta.url), "utf8"),
 ) as { exports: Record<string, unknown> };
 
-function entry(overrides: Partial<CatalogEntry>): CatalogEntry {
-  const base = CATALOG[0];
-  if (!base) throw new Error("catalog is empty");
+function entry(overrides: Partial<BorderEntry>): BorderEntry {
+  const base = BORDERS[0];
+  if (!base) throw new Error("catalog has no border");
   return { ...base, ...overrides };
 }
+
+const ids = (entries: readonly CatalogEntry[]) => entries.map((e) => e.id);
 
 describe("catalog integrity", () => {
   it("contains only valid assets with unique ids", () => {
     expect(CATALOG.length).toBeGreaterThan(0);
-    for (const item of CATALOG) expect(validateBorderAsset(item.asset)).toBe(item.asset);
+    for (const item of CATALOG) {
+      if (item.kind === "border") expect(validateBorderAsset(item.asset)).toBe(item.asset);
+      else expect(validateIconAsset(item.asset)).toBe(item.asset);
+    }
     const ids = CATALOG.map((item) => item.id);
     expect(new Set(ids).size).toBe(ids.length);
   });
@@ -45,6 +54,26 @@ describe("catalog integrity", () => {
       expect(item.nameKm).toBeNull();
       expect(item.reuseTerms).toBeNull();
       expect(item.culturalNotes).toEqual([]);
+    }
+  });
+
+  it("keeps kind, category and asset type in step", () => {
+    for (const item of CATALOG) {
+      expect(item.category).toBe(item.kind);
+      expect(item.asset.kind).toBe(item.kind === "icon" ? "icon" : "horizontal-border");
+    }
+    expect(BORDERS.length + ICONS.length).toBe(CATALOG.length);
+    expect(ICONS.map((i) => i.id)).toEqual(["dev-doorway", "dev-book", "dev-woven-tile"]);
+    for (const category of CATEGORIES) {
+      expect(CATALOG.some((item) => item.category === category.id), category.id).toBe(true);
+    }
+  });
+
+  it("states an intended use for every icon, with an example action only for functional ones", () => {
+    for (const icon of ICONS) {
+      expect(icon.intendedUse.length).toBeGreaterThan(20);
+      expect(icon.exampleAction === null).toBe(icon.asset.purpose === "decorative");
+      expect(renderIcon(icon.asset).svg).toContain('aria-hidden="true"');
     }
   });
 
@@ -93,9 +122,50 @@ describe("filterCatalog", () => {
     expect(filterCatalog(CATALOG, { ...DEFAULT_FILTERS, review: "not-reviewed" })).toHaveLength(
       CATALOG.length,
     );
-    expect(filterCatalog(CATALOG, { ...DEFAULT_FILTERS, category: "border" })).toHaveLength(
-      CATALOG.length,
+    expect(ids(filterCatalog(CATALOG, { ...DEFAULT_FILTERS, category: "border" }))).toEqual(
+      ids(BORDERS),
     );
+    expect(ids(filterCatalog(CATALOG, { ...DEFAULT_FILTERS, category: "icon" }))).toEqual(
+      ids(ICONS),
+    );
+  });
+
+  it("combines search, category and review across a mixed catalog", () => {
+    // A border-only word finds only that border.
+    expect(ids(filterCatalog(CATALOG, { ...DEFAULT_FILTERS, query: "dot" }))).toEqual([
+      "dev-dotted-border",
+    ]);
+    // "fixture" is an alias of every entry; the category narrows it.
+    expect(
+      ids(filterCatalog(CATALOG, { ...DEFAULT_FILTERS, query: "fixture", category: "icon" })),
+    ).toEqual(ids(ICONS));
+    // A border-only word inside the Icons category gives an empty result.
+    expect(
+      filterCatalog(CATALOG, { ...DEFAULT_FILTERS, query: "stepped", category: "icon" }),
+    ).toEqual([]);
+    // An icon found by alias, with the review filter.
+    expect(
+      ids(
+        filterCatalog(CATALOG, {
+          query: "WEAVE",
+          category: "all",
+          review: "not-reviewed",
+        }),
+      ),
+    ).toEqual(["dev-woven-tile"]);
+    expect(
+      filterCatalog(CATALOG, { query: "weave", category: "icon", review: "approved" }),
+    ).toEqual([]);
+  });
+
+  it("matches Khmer names on icon entries too", () => {
+    const icon = ICONS[0];
+    if (!icon) throw new Error("no icon");
+    // Test-only record: the Khmer string is a search fixture, not a reviewed name.
+    const khmer = { ...icon, id: "km-icon-test", nameKm: "ទ្វារ" };
+    expect(
+      filterCatalog([...BORDERS, khmer], { ...DEFAULT_FILTERS, query: "ទ្វា", category: "icon" }),
+    ).toEqual([khmer]);
   });
 
   it("returns nothing for an unmatched query", () => {
@@ -111,6 +181,13 @@ describe("reviewCounts", () => {
       approved: CATALOG.length - notReviewed,
       "not-reviewed": notReviewed,
     });
+  });
+
+  it("follows the selected category", () => {
+    expect(reviewCounts(CATALOG, { ...DEFAULT_FILTERS, category: "icon" }).all).toBe(ICONS.length);
+    expect(reviewCounts(CATALOG, { ...DEFAULT_FILTERS, category: "border" }).all).toBe(
+      BORDERS.length,
+    );
   });
 
   it("follows the search text but not the selected review status", () => {
@@ -140,6 +217,12 @@ describe("URL filters", () => {
     const search = filtersToSearch(filters);
     expect(search).toBe("?q=dots&category=border&review=not-reviewed");
     expect(filtersFromParams(new URLSearchParams(search))).toEqual(filters);
+  });
+
+  it("gives the Icons category its own shareable URL", () => {
+    const search = filtersToSearch({ ...DEFAULT_FILTERS, category: "icon" });
+    expect(search).toBe("?category=icon");
+    expect(filtersFromParams(new URLSearchParams(search)).category).toBe("icon");
   });
 
   it("omits defaults and ignores unknown values", () => {

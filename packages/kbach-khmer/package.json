@@ -25,6 +25,18 @@
       "types": "./dist/fixtures/dev-dotted-border.d.ts",
       "import": "./dist/fixtures/dev-dotted-border.js"
     },
+    "./fixtures/dev-doorway": {
+      "types": "./dist/fixtures/dev-doorway.d.ts",
+      "import": "./dist/fixtures/dev-doorway.js"
+    },
+    "./fixtures/dev-book": {
+      "types": "./dist/fixtures/dev-book.d.ts",
+      "import": "./dist/fixtures/dev-book.js"
+    },
+    "./fixtures/dev-woven-tile": {
+      "types": "./dist/fixtures/dev-woven-tile.d.ts",
+      "import": "./dist/fixtures/dev-woven-tile.js"
+    },
     "./package.json": "./package.json"
   },
   "files": [

@@ -1,4 +1,4 @@
-import type { BorderShape, HorizontalBorderAsset } from "./contract.js";
+import type { BorderShape, HorizontalBorderAsset, IconAsset } from "./contract.js";
 import { escapeXmlAttribute, formatNumber as n } from "./format.js";
 
 export const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
@@ -64,9 +64,14 @@ function shapePath(shape: BorderShape, placement: Placement): string {
   }
 }
 
+/** Path data for a list of shapes at the given placement. */
+function shapesPath(shapes: readonly BorderShape[], placement: Placement): string {
+  return shapes.map((shape) => shapePath(shape, placement)).join("");
+}
+
 /** Path data for every shape of one repeat unit at the given placement. */
 function repeatUnitPath(asset: HorizontalBorderAsset, placement: Placement): string {
-  return asset.shapes.map((shape) => shapePath(shape, placement)).join("");
+  return shapesPath(asset.shapes, placement);
 }
 
 /**
@@ -127,4 +132,30 @@ export function borderSvg(
     pathElement(color, parts.join("")) +
     `</svg>`;
   return { svg, tileCount };
+}
+
+/**
+ * A standalone square icon. The viewBox is the icon's own grid, and `size`
+ * sets the rendered width and height, so the drawing scales proportionally.
+ *
+ * Without a label the SVG is marked decorative (`aria-hidden="true"`). With a
+ * label it is exposed as one image (`role="img"` and `aria-label`). Like the
+ * border output it has no `id` attributes, scripts or external references.
+ */
+export function iconSvg(
+  asset: IconAsset,
+  color: string,
+  size: number,
+  label: string | undefined,
+): string {
+  const grid = n(asset.grid);
+  const a11y =
+    label === undefined
+      ? `aria-hidden="true"`
+      : `role="img" aria-label="${escapeXmlAttribute(label)}"`;
+  return (
+    `<svg xmlns="${SVG_NAMESPACE}" width="${n(size)}" height="${n(size)}" viewBox="0 0 ${grid} ${grid}" ${a11y}>` +
+    pathElement(color, shapesPath(asset.shapes, { dx: 0, scale: 1 })) +
+    `</svg>`
+  );
 }

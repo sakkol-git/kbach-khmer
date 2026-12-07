@@ -3,14 +3,14 @@
  * uses, so a developer copies exactly what they see.
  */
 import type { BorderRender } from "kbach-khmer";
-import type { CatalogEntry } from "./catalog";
+import type { BorderEntry, IconEntry } from "./catalog";
 
 export interface SnippetSettings {
   readonly color: string;
   readonly motifSize: number;
 }
 
-export function javascriptSnippet(entry: CatalogEntry, settings: SnippetSettings): string {
+export function javascriptSnippet(entry: BorderEntry, settings: SnippetSettings): string {
   return `import { renderBorder } from "kbach-khmer";
 import { ${entry.exportName} } from "${entry.importPath}";
 
@@ -29,7 +29,7 @@ element.setAttribute("aria-hidden", "true"); // decorative
 `;
 }
 
-export function vueSnippet(entry: CatalogEntry, settings: SnippetSettings): string {
+export function vueSnippet(entry: BorderEntry, settings: SnippetSettings): string {
   return `<script setup>
 import { computed } from "vue";
 import { renderBorder } from "kbach-khmer";
@@ -55,7 +55,7 @@ const border = computed(() =>
 `;
 }
 
-export function reactSnippet(entry: CatalogEntry, settings: SnippetSettings): string {
+export function reactSnippet(entry: BorderEntry, settings: SnippetSettings): string {
   return `import { useMemo } from "react";
 import { renderBorder } from "kbach-khmer";
 import { ${entry.exportName} } from "${entry.importPath}";
@@ -92,5 +92,54 @@ export function cssSnippet(render: BorderRender, selector = ".page-border"): str
 ${selector} {
 ${declarations}
 }
+`;
+}
+
+export interface IconSnippetSettings {
+  readonly size: number;
+  readonly color: string;
+}
+
+/** JavaScript for an icon, with the size and color shown in the playground. */
+export function iconJavascriptSnippet(entry: IconEntry, settings: IconSnippetSettings): string {
+  const action = entry.exampleAction;
+  const usage =
+    action === null
+      ? `// Decorative: the SVG is marked aria-hidden="true" by default.
+document.querySelector(".icon-slot").innerHTML = svg;`
+      : `// Inside a control with its own name, keep the default aria-hidden="true".
+const button = document.querySelector("button.${action.toLowerCase()}");
+button.setAttribute("aria-label", "${action}");
+button.innerHTML = svg;`;
+  return `import { renderIcon } from "kbach-khmer";
+import { ${entry.exportName} } from "${entry.importPath}";
+
+const { svg } = renderIcon(${entry.exportName}, { size: ${settings.size}, color: "${settings.color}" });
+
+${usage}
+`;
+}
+
+/**
+ * HTML showing the two common accessible uses of an icon: decorative next to
+ * visible text (hidden from assistive technology), and alone in a button that
+ * carries the accessible name. `svg` is the exact markup the page exports.
+ */
+export function iconAccessibilitySnippet(entry: IconEntry, svg: string): string {
+  const action = entry.exampleAction ?? "Action name";
+  const note =
+    entry.exampleAction === null
+      ? `\n<!-- This icon is decorative. For an icon-only button, use a functional icon. -->`
+      : "";
+  return `<!-- Decorative: visible text gives the meaning, so the icon is hidden. -->
+<a href="#">
+  ${svg}
+  ${action}
+</a>
+${note}
+<!-- Icon-only button: the button has the accessible name; the icon stays hidden. -->
+<button type="button" aria-label="${action}">
+  ${svg}
+</button>
 `;
 }

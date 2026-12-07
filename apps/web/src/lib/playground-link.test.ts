@@ -1,4 +1,4 @@
-import { renderBorder } from "kbach-khmer";
+import { renderBorder, renderIcon } from "kbach-khmer";
 import { describe, expect, it } from "vitest";
 import { CATALOG } from "./catalog";
 import { COLOR_PARAM, colorFromParams, playgroundHref } from "./playground-link";
@@ -16,7 +16,11 @@ describe("homepage color hand-off to the playground", () => {
       const color = colorFromParams(paramsOf(href));
       expect(color).toBe("#b03a2e");
       // The library accepts the transferred value, so the playground renders it.
-      expect(renderBorder(entry.asset, { color: color as string }).color).toBe("#b03a2e");
+      const render =
+        entry.kind === "icon"
+          ? renderIcon(entry.asset, { color: color as string })
+          : renderBorder(entry.asset, { color: color as string });
+      expect(render.color).toBe("#b03a2e");
     }
   });
 

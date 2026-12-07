@@ -21,7 +21,7 @@ import {
   buttonClass,
   cx,
 } from "../../../components/ui";
-import type { CatalogEntry } from "../../../lib/catalog";
+import type { BorderEntry } from "../../../lib/catalog";
 import { describeError } from "../../../lib/errors";
 import { PNG_LIMITS, checkPngSize, saveBlob, svgToPng } from "../../../lib/export";
 import {
@@ -61,7 +61,7 @@ function formatPx(value: number): string {
 }
 
 interface PlaygroundProps {
-  readonly entry: CatalogEntry;
+  readonly entry: BorderEntry;
   /** Starting color (lowercase `#rrggbb`), e.g. from a homepage link. Defaults to the asset's. */
   readonly initialColor?: string | null;
 }
@@ -340,7 +340,7 @@ function ExportPanel({
   motifSize,
   render,
 }: {
-  readonly entry: CatalogEntry;
+  readonly entry: BorderEntry;
   readonly color: string;
   readonly motifSize: number;
   readonly render: BorderRender;

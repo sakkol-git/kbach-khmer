@@ -5,7 +5,7 @@ import { BORDER_SCHEMA_VERSION, TECHNICAL_LIMITS } from "kbach-khmer";
 import { CodeBlock } from "../../components/CodeBlock";
 import { CodeTabs } from "../../components/CodeTabs";
 import { LEAD, NOTICE, TABLE, TABLE_WRAP, TD, TH } from "../../components/ui";
-import { CATALOG } from "../../lib/catalog";
+import { BORDERS, CATALOG } from "../../lib/catalog";
 import { javascriptSnippet, reactSnippet, vueSnippet } from "../../lib/snippets";
 import { LIBRARY_VERSION } from "../../lib/version";
 
@@ -88,7 +88,7 @@ try {
 }`;
 
 export default function DocsPage() {
-  const [first] = CATALOG;
+  const [first] = BORDERS;
   if (!first) throw new Error("The catalog is empty.");
   const settings = { color: first.asset.color.default, motifSize: first.asset.motifSize.default };
 

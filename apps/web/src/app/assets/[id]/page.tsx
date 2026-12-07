@@ -2,10 +2,12 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { BORDER_SCHEMA_VERSION } from "kbach-khmer";
+import { BORDER_SCHEMA_VERSION, ICON_SCHEMA_VERSION } from "kbach-khmer";
 import { StatusBadge } from "../../../components/StatusBadge";
 import { CARD, badgeClass, cx } from "../../../components/ui";
-import { CATALOG, findEntry } from "../../../lib/catalog";
+import { CATALOG, PURPOSE_LABEL, findEntry } from "../../../lib/catalog";
+import { IconPlayground } from "./IconPlayground";
+import { IconPlaygroundFromParams } from "./IconPlaygroundFromParams";
 import { Playground } from "./Playground";
 import { PlaygroundFromParams } from "./PlaygroundFromParams";
 
@@ -60,17 +62,24 @@ export default async function AssetPage({ params }: AssetPageProps) {
             <span className={cx(badgeClass("warning"), "mr-2 align-[0.1em]")}>
               Development fixture
             </span>
-            A geometric test pattern for checking layouts, not Khmer artwork. Do not present it as
-            Khmer ornament.
+            {entry.kind === "icon"
+              ? "A geometric test icon for checking the renderer, not Khmer artwork. Do not present it as a Khmer symbol."
+              : "A geometric test pattern for checking layouts, not Khmer artwork. Do not present it as Khmer ornament."}
           </p>
         ) : (
           <StatusBadge status={asset.review.status} />
         )}
       </header>
 
-      <Suspense fallback={<Playground entry={entry} />}>
-        <PlaygroundFromParams entry={entry} />
-      </Suspense>
+      {entry.kind === "icon" ? (
+        <Suspense fallback={<IconPlayground entry={entry} />}>
+          <IconPlaygroundFromParams entry={entry} />
+        </Suspense>
+      ) : (
+        <Suspense fallback={<Playground entry={entry} />}>
+          <PlaygroundFromParams entry={entry} />
+        </Suspense>
+      )}
 
       <section className="mt-16 grid gap-6" aria-labelledby="about-title">
         <h2 id="about-title">About this asset</h2>
@@ -91,6 +100,14 @@ export default async function AssetPage({ params }: AssetPageProps) {
                   <span className="text-fg-muted">Not assigned. No reviewed name exists.</span>
                 )}
               </dd>
+              {entry.kind === "icon" ? (
+                <>
+                  <dt>Intended use</dt>
+                  <dd>
+                    {PURPOSE_LABEL[entry.asset.purpose]}. {entry.intendedUse}
+                  </dd>
+                </>
+              ) : null}
               <dt>Cultural context</dt>
               <dd>
                 {entry.culturalNotes.length > 0 ? (
@@ -161,20 +178,37 @@ export default async function AssetPage({ params }: AssetPageProps) {
               </dd>
               <dt>Schema</dt>
               <dd>
-                Version {BORDER_SCHEMA_VERSION}, <code>{asset.kind}</code>
+                Version {asset.kind === "icon" ? ICON_SCHEMA_VERSION : BORDER_SCHEMA_VERSION},{" "}
+                <code>{asset.kind}</code>
               </dd>
-              <dt>Repeat unit</dt>
-              <dd>
-                {asset.repeatUnit.width} × {asset.repeatUnit.height} units, {asset.shapes.length}{" "}
-                shapes
-              </dd>
+              {asset.kind === "icon" ? (
+                <>
+                  <dt>Grid</dt>
+                  <dd>
+                    {asset.grid} × {asset.grid} units, {asset.shapes.length} shapes
+                  </dd>
+                  <dt>Size</dt>
+                  <dd>
+                    {asset.size.min}–{asset.size.max}px (default {asset.size.default}px)
+                  </dd>
+                </>
+              ) : (
+                <>
+                  <dt>Repeat unit</dt>
+                  <dd>
+                    {asset.repeatUnit.width} × {asset.repeatUnit.height} units,{" "}
+                    {asset.shapes.length} shapes
+                  </dd>
+                  <dt>Motif size</dt>
+                  <dd>
+                    {asset.motifSize.min}–{asset.motifSize.max}px (default{" "}
+                    {asset.motifSize.default}px)
+                  </dd>
+                </>
+              )}
               <dt>Default color</dt>
               <dd>
                 <code>{asset.color.default}</code>
-              </dd>
-              <dt>Motif size</dt>
-              <dd>
-                {asset.motifSize.min}–{asset.motifSize.max}px (default {asset.motifSize.default}px)
               </dd>
               <dt>Import</dt>
               <dd>
