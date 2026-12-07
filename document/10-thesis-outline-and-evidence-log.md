@@ -38,6 +38,7 @@ Evidence types include interview observation, related-work source, artwork sourc
 | Second integration | Vue proposed alongside plain JavaScript | Confirm through pilot |
 | Schedule | Illustrative 12 weeks | Confirm deadline, availability and backend effort |
 | Cultural coverage | Selected reviewed motifs and sourced principles | Agree categories and reviewers |
+| Khmer interface typeface | Kantumruy Pro, chosen by the team on 2026-12-07 (SIL OFL, variable weight, Khmer and Latin subsets, per the Google Fonts repository) | Pair with a Latin typeface in the design lead's tokens, test Khmer and English line heights at every size, and bundle the font files with the OFL text |
 
 For a revised decision, retain the previous position, date, reason, alternatives considered and affected documents. Update the scope and plan together when a decision changes deliverables.
 
