@@ -2,7 +2,8 @@ import Link from "next/link";
 import { renderBorder } from "kbach-khmer";
 import { BorderStrip } from "../components/BorderStrip";
 import { CodeBlock } from "../components/CodeBlock";
-import { CANVAS, CARD, EYEBROW, badgeClass, buttonClass, cx } from "../components/ui";
+import { HeroDemo } from "../components/HeroDemo";
+import { CARD, EYEBROW, badgeClass, buttonClass, cx } from "../components/ui";
 import { CATALOG } from "../lib/catalog";
 import { javascriptSnippet } from "../lib/snippets";
 
@@ -29,10 +30,6 @@ const SPLIT =
 export default function HomePage() {
   const [first] = CATALOG;
   if (!first) throw new Error("The catalog is empty.");
-  const specimens = CATALOG.map((entry) => ({
-    entry,
-    render: renderBorder(entry.asset, { motifSize: entry.asset.motifSize.default }),
-  }));
   const demo = renderBorder(first.asset, { motifSize: 32 });
   const code = javascriptSnippet(first, { color: first.asset.color.default, motifSize: 32 });
 
@@ -42,47 +39,27 @@ export default function HomePage() {
         className="relative overflow-hidden py-12 md:pt-20 md:pb-16"
         aria-labelledby="hero-title"
       >
-        <div className="container-page grid grid-cols-[minmax(0,1fr)] items-center gap-12 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)]">
+        <div className="container-page grid grid-cols-[minmax(0,1fr)] items-center gap-10 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-12">
           <div className="grid justify-items-start gap-6">
-            <span className={badgeClass("warning")}>Pre-release · development fixtures only</span>
+            <span className={badgeClass("warning")}>Pre-release · test patterns only</span>
             <h1 id="hero-title" className="max-w-[14ch]">
               Khmer ornament for digital interfaces
             </h1>
-            <p className="text-lg text-fg-muted">
-              Kbach Khmer is a JavaScript library and catalog for applying reviewed Khmer ornament
-              to websites and apps. The rendering engine works today. Reviewed artwork has not been
-              added yet, so everything shown here is a technical test pattern.
+            <p className="max-w-[46ch] text-lg text-fg-muted">
+              A JavaScript library and catalog for ornamental borders on websites and apps. Reviewed
+              Khmer artwork is not in yet, so every pattern here is a labelled test fixture.
             </p>
             <div className="flex flex-wrap gap-3">
-              <Link href="/catalog" className={buttonClass("primary")}>
+              <Link href="/catalog" className={buttonClass("secondary")}>
                 Browse the catalog
               </Link>
-              <Link href="/docs" className={buttonClass("secondary")}>
+              <Link href="/docs" className={buttonClass("ghost")}>
                 Read the docs
               </Link>
             </div>
           </div>
 
-          <figure className={cx(CARD, "m-0 grid gap-5 p-6")} aria-labelledby="specimen-caption">
-            {specimens.map(({ entry, render }) => (
-              <div key={entry.id} className="grid gap-2">
-                <div className="flex justify-between gap-3 text-xs text-fg-muted">
-                  <span>{entry.nameEn}</span>
-                  <span>{render.motifSize}px motif</span>
-                </div>
-                <div className={cx(CANVAS, "p-3")}>
-                  <BorderStrip render={render} label={`${entry.nameEn}, repeated horizontally`} />
-                </div>
-              </div>
-            ))}
-            <figcaption
-              id="specimen-caption"
-              className="border-t border-border-subtle pt-4 text-xs text-fg-muted"
-            >
-              Development fixtures rendered live by the library. They are geometric test patterns,
-              not Khmer artwork.
-            </figcaption>
-          </figure>
+          <HeroDemo entry={first} />
         </div>
       </section>
 
@@ -134,8 +111,7 @@ export default function HomePage() {
             <span className={EYEBROW}>Project status</span>
             <h2 id="status-title">What exists today</h2>
             <p className="text-fg-muted">
-              This is the first version of the website. It is built on the same library you would
-              install.
+              The first version of the website, built on the same library you would install.
             </p>
           </div>
           <ul className="m-0 grid list-none gap-3 p-0">

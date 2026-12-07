@@ -9,6 +9,7 @@ import {
   filtersToSearch,
   findEntry,
   normalizeQuery,
+  reviewCounts,
   type CatalogEntry,
 } from "./catalog";
 
@@ -99,6 +100,37 @@ describe("filterCatalog", () => {
 
   it("returns nothing for an unmatched query", () => {
     expect(filterCatalog(CATALOG, { ...DEFAULT_FILTERS, query: "zzz" })).toEqual([]);
+  });
+});
+
+describe("reviewCounts", () => {
+  it("counts the catalog by review status", () => {
+    const notReviewed = CATALOG.filter((e) => e.asset.review.status === "not-reviewed").length;
+    expect(reviewCounts(CATALOG, DEFAULT_FILTERS)).toEqual({
+      all: CATALOG.length,
+      approved: CATALOG.length - notReviewed,
+      "not-reviewed": notReviewed,
+    });
+  });
+
+  it("follows the search text but not the selected review status", () => {
+    const counts = reviewCounts(CATALOG, { query: "dotted", category: "all", review: "approved" });
+    expect(counts.all).toBe(filterCatalog(CATALOG, { ...DEFAULT_FILTERS, query: "dotted" }).length);
+    expect(counts.all).toBe(1);
+    expect(reviewCounts(CATALOG, { ...DEFAULT_FILTERS, query: "zzz" }).all).toBe(0);
+  });
+
+  it("counts an approved entry when one exists", () => {
+    const base = entry({});
+    const approved = entry({
+      id: "approved-example",
+      asset: { ...base.asset, review: { ...base.asset.review, status: "approved" } },
+    });
+    expect(reviewCounts([base, approved], DEFAULT_FILTERS)).toEqual({
+      all: 2,
+      approved: 1,
+      "not-reviewed": 1,
+    });
   });
 });
 

@@ -7,6 +7,7 @@ import {
   DEFAULT_FILTERS,
   filterCatalog,
   filtersToSearch,
+  reviewCounts,
   type CatalogFilters,
   type CategoryId,
   type ReviewFilter,
@@ -26,6 +27,7 @@ import {
 export function CatalogView({ initial }: { readonly initial: CatalogFilters }) {
   const [filters, setFilters] = useState<CatalogFilters>(initial);
   const results = useMemo(() => filterCatalog(CATALOG, filters), [filters]);
+  const counts = useMemo(() => reviewCounts(CATALOG, filters), [filters]);
   const isFiltered =
     filters.query.trim() !== "" ||
     filters.category !== DEFAULT_FILTERS.category ||
@@ -60,7 +62,7 @@ export function CatalogView({ initial }: { readonly initial: CatalogFilters }) {
             type="search"
             value={filters.query}
             onChange={(event) => update({ query: event.target.value })}
-            placeholder="Name in Khmer or English"
+            placeholder="Try ‘stepped’ or ‘dotted’"
             aria-describedby="catalog-search-help"
             autoComplete="off"
             spellCheck={false}
@@ -97,9 +99,9 @@ export function CatalogView({ initial }: { readonly initial: CatalogFilters }) {
             value={filters.review}
             onChange={(event) => update({ review: event.target.value as ReviewFilter })}
           >
-            <option value="all">Any status</option>
-            <option value="approved">Approved</option>
-            <option value="not-reviewed">Not reviewed</option>
+            <option value="all">Any status ({counts.all})</option>
+            <option value="approved">Approved ({counts.approved})</option>
+            <option value="not-reviewed">Not reviewed ({counts["not-reviewed"]})</option>
           </select>
         </div>
       </form>

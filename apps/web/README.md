@@ -10,12 +10,12 @@ built on the workspace `kbach-khmer` library. See the
 
 ## Pages
 
-| Route          | What it does                                                                                                                                  |
-| -------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/`            | Project overview, live fixture specimens, a code sample and the current project status                                                        |
-| `/catalog`     | Search (Khmer or English names, aliases, IDs), category and review-status filters, shareable URL (`?q=&category=&review=`)                    |
-| `/assets/[id]` | Playground (color, motif size, tile and repeat previews), SVG/PNG export, code for JavaScript, Vue, React and CSS, credits, review, technical |
-| `/docs`        | Install from a local tarball, quick start, API, errors, asset contract, framework examples, accessibility, fixtures and versions              |
+| Route          | What it does                                                                                                                              |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`            | Project overview, a live specimen with color swatches that opens the playground in that color (`?color=rrggbb`), a code sample and status |
+| `/catalog`     | Search (Khmer or English names, aliases, IDs), category and review-status filters with counts, shareable URL (`?q=&category=&review=`)    |
+| `/assets/[id]` | Border in context first, then color and size, then Download SVG; PNG and size options, code, credits, review and technical details below  |
+| `/docs`        | Install from a local tarball, quick start, API, errors, asset contract, framework examples, accessibility, fixtures and versions          |
 
 All routes are statically generated at build time (`next build`).
 

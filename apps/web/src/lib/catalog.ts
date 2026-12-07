@@ -148,3 +148,22 @@ export function filtersToSearch(filters: CatalogFilters): string {
   const search = params.toString();
   return search === "" ? "" : `?${search}`;
 }
+
+/**
+ * How many entries each review-status option would show, given the current
+ * search text and category. Counts come from the catalog itself, so the
+ * filter never advertises results it cannot show.
+ */
+export function reviewCounts(
+  entries: readonly CatalogEntry[],
+  filters: CatalogFilters,
+): Record<ReviewFilter, number> {
+  const matching = filterCatalog(entries, { ...filters, review: "all" });
+  const count = (status: ReviewFilter) =>
+    matching.filter((entry) => entry.asset.review.status === status).length;
+  return {
+    all: matching.length,
+    approved: count("approved"),
+    "not-reviewed": count("not-reviewed"),
+  };
+}
