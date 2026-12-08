@@ -1,43 +1,43 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useSyncExternalStore } from "react";
 import { CARD, LEAD, NOTICE, buttonClass, cx } from "../../components/ui";
-import {
-  ROLES,
-  publicRevisions,
-  publishQueue,
-  releaseQueue,
-  reviewQueue,
-  type Role,
-} from "../../lib/workflow/model";
-import {
-  resetDemo,
-  setRole,
-  useHydrated,
-  useRole,
-  useWorkflowState,
-} from "../../lib/workflow/store";
+import { RefreshControl, ServiceError } from "../../components/workflow/parts";
+import { applicationsApi } from "../../lib/api/client";
+import { listPublicAssets } from "../../lib/api/public";
+import { WORKFLOW_VIEWS, type WorkflowRole } from "../../lib/workflow/model";
+import { LEGACY_DEMO_KEY, legacyDemoRecordCount } from "../../lib/workflow/recovery";
+import { useResource } from "../../lib/workflow/useApi";
 
-const ROLE_LINKS: Record<Role, { href: string; action: string }> = {
-  designer: { href: "/studio/designer", action: "Open my submissions" },
-  reviewer: { href: "/studio/review", action: "Open the review queue" },
-  publisher: { href: "/studio/publish", action: "Open the publish queue" },
-  visitor: { href: "/catalog", action: "Open the public catalog" },
+const ACTION: Record<WorkflowRole, string> = {
+  designer: "Open the designer view",
+  reviewer: "Open the review queue",
+  publisher: "Open the publish queue",
 };
 
-export function StudioHome() {
-  const state = useWorkflowState();
-  const role = useRole();
-  const hydrated = useHydrated();
-  const [confirmReset, setConfirmReset] = useState(false);
+function plural(count: number, one: string, many: string): string {
+  return `${count} ${count === 1 ? one : many}`;
+}
 
-  const counts: Record<Role, string> = {
-    designer: `${state.assets.length} asset${state.assets.length === 1 ? "" : "s"} in the workflow`,
-    reviewer: `${reviewQueue(state).length} awaiting review`,
-    publisher: `${publishQueue(state).length} ready to publish${releaseQueue(state).length > 0 ? `, ${releaseQueue(state).length} waiting for the release step` : ""}`,
-    visitor: `${publicRevisions(state).length} published demo icon${publicRevisions(state).length === 1 ? "" : "s"}`,
-  };
+const noSubscription = () => () => undefined;
+
+export function StudioHome() {
+  // Totals only: each list is asked for one row.
+  const counts = useResource("counts", async (signal) => {
+    const [all, review, publish, published] = await Promise.all([
+      applicationsApi.list({ page: 0, size: 1 }, signal),
+      applicationsApi.reviewQueue({ page: 0, size: 1 }, signal),
+      applicationsApi.publishQueue({ page: 0, size: 1 }, signal),
+      listPublicAssets({ page: 0, size: 1 }, signal),
+    ]);
+    return {
+      designer: plural(all.totalItems, "submission", "submissions"),
+      reviewer: `${review.totalItems} awaiting review`,
+      publisher: `${publish.totalItems} ready to publish · ${plural(published.totalItems, "asset", "assets")} published`,
+    } satisfies Record<WorkflowRole, string>;
+  });
+  const legacy = useSyncExternalStore(noSubscription, legacyDemoRecordCount, () => 0);
 
   return (
     <div className="grid gap-8">
@@ -45,89 +45,61 @@ export function StudioHome() {
         <h1>Asset workflow studio</h1>
         <p className={LEAD}>
           A designer imports an SVG icon or border and submits it, a reviewer approves it or asks
-          for changes, and a publisher puts approved demonstration samples in the public catalog.
+          for changes, and a publisher makes approved revisions public in the catalog.
         </p>
         <div className={NOTICE} role="note">
-          <strong>Local simulation for development</strong>
+          <strong>Development setup without sign-in</strong>
           <span>
-            Records live only in this browser&apos;s storage, and the role switcher stands in for
-            sign-in. Nothing here is reviewed Khmer artwork: imported files stay unreviewed
-            submissions, and samples are plain test shapes. The future API must enforce permissions
-            and public visibility on the server.
+            Records are stored by the KhmerCanvas API. The designer, reviewer and publisher views
+            are steps of the workflow, not logins: anyone who can reach this setup can perform every
+            operation, and the API records each change as <code>local-dev</code>. Approval is a
+            visual and technical check; nothing here is culturally reviewed Khmer artwork.
           </span>
         </div>
       </header>
 
+      {counts.status === "error" ? (
+        <ServiceError error={counts.error} onRetry={counts.refresh} what="the workflow totals" />
+      ) : counts.status === "ready" ? (
+        <RefreshControl
+          refreshing={counts.refreshing}
+          refreshError={counts.refreshError}
+          onRefresh={counts.refresh}
+        />
+      ) : null}
+
       <ul className="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(min(100%,240px),1fr))] gap-4 p-0">
-        {ROLES.map((option) => {
-          const link = ROLE_LINKS[option.id];
-          const active = hydrated && role === option.id;
-          return (
-            <li
-              key={option.id}
-              className={cx(CARD, "grid content-start gap-3 p-5", active && "outline-2 outline-fg")}
-            >
-              <h2 className="text-lg">
-                {option.label}
-                {active ? <span className="sr-only"> (current role)</span> : null}
-              </h2>
-              <p className="text-sm text-fg-muted">{option.description}</p>
-              <p className="text-sm">{hydrated ? counts[option.id] : "…"}</p>
-              {active ? (
-                <Link href={link.href} className={buttonClass("primary", "md", "w-fit")}>
-                  {link.action}
-                </Link>
-              ) : (
-                <button
-                  type="button"
-                  className={buttonClass("secondary", "md", "w-fit")}
-                  onClick={() => setRole(option.id)}
-                >
-                  Act as {option.label}
-                </button>
-              )}
-            </li>
-          );
-        })}
+        {WORKFLOW_VIEWS.map((view) => (
+          <li key={view.id} className={cx(CARD, "grid content-start gap-3 p-5")}>
+            <h2 className="text-lg">{view.label} view</h2>
+            <p className="text-sm text-fg-muted">{view.description}</p>
+            <p className="text-sm" aria-live="polite">
+              {counts.status === "ready"
+                ? counts.data[view.id]
+                : counts.status === "loading"
+                  ? "Loading…"
+                  : "Unavailable"}
+            </p>
+            <Link href={view.href} className={buttonClass("primary", "md", "w-fit")}>
+              {ACTION[view.id]}
+            </Link>
+          </li>
+        ))}
       </ul>
 
-      <section className="max-w-2xl grid gap-2 text-sm" aria-labelledby="reset-title">
-        <h2 id="reset-title" className="text-lg">
-          Start over
-        </h2>
-        <p className="text-fg-muted">
-          Removes every demonstration record from this browser. Package fixtures are not affected.
-        </p>
-        {confirmReset ? (
-          <div className="flex flex-wrap gap-2">
-            <button
-              type="button"
-              className={buttonClass("secondary")}
-              onClick={() => {
-                resetDemo();
-                setConfirmReset(false);
-              }}
-            >
-              Yes, delete all demo records
-            </button>
-            <button
-              type="button"
-              className={buttonClass("ghost")}
-              onClick={() => setConfirmReset(false)}
-            >
-              Keep them
-            </button>
-          </div>
-        ) : (
-          <button
-            type="button"
-            className={buttonClass("ghost", "md", "w-fit")}
-            onClick={() => setConfirmReset(true)}
-          >
-            Delete demo records…
-          </button>
-        )}
-      </section>
+      {legacy > 0 ? (
+        <section className="max-w-2xl grid gap-2 text-sm" aria-labelledby="legacy-title">
+          <h2 id="legacy-title" className="text-lg">
+            Records from the earlier local simulation
+          </h2>
+          <p className="text-fg-muted">
+            This browser still holds {plural(legacy, "record", "records")} from the earlier
+            browser-only simulation (storage key <code>{LEGACY_DEMO_KEY}</code>). They are kept
+            unchanged, are not shown in the studio and are never sent to the API. To use one, import
+            its artwork again as a new submission.
+          </p>
+        </section>
+      ) : null}
     </div>
   );
 }

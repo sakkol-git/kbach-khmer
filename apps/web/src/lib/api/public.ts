@@ -1,0 +1,193 @@
+/**
+ * The public catalog's view of the API: `GET /api/public/assets` and
+ * `GET /api/public/assets/{id}` only. These endpoints return the published
+ * revision and nothing else (no drafts, history, cultural notes or reviewer
+ * comments), so visitor pages never see administrative records.
+ *
+ * Each asset definition is checked with the library's own validator before it
+ * is rendered, exactly as an application using the package would.
+ */
+import {
+  KbachKhmerError,
+  validateBorderAsset,
+  validateIconAsset,
+  type HorizontalBorderAsset,
+  type IconAsset,
+} from "kbach-khmer";
+import type { CatalogEntry, PublicationInfo } from "../catalog";
+import { ApiError, apiUrl } from "./client";
+import { API_BASE_URL } from "./config";
+
+/** Plain-language intended use for a published icon's declared purpose. */
+const INTENDED_USE = {
+  functional: "Labels an action or object. Give it an accessible name where it is used.",
+  decorative: "Adds visual character only. Hide it from assistive technology where it is used.",
+} as const;
+
+type Json = Record<string, unknown>;
+
+function bad(what: string): never {
+  throw new ApiError("BAD_RESPONSE", `The API returned an unexpected ${what}.`);
+}
+
+function text(value: unknown, what: string): string {
+  if (value === null || value === undefined) return "";
+  if (typeof value !== "string") bad(what);
+  return value;
+}
+
+/**
+ * Turn one public response into a catalog entry. Throws `BAD_RESPONSE` when
+ * the asset definition is not one the library accepts.
+ */
+export function publicEntry(value: unknown): CatalogEntry {
+  if (typeof value !== "object" || value === null) bad("public asset");
+  const v = value as Json;
+  const id = text(v.id, "asset id");
+  const publication = (v.publication ?? {}) as Json;
+  const review = (publication.workflowReview ?? {}) as Json;
+  const info: PublicationInfo = {
+    revision: text(v.revision, "revision"),
+    publishedAt: text(v.publishedAt, "publication time"),
+    record: text(publication.record, "publication record"),
+    sourceSha256: text(publication.sourceSha256, "source checksum"),
+    converter: text(publication.converter, "converter"),
+    approvedAt: text(review.approvedAt, "approval time") || null,
+    reviewScope: text(review.scope, "review scope"),
+  };
+  const base = {
+    id,
+    nameKm: text(v.nameKm, "Khmer name") || null,
+    nameEn: text(v.nameEn, "name") || id,
+    aliases: [] as string[],
+    summary: text(v.summary, "summary"),
+    creator: text(v.creator, "creator"),
+    source: text(v.source, "source") || null,
+    reuseTerms: text(v.reuseTerms, "reuse terms") || null,
+    // The public endpoint never returns cultural notes: none are reviewed.
+    culturalNotes: [] as string[],
+    // Publishing through the API never creates a package export.
+    importPath: typeof v.importPath === "string" && v.importPath !== "" ? v.importPath : null,
+    exportName: null,
+    isDevelopmentFixture: false,
+    publication: info,
+  };
+  try {
+    if (v.kind === "icon") {
+      const asset: IconAsset = validateIconAsset(v.asset);
+      if (asset.id !== id) bad("asset definition (ID mismatch)");
+      return {
+        ...base,
+        kind: "icon",
+        category: "icon",
+        asset,
+        intendedUse: INTENDED_USE[asset.purpose],
+        // A neutral placeholder for code examples; never an invented label.
+        exampleAction: asset.purpose === "functional" ? "Action name" : null,
+      };
+    }
+    if (v.kind === "horizontal-border") {
+      const asset: HorizontalBorderAsset = validateBorderAsset(v.asset);
+      if (asset.id !== id) bad("asset definition (ID mismatch)");
+      return { ...base, kind: "border", category: "border", asset };
+    }
+  } catch (error) {
+    if (error instanceof KbachKhmerError) {
+      throw new ApiError(
+        "BAD_RESPONSE",
+        `Published asset ${id} was refused by the library: ${error.message}.`,
+      );
+    }
+    throw error;
+  }
+  return bad("asset kind");
+}
+
+export interface PublicQuery {
+  readonly q?: string | undefined;
+  readonly kind?: "icon" | "horizontal-border" | undefined;
+  readonly page?: number | undefined;
+  readonly size?: number | undefined;
+}
+
+export interface PublicPage {
+  readonly items: readonly CatalogEntry[];
+  readonly page: number;
+  readonly size: number;
+  readonly totalItems: number;
+  readonly totalPages: number;
+}
+
+async function getJson(
+  url: string,
+  signal?: AbortSignal,
+): Promise<{ status: number; body: unknown }> {
+  let response: Response;
+  try {
+    response = await fetch(url, {
+      cache: "no-store",
+      headers: { Accept: "application/json" },
+      ...(signal ? { signal } : {}),
+    });
+  } catch (error) {
+    if (error instanceof DOMException && error.name === "AbortError") throw error;
+    throw new ApiError(
+      "UNAVAILABLE",
+      `The KhmerCanvas API at ${API_BASE_URL} could not be reached.`,
+    );
+  }
+  let body: unknown;
+  try {
+    body = await response.json();
+  } catch {
+    body = null;
+  }
+  return { status: response.status, body };
+}
+
+function failure(status: number, body: unknown): ApiError {
+  const message =
+    typeof body === "object" && body !== null && typeof (body as Json).message === "string"
+      ? ((body as Json).message as string)
+      : `The API answered HTTP ${status}.`;
+  if (status >= 500) return new ApiError("UNAVAILABLE", message, { status });
+  if (status === 422) return new ApiError("VALIDATION", message, { status });
+  return new ApiError("BAD_REQUEST", message, { status });
+}
+
+/** One page of published assets, sorted by ID on the server. */
+export async function listPublicAssets(
+  query: PublicQuery,
+  signal?: AbortSignal,
+): Promise<PublicPage> {
+  const { status, body } = await getJson(
+    apiUrl("/api/public/assets", {
+      q: query.q,
+      kind: query.kind,
+      page: query.page,
+      size: query.size,
+    }),
+    signal,
+  );
+  if (status !== 200) throw failure(status, body);
+  if (typeof body !== "object" || body === null || !Array.isArray((body as Json).items)) {
+    bad("public asset list");
+  }
+  const v = body as Json;
+  const number = (value: unknown) => (typeof value === "number" ? value : bad("page"));
+  return {
+    items: (v.items as unknown[]).map(publicEntry),
+    page: number(v.page),
+    size: number(v.size),
+    totalItems: number(v.totalItems),
+    totalPages: number(v.totalPages),
+  };
+}
+
+/** The published asset, or `null` when the API knows no published asset with this ID. */
+export async function getPublicAsset(id: string): Promise<CatalogEntry | null> {
+  const { status, body } = await getJson(apiUrl(`/api/public/assets/${encodeURIComponent(id)}`));
+  if (status === 404) return null;
+  if (status !== 200) throw failure(status, body);
+  return publicEntry(body);
+}

@@ -1,0 +1,594 @@
+/**
+ * Typed client for the KhmerCanvas API (apps/api), used by the studio screens
+ * in the browser and by the public pages on the server.
+ *
+ * - Every request goes to {@link API_BASE_URL} with `cache: "no-store"`, so
+ *   neither Next.js nor the browser serves an old copy.
+ * - Responses are checked before use: a body that does not have the expected
+ *   shape becomes an {@link ApiError} with code `BAD_RESPONSE` instead of
+ *   reaching the screens half-formed.
+ * - Errors keep the server's `{ code, message, fieldErrors, issues }`. When no
+ *   response arrived at all the code is `UNAVAILABLE`; for a write that is
+ *   `uncertain`, because the server may have applied it before the
+ *   connection failed. Callers re-read the record before suggesting a retry.
+ *
+ * No business rule lives here: the server decides, this file transports.
+ */
+import { validateDrawing } from "kbach-khmer";
+import { API_BASE_URL } from "./config";
+import type {
+  Application,
+  ApplicationSummary,
+  Artwork,
+  AssetFields,
+  AssetKind,
+  HistoryEvent,
+  Page,
+  Revision,
+  RevisionStatus,
+  SourceFile,
+  Target,
+  WorkflowRole,
+} from "../workflow/model";
+import { REVISION_STATUSES } from "../workflow/model";
+
+/** One finding from the SVG importer, as the API passes it on. */
+export interface ImportIssueLike {
+  readonly code: string;
+  readonly message: string;
+  readonly fix?: string | undefined;
+  readonly element?: string | undefined;
+  readonly attribute?: string | undefined;
+  readonly line?: number | undefined;
+}
+
+export type ApiErrorCode =
+  | "VALIDATION"
+  | "STALE"
+  | "INVALID_STATE"
+  | "NOT_FOUND"
+  | "BAD_REQUEST"
+  | "PAYLOAD_TOO_LARGE"
+  | "UNSUPPORTED_MEDIA_TYPE"
+  | "METHOD_NOT_ALLOWED"
+  | "CONVERTER_UNAVAILABLE"
+  | "CONVERTER_FAILED"
+  | "INTERNAL"
+  /** No response: the API is not running, not reachable, or blocked by CORS. */
+  | "UNAVAILABLE"
+  /** A response arrived but was not what this website expects. */
+  | "BAD_RESPONSE";
+
+const SERVER_CODES = new Set<string>([
+  "VALIDATION",
+  "STALE",
+  "INVALID_STATE",
+  "NOT_FOUND",
+  "BAD_REQUEST",
+  "PAYLOAD_TOO_LARGE",
+  "UNSUPPORTED_MEDIA_TYPE",
+  "METHOD_NOT_ALLOWED",
+  "CONVERTER_UNAVAILABLE",
+  "CONVERTER_FAILED",
+  "INTERNAL",
+]);
+
+export class ApiError extends Error {
+  readonly code: ApiErrorCode;
+  /** HTTP status, or `null` when no response arrived. */
+  readonly status: number | null;
+  readonly fieldErrors: Readonly<Record<string, string>>;
+  /** The SVG importer's findings when artwork was refused. */
+  readonly issues: readonly ImportIssueLike[];
+  /**
+   * True when a write may or may not have been applied (the connection failed
+   * after the request was sent). Re-read the record before retrying.
+   */
+  readonly uncertain: boolean;
+
+  constructor(
+    code: ApiErrorCode,
+    message: string,
+    options: {
+      status?: number | null;
+      fieldErrors?: Record<string, string>;
+      issues?: readonly ImportIssueLike[];
+      uncertain?: boolean;
+    } = {},
+  ) {
+    super(message);
+    this.name = "ApiError";
+    this.code = code;
+    this.status = options.status ?? null;
+    this.fieldErrors = options.fieldErrors ?? {};
+    this.issues = options.issues ?? [];
+    this.uncertain = options.uncertain ?? false;
+  }
+}
+
+export function isApiError(value: unknown): value is ApiError {
+  return value instanceof ApiError;
+}
+
+// ---------------------------------------------------------------------------
+// Response checks. Small and strict: they confirm the fields the screens use.
+
+type Json = Record<string, unknown>;
+
+function bad(what: string): never {
+  throw new ApiError("BAD_RESPONSE", `The API returned an unexpected ${what}.`);
+}
+
+function obj(value: unknown, what: string): Json {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) bad(what);
+  return value as Json;
+}
+
+function str(value: unknown, what: string): string {
+  if (typeof value !== "string") bad(what);
+  return value;
+}
+
+function optStr(value: unknown, what: string): string | null {
+  return value === null || value === undefined ? null : str(value, what);
+}
+
+function int(value: unknown, what: string): number {
+  if (typeof value !== "number" || !Number.isInteger(value)) bad(what);
+  return value;
+}
+
+function optInt(value: unknown, what: string): number | null {
+  return value === null || value === undefined ? null : int(value, what);
+}
+
+function arr(value: unknown, what: string): unknown[] {
+  if (!Array.isArray(value)) bad(what);
+  return value;
+}
+
+function kindOf(value: unknown): AssetKind {
+  if (value === "icon" || value === "horizontal-border") return value;
+  return bad("asset kind");
+}
+
+function statusOf(value: unknown): RevisionStatus {
+  if (REVISION_STATUSES.includes(value as RevisionStatus)) return value as RevisionStatus;
+  return bad("revision status");
+}
+
+function roleOf(value: unknown): WorkflowRole {
+  if (value === "designer" || value === "reviewer" || value === "publisher") return value;
+  return bad("workflow role");
+}
+
+const EVENT_KINDS = new Set([
+  "created",
+  "saved",
+  "artwork-replaced",
+  "submitted",
+  "changes-requested",
+  "approved",
+  "published",
+  "revision-started",
+]);
+
+export function decodeSourceFile(value: unknown): SourceFile {
+  const v = obj(value, "source file");
+  return {
+    fileName: str(v.fileName, "source file name"),
+    sha256: str(v.sha256, "source checksum"),
+    byteLength: int(v.byteLength, "source size"),
+    mediaType: str(v.mediaType, "source media type"),
+    converter: str(v.converter, "converter"),
+    viewBox: str(v.viewBox, "source viewBox"),
+    importedAt: str(v.importedAt, "import time"),
+    notes: arr(v.notes, "conversion notes").map((n) => str(n, "conversion note")),
+  };
+}
+
+export function decodeArtwork(value: unknown): Artwork | null {
+  if (value === null || value === undefined) return null;
+  const v = obj(value, "artwork");
+  const origin = obj(v.origin, "artwork origin");
+  if (origin.type !== "svg-import") bad("artwork origin");
+  let drawing;
+  try {
+    drawing = validateDrawing(v.drawing);
+  } catch {
+    return bad("artwork drawing");
+  }
+  return {
+    kind: kindOf(v.kind),
+    drawing,
+    origin: { type: "svg-import", source: decodeSourceFile(origin.source) },
+  };
+}
+
+function decodeFields(value: unknown): AssetFields {
+  const v = obj(value, "fields");
+  const text = (key: string) => (v[key] === null || v[key] === undefined ? "" : str(v[key], key));
+  const purpose = text("purpose");
+  if (purpose !== "" && purpose !== "functional" && purpose !== "decorative") bad("purpose");
+  return {
+    nameEn: text("nameEn"),
+    nameKm: text("nameKm"),
+    purpose,
+    summary: text("summary"),
+    culturalNotes: text("culturalNotes"),
+    creator: text("creator"),
+    source: text("source"),
+    reuseTerms: text("reuseTerms"),
+    color: text("color"),
+    artwork: decodeArtwork(v.artwork),
+  };
+}
+
+function decodeRevision(value: unknown): Revision {
+  const v = obj(value, "revision");
+  return {
+    number: int(v.number, "revision number"),
+    status: statusOf(v.status),
+    fields: decodeFields(v.fields),
+    createdAt: str(v.createdAt, "time"),
+    updatedAt: str(v.updatedAt, "time"),
+    submittedAt: optStr(v.submittedAt, "time"),
+    decidedAt: optStr(v.decidedAt, "time"),
+    publishedAt: optStr(v.publishedAt, "time"),
+  };
+}
+
+function decodeEvent(value: unknown): HistoryEvent {
+  const v = obj(value, "history entry");
+  const by = obj(v.by, "history actor");
+  if (!EVENT_KINDS.has(v.kind as string)) bad("history entry kind");
+  return {
+    id: int(v.id, "history id"),
+    kind: v.kind as HistoryEvent["kind"],
+    revision: int(v.revision, "history revision"),
+    at: str(v.at, "time"),
+    by: { role: roleOf(by.role), name: str(by.name, "audit identity") },
+    comment: optStr(v.comment, "comment"),
+    artworkKey: optStr(v.artworkKey, "artwork key"),
+  };
+}
+
+export function decodeApplication(value: unknown): Application {
+  const v = obj(value, "application");
+  const revisions = arr(v.revisions, "revision list").map(decodeRevision);
+  if (revisions.length === 0) bad("application without revisions");
+  return {
+    id: str(v.id, "application id"),
+    kind: kindOf(v.kind),
+    version: int(v.version, "version"),
+    publishedRevision: optInt(v.publishedRevision, "published revision"),
+    currentRevision: int(v.currentRevision, "current revision"),
+    currentStatus: statusOf(v.currentStatus),
+    createdAt: str(v.createdAt, "time"),
+    createdBy: str(v.createdBy, "audit identity"),
+    updatedAt: str(v.updatedAt, "time"),
+    updatedBy: str(v.updatedBy, "audit identity"),
+    revisions,
+    history: arr(v.history, "history").map(decodeEvent),
+  };
+}
+
+export function decodeSummary(value: unknown): ApplicationSummary {
+  const v = obj(value, "list row");
+  return {
+    id: str(v.id, "application id"),
+    kind: kindOf(v.kind),
+    version: int(v.version, "version"),
+    publishedRevision: optInt(v.publishedRevision, "published revision"),
+    revision: int(v.revision, "revision number"),
+    status: statusOf(v.status),
+    nameEn: optStr(v.nameEn, "name") ?? "",
+    nameKm: optStr(v.nameKm, "name") ?? "",
+    submittedAt: optStr(v.submittedAt, "time"),
+    decidedAt: optStr(v.decidedAt, "time"),
+    updatedAt: str(v.updatedAt, "time"),
+  };
+}
+
+export function decodePage<T>(value: unknown, item: (v: unknown) => T): Page<T> {
+  const v = obj(value, "page");
+  return {
+    items: arr(v.items, "page items").map(item),
+    page: int(v.page, "page number"),
+    size: int(v.size, "page size"),
+    totalItems: int(v.totalItems, "total count"),
+    totalPages: int(v.totalPages, "page count"),
+  };
+}
+
+/** `POST /api/sources` response. */
+export interface StoredSource {
+  readonly sha256: string;
+  readonly byteLength: number;
+  readonly mediaType: string;
+  readonly fileName: string;
+  readonly createdAt: string;
+  /** False when identical bytes were already stored. */
+  readonly created: boolean;
+}
+
+function decodeStoredSource(value: unknown): StoredSource {
+  const v = obj(value, "stored file");
+  const sha256 = str(v.sha256, "checksum");
+  if (!/^[0-9a-f]{64}$/.test(sha256)) bad("checksum");
+  return {
+    sha256,
+    byteLength: int(v.byteLength, "file size"),
+    mediaType: str(v.mediaType, "media type"),
+    fileName: str(v.fileName, "file name"),
+    createdAt: str(v.createdAt, "time"),
+    created: v.created === true,
+  };
+}
+
+/** `POST /api/sources/{sha256}/conversions` response. */
+export type ServerConversion =
+  | {
+      readonly ok: true;
+      readonly artwork: Artwork;
+      readonly color: string;
+      readonly notes: readonly ImportIssueLike[];
+    }
+  | {
+      readonly ok: false;
+      readonly issues: readonly ImportIssueLike[];
+      readonly notes: readonly ImportIssueLike[];
+    };
+
+function decodeIssue(value: unknown): ImportIssueLike {
+  const v = obj(value, "importer finding");
+  return {
+    code: str(v.code, "finding code"),
+    message: str(v.message, "finding message"),
+    fix: optStr(v.fix, "finding fix") ?? undefined,
+    element: optStr(v.element, "finding element") ?? undefined,
+    attribute: optStr(v.attribute, "finding attribute") ?? undefined,
+    line: optInt(v.line, "finding line") ?? undefined,
+  };
+}
+
+function decodeConversion(value: unknown): ServerConversion {
+  const v = obj(value, "conversion");
+  const notes = arr(v.notes ?? [], "conversion notes").map(decodeIssue);
+  if (v.ok === true) {
+    const artwork = decodeArtwork(v.artwork);
+    if (!artwork) bad("conversion without artwork");
+    return { ok: true, artwork, color: str(v.color, "color"), notes };
+  }
+  return { ok: false, issues: arr(v.issues ?? [], "conversion issues").map(decodeIssue), notes };
+}
+
+// ---------------------------------------------------------------------------
+// Transport
+
+function apiUrl(path: string, query?: Record<string, string | number | undefined>): string {
+  const url = `${API_BASE_URL}${path}`;
+  if (!query) return url;
+  const params = new URLSearchParams();
+  for (const [key, value] of Object.entries(query)) {
+    if (value !== undefined && value !== "") params.set(key, String(value));
+  }
+  const search = params.toString();
+  return search ? `${url}?${search}` : url;
+}
+
+function statusCode(status: number): ApiErrorCode {
+  if (status === 404) return "NOT_FOUND";
+  if (status === 409) return "STALE";
+  if (status === 422) return "VALIDATION";
+  if (status === 413) return "PAYLOAD_TOO_LARGE";
+  if (status === 502 || status === 503 || status === 504) return "UNAVAILABLE";
+  if (status >= 500) return "INTERNAL";
+  return "BAD_REQUEST";
+}
+
+async function errorFrom(response: Response, method: string): Promise<ApiError> {
+  let body: unknown = null;
+  try {
+    body = await response.json();
+  } catch {
+    // Not JSON: a proxy page or an unrelated server on this port.
+  }
+  if (
+    typeof body === "object" &&
+    body !== null &&
+    SERVER_CODES.has((body as Json).code as string)
+  ) {
+    const v = body as Json;
+    const fieldErrors: Record<string, string> = {};
+    if (typeof v.fieldErrors === "object" && v.fieldErrors !== null) {
+      for (const [key, text] of Object.entries(v.fieldErrors as Json)) {
+        if (typeof text === "string") fieldErrors[key] = text;
+      }
+    }
+    let issues: ImportIssueLike[];
+    try {
+      issues = Array.isArray(v.issues) ? v.issues.map(decodeIssue) : [];
+    } catch {
+      issues = [];
+    }
+    return new ApiError(
+      v.code as ApiErrorCode,
+      typeof v.message === "string" ? v.message : `Request failed (${response.status}).`,
+      { status: response.status, fieldErrors, issues },
+    );
+  }
+  const code = statusCode(response.status);
+  return new ApiError(
+    code,
+    code === "UNAVAILABLE"
+      ? `The KhmerCanvas API is unavailable (HTTP ${response.status}).`
+      : `The API answered HTTP ${response.status} without an error description.`,
+    // A gateway error on a write says nothing about whether it was applied.
+    { status: response.status, uncertain: code === "UNAVAILABLE" && method !== "GET" },
+  );
+}
+
+interface RequestOptions {
+  readonly query?: Record<string, string | number | undefined>;
+  readonly json?: unknown;
+  readonly form?: FormData;
+  readonly signal?: AbortSignal | undefined;
+  /** `Accept` header; JSON unless a file is downloaded. */
+  readonly accept?: string;
+}
+
+async function send(method: "GET" | "POST" | "PUT", path: string, options: RequestOptions = {}) {
+  const headers: Record<string, string> = { Accept: options.accept ?? "application/json" };
+  let body: BodyInit | undefined;
+  if (options.json !== undefined) {
+    headers["Content-Type"] = "application/json";
+    body = JSON.stringify(options.json);
+  } else if (options.form) {
+    body = options.form;
+  }
+  let response: Response;
+  try {
+    response = await fetch(apiUrl(path, options.query), {
+      method,
+      headers,
+      body: body ?? null,
+      cache: "no-store",
+      signal: options.signal ?? null,
+    });
+  } catch (error) {
+    if (error instanceof DOMException && error.name === "AbortError") throw error;
+    throw new ApiError(
+      "UNAVAILABLE",
+      `The KhmerCanvas API at ${API_BASE_URL} could not be reached. Check that it is running.`,
+      { uncertain: method !== "GET" },
+    );
+  }
+  if (!response.ok) throw await errorFrom(response, method);
+  return response;
+}
+
+async function call<T>(
+  method: "GET" | "POST" | "PUT",
+  path: string,
+  decode: (value: unknown) => T,
+  options: RequestOptions = {},
+): Promise<T> {
+  const response = await send(method, path, options);
+  let value: unknown;
+  try {
+    value = await response.json();
+  } catch {
+    throw new ApiError("BAD_RESPONSE", "The API returned a response that is not JSON.", {
+      status: response.status,
+    });
+  }
+  return decode(value);
+}
+
+const enc = encodeURIComponent;
+
+function revisionPath(target: Target): string {
+  return `/api/applications/${enc(target.assetId)}/revisions/${target.revision}`;
+}
+
+/** Text fields and artwork exactly as the API's `DraftFields` expects them. */
+function fieldsBody(fields: AssetFields) {
+  return { ...fields };
+}
+
+export interface ListQuery {
+  readonly q?: string;
+  readonly kind?: AssetKind | undefined;
+  readonly status?: RevisionStatus | undefined;
+  readonly page?: number;
+  readonly size?: number;
+}
+
+export const applicationsApi = {
+  list(query: ListQuery, signal?: AbortSignal) {
+    return call("GET", "/api/applications", (v) => decodePage(v, decodeSummary), {
+      query: { ...query },
+      signal,
+    });
+  },
+  reviewQueue(query: Omit<ListQuery, "q" | "status">, signal?: AbortSignal) {
+    return call("GET", "/api/applications/queues/review", (v) => decodePage(v, decodeSummary), {
+      query: { ...query },
+      signal,
+    });
+  },
+  publishQueue(query: Omit<ListQuery, "q" | "status">, signal?: AbortSignal) {
+    return call("GET", "/api/applications/queues/publish", (v) => decodePage(v, decodeSummary), {
+      query: { ...query },
+      signal,
+    });
+  },
+  get(id: string, signal?: AbortSignal) {
+    return call("GET", `/api/applications/${enc(id)}`, decodeApplication, { signal });
+  },
+  create(input: { id: string; kind: AssetKind; fields: AssetFields }) {
+    return call("POST", "/api/applications", decodeApplication, {
+      json: { id: input.id, kind: input.kind, fields: fieldsBody(input.fields) },
+    });
+  },
+  saveDraft(target: Target, fields: AssetFields) {
+    return call("PUT", revisionPath(target), decodeApplication, {
+      json: { expectedVersion: target.expectedVersion, fields: fieldsBody(fields) },
+    });
+  },
+  submit(target: Target, fields: AssetFields) {
+    return call("POST", `${revisionPath(target)}/submit`, decodeApplication, {
+      json: { expectedVersion: target.expectedVersion, fields: fieldsBody(fields) },
+    });
+  },
+  requestChanges(target: Target, reason: string) {
+    return call("POST", `${revisionPath(target)}/request-changes`, decodeApplication, {
+      json: { expectedVersion: target.expectedVersion, reason },
+    });
+  },
+  approve(target: Target, note: string) {
+    return call("POST", `${revisionPath(target)}/approve`, decodeApplication, {
+      json: { expectedVersion: target.expectedVersion, note },
+    });
+  },
+  /** Start revision n+1 as a copy of revision `target.revision`. */
+  startRevision(target: Target) {
+    return call("POST", `/api/applications/${enc(target.assetId)}/revisions`, decodeApplication, {
+      json: { expectedVersion: target.expectedVersion, from: target.revision },
+    });
+  },
+  publish(target: Target) {
+    return call("POST", `${revisionPath(target)}/publish`, decodeApplication, {
+      json: { expectedVersion: target.expectedVersion },
+    });
+  },
+};
+
+export const sourcesApi = {
+  /** Upload the original bytes. Idempotent: the same bytes are stored once. */
+  upload(bytes: Uint8Array, fileName: string) {
+    const form = new FormData();
+    form.append(
+      "file",
+      new Blob([bytes as Uint8Array<ArrayBuffer>], { type: "image/svg+xml" }),
+      fileName,
+    );
+    return call("POST", "/api/sources", decodeStoredSource, { form });
+  },
+  convert(sha256: string, kind: AssetKind) {
+    return call("POST", `/api/sources/${enc(sha256)}/conversions`, decodeConversion, {
+      query: { kind },
+    });
+  },
+  /** The exact stored bytes (served as an attachment; never displayed). */
+  async download(sha256: string): Promise<Uint8Array> {
+    const response = await send("GET", `/api/sources/${enc(sha256)}`, {
+      accept: "application/octet-stream, */*",
+    });
+    return new Uint8Array(await response.arrayBuffer());
+  },
+};
+
+/** For tests and error messages. */
+export { apiUrl };

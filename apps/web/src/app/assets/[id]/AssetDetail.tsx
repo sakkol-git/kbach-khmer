@@ -5,15 +5,24 @@ import { StatusBadge } from "../../../components/StatusBadge";
 import { CARD, badgeClass, cx } from "../../../components/ui";
 import { PURPOSE_LABEL, type CatalogEntry } from "../../../lib/catalog";
 
+function formatDate(iso: string | null): string {
+  if (!iso) return "not recorded";
+  const date = new Date(iso);
+  return Number.isNaN(date.getTime())
+    ? iso
+    : date.toLocaleString("en", { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" }) +
+        " UTC";
+}
+
 const INFO_CARD = cx(CARD, "grid content-start gap-4 p-6");
 // Term/definition grid; stacks on narrow screens.
 const DL =
   "m-0 grid grid-cols-1 gap-x-4 gap-y-1 text-sm sm:grid-cols-[minmax(7rem,auto)_1fr] sm:gap-y-3 [&_dt]:text-fg-muted [&_dd]:m-0 [&_dd]:mb-2 sm:[&_dd]:mb-0 [&_dd]:min-w-0";
 
 /**
- * Public asset page body. Used for package fixtures (rendered on the server)
- * and for published demonstration icons (rendered in the browser from the
- * local workflow records). `playground` is the customize-and-export area.
+ * Public asset page body, for package fixtures and for assets published
+ * through the submission workflow (from the API's public endpoint; never
+ * from studio records). `playground` is the customize-and-export area.
  */
 export function AssetDetail({
   entry,
@@ -53,13 +62,14 @@ export function AssetDetail({
               ? "A geometric test icon for checking the renderer, not Khmer artwork. Do not present it as a Khmer symbol."
               : "A geometric test pattern for checking layouts, not Khmer artwork. Do not present it as Khmer ornament."}
           </p>
-        ) : entry.isDemo ? (
-          <p role="note" className="max-w-md text-sm text-fg-muted">
+        ) : entry.publication ? (
+          <p role="note" className="max-w-xl text-sm text-fg-muted">
             <span className={cx(badgeClass("warning"), "mr-2 align-[0.1em]")}>
-              Demonstration content
+              Published {entry.publication.revision} · not culturally reviewed
             </span>
-            Published through the local workflow simulation, revision {asset.revision}. Synthetic
-            test content, not reviewed Khmer artwork.
+            Imported artwork published through the submission workflow on{" "}
+            {formatDate(entry.publication.publishedAt)}. Its workflow approval was a visual and
+            technical check, not a cultural review; do not present it as authentic Khmer artwork.
           </p>
         ) : (
           <StatusBadge status={asset.review.status} />
@@ -130,7 +140,6 @@ export function AssetDetail({
               </dd>
               <dt>Reuse terms</dt>
               <dd className="whitespace-pre-wrap">
-                {entry.isDemo ? "Demonstration record. " : ""}
                 {entry.reuseTerms ??
                   "Not decided. Code and artwork licensing need a project decision; nothing on this page grants reuse rights."}
               </dd>
@@ -148,10 +157,25 @@ export function AssetDetail({
               </dd>
               <dt>History</dt>
               <dd>
-                {entry.isDemo
-                  ? `Revision ${asset.revision} passed the simulated workflow review and was published. That is a workflow decision, not a cultural review of Khmer artwork.`
+                {entry.publication
+                  ? `Revision ${entry.publication.revision} was approved in the workflow on ${formatDate(entry.publication.approvedAt)} and published on ${formatDate(entry.publication.publishedAt)}. That is a workflow decision, not a cultural review of Khmer artwork.`
                   : "No review has been recorded."}
               </dd>
+              {entry.publication ? (
+                <>
+                  <dt>Review scope</dt>
+                  <dd>{entry.publication.reviewScope}</dd>
+                  <dt>Publication record</dt>
+                  <dd>
+                    <code>{entry.publication.record}</code>
+                  </dd>
+                  <dt>Source file</dt>
+                  <dd>
+                    SHA-256 <code className="break-all">{entry.publication.sourceSha256}</code>,
+                    converted by <code>{entry.publication.converter}</code>
+                  </dd>
+                </>
+              ) : null}
               <dt>Provenance</dt>
               <dd>{provenanceNote}</dd>
             </dl>

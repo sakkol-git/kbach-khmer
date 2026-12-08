@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Suspense } from "react";
-import { CATALOG, findEntry } from "../../../lib/catalog";
-import { DEMO_WORKFLOW_ENABLED } from "../../../lib/workflow/flag";
-import { DEMO_ID_PREFIX } from "../../../lib/workflow/model";
+import { Suspense, cache } from "react";
+import { PublicApiError } from "../../../components/PublicApiError";
+import { isApiError } from "../../../lib/api/client";
+import { getPublicAsset } from "../../../lib/api/public";
+import { findEntry, type CatalogEntry } from "../../../lib/catalog";
 import { AssetDetail } from "./AssetDetail";
-import { DemoAssetView } from "./DemoAssetView";
 import { IconPlayground } from "./IconPlayground";
 import { IconPlaygroundFromParams } from "./IconPlaygroundFromParams";
 import { Playground } from "./Playground";
@@ -16,34 +17,63 @@ interface AssetPageProps {
 }
 
 /**
- * Package assets are prerendered. Other IDs are allowed through only so a
- * published demonstration icon (stored in the visitor's browser by the local
- * workflow simulation) can open by URL; everything else is a 404.
+ * Rendered on every request. Fixtures come from the package (no API call);
+ * any other ID is looked up in the API's public endpoint, uncached, so a newly
+ * published asset or revision is visible on reload without a rebuild.
+ *
+ * Not prerendered with `generateStaticParams`: Next.js then renders unknown
+ * IDs as static pages too, and a request-time API lookup fails there
+ * (DYNAMIC_SERVER_USAGE in production). A fixture ID always means the
+ * fixture; the API also refuses such IDs.
  */
-export const dynamicParams = true;
+export const dynamic = "force-dynamic";
 
-export function generateStaticParams() {
-  return CATALOG.map((entry) => ({ id: entry.id }));
-}
+type Lookup =
+  { kind: "found"; entry: CatalogEntry } | { kind: "missing" } | { kind: "error"; message: string };
 
-function isDemoId(id: string): boolean {
-  return DEMO_WORKFLOW_ENABLED && id.startsWith(DEMO_ID_PREFIX);
-}
+/** One API request per page render, shared by the metadata and the page. */
+const lookup = cache(async (id: string): Promise<Lookup> => {
+  const fixture = findEntry(id);
+  if (fixture) return { kind: "found", entry: fixture };
+  try {
+    const entry = await getPublicAsset(id);
+    return entry ? { kind: "found", entry } : { kind: "missing" };
+  } catch (error) {
+    return {
+      kind: "error",
+      message: isApiError(error) ? error.message : "The API answered unexpectedly.",
+    };
+  }
+});
 
 export async function generateMetadata({ params }: AssetPageProps): Promise<Metadata> {
   const { id } = await params;
-  const entry = findEntry(id);
-  if (entry) return { title: entry.nameEn, description: entry.summary };
-  return { title: isDemoId(id) ? "Asset" : "Asset not found" };
+  const found = await lookup(id);
+  if (found.kind === "found") {
+    return { title: found.entry.nameEn, description: found.entry.summary };
+  }
+  return { title: found.kind === "missing" ? "Asset not found" : "Asset unavailable" };
 }
 
 export default async function AssetPage({ params }: AssetPageProps) {
   const { id } = await params;
-  const entry = findEntry(id);
-  if (!entry) {
-    if (isDemoId(id)) return <DemoAssetView id={id} />;
-    notFound();
+  const found = await lookup(id);
+  if (found.kind === "missing") notFound();
+  if (found.kind === "error") {
+    return (
+      <div className="max-w-2xl container-page grid gap-4 pt-10 pb-20">
+        <nav aria-label="Breadcrumb" className="text-sm">
+          <Link href="/catalog">Catalog</Link>
+        </nav>
+        <h1>Asset unavailable</h1>
+        <PublicApiError
+          what="This asset"
+          detail={`${found.message} Whether “${id}” is published cannot be checked right now.`}
+        />
+      </div>
+    );
   }
+  const { entry } = found;
   return (
     <AssetDetail
       entry={entry}

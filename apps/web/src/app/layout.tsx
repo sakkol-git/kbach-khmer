@@ -9,7 +9,6 @@ import "../../../../design/tokens.css";
 import "./globals.css";
 
 import { SiteNav } from "../components/SiteNav";
-import { DemoBar } from "../components/workflow/DemoBar";
 import { badgeClass } from "../components/ui";
 import { ThemeToggle } from "../components/ThemeToggle";
 import { THEME_INIT_SCRIPT } from "../lib/theme";
@@ -21,7 +20,7 @@ export const metadata: Metadata = {
     template: "%s · KhmerCanvas",
   },
   description:
-    "Pre-release design assets for Khmer interfaces. The first collection, Kbach Khmer, is a library of ornamental borders; the current catalog contains development test fixtures only.",
+    "Pre-release design assets for Khmer interfaces. The first collection, Kbach Khmer, is a library of ornamental borders; the catalog shows development fixtures and assets published through a local submission workflow.",
   robots: { index: false, follow: false },
 };
 
@@ -66,7 +65,6 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             </div>
           </div>
         </header>
-        <DemoBar />
         <main id="main" tabIndex={-1} className="block min-h-[60vh]">
           {children}
         </main>
@@ -76,8 +74,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               <strong className="font-semibold text-fg">KhmerCanvas</strong>
               <p>
                 Pre-release. The first collection is Kbach Khmer, a library of ornamental borders.
-                The package is not published, and the catalog contains development test fixtures
-                only. No Khmer artwork has been reviewed or released yet.
+                The package is not published. The catalog shows development test fixtures and, when
+                the local API is running, assets published through the submission workflow. No Khmer
+                artwork has been culturally reviewed or released yet.
               </p>
             </div>
             <div className="grid gap-4">

@@ -21,7 +21,7 @@ import {
   buttonClass,
   cx,
 } from "../../../components/ui";
-import type { BorderEntry } from "../../../lib/catalog";
+import { hasPackageExport, type BorderEntry } from "../../../lib/catalog";
 import { describeError } from "../../../lib/errors";
 import { PNG_LIMITS, checkPngSize, saveBlob, svgToPng } from "../../../lib/export";
 import {
@@ -106,19 +106,29 @@ export function Playground({ entry, initialColor }: PlaygroundProps) {
 
   const tabs: CodeTab[] = [
     { id: "css", label: "CSS", fileName: "border.css", code: cssSnippet(render) },
-    {
-      id: "js",
-      label: "JavaScript",
-      fileName: "main.js",
-      code: javascriptSnippet(entry, settings),
-    },
-    { id: "vue", label: "Vue", fileName: "PageBorder.vue", code: vueSnippet(entry, settings) },
-    {
-      id: "react",
-      label: "React",
-      fileName: "PageBorder.jsx",
-      code: reactSnippet(entry, settings),
-    },
+    // A package import example only exists for assets the package exports.
+    ...(hasPackageExport(entry)
+      ? [
+          {
+            id: "js",
+            label: "JavaScript",
+            fileName: "main.js",
+            code: javascriptSnippet(entry, settings),
+          },
+          {
+            id: "vue",
+            label: "Vue",
+            fileName: "PageBorder.vue",
+            code: vueSnippet(entry, settings),
+          },
+          {
+            id: "react",
+            label: "React",
+            fileName: "PageBorder.jsx",
+            code: reactSnippet(entry, settings),
+          },
+        ]
+      : []),
   ];
 
   function onColorText(value: string) {
@@ -321,6 +331,12 @@ export function Playground({ entry, initialColor }: PlaygroundProps) {
           <h2 id={`${ids}-code`} className="text-lg">
             Code
           </h2>
+          {hasPackageExport(entry) ? null : (
+            <p className="text-sm text-fg-muted">
+              This border has no package export, so there is no import example. Use the CSS or the
+              downloads.
+            </p>
+          )}
           <p className="text-sm text-fg-muted">
             Uses the settings above, so the copied code draws the border shown in the preview.
           </p>

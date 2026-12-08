@@ -12,53 +12,55 @@ import {
   FIELD_LABEL,
   INPUT,
   INPUT_MONO,
-  SEGMENT_ITEM,
-  SEGMENT_TRACK,
+  SELECT,
   STATUS_ERROR,
   STATUS_SUCCESS,
   buttonClass,
   cx,
 } from "../../../components/ui";
 import {
+  ArtworkSpecimen,
   EmptyState,
   FeedbackCallout,
-  ArtworkSpecimen,
-  ArtworkThumb,
-  SourceEvidence,
+  LoadingState,
+  Pager,
+  RefreshControl,
   RevisionHistory,
   RevisionSummary,
-  RoleGate,
+  ServiceError,
+  SourceEvidence,
   StaleNotice,
   WorkflowStatusBadge,
   formatTime,
 } from "../../../components/workflow/parts";
+import { applicationsApi } from "../../../lib/api/client";
+import { useHydrated } from "../../../lib/useHydrated";
+import { withServerArtwork } from "../../../lib/workflow/importArtwork";
 import {
   EMPTY_FIELDS,
-  WorkflowError,
-  designerAssets,
-  findAsset,
+  KIND_LABEL,
+  REVISION_STATUSES,
+  STATUS_LABEL,
   latestChangeRequest,
   latestRevision,
-  submissionErrors,
   suggestId,
-  type FieldErrors,
-  KIND_LABEL,
+  targetOf,
+  type Application,
   type Artwork,
   type AssetFields,
   type AssetKind,
+  type FieldErrors,
   type Revision,
   type RevisionStatus,
-  type Target,
-  type WorkflowAsset,
 } from "../../../lib/workflow/model";
-import { GEOMETRY_SAMPLES, sampleArtwork } from "../../../lib/workflow/samples";
+import { clearUnsaved, keepUnsaved, readUnsaved } from "../../../lib/workflow/recovery";
+import { useApplication, useResource } from "../../../lib/workflow/useApi";
+import { describeFailure, performWrite, type WriteResult } from "../../../lib/workflow/write";
 import { ArtworkImport } from "./ArtworkImport";
 import { SvgGuide } from "./SvgGuide";
-import * as store from "../../../lib/workflow/store";
-import { usePinnedAsset } from "../../../lib/workflow/usePinnedAsset";
 
 // ---------------------------------------------------------------------------
-// My submissions
+// Submissions list
 
 const NEXT_ACTION: Record<RevisionStatus, { label: string; primary: boolean }> = {
   draft: { label: "Continue draft", primary: true },
@@ -69,68 +71,187 @@ const NEXT_ACTION: Record<RevisionStatus, { label: string; primary: boolean }> =
   superseded: { label: "View", primary: false },
 };
 
+const PAGE_SIZE = 20;
+
 export function MySubmissions() {
-  const state = store.useWorkflowState();
-  const hydrated = store.useHydrated();
-  const assets = designerAssets(state, store.actorFor("designer"));
+  const ids = useId();
+  const [query, setQuery] = useState("");
+  const [search, setSearch] = useState("");
+  const [kind, setKind] = useState<AssetKind | "">("");
+  const [status, setStatus] = useState<RevisionStatus | "">("");
+  const [page, setPage] = useState(0);
+  const key = JSON.stringify({ search, kind, status, page });
+  const list = useResource(key, (signal) =>
+    applicationsApi.list(
+      {
+        q: search,
+        kind: kind || undefined,
+        status: status || undefined,
+        page,
+        size: PAGE_SIZE,
+      },
+      signal,
+    ),
+  );
+  const filtered = search !== "" || kind !== "" || status !== "";
 
   return (
-    <RoleGate role="designer">
-      <div className="grid gap-6">
-        <header className="flex flex-wrap items-end justify-between gap-4">
-          <div className="grid gap-2">
-            <h1>My submissions</h1>
-            <p className="text-fg-muted">
-              Icons and borders you have drafted or submitted, with what to do next.
-            </p>
-          </div>
-          <Link href="/studio/designer/new" className={buttonClass("primary")}>
-            Import artwork
-          </Link>
-        </header>
+    <div className="grid gap-6">
+      <header className="flex flex-wrap items-end justify-between gap-4">
+        <div className="grid gap-2">
+          <h1>Submissions</h1>
+          <p className="text-fg-muted">
+            Every icon and border in the workflow, newest change first, with what to do next.
+          </p>
+        </div>
+        <Link href="/studio/designer/new" className={buttonClass("primary")}>
+          Import artwork
+        </Link>
+      </header>
 
-        {!hydrated ? (
-          <p className="text-fg-muted">Loading…</p>
-        ) : assets.length === 0 ? (
-          <EmptyState title="No submissions yet">
-            <p>
-              Import an SVG icon or border. You can save the draft incomplete and come back later.
-            </p>
-            <Link href="/studio/designer/new" className={buttonClass("primary")}>
-              Import your first artwork
-            </Link>
-          </EmptyState>
-        ) : (
-          <ul className="m-0 grid list-none gap-3 p-0">
-            {assets.map((asset) => {
-              const revision = latestRevision(asset);
-              const action = NEXT_ACTION[revision.status];
-              const feedback =
-                revision.status === "changes-requested" ? latestChangeRequest(asset) : undefined;
-              return (
-                <li key={asset.id} className={cx(CARD, "grid gap-3 p-4 sm:p-5")}>
-                  <div className="flex flex-wrap items-center gap-4">
-                    <ArtworkThumb revision={revision} />
+      <form
+        className={cx(CARD, "grid gap-4 p-4 sm:grid-cols-[2fr_1fr_1fr_auto] sm:items-end")}
+        role="search"
+        onSubmit={(event) => {
+          event.preventDefault();
+          setSearch(query.trim());
+          setPage(0);
+        }}
+      >
+        <div className={FIELD}>
+          <label className={FIELD_LABEL} htmlFor={`${ids}-q`}>
+            Search
+          </label>
+          <input
+            id={`${ids}-q`}
+            className={INPUT}
+            type="search"
+            value={query}
+            maxLength={100}
+            onChange={(event) => setQuery(event.target.value)}
+            placeholder="ID, English or Khmer name"
+          />
+        </div>
+        <div className={FIELD}>
+          <label className={FIELD_LABEL} htmlFor={`${ids}-kind`}>
+            Type
+          </label>
+          <select
+            id={`${ids}-kind`}
+            className={SELECT}
+            value={kind}
+            onChange={(event) => {
+              setKind(event.target.value as AssetKind | "");
+              setPage(0);
+            }}
+          >
+            <option value="">All types</option>
+            <option value="icon">Icons</option>
+            <option value="horizontal-border">Horizontal borders</option>
+          </select>
+        </div>
+        <div className={FIELD}>
+          <label className={FIELD_LABEL} htmlFor={`${ids}-status`}>
+            Status
+          </label>
+          <select
+            id={`${ids}-status`}
+            className={SELECT}
+            value={status}
+            onChange={(event) => {
+              setStatus(event.target.value as RevisionStatus | "");
+              setPage(0);
+            }}
+          >
+            <option value="">Any status</option>
+            {REVISION_STATUSES.map((value) => (
+              <option key={value} value={value}>
+                {STATUS_LABEL[value]}
+              </option>
+            ))}
+          </select>
+        </div>
+        <button type="submit" className={buttonClass("secondary")}>
+          Search
+        </button>
+      </form>
+
+      {list.status === "loading" ? (
+        <LoadingState label="Loading submissions…" />
+      ) : list.status === "error" ? (
+        <ServiceError error={list.error} onRetry={list.refresh} what="the submissions" />
+      ) : (
+        <>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <Pager
+              page={list.data.page}
+              totalPages={list.data.totalPages}
+              totalItems={list.data.totalItems}
+              noun={["submission", "submissions"]}
+              onPage={setPage}
+            />
+            <RefreshControl
+              refreshing={list.refreshing}
+              refreshError={list.refreshError}
+              onRefresh={list.refresh}
+            />
+          </div>
+          {list.data.items.length === 0 ? (
+            filtered ? (
+              <EmptyState title="No submissions match">
+                <p>Try another name or clear the filters.</p>
+                <button
+                  type="button"
+                  className={buttonClass("secondary")}
+                  onClick={() => {
+                    setQuery("");
+                    setSearch("");
+                    setKind("");
+                    setStatus("");
+                    setPage(0);
+                  }}
+                >
+                  Clear filters
+                </button>
+              </EmptyState>
+            ) : (
+              <EmptyState title="No submissions yet">
+                <p>
+                  Import an SVG icon or border. You can save the draft incomplete and come back
+                  later.
+                </p>
+                <Link href="/studio/designer/new" className={buttonClass("primary")}>
+                  Import your first artwork
+                </Link>
+              </EmptyState>
+            )
+          ) : (
+            <ul className="m-0 grid list-none gap-3 p-0">
+              {list.data.items.map((row) => {
+                const action = NEXT_ACTION[row.status];
+                return (
+                  <li
+                    key={row.id}
+                    className={cx(CARD, "flex flex-wrap items-center gap-4 p-4 sm:p-5")}
+                  >
                     <div className="grid min-w-0 flex-1 gap-1">
                       <h2 className="text-lg">
-                        {revision.fields.nameEn ||
-                          `Untitled ${KIND_LABEL[asset.kind].toLowerCase()}`}{" "}
-                        <span className="font-normal text-fg-muted">
-                          · revision {revision.number}
-                        </span>
+                        {row.nameEn || `Untitled ${KIND_LABEL[row.kind].toLowerCase()}`}{" "}
+                        <span className="font-normal text-fg-muted">· revision {row.revision}</span>
                       </h2>
                       <div className="flex flex-wrap items-center gap-2 text-xs text-fg-muted">
-                        <span>{KIND_LABEL[asset.kind]}</span>
-                        <WorkflowStatusBadge status={revision.status} />
-                        <span>Updated {formatTime(revision.updatedAt)}</span>
-                        {asset.publishedRevision !== null &&
-                        asset.publishedRevision !== revision.number ? (
-                          <span>· Public: revision {asset.publishedRevision}</span>
+                        <span className="font-mono">{row.id}</span>
+                        <span>{KIND_LABEL[row.kind]}</span>
+                        <WorkflowStatusBadge status={row.status} />
+                        <span>Updated {formatTime(row.updatedAt)}</span>
+                        {row.publishedRevision !== null &&
+                        row.publishedRevision !== row.revision ? (
+                          <span>· Public: revision {row.publishedRevision}</span>
                         ) : null}
                       </div>
                     </div>
                     <Link
-                      href={`/studio/designer/${asset.id}`}
+                      href={`/studio/designer/${row.id}`}
                       className={buttonClass(
                         action.primary ? "primary" : "secondary",
                         "md",
@@ -138,33 +259,28 @@ export function MySubmissions() {
                       )}
                     >
                       {action.label}
-                      <span className="sr-only">: {revision.fields.nameEn || asset.id}</span>
+                      <span className="sr-only">: {row.nameEn || row.id}</span>
                     </Link>
-                  </div>
-                  {feedback?.comment ? (
-                    <p className="rounded-md bg-warning-subtle px-3 py-2 text-sm">
-                      <strong className="text-warning-text">Reviewer: </strong>
-                      {feedback.comment}
-                    </p>
-                  ) : null}
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </div>
-    </RoleGate>
+                  </li>
+                );
+              })}
+            </ul>
+          )}
+        </>
+      )}
+    </div>
   );
 }
 
 // ---------------------------------------------------------------------------
-// Draft form (new icon or working draft)
+// Draft form (new asset or working draft)
 
 const FIELD_ORDER: (keyof FieldErrors)[] = [
   "artwork",
   "color",
   "nameEn",
   "id",
+  "kind",
   "nameKm",
   "purpose",
   "summary",
@@ -179,6 +295,7 @@ const FIELD_NAMES: Record<keyof FieldErrors, string> = {
   color: "Default color",
   nameEn: "Working name",
   id: "Asset ID",
+  kind: "Asset type",
   nameKm: "Khmer name",
   purpose: "Purpose",
   summary: "Description",
@@ -257,45 +374,74 @@ function TextField({
   );
 }
 
+/** Browser-only recovery copy of this form's input. */
+function recoveryScope(app: Application | undefined, revision: number): string {
+  return app ? `${app.id}/r${revision}` : "new";
+}
+
 function DraftForm({
-  asset,
+  app,
   revision,
+  onCreated,
+  onSaved,
   onSubmitted,
+  onStale,
 }: {
   /** `undefined` for a new asset that has not been saved yet. */
-  readonly asset: WorkflowAsset | undefined;
+  readonly app: Application | undefined;
   readonly revision: Revision | undefined;
-  readonly onSubmitted: (id: string, revision: number) => void;
+  /** The API created the asset (first save). */
+  readonly onCreated: (app: Application) => void;
+  /** The API saved the draft; `app` is its answer. */
+  readonly onSaved: (app: Application) => void;
+  readonly onSubmitted: (app: Application) => void;
+  /** The record changed elsewhere; the parent offers to load it. */
+  readonly onStale: (app: Application | null) => void;
 }) {
   const ids = useId();
-  const router = useRouter();
-  const isNew = asset === undefined;
-  const [fields, setFields] = useState<AssetFields>(revision?.fields ?? EMPTY_FIELDS);
-  const [chosenKind, setChosenKind] = useState<AssetKind>("icon");
-  const kind = asset?.kind ?? chosenKind;
-  const [idText, setIdText] = useState(asset?.id ?? "");
+  const isNew = app === undefined;
+  const number = revision?.number ?? 1;
+  const scope = recoveryScope(app, number);
+  // Input kept in this browser after an earlier failed save, offered back once.
+  const [recovered, setRecovered] = useState(() => {
+    const kept = readUnsaved(scope);
+    if (!kept) return null;
+    if (revision && kept.revision !== revision.number) return null;
+    if (revision && kept.savedAt <= revision.updatedAt) return null;
+    return kept;
+  });
+  // The input, plus the artwork before the latest replacement (to undo it).
+  const [draft, setDraft] = useState<{
+    fields: AssetFields;
+    previous: { artwork: Artwork; color: string } | null;
+  }>({ fields: revision?.fields ?? EMPTY_FIELDS, previous: null });
+  const { fields, previous } = draft;
+  const [chosenKind, setChosenKind] = useState<AssetKind>(recovered?.kind ?? "icon");
+  const kind = app?.kind ?? chosenKind;
+  const [idText, setIdText] = useState("");
   const [idEdited, setIdEdited] = useState(false);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [message, setMessage] = useState<Message>(null);
-  const [stale, setStale] = useState<string | null>(null);
-  // Artwork before the latest replacement in this session, to undo it.
-  const [previous, setPrevious] = useState<{ artwork: Artwork; color: string } | null>(null);
+  const [pending, setPending] = useState<"save" | "submit" | null>(null);
+  const [importing, setImporting] = useState(false);
+  // Blocks a second click before React re-renders the disabled buttons.
+  const busy = useRef(false);
   const summaryRef = useRef<HTMLDivElement>(null);
-  const number = revision?.number ?? 1;
-  const assetId = asset?.id ?? (idEdited ? idText : suggestId(fields.nameEn, kind));
-  const sampleId =
-    fields.artwork?.origin.type === "demo-sample" ? fields.artwork.origin.sampleId : null;
+  const assetId = app?.id ?? (idEdited ? idText : suggestId(fields.nameEn, kind));
 
   function update(patch: Partial<AssetFields>) {
-    setFields((current) => ({ ...current, ...patch }));
+    setDraft((current) => ({ ...current, fields: { ...current.fields, ...patch } }));
     setMessage(null);
   }
 
-  function replaceArtwork(next: AssetFields) {
-    if (fields.artwork && next.artwork !== fields.artwork) {
-      setPrevious({ artwork: fields.artwork, color: fields.color });
-    }
-    setFields(next);
+  // Called when the API has converted a file; uses the input as it is then.
+  function replaceArtwork(artwork: Artwork, color: string) {
+    setDraft((current) => ({
+      fields: withServerArtwork(current.fields, artwork, color),
+      previous: current.fields.artwork
+        ? { artwork: current.fields.artwork, color: current.fields.color }
+        : current.previous,
+    }));
     setErrors((current) => {
       const rest = { ...current };
       delete rest.artwork;
@@ -305,80 +451,180 @@ function DraftForm({
     setMessage(null);
   }
 
-  function target(a: WorkflowAsset): Target {
-    return { assetId: a.id, revision: latestRevision(a).number, expectedVersion: a.version };
+  function keepCopy() {
+    keepUnsaved(scope, { kind, id: assetId, revision: number, fields });
   }
 
-  function fail(error: unknown) {
-    if (error instanceof WorkflowError) {
-      if (error.code === "STALE") {
-        setStale(error.message);
-        return;
-      }
-      setErrors(error.fieldErrors);
-      setMessage({ kind: "error", text: error.message });
-      requestAnimationFrame(() => summaryRef.current?.focus());
+  /** Report a failed write without losing anything typed. */
+  function fail(result: Exclude<WriteResult, { kind: "done" }>, action: string) {
+    keepCopy();
+    if (result.kind === "stale") {
+      onStale(result.current);
+      setMessage({ kind: "error", text: `${action} did not happen. ${describeFailure(result)}` });
       return;
     }
-    setMessage({
-      kind: "error",
-      text: error instanceof Error ? error.message : "Something went wrong.",
-    });
+    if (result.kind === "rejected" && result.error.code === "VALIDATION") {
+      const fieldErrors = result.error.fieldErrors as FieldErrors;
+      setErrors(fieldErrors);
+      const listed = FIELD_ORDER.some((key) => fieldErrors[key]);
+      setMessage({
+        kind: "error",
+        text: listed ? result.error.message : `${result.error.message}`,
+      });
+      if (listed) requestAnimationFrame(() => summaryRef.current?.focus());
+      return;
+    }
+    setMessage({ kind: "error", text: `${action} did not complete. ${describeFailure(result)}` });
   }
 
-  function save() {
+  async function createFirst(): Promise<Application | null> {
+    const result = await performWrite(() => applicationsApi.create({ id: assetId, kind, fields }), {
+      id: assetId,
+      expectedVersion: null,
+      applied: (found) => found.kind === kind && found.currentRevision === 1,
+    });
+    if (result.kind !== "done") {
+      fail(result, "Saving");
+      return null;
+    }
+    clearUnsaved("new");
+    onCreated(result.app);
+    return result.app;
+  }
+
+  async function save() {
+    if (busy.current || importing) return;
+    busy.current = true;
+    setPending("save");
+    setMessage(null);
     try {
       if (isNew) {
-        store.createDraft({ id: assetId, kind, fields });
-        router.replace(`/studio/designer/${assetId}?saved=1`);
+        const created = await createFirst();
+        if (created) {
+          setErrors({});
+          setMessage({
+            kind: "success",
+            text: `Draft saved at ${formatTime(created.updatedAt)}. Revision 1 is a private draft.`,
+          });
+        }
         return;
       }
-      store.saveDraft(target(asset), fields);
+      const result = await performWrite(
+        () => applicationsApi.saveDraft(targetOf(app, number), fields),
+        {
+          id: app.id,
+          expectedVersion: app.version,
+          applied: (found) =>
+            found.version === app.version + 1 &&
+            found.history.at(-1)?.kind === "saved" &&
+            found.history.at(-1)?.revision === number,
+        },
+      );
+      if (result.kind !== "done") {
+        fail(result, "Saving");
+        return;
+      }
+      clearUnsaved(scope);
       setErrors({});
+      onSaved(result.app);
       setMessage({
         kind: "success",
-        text: `Draft saved at ${formatTime(new Date().toISOString())}. Revision ${number} is still a private draft.`,
+        text: `${result.confirmedAfterError ? "The connection dropped, but the API had saved it. " : ""}Draft saved at ${formatTime(result.app.updatedAt)}. Revision ${number} is still a private draft.`,
       });
-    } catch (error) {
-      fail(error);
+    } finally {
+      busy.current = false;
+      setPending(null);
     }
   }
 
-  function submit() {
-    // Check first, so nothing is created or saved while information is missing.
-    const problems = submissionErrors(fields, kind);
-    if (isNew && !/^demo-[a-z0-9]+(?:-[a-z0-9]+)*$/.test(assetId)) {
-      problems.id = 'Use lowercase letters, digits and hyphens, starting with "demo-".';
-    }
-    if (Object.keys(problems).length > 0) {
-      fail(new WorkflowError("VALIDATION", "Some required information is missing.", problems));
-      return;
-    }
+  async function submit() {
+    if (busy.current || importing) return;
+    busy.current = true;
+    setPending("submit");
+    setMessage(null);
     try {
-      let current = asset;
-      if (current === undefined) current = store.createDraft({ id: assetId, kind, fields });
-      store.submitRevision(target(current), fields);
-      onSubmitted(current.id, number);
-      if (isNew) router.replace(`/studio/designer/${current.id}?submitted=1`);
-    } catch (error) {
-      fail(error);
+      let current = app;
+      if (current === undefined) {
+        current = (await createFirst()) ?? undefined;
+        if (current === undefined) return;
+      }
+      const base = current;
+      const result = await performWrite(
+        () => applicationsApi.submit(targetOf(base, number), fields),
+        {
+          id: base.id,
+          expectedVersion: base.version,
+          applied: (found) =>
+            found.currentRevision === number && latestRevision(found).status === "submitted",
+        },
+      );
+      if (result.kind !== "done") {
+        fail(result, "Submitting");
+        return;
+      }
+      clearUnsaved(scope);
+      clearUnsaved(recoveryScope(base, number));
+      setErrors({});
+      onSubmitted(result.app);
+    } finally {
+      busy.current = false;
+      setPending(null);
     }
   }
 
   const errorList = FIELD_ORDER.filter((key) => errors[key]);
+  const disabled = pending !== null || importing;
 
   return (
     <form
       className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]"
       noValidate
+      aria-busy={pending !== null}
       onSubmit={(event) => {
         event.preventDefault();
-        submit();
+        void submit();
       }}
     >
-      {stale ? (
-        <div className="lg:col-span-2">
-          <StaleNotice message={stale} onRefresh={() => window.location.reload()} />
+      {recovered ? (
+        <div
+          role="note"
+          className="grid gap-2 rounded-lg border border-warning-border bg-warning-subtle px-4 py-3 text-sm lg:col-span-2"
+        >
+          <strong className="text-warning-text">Unsaved edits found</strong>
+          <span>
+            A save from this browser failed at {formatTime(recovered.savedAt)}; its input was kept
+            here (not on the server). Restore it to continue, or discard it.
+          </span>
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              className={buttonClass("primary", "sm")}
+              onClick={() => {
+                setDraft({ fields: recovered.fields, previous: null });
+                if (isNew) {
+                  setChosenKind(recovered.kind);
+                  if (recovered.id) {
+                    setIdText(recovered.id);
+                    setIdEdited(true);
+                  }
+                }
+                setRecovered(null);
+                setMessage({ kind: "success", text: "Unsaved edits restored. Save to keep them." });
+              }}
+            >
+              Restore unsaved edits
+            </button>
+            <button
+              type="button"
+              className={buttonClass("ghost", "sm")}
+              onClick={() => {
+                clearUnsaved(scope);
+                setRecovered(null);
+              }}
+            >
+              Discard them
+            </button>
+          </div>
         </div>
       ) : null}
 
@@ -391,8 +637,8 @@ function DraftForm({
         >
           <strong className="text-danger-text">
             <span aria-hidden="true">! </span>
-            {errorList.length === 1 ? "1 thing" : `${errorList.length} things`} to fix before
-            submitting. Your edits are kept.
+            {errorList.length === 1 ? "1 thing" : `${errorList.length} things`} to fix. Your edits
+            are kept.
           </strong>
           <ul className="m-0 grid gap-1 pl-5 text-sm">
             {errorList.map((key) => (
@@ -417,8 +663,9 @@ function DraftForm({
             setMessage(null);
           }}
           fields={fields}
-          onFields={(next) => replaceArtwork(next)}
-          error={errors.artwork}
+          onArtwork={replaceArtwork}
+          onBusy={setImporting}
+          error={errors.artwork ?? errors.kind}
         />
         <ArtworkSpecimen
           artwork={fields.artwork}
@@ -432,18 +679,20 @@ function DraftForm({
               type="button"
               className={buttonClass("secondary", "sm")}
               onClick={() => {
-                update({ artwork: previous.artwork, color: previous.color });
-                setPrevious(null);
+                setDraft((current) => ({
+                  fields: { ...current.fields, artwork: previous.artwork, color: previous.color },
+                  previous: null,
+                }));
               }}
             >
               Restore the previous artwork
             </button>
           </div>
         ) : null}
-        {fields.artwork?.origin.type === "svg-import" ? (
+        {fields.artwork ? (
           <p className={FIELD_HELP}>
-            Source file kept as evidence: {fields.artwork.origin.source.fileName}, SHA-256{" "}
-            <code>{fields.artwork.origin.source.sha256.slice(0, 16)}…</code>
+            Source file stored by the API as evidence: {fields.artwork.origin.source.fileName},
+            SHA-256 <code>{fields.artwork.origin.source.sha256.slice(0, 16)}…</code>
           </p>
         ) : null}
         <div className={FIELD}>
@@ -478,39 +727,6 @@ function DraftForm({
             </span>
           ) : null}
         </div>
-        {kind === "icon" ? (
-          <details className="group rounded-md border border-border-subtle">
-            <summary className="flex min-h-10 cursor-pointer list-none items-center justify-between gap-3 rounded-md px-3 text-sm font-semibold [&::-webkit-details-marker]:hidden">
-              No SVG file? Use a demonstration sample
-              <span aria-hidden="true" className="text-fg-muted group-open:rotate-180">
-                ▾
-              </span>
-            </summary>
-            <div className="grid gap-2 border-t border-border-subtle p-3">
-              <div
-                className={cx(SEGMENT_TRACK, "flex-wrap")}
-                role="group"
-                aria-label="Demonstration samples"
-              >
-                {GEOMETRY_SAMPLES.map((sample) => (
-                  <button
-                    key={sample.id}
-                    type="button"
-                    className={SEGMENT_ITEM}
-                    aria-pressed={sampleId === sample.id}
-                    onClick={() => replaceArtwork({ ...fields, artwork: sampleArtwork(sample) })}
-                  >
-                    {sample.label}
-                  </button>
-                ))}
-              </div>
-              <span className={FIELD_HELP}>
-                Plain test shapes, not Khmer artwork. Only samples can be published in this local
-                demo; imported artwork waits for the API&apos;s release step.
-              </span>
-            </div>
-          </details>
-        ) : null}
       </section>
 
       <section
@@ -539,7 +755,7 @@ function DraftForm({
               setIdText(value.trim().toLowerCase());
             }}
             error={errors.id}
-            help="Becomes the public URL once published. Fixed after the first save."
+            help="Lowercase letters, digits and hyphens. Becomes the public URL once published; fixed after the first save. IDs starting with “dev-” are reserved."
           />
         ) : null}
         <TextField
@@ -615,7 +831,7 @@ function DraftForm({
           value={fields.culturalNotes}
           onChange={(culturalNotes) => update({ culturalNotes })}
           error={errors.culturalNotes}
-          help="For human review: names, meanings or sources a Khmer speaker or expert has given. Leave empty rather than guess."
+          help="For human review: names, meanings or sources a Khmer speaker or expert has given. Leave empty rather than guess. Never shown publicly."
         />
         <TextField
           name="creator"
@@ -651,15 +867,20 @@ function DraftForm({
       {/* Actions stay in reach on small screens. */}
       <div className="sticky bottom-0 z-5 -mx-4 grid gap-2 border-t border-border-subtle bg-bg/95 px-4 py-3 backdrop-blur-sm lg:col-span-2 lg:mx-0 lg:rounded-lg lg:border lg:px-5">
         <div className="flex flex-wrap items-center gap-2">
-          <button type="submit" className={buttonClass("primary", "md", "max-sm:flex-1")}>
-            Submit revision {number} for review
+          <button
+            type="submit"
+            className={buttonClass("primary", "md", "max-sm:flex-1")}
+            disabled={disabled}
+          >
+            {pending === "submit" ? "Submitting…" : `Submit revision ${number} for review`}
           </button>
           <button
             type="button"
             className={buttonClass("secondary", "md", "max-sm:flex-1")}
-            onClick={save}
+            onClick={() => void save()}
+            disabled={disabled}
           >
-            Save draft
+            {pending === "save" ? "Saving…" : "Save draft"}
           </button>
         </div>
         <p
@@ -675,7 +896,9 @@ function DraftForm({
         >
           {message
             ? message.text
-            : "Save at any time; incomplete drafts are fine. Submitting makes this revision read-only."}
+            : importing
+              ? "Waiting for the API to finish with the file…"
+              : "Save at any time; incomplete drafts are fine. Submitting makes this revision read-only."}
         </p>
       </div>
     </form>
@@ -729,7 +952,7 @@ export function RevisionDetails({
   asset,
   revision,
 }: {
-  readonly asset: Pick<WorkflowAsset, "id" | "kind">;
+  readonly asset: Pick<Application, "id" | "kind">;
   readonly revision: Revision;
 }) {
   const { artwork } = revision.fields;
@@ -741,9 +964,7 @@ export function RevisionDetails({
           color={revision.fields.color}
           label={revision.fields.nameEn}
         />
-        {artwork?.origin.type === "svg-import" ? (
-          <SourceEvidence source={artwork.origin.source} />
-        ) : null}
+        {artwork ? <SourceEvidence source={artwork.origin.source} /> : null}
       </div>
       <section className={cx(CARD, "grid gap-4 p-4 sm:p-6")} aria-label="Metadata and provenance">
         <FieldList kind={asset.kind} revision={revision} />
@@ -753,30 +974,50 @@ export function RevisionDetails({
 }
 
 export function NewAsset() {
+  const router = useRouter();
+  const hydrated = useHydrated();
+  const [created, setCreated] = useState<Application | null>(null);
+
   return (
-    <RoleGate role="designer">
-      <div className="grid gap-6">
-        <nav aria-label="Breadcrumb" className="text-sm">
-          <Link href="/studio/designer">My submissions</Link>
-        </nav>
-        <header className="grid gap-3">
-          <div className="flex flex-wrap gap-2">
-            <span className="inline-flex">
-              <WorkflowStatusBadge status="draft" />
-            </span>
-          </div>
-          <h1 className="text-3xl">
-            Import artwork <span className="font-normal text-fg-muted">· revision 1</span>
-          </h1>
-          <p className="text-sm">
-            Choose an SVG file, check the preview, complete the details, then save a draft or submit
-            it for review. Nothing is saved until you do.
-          </p>
-        </header>
-        <DraftForm asset={undefined} revision={undefined} onSubmitted={() => undefined} />
-        <SvgGuide />
-      </div>
-    </RoleGate>
+    <div className="grid gap-6">
+      <nav aria-label="Breadcrumb" className="text-sm">
+        <Link href="/studio/designer">Submissions</Link>
+      </nav>
+      <header className="grid gap-3">
+        <div className="flex flex-wrap gap-2">
+          <span className="inline-flex">
+            <WorkflowStatusBadge status="draft" />
+          </span>
+        </div>
+        <h1 className="text-3xl">
+          {created ? created.id : "Import artwork"}{" "}
+          <span className="font-normal text-fg-muted">· revision 1</span>
+        </h1>
+        <p className="text-sm">
+          Choose an SVG file, check the preview, complete the details, then save a draft or submit
+          it for review. Nothing is created until you save.
+        </p>
+      </header>
+      {hydrated ? (
+        <DraftForm
+          app={created ?? undefined}
+          revision={created ? latestRevision(created) : undefined}
+          onCreated={(app) => {
+            setCreated(app);
+            // Same form, now backed by the saved record; a reload opens it from the API.
+            window.history.replaceState(null, "", `/studio/designer/${app.id}`);
+          }}
+          onSaved={setCreated}
+          onSubmitted={(app) => router.replace(`/studio/designer/${app.id}?submitted=1`)}
+          onStale={() =>
+            router.replace(created ? `/studio/designer/${created.id}` : "/studio/designer")
+          }
+        />
+      ) : (
+        <LoadingState />
+      )}
+      <SvgGuide />
+    </div>
   );
 }
 
@@ -787,43 +1028,69 @@ export function DesignerAsset({
   readonly id: string;
   readonly flash: "saved" | "submitted" | null;
 }) {
-  const { ready, asset, stale, refresh } = usePinnedAsset(id);
+  const record = useApplication(id);
   const [submitted, setSubmitted] = useState<number | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
+  const [starting, setStarting] = useState(false);
+  const [staleFromWrite, setStaleFromWrite] = useState(false);
+  // Changes only when the designer loads the current version, so the draft
+  // form starts again from the server's copy.
+  const [formEpoch, setFormEpoch] = useState(0);
+  const busy = useRef(false);
 
-  if (!ready) return <p className="text-fg-muted">Loading…</p>;
-  if (!asset || findAsset(store.readState(), id) === undefined) {
+  if (record.status === "loading") return <LoadingState label="Loading the submission…" />;
+  if (record.status === "error") {
+    return <ServiceError error={record.error} onRetry={record.refresh} what="this submission" />;
+  }
+  if (record.status === "not-found") {
     return (
-      <RoleGate role="designer">
-        <EmptyState title="Submission not found">
-          <p>It may have been deleted from this browser.</p>
-          <Link href="/studio/designer" className={buttonClass("primary")}>
-            My submissions
-          </Link>
-        </EmptyState>
-      </RoleGate>
+      <EmptyState title="Submission not found">
+        <p>The API has no application with the ID {id}.</p>
+        <Link href="/studio/designer" className={buttonClass("primary")}>
+          Submissions
+        </Link>
+      </EmptyState>
     );
   }
 
-  const revision = latestRevision(asset);
-  const feedback = latestChangeRequest(asset);
+  const { app } = record;
+  const revision = latestRevision(app);
+  const feedback = latestChangeRequest(app);
   // Feedback is relevant while the designer is answering it.
   const showFeedback =
     feedback !== undefined &&
     (revision.status === "changes-requested" ||
       (revision.status === "draft" && feedback.revision === revision.number - 1));
+  const editing = revision.status === "draft";
 
-  function startNext() {
+  async function loadCurrent() {
+    const fresh = await record.reload();
+    if (fresh) {
+      setStaleFromWrite(false);
+      setActionError(null);
+      setFormEpoch((value) => value + 1);
+    }
+  }
+
+  async function startNext() {
+    if (busy.current) return;
+    busy.current = true;
+    setStarting(true);
     setActionError(null);
     try {
-      store.startRevision({
-        assetId: id,
-        revision: revision.number,
-        expectedVersion: asset!.version,
+      const result = await performWrite(() => applicationsApi.startRevision(targetOf(app)), {
+        id: app.id,
+        expectedVersion: app.version,
+        applied: (found) => found.currentRevision === revision.number + 1,
       });
-      refresh();
-    } catch (error) {
-      setActionError(error instanceof Error ? error.message : "Could not start a new revision.");
+      if (result.kind === "done") record.adopt(result.app);
+      else {
+        if (result.kind === "stale") setStaleFromWrite(true);
+        setActionError(describeFailure(result));
+      }
+    } finally {
+      busy.current = false;
+      setStarting(false);
     }
   }
 
@@ -832,94 +1099,115 @@ export function DesignerAsset({
     (flash === "submitted" && revision.status === "submitted" ? revision.number : null);
 
   return (
-    <RoleGate role="designer">
-      <div className="grid gap-6">
-        <nav aria-label="Breadcrumb" className="text-sm">
-          <Link href="/studio/designer">My submissions</Link>
-        </nav>
-        <RevisionSummary asset={asset} revision={revision}>
-          {asset.publishedRevision !== null && asset.publishedRevision !== revision.number ? (
-            <p className="text-sm text-fg-muted">
-              Visitors still see revision {asset.publishedRevision} until this one is approved and
-              published. <Link href={`/assets/${asset.id}`}>View public page</Link>
-            </p>
-          ) : null}
-        </RevisionSummary>
+    <div className="grid gap-6">
+      <nav
+        aria-label="Breadcrumb"
+        className="flex flex-wrap items-center justify-between gap-3 text-sm"
+      >
+        <Link href="/studio/designer">Submissions</Link>
+        <RefreshControl
+          refreshing={record.refreshing}
+          refreshError={record.refreshError}
+          onRefresh={record.refresh}
+        />
+      </nav>
+      <RevisionSummary asset={app} revision={revision}>
+        {app.publishedRevision !== null && app.publishedRevision !== revision.number ? (
+          <p className="text-sm text-fg-muted">
+            Visitors still see revision {app.publishedRevision} until this one is approved and
+            published. <Link href={`/assets/${app.id}`}>View public page</Link>
+          </p>
+        ) : null}
+      </RevisionSummary>
 
-        {stale ? (
-          <StaleNotice
-            message="Someone acted on this submission in another window."
-            onRefresh={refresh}
+      {record.stale || staleFromWrite ? (
+        <StaleNotice
+          message={`Someone acted on this submission elsewhere (now version ${record.live.version}, revision ${record.live.currentRevision}: ${STATUS_LABEL[record.live.currentStatus].toLowerCase()}). This page still shows what you opened.`}
+          unsavedWork={editing}
+          onRefresh={() => void loadCurrent()}
+        />
+      ) : null}
+
+      {justSubmitted !== null ? (
+        <p
+          role="status"
+          className="rounded-lg border border-success-text bg-success-subtle px-4 py-3 text-sm"
+        >
+          <strong>✓ Revision {justSubmitted} submitted.</strong> Status: awaiting review. Next: a
+          reviewer requests changes or approves it. This revision is now read-only.
+        </p>
+      ) : flash === "saved" && revision.status === "draft" ? (
+        <p
+          role="status"
+          className="rounded-lg border border-success-text bg-success-subtle px-4 py-3 text-sm"
+        >
+          ✓ Draft saved. It stays private until you submit it.
+        </p>
+      ) : null}
+
+      {showFeedback && feedback ? <FeedbackCallout event={feedback} /> : null}
+
+      {editing ? (
+        <>
+          <DraftForm
+            key={`${revision.number}-${formEpoch}`}
+            app={app}
+            revision={revision}
+            onCreated={record.adopt}
+            onSaved={record.adopt}
+            onStale={() => setStaleFromWrite(true)}
+            onSubmitted={(next) => {
+              record.adopt(next);
+              setSubmitted(latestRevision(next).number);
+              window.scrollTo({ top: 0 });
+            }}
           />
-        ) : null}
-
-        {justSubmitted !== null ? (
-          <p
-            role="status"
-            className="rounded-lg border border-success-text bg-success-subtle px-4 py-3 text-sm"
-          >
-            <strong>✓ Revision {justSubmitted} submitted.</strong> Status: awaiting review. Next: a
-            reviewer requests changes or approves it. This revision is now read-only.
-          </p>
-        ) : flash === "saved" && revision.status === "draft" ? (
-          <p
-            role="status"
-            className="rounded-lg border border-success-text bg-success-subtle px-4 py-3 text-sm"
-          >
-            ✓ Draft saved. It stays private until you submit it.
-          </p>
-        ) : null}
-
-        {showFeedback && feedback ? <FeedbackCallout event={feedback} /> : null}
-
-        {revision.status === "draft" ? (
-          <>
-            <DraftForm
-              key={`${revision.number}`}
-              asset={asset}
-              revision={revision}
-              onSubmitted={(_, number) => {
-                setSubmitted(number);
-                refresh();
-                window.scrollTo({ top: 0 });
-              }}
-            />
-            <SvgGuide />
-          </>
-        ) : (
-          <>
-            {revision.status === "changes-requested" || revision.status === "published" ? (
-              <div className={cx(CARD, "grid gap-2 p-4 sm:p-5")}>
-                <button
-                  type="button"
-                  className={buttonClass("primary", "md", "w-fit")}
-                  onClick={startNext}
-                >
-                  {revision.status === "changes-requested"
+          <SvgGuide />
+        </>
+      ) : (
+        <>
+          {revision.status === "changes-requested" || revision.status === "published" ? (
+            <div className={cx(CARD, "grid gap-2 p-4 sm:p-5")}>
+              <button
+                type="button"
+                className={buttonClass("primary", "md", "w-fit")}
+                onClick={() => void startNext()}
+                disabled={starting}
+              >
+                {starting
+                  ? "Starting…"
+                  : revision.status === "changes-requested"
                     ? `Address feedback in revision ${revision.number + 1}`
                     : `Start revision ${revision.number + 1}`}
-                </button>
-                <p className={FIELD_HELP}>
-                  Copies revision {revision.number} into a new draft. Revision {revision.number}
-                  {revision.status === "published"
-                    ? " stays public until the new one is published."
-                    : " and the reviewer's comment are kept."}
-                </p>
-                {actionError ? <p className={STATUS_ERROR}>{actionError}</p> : null}
-              </div>
-            ) : (
-              <p className="text-sm text-fg-muted">
-                <span aria-hidden="true">🔒 </span>Revision {revision.number} is read-only while it
-                is {revision.status === "submitted" ? "awaiting review" : "waiting for publication"}
-                .
+              </button>
+              <p className={FIELD_HELP}>
+                Copies revision {revision.number} into a new draft. Revision {revision.number}
+                {revision.status === "published"
+                  ? " stays public until the new one is published."
+                  : " and the reviewer's comment are kept."}
               </p>
-            )}
-            <RevisionDetails asset={asset} revision={revision} />
-          </>
-        )}
+              {actionError ? (
+                <p role="alert" className={STATUS_ERROR}>
+                  {actionError}
+                </p>
+              ) : null}
+            </div>
+          ) : (
+            <p className="text-sm text-fg-muted">
+              <span aria-hidden="true">🔒 </span>Revision {revision.number} is read-only while it is{" "}
+              {revision.status === "submitted"
+                ? "awaiting review"
+                : revision.status === "approved"
+                  ? "waiting for publication"
+                  : "superseded"}
+              .
+            </p>
+          )}
+          <RevisionDetails asset={app} revision={revision} />
+        </>
+      )}
 
-        <RevisionHistory events={asset.history} />
-      </div>
-    </RoleGate>
+      <RevisionHistory events={app.history} />
+    </div>
   );
 }

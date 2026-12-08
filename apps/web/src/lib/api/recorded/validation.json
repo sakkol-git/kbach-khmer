@@ -1,0 +1,7 @@
+{
+  "code": "VALIDATION",
+  "message": "Write at least 10 characters so the designer knows what to correct.",
+  "fieldErrors": {
+    "reason": "Write at least 10 characters so the designer knows what to correct."
+  }
+}

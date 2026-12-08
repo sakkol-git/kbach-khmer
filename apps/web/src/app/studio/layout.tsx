@@ -1,15 +1,21 @@
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
-import { DEMO_WORKFLOW_ENABLED } from "../../lib/workflow/flag";
+import { StudioNav } from "../../components/workflow/StudioNav";
 
 export const metadata: Metadata = {
-  title: { default: "Studio (demo)", template: "%s · Studio (demo) · KhmerCanvas" },
+  title: { default: "Studio", template: "%s · Studio · KhmerCanvas" },
   robots: { index: false, follow: false },
 };
 
-/** Studio screens exist only when the local workflow demonstration is enabled. */
+/**
+ * The submission workflow, backed by the KhmerCanvas API. There is no
+ * authentication in this stage: the studio is for local development only.
+ */
 export default function StudioLayout({ children }: { children: ReactNode }) {
-  if (!DEMO_WORKFLOW_ENABLED) notFound();
-  return <div className="container-page pt-6 pb-24 sm:pt-10">{children}</div>;
+  return (
+    <div className="container-page grid gap-6 pt-6 pb-24 sm:pt-10">
+      <StudioNav />
+      <div>{children}</div>
+    </div>
+  );
 }

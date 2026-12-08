@@ -1,0 +1,21 @@
+{
+  "items": [
+    {
+      "id": "contract-gate",
+      "kind": "icon",
+      "version": 4,
+      "publishedRevision": 1,
+      "revision": 1,
+      "status": "published",
+      "nameEn": "Contract gate",
+      "nameKm": "",
+      "submittedAt": "2026-12-08T12:57:15.054851Z",
+      "decidedAt": "2026-12-08T12:57:15.067018Z",
+      "updatedAt": "2026-12-08T12:57:15.143738Z"
+    }
+  ],
+  "page": 0,
+  "size": 5,
+  "totalItems": 1,
+  "totalPages": 1
+}

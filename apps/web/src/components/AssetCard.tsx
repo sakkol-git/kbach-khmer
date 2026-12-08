@@ -105,19 +105,26 @@ function IconPreview({ entry }: { readonly entry: IconEntry }) {
 }
 
 /** Catalog card. The whole card is one link; its preview has a text alternative. */
-export function AssetCard({ entry }: { readonly entry: CatalogEntry }) {
+export function AssetCard({
+  entry,
+  heading: Heading = "h2",
+}: {
+  readonly entry: CatalogEntry;
+  /** Heading level of the card title within its list. */
+  readonly heading?: "h2" | "h3";
+}) {
   return (
     <li className="relative grid grid-rows-[auto_1fr] overflow-hidden rounded-lg border border-border bg-surface-raised shadow-sm transition-[border-color,box-shadow,transform] duration-(--duration-fast) ease-out focus-within:ring-2 focus-within:ring-accent focus-within:ring-offset-2 focus-within:ring-offset-bg hover:-translate-y-px hover:border-border-control hover:shadow-md">
       {entry.kind === "icon" ? <IconPreview entry={entry} /> : <BorderPreview entry={entry} />}
       <div className="grid content-start gap-2 px-5 pt-4 pb-5">
-        <h2 className="text-lg">
+        <Heading className="text-lg">
           <Link
             href={`/assets/${entry.id}`}
             className="text-fg no-underline after:absolute after:inset-0 after:content-[''] hover:no-underline focus-visible:ring-0 focus-visible:ring-offset-0"
           >
             {entry.nameEn}
           </Link>
-        </h2>
+        </Heading>
         {entry.nameKm ? (
           <p className="text-sm" lang="km">
             {entry.nameKm}
@@ -130,8 +137,10 @@ export function AssetCard({ entry }: { readonly entry: CatalogEntry }) {
           </span>
           {entry.isDevelopmentFixture ? (
             <span className={`${badgeClass("warning")} ml-auto`}>Development fixture</span>
-          ) : entry.isDemo ? (
-            <span className={`${badgeClass("warning")} ml-auto`}>Demonstration content</span>
+          ) : entry.publication ? (
+            <span className={`${badgeClass("warning")} ml-auto`}>
+              Published {entry.publication.revision} · not culturally reviewed
+            </span>
           ) : (
             <span className="ml-auto">
               <StatusBadge status={entry.asset.review.status} />

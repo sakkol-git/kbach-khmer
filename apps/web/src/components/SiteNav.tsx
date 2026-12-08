@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 const LINKS = [
   { href: "/catalog", label: "Catalog", match: ["/catalog", "/assets"] },
   { href: "/docs", label: "Docs", match: ["/docs"] },
+  { href: "/studio", label: "Studio", match: ["/studio"] },
 ] as const;
 
 export function SiteNav() {

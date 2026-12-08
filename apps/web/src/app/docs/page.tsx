@@ -137,9 +137,10 @@ export default function DocsPage() {
               </span>
             </div>
             <p>
-              The rendering engine, asset contract and this website work. The catalog contains
+              The rendering engine, asset contract and this website work. The package contains
               development fixtures only, so you can build and test integrations before reviewed
-              artwork arrives.
+              artwork arrives. Assets published through the local submission workflow appear in the
+              catalog but are not part of the package and are not culturally reviewed.
             </p>
           </Section>
 

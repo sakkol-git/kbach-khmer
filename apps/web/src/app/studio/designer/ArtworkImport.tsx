@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useState, type DragEvent } from "react";
+import { useId, useRef, useState, type DragEvent } from "react";
 import {
   IMPORT_LIMITS,
   importSvg,
@@ -8,15 +8,46 @@ import {
   type ImportResult,
 } from "kbach-khmer-svg-import";
 import { FIELD_HELP, FIELD_LABEL, STATUS_ERROR, buttonClass, cx } from "../../../components/ui";
+import {
+  isApiError,
+  sourcesApi,
+  type ImportIssueLike,
+  type ServerConversion,
+  type StoredSource,
+} from "../../../lib/api/client";
 import { sha256Hex } from "../../../lib/workflow/hash";
-import { applyImport, type ImportedFile } from "../../../lib/workflow/importArtwork";
-import { KIND_LABEL, type AssetFields, type AssetKind } from "../../../lib/workflow/model";
-import * as store from "../../../lib/workflow/store";
+import { conversionDisagreement } from "../../../lib/workflow/importArtwork";
+import {
+  KIND_LABEL,
+  type Artwork,
+  type AssetFields,
+  type AssetKind,
+} from "../../../lib/workflow/model";
 
-interface Attempt {
-  readonly file: ImportedFile;
+interface ChosenFile {
+  readonly fileName: string;
   readonly bytes: Uint8Array;
-  readonly result: ImportResult;
+  /** Computed in the browser; compared with the server's. */
+  readonly sha256: string;
+}
+
+/**
+ * One attempt to use a file: the browser's check, then the API's.
+ * - `local`: the browser's importer result (instant feedback).
+ * - `server`: what the API stored and how it converted the file.
+ * - `failure`: why the API step could not finish (network, refusal).
+ */
+interface Attempt {
+  readonly file: ChosenFile;
+  readonly kind: AssetKind;
+  readonly local: ImportResult;
+  readonly phase: "checking" | "uploading" | "converting" | "done" | "failed";
+  readonly stored: StoredSource | null;
+  readonly server: ServerConversion | null;
+  readonly disagreement: string | null;
+  readonly failure: string | null;
+  /** True when the server's artwork was put into the draft. */
+  readonly applied: boolean;
 }
 
 const KIND_HELP: Record<AssetKind, string> = {
@@ -39,7 +70,7 @@ function tooLarge(byteLength: number): ImportResult {
   };
 }
 
-function IssueItem({ issue }: { readonly issue: ImportIssue }) {
+function IssueItem({ issue }: { readonly issue: ImportIssue | ImportIssueLike }) {
   return (
     <li className="grid gap-0.5">
       <span>
@@ -53,25 +84,38 @@ function IssueItem({ issue }: { readonly issue: ImportIssue }) {
         {issue.element || issue.line ? " " : null}
         {issue.message}
       </span>
-      <span className="text-fg-muted">
-        <strong className="font-semibold text-fg">Fix: </strong>
-        {issue.fix}
-      </span>
+      {issue.fix ? (
+        <span className="text-fg-muted">
+          <strong className="font-semibold text-fg">Fix: </strong>
+          {issue.fix}
+        </span>
+      ) : null}
     </li>
   );
 }
 
+const PHASE_TEXT: Record<Attempt["phase"], string> = {
+  checking: "Checking the file…",
+  uploading: "Uploading the original file to the API…",
+  converting: "The API is converting the file…",
+  done: "",
+  failed: "",
+};
+
 /**
- * Choose the asset type and an SVG file. The file is converted in the
- * browser by the importer; previews are drawn from the converted geometry.
- * A file that fails leaves the draft (metadata and earlier artwork) untouched.
+ * Choose the asset type and an SVG file. The file is checked in the browser
+ * first, then uploaded and converted by the API; only the API's artwork is put
+ * into the draft. Previews are drawn from converted geometry, never from the
+ * uploaded markup. A file that fails at any step leaves the draft (metadata
+ * and earlier artwork) untouched.
  */
 export function ArtworkImport({
   kind,
   kindFixed,
   onKindChange,
   fields,
-  onFields,
+  onArtwork,
+  onBusy,
   error,
 }: {
   readonly kind: AssetKind;
@@ -79,48 +123,103 @@ export function ArtworkImport({
   readonly kindFixed: boolean;
   readonly onKindChange: (kind: AssetKind) => void;
   readonly fields: AssetFields;
-  readonly onFields: (fields: AssetFields, replaced: boolean) => void;
+  /** Called with the API's artwork after a successful conversion. */
+  readonly onArtwork: (artwork: Artwork, color: string) => void;
+  /** Tells the form an import is running, so it does not save half-way. */
+  readonly onBusy: (busy: boolean) => void;
   readonly error: string | undefined;
 }) {
   const ids = useId();
   const [attempt, setAttempt] = useState<Attempt | null>(null);
   const [dragging, setDragging] = useState(false);
-  const [busy, setBusy] = useState(false);
+  // The latest attempt; an older one finishing late must not overwrite it.
+  const current = useRef(0);
 
-  function convert(file: ImportedFile, bytes: Uint8Array, as: AssetKind, current: AssetFields) {
-    const result =
-      bytes.byteLength > IMPORT_LIMITS.maxBytes
-        ? tooLarge(bytes.byteLength)
-        : importSvg(bytes, { kind: as });
-    setAttempt({ file, bytes, result });
-    if (result.ok) {
-      store.stageSource(file.sha256, bytes);
-      onFields(
-        applyImport(current, result, file, new Date().toISOString()),
-        current.artwork !== null,
-      );
-    }
-  }
+  const busy = attempt !== null && attempt.phase !== "done" && attempt.phase !== "failed";
 
-  async function choose(file: File | undefined) {
-    if (!file) return;
-    setBusy(true);
+  async function serverStep(file: ChosenFile, as: AssetKind, local: ImportResult, run: number) {
+    const update = (patch: Partial<Attempt>) => {
+      if (current.current !== run) return;
+      setAttempt((previous) => (previous ? { ...previous, ...patch } : previous));
+    };
+    onBusy(true);
     try {
-      if (file.size > IMPORT_LIMITS.maxBytes) {
-        // Checked before reading or parsing anything.
-        setAttempt({
-          file: { fileName: file.name, sha256: "", byteLength: file.size },
-          bytes: new Uint8Array(),
-          result: tooLarge(file.size),
+      update({ phase: "uploading", failure: null });
+      const stored = await sourcesApi.upload(file.bytes, file.fileName);
+      if (stored.sha256 !== file.sha256 || stored.byteLength !== file.bytes.byteLength) {
+        update({
+          phase: "failed",
+          stored,
+          failure:
+            "The API stored different bytes than this browser read (checksum mismatch), so the file was not used. Choose the file again.",
         });
         return;
       }
-      const bytes = new Uint8Array(await file.arrayBuffer());
-      const sha256 = await sha256Hex(bytes);
-      convert({ fileName: file.name, sha256, byteLength: bytes.byteLength }, bytes, kind, fields);
+      update({ phase: "converting", stored });
+      const server = await sourcesApi.convert(stored.sha256, as);
+      const disagreement = conversionDisagreement(local, server);
+      if (current.current !== run) return;
+      if (server.ok) {
+        onArtwork(server.artwork, server.color);
+      }
+      update({ phase: "done", server, disagreement, applied: server.ok });
+    } catch (caught) {
+      const message = isApiError(caught)
+        ? caught.code === "UNAVAILABLE"
+          ? `${caught.message} The file was checked in this browser but not uploaded; your draft is unchanged.`
+          : caught.code === "CONVERTER_UNAVAILABLE" || caught.code === "CONVERTER_FAILED"
+            ? `The API could not convert the file right now (${caught.message}). Your draft is unchanged.`
+            : caught.message
+        : "The upload failed. Your draft is unchanged.";
+      update({ phase: "failed", failure: message });
     } finally {
-      setBusy(false);
+      if (current.current === run) onBusy(false);
     }
+  }
+
+  function start(file: ChosenFile, as: AssetKind) {
+    const run = current.current + 1;
+    current.current = run;
+    const local =
+      file.bytes.byteLength > IMPORT_LIMITS.maxBytes
+        ? tooLarge(file.bytes.byteLength)
+        : importSvg(file.bytes, { kind: as });
+    setAttempt({
+      file,
+      kind: as,
+      local,
+      phase: local.ok ? "uploading" : "failed",
+      stored: null,
+      server: null,
+      disagreement: null,
+      failure: null,
+      applied: false,
+    });
+    // Only a file the browser accepts is uploaded; the API would refuse the others too.
+    if (local.ok) void serverStep(file, as, local, run);
+  }
+
+  async function choose(file: File | undefined) {
+    if (!file || busy) return;
+    if (file.size > IMPORT_LIMITS.maxBytes) {
+      // Checked before reading or parsing anything.
+      current.current += 1;
+      setAttempt({
+        file: { fileName: file.name, bytes: new Uint8Array(), sha256: "" },
+        kind,
+        local: tooLarge(file.size),
+        phase: "failed",
+        stored: null,
+        server: null,
+        disagreement: null,
+        failure: null,
+        applied: false,
+      });
+      return;
+    }
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const sha256 = await sha256Hex(bytes);
+    start({ fileName: file.name, bytes, sha256 }, kind);
   }
 
   function onDrop(event: DragEvent<HTMLDivElement>) {
@@ -129,8 +228,21 @@ export function ArtworkImport({
     void choose(event.dataTransfer.files[0]);
   }
 
-  const result = attempt?.result;
-  const viewBox = result?.details.viewBox;
+  const local = attempt?.local;
+  const server = attempt?.server ?? null;
+  const viewBox = local?.details.viewBox;
+  const counts = server?.ok
+    ? countShapes(server.artwork.drawing.shapes)
+    : local?.ok
+      ? local.artwork.counts
+      : null;
+  const colors = server?.ok ? [server.color] : (local?.details.colors ?? []);
+  const issues: readonly (ImportIssue | ImportIssueLike)[] =
+    server && !server.ok ? server.issues : local && !local.ok ? local.issues : [];
+  const notes = server ? server.notes : (local?.notes ?? []);
+  const succeeded = attempt?.applied === true;
+  const failed =
+    attempt !== null && (attempt.phase === "failed" || (attempt.phase === "done" && !succeeded));
 
   return (
     <div className="grid gap-4">
@@ -158,13 +270,11 @@ export function ArtworkImport({
                 className="mt-0.5 size-4.5 accent-accent"
                 value={value}
                 checked={kind === value}
-                disabled={kindFixed && value !== kind}
+                disabled={(kindFixed && value !== kind) || busy}
                 onChange={() => {
                   onKindChange(value);
                   // Convert the same file again for the new type.
-                  if (attempt && attempt.bytes.byteLength > 0) {
-                    convert(attempt.file, attempt.bytes, value, fields);
-                  }
+                  if (attempt && attempt.file.bytes.byteLength > 0) start(attempt.file, value);
                 }}
               />
               <span className="grid gap-0.5">
@@ -201,6 +311,7 @@ export function ArtworkImport({
           id="field-artwork"
           type="file"
           accept=".svg,image/svg+xml"
+          disabled={busy}
           className="max-w-full text-sm file:mr-3 file:min-h-10 file:cursor-pointer file:rounded-md file:border file:border-border-control file:bg-surface-raised file:px-3 file:font-semibold file:text-fg"
           aria-describedby={`${ids}-file-help${error ? " field-artwork-error" : ""}`}
           aria-invalid={error ? true : undefined}
@@ -211,9 +322,14 @@ export function ArtworkImport({
         />
         <span id={`${ids}-file-help`} className={FIELD_HELP}>
           Or drop a file here. Up to {IMPORT_LIMITS.maxBytes / 1024} KB. Filled shapes in one color;
-          see the <a href="#svg-guide">export settings</a>.
+          see the <a href="#svg-guide">export settings</a>. The original file is uploaded to the API
+          and kept as evidence.
         </span>
-        {busy ? <span className="text-sm text-fg-muted">Checking the file…</span> : null}
+        {busy && attempt ? (
+          <span role="status" className="text-sm text-fg-muted">
+            {PHASE_TEXT[attempt.phase]}
+          </span>
+        ) : null}
       </div>
       {error ? (
         <span id="field-artwork-error" className={STATUS_ERROR}>
@@ -222,19 +338,21 @@ export function ArtworkImport({
         </span>
       ) : null}
 
-      {attempt && result ? (
+      {attempt && local && !busy ? (
         <section
           aria-live="polite"
           aria-labelledby={`${ids}-result`}
           className={cx(
             "grid gap-3 rounded-lg border-2 px-4 py-3 text-sm",
-            result.ok ? "border-success-text bg-success-subtle" : "border-danger bg-surface-raised",
+            succeeded ? "border-success-text bg-success-subtle" : "border-danger bg-surface-raised",
           )}
         >
-          <h3 id={`${ids}-result`} className={cx("text-base", result.ok ? "" : "text-danger-text")}>
-            {result.ok
+          <h3 id={`${ids}-result`} className={cx("text-base", succeeded ? "" : "text-danger-text")}>
+            {succeeded
               ? `✓ Converted ${attempt.file.fileName}`
-              : `! ${attempt.file.fileName} could not be converted (${result.issues.length} problem${result.issues.length === 1 ? "" : "s"})`}
+              : issues.length > 0
+                ? `! ${attempt.file.fileName} could not be converted (${issues.length} problem${issues.length === 1 ? "" : "s"})`
+                : `! ${attempt.file.fileName} was not used`}
           </h3>
           <dl className="m-0 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 [&_dd]:m-0 [&_dt]:text-fg-muted">
             <dt>viewBox</dt>
@@ -245,9 +363,9 @@ export function ArtworkImport({
             </dd>
             <dt>Foreground</dt>
             <dd className="flex flex-wrap items-center gap-2">
-              {result.details.colors.length === 0
+              {colors.length === 0
                 ? "None found"
-                : result.details.colors.map((color) => (
+                : colors.map((color) => (
                     <span
                       key={color}
                       className="inline-flex items-center gap-1.5 font-mono text-xs"
@@ -261,44 +379,58 @@ export function ArtworkImport({
                     </span>
                   ))}
             </dd>
-            {result.ok ? (
+            {counts ? (
               <>
                 <dt>Shapes</dt>
-                <dd>
-                  {[
-                    [result.artwork.counts.rect, "rectangle"],
-                    [result.artwork.counts.circle, "circle"],
-                    [result.artwork.counts.polygon, "polygon"],
-                  ]
-                    .filter(([count]) => Number(count) > 0)
-                    .map(([count, name]) => `${count} ${name}${count === 1 ? "" : "s"}`)
-                    .join(", ")}
-                </dd>
+                <dd>{describeCounts(counts)}</dd>
               </>
             ) : null}
+            <dt>API</dt>
+            <dd>
+              {succeeded && attempt.stored
+                ? `Stored (SHA-256 ${attempt.stored.sha256.slice(0, 12)}…) and converted by the API.`
+                : server && !server.ok
+                  ? "Stored, but the API's conversion refused it."
+                  : local.ok
+                    ? "Not confirmed by the API."
+                    : "Not uploaded: the browser check found problems."}
+            </dd>
           </dl>
-          {result.ok ? (
+          {attempt.disagreement ? (
+            <p className="m-0 rounded-md bg-warning-subtle px-3 py-2">
+              <strong className="text-warning-text">Preview and API disagree: </strong>
+              {attempt.disagreement}
+            </p>
+          ) : null}
+          {succeeded ? (
             <p className="m-0">
-              The preview below is drawn from the converted shapes. Your other details are
-              unchanged.
+              The preview below is drawn from the API&apos;s converted shapes. Your other details
+              are unchanged. Save the draft to keep the new artwork.
             </p>
           ) : (
             <>
-              <ul className="m-0 grid gap-2 pl-5">
-                {result.issues.map((issue, index) => (
-                  <IssueItem key={index} issue={issue} />
-                ))}
-              </ul>
+              {issues.length > 0 ? (
+                <ul className="m-0 grid gap-2 pl-5">
+                  {issues.map((issue, index) => (
+                    <IssueItem key={index} issue={issue} />
+                  ))}
+                </ul>
+              ) : null}
+              {attempt.failure ? (
+                <p role="alert" className={STATUS_ERROR}>
+                  {attempt.failure}
+                </p>
+              ) : null}
               <p className="m-0 font-semibold">
                 {fields.artwork
                   ? "Nothing was changed: your previous artwork and all details are kept."
-                  : "Nothing was saved. Correct the file and choose it again."}
+                  : "Nothing was added to the draft. Correct the file and choose it again."}
               </p>
             </>
           )}
-          {result.notes.length > 0 ? (
+          {notes.length > 0 ? (
             <ul className="m-0 grid gap-1 pl-5 text-fg-muted">
-              {result.notes.map((note, index) => (
+              {notes.map((note, index) => (
                 <li key={index}>
                   {note.element ? <code className="text-xs">{note.element}</code> : null}{" "}
                   {note.message}
@@ -306,17 +438,52 @@ export function ArtworkImport({
               ))}
             </ul>
           ) : null}
-          {!result.ok && attempt.bytes.byteLength > 0 ? (
-            <button
-              type="button"
-              className={buttonClass("secondary", "sm", "w-fit")}
-              onClick={() => setAttempt(null)}
-            >
-              Dismiss
-            </button>
+          {failed ? (
+            <div className="flex flex-wrap gap-2">
+              {attempt.failure && local.ok ? (
+                <button
+                  type="button"
+                  className={buttonClass("primary", "sm", "w-fit")}
+                  onClick={() => start(attempt.file, attempt.kind)}
+                >
+                  Try the upload again
+                </button>
+              ) : null}
+              <button
+                type="button"
+                className={buttonClass("secondary", "sm", "w-fit")}
+                onClick={() => {
+                  current.current += 1;
+                  setAttempt(null);
+                }}
+              >
+                Dismiss
+              </button>
+            </div>
           ) : null}
         </section>
       ) : null}
     </div>
   );
+}
+
+function countShapes(shapes: readonly { readonly type: string }[]) {
+  return {
+    rect: shapes.filter((s) => s.type === "rect").length,
+    circle: shapes.filter((s) => s.type === "circle").length,
+    polygon: shapes.filter((s) => s.type === "polygon").length,
+  };
+}
+
+function describeCounts(counts: { rect: number; circle: number; polygon: number }): string {
+  return (
+    [
+      [counts.rect, "rectangle"],
+      [counts.circle, "circle"],
+      [counts.polygon, "polygon"],
+    ] as const
+  )
+    .filter(([count]) => count > 0)
+    .map(([count, name]) => `${count} ${name}${count === 1 ? "" : "s"}`)
+    .join(", ");
 }

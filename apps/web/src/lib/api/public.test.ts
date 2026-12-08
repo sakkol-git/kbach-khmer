@@ -1,0 +1,94 @@
+/**
+ * The public catalog's mapping, against a response recorded from the real
+ * public endpoint, plus failure handling with a stubbed `fetch`.
+ */
+import { readFileSync } from "node:fs";
+import { renderIcon } from "kbach-khmer";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { API_BASE_URL } from "./config";
+import { getPublicAsset, listPublicAssets, publicEntry } from "./public";
+
+const recorded = JSON.parse(
+  readFileSync(new URL("./recorded/public-asset.json", import.meta.url), "utf8"),
+) as Record<string, unknown>;
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+describe("publicEntry", () => {
+  it("maps the published revision for rendering and export", () => {
+    const entry = publicEntry(recorded);
+    expect(entry).toMatchObject({
+      id: "contract-gate",
+      kind: "icon",
+      nameEn: "Contract gate",
+      nameKm: null,
+      importPath: null,
+      exportName: null,
+      isDevelopmentFixture: false,
+      culturalNotes: [],
+      publication: { revision: "r1", record: "contract-gate/r1" },
+    });
+    expect(entry.asset.revision).toBe("r1");
+    expect(entry.asset.review.status).toBe("not-reviewed");
+    // The library renders exactly the published geometry.
+    expect(renderIcon(entry.kind === "icon" ? entry.asset : (null as never)).svg).toContain("<svg");
+  });
+
+  it("carries no workflow records to visitors", () => {
+    const entry = publicEntry(recorded) as unknown as Record<string, unknown>;
+    for (const key of ["history", "revisions", "events", "version", "fields"]) {
+      expect(entry, key).not.toHaveProperty(key);
+    }
+    expect(JSON.stringify(recorded)).not.toMatch(/"history"|"revisions"|"comment"/);
+  });
+
+  it("refuses a definition the library does not accept", () => {
+    const broken = { ...recorded, asset: { ...(recorded.asset as object), shapes: "none" } };
+    expect(() => publicEntry(broken)).toThrow(expect.objectContaining({ code: "BAD_RESPONSE" }));
+  });
+
+  it("refuses a definition for a different ID", () => {
+    expect(() => publicEntry({ ...recorded, id: "other-icon" })).toThrow(
+      expect.objectContaining({ code: "BAD_RESPONSE" }),
+    );
+  });
+});
+
+describe("public requests", () => {
+  it("treats an unpublished ID as not found", async () => {
+    const fetchMock = vi.fn(async () =>
+      Response.json({ code: "NOT_FOUND", message: "No published asset." }, { status: 404 }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    expect(await getPublicAsset("draft-only")).toBeNull();
+    const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe(`${API_BASE_URL}/api/public/assets/draft-only`);
+    expect(init.cache).toBe("no-store");
+  });
+
+  it("reports an outage instead of an empty catalog", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => {
+        throw new TypeError("fetch failed");
+      }),
+    );
+    await expect(listPublicAssets({ page: 0, size: 24 })).rejects.toMatchObject({
+      code: "UNAVAILABLE",
+    });
+  });
+
+  it("maps a page of published assets", async () => {
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () =>
+        Response.json({ items: [recorded], page: 0, size: 24, totalItems: 1, totalPages: 1 }),
+      ),
+    );
+    const page = await listPublicAssets({ q: "gate", kind: "icon", page: 0, size: 24 });
+    expect(page.totalItems).toBe(1);
+    expect(page.items.map((item) => item.id)).toEqual(["contract-gate"]);
+  });
+});

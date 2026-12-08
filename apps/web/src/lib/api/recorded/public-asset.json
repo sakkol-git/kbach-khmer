@@ -1,0 +1,89 @@
+{
+  "id": "contract-gate",
+  "kind": "icon",
+  "revision": "r1",
+  "nameEn": "Contract gate",
+  "nameKm": null,
+  "summary": "A gate drawn for checking the API contract.",
+  "purpose": "functional",
+  "creator": "Test designer",
+  "source": "Drawn for testing.",
+  "reuseTerms": "Test only.",
+  "color": "#8b5e34",
+  "publishedAt": "2026-12-08T12:57:15.075538Z",
+  "importPath": null,
+  "asset": {
+    "id": "contract-gate",
+    "grid": 24,
+    "kind": "icon",
+    "size": {
+      "max": 256,
+      "min": 16,
+      "default": 24
+    },
+    "color": {
+      "default": "#8b5e34"
+    },
+    "label": "Contract gate",
+    "review": {
+      "status": "not-reviewed"
+    },
+    "shapes": [
+      {
+        "x": 4,
+        "y": 11,
+        "type": "rect",
+        "width": 3,
+        "height": 9
+      },
+      {
+        "x": 17,
+        "y": 11,
+        "type": "rect",
+        "width": 3,
+        "height": 9
+      },
+      {
+        "type": "polygon",
+        "points": [
+          [12, 3],
+          [21, 10],
+          [3, 10]
+        ]
+      },
+      {
+        "r": 2,
+        "cx": 12,
+        "cy": 15,
+        "type": "circle"
+      },
+      {
+        "x": 2,
+        "y": 20,
+        "type": "rect",
+        "width": 20,
+        "height": 2
+      }
+    ],
+    "purpose": "functional",
+    "revision": "r1",
+    "provenance": {
+      "kind": "catalog-publication",
+      "note": "Converted from the stored SVG source file by kbach-khmer-svg-import/1 and published by the local development API after a visual and technical workflow review. Not a cultural review; reuse terms as stated by the submitter.",
+      "publication": "contract-gate/r1",
+      "publishedAt": "2026-12-08T12:57:15.075538Z",
+      "sourceSha256": "f3aac616b9e178a04ba74f64ad8111475d7c99ca53d255904fa1c1ef7024fd28"
+    },
+    "schemaVersion": 1
+  },
+  "publication": {
+    "record": "contract-gate/r1",
+    "sourceSha256": "f3aac616b9e178a04ba74f64ad8111475d7c99ca53d255904fa1c1ef7024fd28",
+    "converter": "kbach-khmer-svg-import/1",
+    "workflowReview": {
+      "approvedAt": "2026-12-08T12:57:15.067018Z",
+      "scope": "Submission workflow review (visual and technical) in the local development API. Not a cultural review."
+    },
+    "culturalReview": "not-reviewed"
+  }
+}

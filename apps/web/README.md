@@ -4,22 +4,26 @@ The KhmerCanvas website: a catalog, developer documentation and a customization 
 built on the workspace `kbach-khmer` library. See the
 [web client implementation record](../../document/12-web-client-implementation-record.md).
 
-> **Pre-release.** Every asset shown is a **development fixture** (geometric test shapes), not
-> Khmer artwork. The site says so on every page that shows one. There is no backend yet, so the
-> catalog is a static list in `src/lib/catalog.ts`.
+> **Pre-release.** The catalog shows two kinds of content, labelled on every card and page:
+> **development fixtures** (geometric test shapes shipped with the package, listed in
+> `src/lib/catalog.ts`) and assets **published through the submission workflow** by the local
+> API in [`apps/api`](../api/README.md). Neither is culturally reviewed Khmer artwork.
 
 ## Pages
 
 | Route          | What it does                                                                                                                              |
 | -------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
 | `/`            | Project overview, a live specimen with color swatches that opens the playground in that color (`?color=rrggbb`), a code sample and status |
-| `/catalog`     | Search (Khmer or English names, aliases, IDs), category and review-status filters with counts, shareable URL (`?q=&category=&review=`)    |
+| `/catalog`     | Search, category and review-status filters with counts, shareable URL (`?q=&category=&review=&page=`); published assets then fixtures     |
 | `/assets/[id]` | Border in context first, then color and size, then Download SVG; PNG and size options, code, credits, review and technical details below  |
 | `/docs`        | Install from a local tarball, quick start, API, errors, asset contract, framework examples, accessibility, fixtures and versions          |
+| `/studio`      | Submission workflow: designer, reviewer and publisher views over the API (no sign-in; see below)                                          |
 
-Package assets are statically generated at build time (`next build`). Other `/assets/[id]`
-URLs render on request so a published workflow demo icon can open; outside the demo they 404.
-The development-only `/studio` screens are described under Notes.
+`/catalog` and `/assets/[id]` render on every request. Fixtures come from the package without an
+API call; published assets come only from the API's public endpoints (`/api/public/assets`,
+never the studio's records), fetched with `cache: "no-store"`, so a new publication or revision
+appears on reload without a rebuild. A fixture ID always means the fixture; the API refuses IDs
+starting with `dev-`. If the API is down, both pages say so instead of showing an empty list.
 
 ## Stack
 
@@ -49,23 +53,41 @@ stay unlayered (a unit test checks this). Prettier sorts classes with `prettier-
 ```text
 src/
   app/                 # Routes (layout, pages, not-found) and globals.css (Tailwind theme)
-    catalog/           # CatalogView (client): search, filters, URL sync
+    catalog/           # Server-rendered catalog; CatalogControls (client) writes filters to the URL
     assets/[id]/       # Asset page and Playground (client): preview, export, code tabs
     docs/              # Documentation page
+    studio/            # Designer, review and publish screens (client) over the API
   components/          # Header nav, theme toggle, border strip, cards, code blocks, tabs, ui.ts recipes
   lib/                 # Catalog data and filtering, code snippets, PNG export, theme, errors
+    api/               # Typed API client, public-catalog mapping, recorded API responses for tests
+    workflow/          # Workflow types and helpers, data hooks, write outcomes, unsaved-input copy
                        # (*.test.ts files are Vitest unit tests)
 ```
 
 ## Commands
 
-Run from the repository root:
+Run from the repository root. The website needs the API for the studio and for published
+assets; fixtures, docs and the playground work without it.
+
+1. Start PostgreSQL and the API as described in [apps/api/README.md](../api/README.md) (it
+   listens on http://localhost:8085).
+2. Start the website:
 
 ```bash
 pnpm dev:web
 ```
 
 Builds the library and the SVG importer, then starts the dev server at http://localhost:3000.
+The API allows only this origin (CORS), so use port 3000.
+
+### Configuration
+
+| Variable                          | Default                 | Used by                                                      |
+| --------------------------------- | ----------------------- | ------------------------------------------------------------ |
+| `NEXT_PUBLIC_KHMERCANVAS_API_URL` | `http://localhost:8085` | Studio (in the browser) and catalog and asset pages (server) |
+
+Set it in `apps/web/.env.local` (see `.env.example`). It is inlined at build time, so rebuild
+after changing it.
 
 ```bash
 pnpm --filter web build
@@ -101,24 +123,28 @@ generated files are not committed.
   applied before first paint by a small inline script.
 - **PNG export** runs in the browser through a canvas and is limited to 4096 px per side. SVG
   export uses the library and allows up to 8192 px.
-- **Icon workflow demo (development only).** `pnpm dev:web`, then open
-  http://localhost:3000/studio. A bar under the header labelled "Demo workflow" switches between
-  Designer, Reviewer, Publisher and Visitor. Designers draft and submit icons
-  (`/studio/designer`), reviewers request changes or approve (`/studio/review`), publishers
-  publish (`/studio/publish`), and published demo icons then appear in `/catalog` and at
-  `/assets/demo-…`. Records persist in this browser's `localStorage` only; "Delete demo records…"
-  on `/studio` clears them. It is a simulation with no real sign-in: the future API must enforce
-  permissions and visibility. Production builds leave it out unless built with
-  `NEXT_PUBLIC_DEMO_WORKFLOW=true`. Rules live in `src/lib/workflow/model.ts`; what the API
-  needs is in [document 13](../../document/13-icon-workflow-ui-and-api-handoff.md).
-- **SVG import (development only).** "Import artwork" (`/studio/designer/new`) takes an SVG for an
-  icon or a horizontal border, converts it in the browser with the workspace package
-  `kbach-khmer-svg-import`, and previews only the converted geometry (rendered by the library's
-  `renderDrawing`); uploaded markup is never inserted into the page. A failed file changes
-  nothing. The original file is kept as evidence (name and SHA-256) and reviewers can download
-  it. Reviewers open an exact revision at `/studio/review/{id}/{revision}`. Imported artwork can
-  be approved but not published in the demo: it waits for the API's release step. Designer
-  guide: [document 14](../../document/14-svg-import-designer-guide.md); samples in
-  `public/samples/`.
-- **Not here yet:** contributor accounts and data from `apps/api`. They need the backend.
+- **Studio (local development, no sign-in).** http://localhost:3000/studio. The designer view
+  (`/studio/designer`) imports SVGs, saves drafts and submits revisions; the reviewer view
+  (`/studio/review`, exact revisions at `/studio/review/{id}/{revision}`) requests changes or
+  approves; the publisher view (`/studio/publish`) publishes. These views are workflow steps, not
+  logins or permissions: anyone who can reach the website and the API can perform every
+  operation, and the API records each change as `local-dev`. Do not expose either beyond your
+  machine. It is included in production builds of this local setup.
+- **Server authority.** Applications, revisions, history, source files and publications live in
+  the API. Every write sends the revision number and `expectedVersion` of the record on screen;
+  a conflict is shown with a "Load the current version" choice and never overwrites anything.
+  When a write gets no answer, the screen re-reads the record before suggesting a retry.
+  Screens refresh on window focus and with a Refresh button (no live updates).
+- **Browser storage.** Only the theme and, after a failed save, a copy of the unsaved form input
+  (`khmercanvas.unsaved-draft.v1:*`, offered for restore and removed once the API accepts a save)
+  are kept in the browser. Records from the earlier browser-only simulation
+  (`khmercanvas.demo-workflow.v1`) are left untouched, never imported, and mentioned on `/studio`.
+- **SVG import.** The browser checks and previews the file with `kbach-khmer-svg-import`, uploads
+  the original bytes to `POST /api/sources`, and asks the API to convert them; only the API's
+  artwork is saved, and any disagreement with the preview is shown. Uploaded markup is never
+  inserted into the page. A failed replacement keeps the previous artwork. Designer guide:
+  [document 14](../../document/14-svg-import-designer-guide.md); samples in `public/samples/`.
+- **Package exports.** API-published assets have no package export, so their pages show no
+  import example; SVG, PNG, CSS and the HTML example use the published geometry.
+- **Not here yet:** sign-in, accounts and real role permissions (they need the API first).
 - **Licensing** is not decided. The site states that nothing on it grants reuse rights.

@@ -1,0 +1,153 @@
+{
+  "id": "contract-gate",
+  "kind": "icon",
+  "version": 4,
+  "publishedRevision": 1,
+  "currentRevision": 1,
+  "currentStatus": "published",
+  "createdAt": "2026-12-08T12:57:05.288548Z",
+  "createdBy": "local-dev",
+  "updatedAt": "2026-12-08T12:57:15.143738Z",
+  "updatedBy": "local-dev",
+  "revisions": [
+    {
+      "number": 1,
+      "status": "published",
+      "fields": {
+        "nameEn": "Contract gate",
+        "nameKm": "",
+        "purpose": "functional",
+        "summary": "A gate drawn for checking the API contract.",
+        "culturalNotes": "",
+        "creator": "Test designer",
+        "source": "Drawn for testing.",
+        "reuseTerms": "Test only.",
+        "color": "#8b5e34",
+        "artwork": {
+          "kind": "icon",
+          "origin": {
+            "type": "svg-import",
+            "source": {
+              "notes": [],
+              "sha256": "f3aac616b9e178a04ba74f64ad8111475d7c99ca53d255904fa1c1ef7024fd28",
+              "viewBox": "0 0 24 24",
+              "fileName": "icon-supported.svg",
+              "converter": "kbach-khmer-svg-import/1",
+              "mediaType": "image/svg+xml",
+              "byteLength": 530,
+              "importedAt": "2026-12-08T12:57:05.275Z"
+            }
+          },
+          "drawing": {
+            "width": 24,
+            "height": 24,
+            "shapes": [
+              {
+                "x": 4,
+                "y": 11,
+                "type": "rect",
+                "width": 3,
+                "height": 9
+              },
+              {
+                "x": 17,
+                "y": 11,
+                "type": "rect",
+                "width": 3,
+                "height": 9
+              },
+              {
+                "type": "polygon",
+                "points": [
+                  [12, 3],
+                  [21, 10],
+                  [3, 10]
+                ]
+              },
+              {
+                "r": 2,
+                "cx": 12,
+                "cy": 15,
+                "type": "circle"
+              },
+              {
+                "x": 2,
+                "y": 20,
+                "type": "rect",
+                "width": 20,
+                "height": 2
+              }
+            ]
+          }
+        }
+      },
+      "createdAt": "2026-12-08T12:57:05.292667Z",
+      "updatedAt": "2026-12-08T12:57:15.143827Z",
+      "submittedAt": "2026-12-08T12:57:15.054851Z",
+      "decidedAt": "2026-12-08T12:57:15.067018Z",
+      "publishedAt": "2026-12-08T12:57:15.075538Z"
+    }
+  ],
+  "history": [
+    {
+      "id": 2,
+      "kind": "created",
+      "revision": 1,
+      "at": "2026-12-08T12:57:05.288222Z",
+      "by": {
+        "role": "designer",
+        "name": "local-dev"
+      },
+      "comment": null,
+      "artworkKey": null
+    },
+    {
+      "id": 3,
+      "kind": "saved",
+      "revision": 1,
+      "at": "2026-12-08T12:57:14.910977Z",
+      "by": {
+        "role": "designer",
+        "name": "local-dev"
+      },
+      "comment": null,
+      "artworkKey": null
+    },
+    {
+      "id": 4,
+      "kind": "submitted",
+      "revision": 1,
+      "at": "2026-12-08T12:57:15.054851Z",
+      "by": {
+        "role": "designer",
+        "name": "local-dev"
+      },
+      "comment": null,
+      "artworkKey": "sha256:f3aac616b9e178a04ba74f64ad8111475d7c99ca53d255904fa1c1ef7024fd28"
+    },
+    {
+      "id": 5,
+      "kind": "approved",
+      "revision": 1,
+      "at": "2026-12-08T12:57:15.067018Z",
+      "by": {
+        "role": "reviewer",
+        "name": "local-dev"
+      },
+      "comment": "Checked at 16 and 24 px.",
+      "artworkKey": "sha256:f3aac616b9e178a04ba74f64ad8111475d7c99ca53d255904fa1c1ef7024fd28"
+    },
+    {
+      "id": 6,
+      "kind": "published",
+      "revision": 1,
+      "at": "2026-12-08T12:57:15.075538Z",
+      "by": {
+        "role": "publisher",
+        "name": "local-dev"
+      },
+      "comment": null,
+      "artworkKey": "sha256:f3aac616b9e178a04ba74f64ad8111475d7c99ca53d255904fa1c1ef7024fd28"
+    }
+  ]
+}

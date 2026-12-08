@@ -21,7 +21,7 @@ import {
   buttonClass,
   cx,
 } from "../../../components/ui";
-import { PURPOSE_LABEL, type IconEntry } from "../../../lib/catalog";
+import { PURPOSE_LABEL, hasPackageExport, type IconEntry } from "../../../lib/catalog";
 import { describeError } from "../../../lib/errors";
 import { saveBlob, svgToPng } from "../../../lib/export";
 import { iconAccessibilitySnippet, iconJavascriptSnippet } from "../../../lib/snippets";
@@ -85,7 +85,7 @@ export function IconPlayground({ entry, initialColor }: IconPlaygroundProps) {
 
   // A package import example only exists for assets the package exports.
   const tabs: CodeTab[] = [
-    ...(entry.importPath
+    ...(hasPackageExport(entry)
       ? [
           {
             id: "js",
@@ -270,7 +270,7 @@ export function IconPlayground({ entry, initialColor }: IconPlaygroundProps) {
           <h2 id={`${ids}-code`} className="text-lg">
             Code
           </h2>
-          {entry.importPath ? null : (
+          {hasPackageExport(entry) ? null : (
             <p className="text-sm text-fg-muted">
               This icon has no package export, so there is no import example. Use the SVG markup or
               the downloads.

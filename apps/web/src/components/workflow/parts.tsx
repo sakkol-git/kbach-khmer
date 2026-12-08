@@ -3,23 +3,23 @@
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { isHexColor, renderDrawing, type Drawing } from "kbach-khmer";
+import { isApiError, sourcesApi, type ApiError } from "../../lib/api/client";
+import { API_BASE_URL } from "../../lib/api/config";
 import { sha256Hex } from "../../lib/workflow/hash";
 import {
   EVENT_LABEL,
   KIND_LABEL,
-  ROLES,
+  ROLE_LABEL,
   STATUS_LABEL,
   nextActor,
+  type Application,
   type Artwork,
   type AssetKind,
   type HistoryEvent,
   type Revision,
   type RevisionStatus,
-  type Role,
   type SourceFile,
-  type WorkflowAsset,
 } from "../../lib/workflow/model";
-import { readSource, setRole, useRole } from "../../lib/workflow/store";
 import {
   CANVAS,
   CARD,
@@ -30,10 +30,6 @@ import {
   buttonClass,
   cx,
 } from "../ui";
-
-export const ROLE_LABEL: Record<Role, string> = Object.fromEntries(
-  ROLES.map((role) => [role.id, role.label]),
-) as Record<Role, string>;
 
 /** A glyph plus text for each status, so status never depends on color alone. */
 const STATUS_STYLE: Record<
@@ -58,16 +54,11 @@ export function WorkflowStatusBadge({ status }: { readonly status: RevisionStatu
   );
 }
 
-export function DemoContentBadge() {
-  return <span className={badgeClass("warning")}>Demonstration content</span>;
-}
-
 /** Where the artwork came from, stated plainly: never "reviewed" or "fixture". */
 export function OriginBadge({ artwork }: { readonly artwork: Artwork | null }) {
-  if (artwork?.origin.type === "svg-import") {
+  if (artwork) {
     return <span className={badgeClass("warning")}>Imported SVG · not culturally reviewed</span>;
   }
-  if (artwork?.origin.type === "demo-sample") return <DemoContentBadge />;
   return <span className={badgeClass("neutral")}>No artwork yet</span>;
 }
 
@@ -75,7 +66,7 @@ export function KindBadge({ kind }: { readonly kind: AssetKind }) {
   return <span className={badgeClass("neutral")}>{KIND_LABEL[kind]}</span>;
 }
 
-export function formatTime(iso: string | undefined): string {
+export function formatTime(iso: string | null | undefined): string {
   if (!iso) return "";
   return new Date(iso).toLocaleString("en-GB", {
     day: "numeric",
@@ -291,17 +282,28 @@ function formatBytes(bytes: number): string {
 }
 
 /**
- * The original file kept as source evidence. It is offered as a download
- * after its checksum is verified, and never shown or inserted as markup.
+ * The original file kept by the API as source evidence. It is downloaded
+ * from the API, its checksum verified, and offered as a file; it is never
+ * shown or inserted as markup.
  */
 export function SourceEvidence({ source }: { readonly source: SourceFile }) {
   const [status, setStatus] = useState<{ ok: boolean; text: string } | null>(null);
+  const [busy, setBusy] = useState(false);
 
   async function download() {
-    const bytes = readSource(source.sha256);
-    if (!bytes) {
-      setStatus({ ok: false, text: "This browser does not have the original file." });
+    setBusy(true);
+    setStatus(null);
+    let bytes: Uint8Array;
+    try {
+      bytes = await sourcesApi.download(source.sha256);
+    } catch (error) {
+      setStatus({
+        ok: false,
+        text: isApiError(error) ? error.message : "The original file could not be downloaded.",
+      });
       return;
+    } finally {
+      setBusy(false);
     }
     const actual = await sha256Hex(bytes);
     if (actual !== source.sha256) {
@@ -356,8 +358,9 @@ export function SourceEvidence({ source }: { readonly source: SourceFile }) {
           type="button"
           className={buttonClass("secondary", "sm")}
           onClick={() => void download()}
+          disabled={busy}
         >
-          Download original file
+          {busy ? "Downloading…" : "Download original file"}
         </button>
         <span className={FIELD_HELP}>
           Downloaded, never displayed: the preview is drawn from the converted geometry.
@@ -382,7 +385,7 @@ export function RevisionSummary({
   title,
   children,
 }: {
-  readonly asset: Pick<WorkflowAsset, "id" | "kind">;
+  readonly asset: Pick<Application, "id" | "kind">;
   readonly revision: Pick<Revision, "number" | "status" | "fields">;
   readonly title?: string;
   readonly children?: ReactNode;
@@ -426,7 +429,7 @@ export function RevisionHistory({
         <ol className="m-0 grid list-none gap-3 p-0">
           {visible.map((event, index) => (
             <li
-              key={`${event.at}-${event.kind}-${index}`}
+              key={`${event.id}-${index}`}
               className="grid gap-1 border-l-2 border-border pl-3 text-sm"
             >
               <span>
@@ -438,7 +441,8 @@ export function RevisionHistory({
                 )}
               </span>
               <span className="text-xs text-fg-muted">
-                {event.by.name} ({ROLE_LABEL[event.by.role]}) · {formatTime(event.at)}
+                {ROLE_LABEL[event.by.role]} step · recorded as{" "}
+                <code className="text-xs">{event.by.name}</code> · {formatTime(event.at)}
               </span>
               {event.comment ? (
                 <blockquote className="m-0 rounded-md bg-fill px-3 py-2 whitespace-pre-wrap">
@@ -470,9 +474,7 @@ export function FeedbackCallout({
         <span aria-hidden="true">!</span> {heading} on revision {event.revision}
       </h2>
       <p className="text-base whitespace-pre-wrap text-fg">{event.comment}</p>
-      <p className="text-xs text-fg-muted">
-        {event.by.name} · {formatTime(event.at)}
-      </p>
+      <p className="text-xs text-fg-muted">{formatTime(event.at)}</p>
     </section>
   );
 }
@@ -481,9 +483,12 @@ export function FeedbackCallout({
 export function StaleNotice({
   message,
   onRefresh,
+  unsavedWork = false,
 }: {
   readonly message: string;
   readonly onRefresh: () => void;
+  /** The screen holds input that loading the current version would replace. */
+  readonly unsavedWork?: boolean;
 }) {
   return (
     <div
@@ -492,39 +497,136 @@ export function StaleNotice({
     >
       <strong className="text-warning-text">This submission changed</strong>
       <span>{message}</span>
+      {unsavedWork ? (
+        <span>
+          Your edits are still in the form and a copy is kept in this browser. Copy anything you
+          need before loading the current version, which replaces them.
+        </span>
+      ) : null}
       <button type="button" className={buttonClass("secondary", "sm", "w-fit")} onClick={onRefresh}>
-        Refresh to the current version
+        {unsavedWork
+          ? "Load the current version (replaces your edits)"
+          : "Load the current version"}
       </button>
     </div>
   );
 }
 
-/** Asks to switch role when the screen belongs to another role. */
-export function RoleGate({
-  role,
-  children,
-}: {
-  readonly role: Role;
-  readonly children: ReactNode;
-}) {
-  const current = useRole();
-  if (current === role) return <>{children}</>;
+/** First load of a screen. */
+export function LoadingState({ label = "Loading…" }: { readonly label?: string }) {
   return (
-    <div className={cx(CARD, "grid max-w-lg gap-3 p-6")}>
-      <h1 className="text-2xl">This screen is for the {ROLE_LABEL[role]}</h1>
-      <p className="text-fg-muted">
-        You are acting as {ROLE_LABEL[current]}. In this local demonstration you can switch roles;
-        the real API will check permissions on the server.
-      </p>
-      <div className="flex flex-wrap gap-3">
-        <button type="button" className={buttonClass("primary")} onClick={() => setRole(role)}>
-          Act as {ROLE_LABEL[role]}
-        </button>
-        <Link href="/studio" className={buttonClass("secondary")}>
-          Studio overview
-        </Link>
-      </div>
+    <p className="text-fg-muted" role="status" aria-busy="true">
+      {label}
+    </p>
+  );
+}
+
+/** The API could not answer. Never shown as an empty list. */
+export function ServiceError({
+  error,
+  onRetry,
+  what = "this page",
+}: {
+  readonly error: ApiError;
+  readonly onRetry: () => void;
+  readonly what?: string;
+}) {
+  const unreachable = error.code === "UNAVAILABLE";
+  return (
+    <div
+      role="alert"
+      className="max-w-2xl grid gap-2 rounded-lg border-2 border-danger bg-surface-raised px-5 py-4"
+    >
+      <strong className="text-danger-text">
+        <span aria-hidden="true">! </span>
+        {unreachable
+          ? `The API is unavailable, so ${what} cannot be shown`
+          : `Could not load ${what}`}
+      </strong>
+      <span className="text-sm">{error.message}</span>
+      {unreachable ? (
+        <span className="text-sm text-fg-muted">
+          Expected at <code>{API_BASE_URL}</code>. Start it (see apps/api/README.md), then try
+          again. Nothing is shown from this browser&apos;s storage instead.
+        </span>
+      ) : null}
+      <button type="button" className={buttonClass("secondary", "sm", "w-fit")} onClick={onRetry}>
+        Try again
+      </button>
     </div>
+  );
+}
+
+/** "Refresh" control plus background-refresh state, for lists and records. */
+export function RefreshControl({
+  refreshing,
+  refreshError,
+  onRefresh,
+}: {
+  readonly refreshing: boolean;
+  readonly refreshError: ApiError | null;
+  readonly onRefresh: () => void;
+}) {
+  return (
+    <div className="flex flex-wrap items-center gap-3 text-sm">
+      <button
+        type="button"
+        className={buttonClass("ghost", "sm")}
+        onClick={onRefresh}
+        disabled={refreshing}
+      >
+        {refreshing ? "Refreshing…" : "Refresh"}
+      </button>
+      {refreshError ? (
+        <span role="status" className={STATUS_ERROR}>
+          Could not check for updates: {refreshError.message} Showing what was loaded before.
+        </span>
+      ) : null}
+    </div>
+  );
+}
+
+/** Previous/next paging for server-paginated lists. `page` counts from 0. */
+export function Pager({
+  page,
+  totalPages,
+  totalItems,
+  noun,
+  onPage,
+}: {
+  readonly page: number;
+  readonly totalPages: number;
+  readonly totalItems: number;
+  readonly noun: [string, string];
+  readonly onPage: (page: number) => void;
+}) {
+  return (
+    <nav className="flex flex-wrap items-center gap-3 text-sm" aria-label="Pages">
+      <span className="text-fg-muted">
+        {totalItems} {totalItems === 1 ? noun[0] : noun[1]}
+        {totalPages > 1 ? ` · page ${page + 1} of ${totalPages}` : ""}
+      </span>
+      {totalPages > 1 ? (
+        <span className="flex gap-2">
+          <button
+            type="button"
+            className={buttonClass("secondary", "sm")}
+            disabled={page <= 0}
+            onClick={() => onPage(page - 1)}
+          >
+            Previous page
+          </button>
+          <button
+            type="button"
+            className={buttonClass("secondary", "sm")}
+            disabled={page + 1 >= totalPages}
+            onClick={() => onPage(page + 1)}
+          >
+            Next page
+          </button>
+        </span>
+      ) : null}
+    </nav>
   );
 }
 

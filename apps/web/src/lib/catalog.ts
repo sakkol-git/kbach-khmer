@@ -2,10 +2,18 @@
  * Catalog records for the website.
  *
  * Every entry pairs a library asset definition (rendering data) with the
- * documentation record described in document 06. Until reviewed artwork and
- * the backend exist, the catalog is a static list built from the library's
- * development fixtures. None of them is Khmer artwork, so their Khmer name,
- * source, reuse terms and cultural notes are deliberately empty.
+ * documentation record described in document 06. Two sources feed the public
+ * catalog, and the site always says which one an entry comes from:
+ * - the library's development fixtures, a static list in this file. None of
+ *   them is Khmer artwork, so their Khmer name, source, reuse terms and
+ *   cultural notes are deliberately empty.
+ * - assets published through the submission workflow, read from the API's
+ *   public endpoints (`lib/api/public.ts`). Their workflow approval is a
+ *   visual and technical check, not a cultural review.
+ *
+ * Fixture IDs start with `dev-`, which the API refuses for new submissions,
+ * so the two never share a URL. Should an older record collide anyway, the
+ * package fixture wins (see `withoutFixtureIds`).
  *
  * Entries are a discriminated union on `kind`: a border repeats along a line
  * and is rendered with `renderBorder`; an icon is one square drawing rendered
@@ -56,10 +64,25 @@ interface EntryBase {
   readonly exportName: string | null;
   readonly isDevelopmentFixture: boolean;
   /**
-   * Synthetic record published through the local workflow demonstration.
-   * Never reviewed Khmer artwork.
+   * Set for an asset published through the submission workflow and served by
+   * the API; `null` for package assets. Never reviewed Khmer artwork.
    */
-  readonly isDemo: boolean;
+  readonly publication: PublicationInfo | null;
+}
+
+/** Evidence for an API publication, as the public endpoint returns it. */
+export interface PublicationInfo {
+  /** Published revision, e.g. "r2". */
+  readonly revision: string;
+  readonly publishedAt: string;
+  /** Publication record, e.g. "gate-icon/r2". */
+  readonly record: string;
+  readonly sourceSha256: string;
+  readonly converter: string;
+  /** When the workflow review approved this revision, if recorded. */
+  readonly approvedAt: string | null;
+  /** What the workflow review covered, in the API's words. */
+  readonly reviewScope: string;
 }
 
 /** A border: one repeat unit tiled along a line. */
@@ -67,8 +90,6 @@ export interface BorderEntry extends EntryBase {
   readonly kind: "border";
   readonly category: "border";
   readonly asset: HorizontalBorderAsset;
-  readonly importPath: string;
-  readonly exportName: string;
 }
 
 /** An icon: one square drawing at a chosen size. */
@@ -90,6 +111,16 @@ export interface IconEntry extends EntryBase {
 }
 
 export type CatalogEntry = BorderEntry | IconEntry;
+
+/** An entry the npm package exports, so an import example exists for it. */
+export type Exported<T extends CatalogEntry> = T & {
+  readonly importPath: string;
+  readonly exportName: string;
+};
+
+export function hasPackageExport<T extends CatalogEntry>(entry: T): entry is Exported<T> {
+  return entry.importPath !== null && entry.exportName !== null;
+}
 
 export function isBorderEntry(entry: CatalogEntry): entry is BorderEntry {
   return entry.kind === "border";
@@ -126,18 +157,18 @@ function fixtureRecord(asset: HorizontalBorderAsset | IconAsset, text: FixtureTe
     importPath: `kbach-khmer/fixtures/${asset.id}`,
     exportName: text.exportName,
     isDevelopmentFixture: true,
-    isDemo: false,
+    publication: null,
   } as const;
 }
 
-function borderFixture(asset: HorizontalBorderAsset, text: FixtureText): BorderEntry {
+function borderFixture(asset: HorizontalBorderAsset, text: FixtureText): Exported<BorderEntry> {
   return { ...fixtureRecord(asset, text), kind: "border", category: "border", asset };
 }
 
 function iconFixture(
   asset: IconAsset,
   text: FixtureText & { intendedUse: string; exampleAction: string | null },
-): IconEntry {
+): Exported<IconEntry> {
   const { intendedUse, exampleAction, ...rest } = text;
   return {
     ...fixtureRecord(asset, rest),
@@ -149,7 +180,8 @@ function iconFixture(
   };
 }
 
-export const CATALOG: readonly CatalogEntry[] = [
+/** The package fixtures. Each has a package export. */
+export const CATALOG: readonly Exported<CatalogEntry>[] = [
   borderFixture(devGeometricBorder, {
     exportName: "devGeometricBorder",
     nameEn: "Geometric test border",
@@ -203,20 +235,34 @@ export const CATALOG: readonly CatalogEntry[] = [
   }),
 ];
 
-/** Entries the public catalog lists: package assets plus any extra (published) ones. */
-export function catalogWith(extra: readonly CatalogEntry[]): readonly CatalogEntry[] {
-  if (extra.length === 0) return CATALOG;
+/**
+ * Published entries whose ID is not also a package fixture's. A fixture and a
+ * published asset never share an ID in practice (the API reserves `dev-`); if
+ * they did, the fixture keeps its URL and the published entry is left out.
+ */
+export function withoutFixtureIds<T extends { readonly id: string }>(entries: readonly T[]): T[] {
   const taken = new Set(CATALOG.map((entry) => entry.id));
-  return [...CATALOG, ...extra.filter((entry) => !taken.has(entry.id))];
+  return entries.filter((entry) => !taken.has(entry.id));
 }
 
+/** The API's asset kind for a catalog category. */
+export const CATEGORY_KIND: Record<CategoryId, "icon" | "horizontal-border"> = {
+  border: "horizontal-border",
+  icon: "icon",
+};
+
 /** Borders only, e.g. for the homepage border demo. */
-export const BORDERS: readonly BorderEntry[] = CATALOG.filter(isBorderEntry);
+export const BORDERS: readonly Exported<BorderEntry>[] = CATALOG.filter(
+  (entry): entry is Exported<BorderEntry> => isBorderEntry(entry),
+);
 
 /** Icons only. */
-export const ICONS: readonly IconEntry[] = CATALOG.filter(isIconEntry);
+export const ICONS: readonly Exported<IconEntry>[] = CATALOG.filter(
+  (entry): entry is Exported<IconEntry> => isIconEntry(entry),
+);
 
-export function findEntry(id: string): CatalogEntry | undefined {
+/** The package fixture with this ID. */
+export function findEntry(id: string): Exported<CatalogEntry> | undefined {
   return CATALOG.find((entry) => entry.id === id);
 }
 
@@ -229,9 +275,16 @@ export interface CatalogFilters {
   readonly query: string;
   readonly category: CategoryId | "all";
   readonly review: ReviewFilter;
+  /** Page of published assets, from 0. Fixtures are always listed in full. */
+  readonly page: number;
 }
 
-export const DEFAULT_FILTERS: CatalogFilters = { query: "", category: "all", review: "all" };
+export const DEFAULT_FILTERS: CatalogFilters = {
+  query: "",
+  category: "all",
+  review: "all",
+  page: 0,
+};
 
 /** Entries matching the search text (Khmer or English names, aliases, id) and filters. */
 export function filterCatalog(
@@ -254,10 +307,13 @@ export function filterCatalog(
 export function filtersFromParams(params: { get(name: string): string | null }): CatalogFilters {
   const category = params.get("category");
   const review = params.get("review");
+  const page = Number(params.get("page") ?? "1");
   return {
-    query: params.get("q") ?? "",
+    query: (params.get("q") ?? "").slice(0, 100),
     category: CATEGORIES.some((c) => c.id === category) ? (category as CategoryId) : "all",
     review: review === "approved" || review === "not-reviewed" ? review : "all",
+    // The URL counts pages from 1; the API from 0.
+    page: Number.isInteger(page) && page >= 1 && page <= 10000 ? page - 1 : 0,
   };
 }
 
@@ -267,6 +323,7 @@ export function filtersToSearch(filters: CatalogFilters): string {
   if (filters.query.trim() !== "") params.set("q", filters.query.trim());
   if (filters.category !== "all") params.set("category", filters.category);
   if (filters.review !== "all") params.set("review", filters.review);
+  if (filters.page > 0) params.set("page", String(filters.page + 1));
   const search = params.toString();
   return search === "" ? "" : `?${search}`;
 }

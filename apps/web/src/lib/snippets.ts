@@ -3,14 +3,14 @@
  * uses, so a developer copies exactly what they see.
  */
 import type { BorderRender } from "kbach-khmer";
-import type { BorderEntry, IconEntry } from "./catalog";
+import type { BorderEntry, Exported, IconEntry } from "./catalog";
 
 export interface SnippetSettings {
   readonly color: string;
   readonly motifSize: number;
 }
 
-export function javascriptSnippet(entry: BorderEntry, settings: SnippetSettings): string {
+export function javascriptSnippet(entry: Exported<BorderEntry>, settings: SnippetSettings): string {
   return `import { renderBorder } from "kbach-khmer";
 import { ${entry.exportName} } from "${entry.importPath}";
 
@@ -29,7 +29,7 @@ element.setAttribute("aria-hidden", "true"); // decorative
 `;
 }
 
-export function vueSnippet(entry: BorderEntry, settings: SnippetSettings): string {
+export function vueSnippet(entry: Exported<BorderEntry>, settings: SnippetSettings): string {
   return `<script setup>
 import { computed } from "vue";
 import { renderBorder } from "kbach-khmer";
@@ -55,7 +55,7 @@ const border = computed(() =>
 `;
 }
 
-export function reactSnippet(entry: BorderEntry, settings: SnippetSettings): string {
+export function reactSnippet(entry: Exported<BorderEntry>, settings: SnippetSettings): string {
   return `import { useMemo } from "react";
 import { renderBorder } from "kbach-khmer";
 import { ${entry.exportName} } from "${entry.importPath}";
@@ -101,7 +101,10 @@ export interface IconSnippetSettings {
 }
 
 /** JavaScript for an icon, with the size and color shown in the playground. */
-export function iconJavascriptSnippet(entry: IconEntry, settings: IconSnippetSettings): string {
+export function iconJavascriptSnippet(
+  entry: Exported<IconEntry>,
+  settings: IconSnippetSettings,
+): string {
   const action = entry.exampleAction;
   const usage =
     action === null

@@ -1,0 +1,4 @@
+{
+  "code": "STALE",
+  "message": "This application changed since you loaded it (now version 1, working revision 1). Reload and try again."
+}

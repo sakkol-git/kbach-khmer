@@ -4,6 +4,7 @@ import { renderIcon, validateBorderAsset, validateIconAsset } from "kbach-khmer"
 import {
   BORDERS,
   CATALOG,
+  CATEGORY_KIND,
   CATEGORIES,
   ICONS,
   DEFAULT_FILTERS,
@@ -13,6 +14,7 @@ import {
   findEntry,
   normalizeQuery,
   reviewCounts,
+  withoutFixtureIds,
   type BorderEntry,
   type CatalogEntry,
 } from "./catalog";
@@ -42,9 +44,9 @@ describe("catalog integrity", () => {
 
   it("uses import paths the library actually exports", () => {
     for (const item of CATALOG) {
-      // Every static entry is a package fixture; only published demo records lack an export.
+      // Every static entry is a package fixture; API publications never have an export.
       expect(item.importPath, item.id).not.toBeNull();
-      expect(item.isDemo).toBe(false);
+      expect(item.publication).toBeNull();
       const subpath = `./${(item.importPath ?? "").replace(/^kbach-khmer\//, "")}`;
       expect(libraryManifest.exports, item.id).toHaveProperty([subpath]);
     }
@@ -153,14 +155,19 @@ describe("filterCatalog", () => {
     expect(
       ids(
         filterCatalog(CATALOG, {
+          ...DEFAULT_FILTERS,
           query: "WEAVE",
-          category: "all",
           review: "not-reviewed",
         }),
       ),
     ).toEqual(["dev-woven-tile"]);
     expect(
-      filterCatalog(CATALOG, { query: "weave", category: "icon", review: "approved" }),
+      filterCatalog(CATALOG, {
+        ...DEFAULT_FILTERS,
+        query: "weave",
+        category: "icon",
+        review: "approved",
+      }),
     ).toEqual([]);
   });
 
@@ -197,7 +204,11 @@ describe("reviewCounts", () => {
   });
 
   it("follows the search text but not the selected review status", () => {
-    const counts = reviewCounts(CATALOG, { query: "dotted", category: "all", review: "approved" });
+    const counts = reviewCounts(CATALOG, {
+      ...DEFAULT_FILTERS,
+      query: "dotted",
+      review: "approved",
+    });
     expect(counts.all).toBe(filterCatalog(CATALOG, { ...DEFAULT_FILTERS, query: "dotted" }).length);
     expect(counts.all).toBe(1);
     expect(reviewCounts(CATALOG, { ...DEFAULT_FILTERS, query: "zzz" }).all).toBe(0);
@@ -219,9 +230,15 @@ describe("reviewCounts", () => {
 
 describe("URL filters", () => {
   it("round-trips filters through the query string", () => {
-    const filters = { query: "dots", category: "border", review: "not-reviewed" } as const;
+    const filters = {
+      query: "dots",
+      category: "border",
+      review: "not-reviewed",
+      page: 2,
+    } as const;
     const search = filtersToSearch(filters);
-    expect(search).toBe("?q=dots&category=border&review=not-reviewed");
+    // The URL counts pages from 1.
+    expect(search).toBe("?q=dots&category=border&review=not-reviewed&page=3");
     expect(filtersFromParams(new URLSearchParams(search))).toEqual(filters);
   });
 
@@ -234,5 +251,30 @@ describe("URL filters", () => {
   it("omits defaults and ignores unknown values", () => {
     expect(filtersToSearch(DEFAULT_FILTERS)).toBe("");
     expect(filtersFromParams(new URLSearchParams("category=x&review=y"))).toEqual(DEFAULT_FILTERS);
+  });
+});
+
+describe("published pages and fixture IDs", () => {
+  it("ignores page numbers that are not positive whole numbers", () => {
+    for (const page of ["0", "-1", "1.5", "abc", "10001"]) {
+      expect(filtersFromParams(new URLSearchParams({ page })).page, page).toBe(0);
+    }
+    expect(filtersFromParams(new URLSearchParams({ page: "4" })).page).toBe(3);
+  });
+
+  it("caps the search text", () => {
+    expect(filtersFromParams(new URLSearchParams({ q: "x".repeat(500) })).query).toHaveLength(100);
+  });
+
+  it("keeps a fixture's ID for the fixture when a published entry collides", () => {
+    const [fixture] = CATALOG;
+    if (!fixture) throw new Error("no fixture");
+    const colliding = { id: fixture.id, from: "api" };
+    const distinct = { id: "gate-icon", from: "api" };
+    expect(withoutFixtureIds([colliding, distinct])).toEqual([distinct]);
+  });
+
+  it("maps categories to the API's asset kinds", () => {
+    expect(CATEGORY_KIND).toEqual({ border: "horizontal-border", icon: "icon" });
   });
 });
