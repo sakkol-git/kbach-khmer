@@ -177,23 +177,23 @@ try {
 
 A horizontal border is plain data (`HorizontalBorderAsset`):
 
-| Field           | Meaning                                                                                       |
-| --------------- | --------------------------------------------------------------------------------------------- |
-| `schemaVersion` | `1`                                                                                           |
-| `kind`          | `"horizontal-border"`                                                                         |
-| `id`            | Stable lowercase kebab-case identifier, kept across revisions                                 |
-| `revision`      | Identifier of this exact geometry and metadata revision                                       |
-| `label`         | Plain technical label. **Not** a reviewed Khmer or English name                               |
-| `repeatUnit`    | `{ width, height }` in user units. A tile's viewBox is `0 0 width height`                     |
-| `shapes`        | `rect`, `polygon` or `circle` shapes inside the repeat unit, filled with the foreground color |
-| `color`         | `{ default }` — the single editable color slot, `#RRGGBB`                                     |
-| `motifSize`     | `{ default, min, max }` in CSS pixels of repeat-unit width                                    |
-| `provenance`    | `development-fixture` (test geometry) or `release-snapshot` (reserved for approved assets)    |
-| `review`        | `{ status: "not-reviewed" \| "approved" }`. Fixtures must be `not-reviewed`                   |
+| Field           | Meaning                                                                                                                                                                                |
+| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `schemaVersion` | `1`                                                                                                                                                                                    |
+| `kind`          | `"horizontal-border"`                                                                                                                                                                  |
+| `id`            | Stable lowercase kebab-case identifier, kept across revisions                                                                                                                          |
+| `revision`      | Identifier of this exact geometry and metadata revision                                                                                                                                |
+| `label`         | Plain technical label. **Not** a reviewed Khmer or English name                                                                                                                        |
+| `repeatUnit`    | `{ width, height }` in user units. A tile's viewBox is `0 0 width height`                                                                                                              |
+| `shapes`        | `rect`, `polygon` or `circle` shapes inside the repeat unit, filled with the foreground color                                                                                          |
+| `color`         | `{ default }` — the single editable color slot, `#RRGGBB`                                                                                                                              |
+| `motifSize`     | `{ default, min, max }` in CSS pixels of repeat-unit width                                                                                                                             |
+| `provenance`    | `development-fixture` (test geometry), `release-snapshot` (reserved for approved assets), or `catalog-publication` (published by the API from an imported file; always `not-reviewed`) |
+| `review`        | `{ status: "not-reviewed" \| "approved" }`. Fixtures must be `not-reviewed`                                                                                                            |
 
 Geometry is a deliberately narrow, validated vocabulary. The library does not
-parse or sanitize arbitrary SVG; uploaded-artwork validation is future backend
-work. Shapes must lie inside the repeat unit, so tiles join edge to edge.
+parse or sanitize arbitrary SVG; uploaded artwork is converted and validated
+by `kbach-khmer-svg-import` and the API. Shapes must lie inside the repeat unit, so tiles join edge to edge.
 
 ## Determinism
 

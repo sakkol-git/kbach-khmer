@@ -69,6 +69,22 @@ export type AssetProvenance =
       readonly kind: "release-snapshot";
       readonly releaseManifest: string;
       readonly note: string;
+    }
+  | {
+      /**
+       * Published to the website catalog by the API after the submission
+       * workflow's review. Not part of any package release, and not a
+       * cultural review: assets with this provenance are always
+       * `"not-reviewed"`.
+       */
+      readonly kind: "catalog-publication";
+      /** The publication record: `<application id>/r<revision number>`. */
+      readonly publication: string;
+      /** Lowercase hex SHA-256 of the original uploaded SVG file. */
+      readonly sourceSha256: string;
+      /** When the revision was published, as an ISO 8601 UTC timestamp. */
+      readonly publishedAt: string;
+      readonly note: string;
     };
 
 /** Technical record of the asset's review state. Not a cultural judgement by itself. */

@@ -380,7 +380,10 @@ export default function DocsPage() {
                     ["shapes", "rect, polygon or circle shapes inside the repeat unit"],
                     ["color", "{ default } — the single editable color slot, #RRGGBB"],
                     ["motifSize", "{ default, min, max } in CSS pixels of repeat-unit width"],
-                    ["provenance", "development-fixture, or release-snapshot for approved assets"],
+                    [
+                      "provenance",
+                      "development-fixture, release-snapshot for approved assets, or catalog-publication for assets published by the API (always not-reviewed)",
+                    ],
                     ["review", "{ status: not-reviewed | approved }"],
                   ].map(([field, meaning]) => (
                     <tr key={field}>

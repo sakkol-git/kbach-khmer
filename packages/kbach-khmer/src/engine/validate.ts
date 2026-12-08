@@ -13,6 +13,9 @@ const REVISION_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
 /** Supported color format for this release: six-digit hex, e.g. `#8B5E34`. */
 export const HEX_COLOR_PATTERN = /^#[0-9a-fA-F]{6}$/;
 const MAX_TEXT_LENGTH = 1000;
+const PUBLICATION_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*\/r[1-9][0-9]*$/;
+const SHA256_PATTERN = /^[0-9a-f]{64}$/;
+const ISO_INSTANT_PATTERN = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,9})?Z$/;
 
 type UnknownRecord = Record<string, unknown>;
 
@@ -170,8 +173,40 @@ function validateProvenanceAndReview(asset: UnknownRecord): void {
     expectKeys(provenance, "asset.provenance", ["kind", "releaseManifest", "note"]);
     expectString(provenance.releaseManifest, "asset.provenance.releaseManifest", MAX_TEXT_LENGTH);
     expectString(provenance.note, "asset.provenance.note", MAX_TEXT_LENGTH);
+  } else if (provenance.kind === "catalog-publication") {
+    expectKeys(provenance, "asset.provenance", [
+      "kind",
+      "publication",
+      "sourceSha256",
+      "publishedAt",
+      "note",
+    ]);
+    const publication = expectString(
+      provenance.publication,
+      "asset.provenance.publication",
+      MAX_TEXT_LENGTH,
+    );
+    if (!PUBLICATION_PATTERN.test(publication)) {
+      invalid("asset.provenance.publication", "must look like <asset-id>/r<number>");
+    }
+    const sha = expectString(provenance.sourceSha256, "asset.provenance.sourceSha256", 64);
+    if (!SHA256_PATTERN.test(sha)) {
+      invalid("asset.provenance.sourceSha256", "must be 64 lowercase hexadecimal characters");
+    }
+    const publishedAt = expectString(
+      provenance.publishedAt,
+      "asset.provenance.publishedAt",
+      MAX_TEXT_LENGTH,
+    );
+    if (!ISO_INSTANT_PATTERN.test(publishedAt) || Number.isNaN(Date.parse(publishedAt))) {
+      invalid("asset.provenance.publishedAt", "must be an ISO 8601 UTC timestamp");
+    }
+    expectString(provenance.note, "asset.provenance.note", MAX_TEXT_LENGTH);
   } else {
-    invalid("asset.provenance.kind", 'must be "development-fixture" or "release-snapshot"');
+    invalid(
+      "asset.provenance.kind",
+      'must be "development-fixture", "release-snapshot" or "catalog-publication"',
+    );
   }
 
   const review = expectObject(asset.review, "asset.review");
@@ -184,6 +219,10 @@ function validateProvenanceAndReview(asset: UnknownRecord): void {
   }
   if (provenance.kind === "release-snapshot" && review.status !== "approved") {
     invalid("asset.review.status", 'a release snapshot asset must be "approved"');
+  }
+  // Catalog publication follows a workflow review, which is not a cultural review.
+  if (provenance.kind === "catalog-publication" && review.status !== "not-reviewed") {
+    invalid("asset.review.status", 'a catalog publication must be "not-reviewed"');
   }
 }
 
