@@ -13,8 +13,10 @@ import {
   decodePage,
   decodeSummary,
   sourcesApi,
+  studioApi,
 } from "./client";
 import { API_BASE_URL } from "./config";
+import { listPublicAssets } from "./public";
 
 const recorded = (name: string): unknown =>
   JSON.parse(readFileSync(new URL(`./recorded/${name}.json`, import.meta.url), "utf8"));
@@ -195,5 +197,114 @@ describe("source conversion", () => {
       ],
       notes: [],
     });
+  });
+});
+
+describe("Studio sessions", () => {
+  const guest = { id: "a2afb9b3-3058-4076-98a8-de0ea4847ec3", displayName: "Guest" };
+  const session = {
+    mode: "simulator",
+    member: null,
+    identities: [guest],
+    csrfToken: "initial",
+  };
+
+  it("sends only the browser ticket, rotates CSRF and keeps public reads anonymous", async () => {
+    const ticket = { code: "one-use", appId: "studio" };
+    const member = { ...guest, roles: ["ADMIN"] as const, active: true };
+    const target = {
+      ...guest,
+      id: "e9731dfc-81a5-4d1f-8157-f3983dded066",
+      active: false,
+      roles: ["DESIGNER"] as const,
+    };
+    const request = stubFetch(
+      json(200, session),
+      json(200, { ...ticket, unexpected: "redact" }),
+      json(200, { ...session, member, csrfToken: "rotated" }),
+      json(200, target),
+      json(200, { items: [], page: 0, size: 2, totalItems: 0, totalPages: 0 }),
+      new Response(null, { status: 204 }),
+    );
+
+    await studioApi.session();
+    expect((await studioApi.signIn(guest.id)).member).toEqual(member);
+    expect(await studioApi.saveMember(target)).toEqual(target);
+    await listPublicAssets({ page: 0, size: 2 });
+    await studioApi.signOut();
+
+    const calls = request.mock.calls as unknown as [string, RequestInit][];
+    expect(calls.map(([url]) => url.slice(API_BASE_URL.length))).toEqual([
+      "/api/studio/session",
+      "/api/studio/simulator/launch",
+      "/api/studio/callback",
+      `/api/studio/members/${target.id}`,
+      "/api/public/assets?page=0&size=2",
+      "/api/studio/logout",
+    ]);
+    const options = calls.map(([, init]) => init);
+    expect(options.map((init) => init.credentials)).toEqual([
+      "include",
+      "include",
+      "include",
+      "include",
+      "omit",
+      "include",
+    ]);
+    expect(options.map((init) => new Headers(init.headers).get("X-CSRF-TOKEN"))).toEqual([
+      null,
+      "initial",
+      "initial",
+      "rotated",
+      null,
+      "rotated",
+    ]);
+    expect(JSON.parse(String(options[1]?.body))).toEqual({ userId: guest.id });
+    expect(JSON.parse(String(options[2]?.body))).toEqual(ticket);
+    expect(JSON.parse(String(options[3]?.body))).toEqual({
+      displayName: guest.displayName,
+      active: false,
+      roles: ["DESIGNER"],
+    });
+  });
+
+  it("rejects a missing CSRF token or a malformed role and never assumes local mode", async () => {
+    stubFetch(
+      json(200, { ...session, csrfToken: null }),
+      json(200, { ...session, member: { ...guest, roles: ["CLIENT"], active: true } }),
+      json(200, { ...session, mode: "unknown" }),
+    );
+    for (let i = 0; i < 3; i++) {
+      await expect(studioApi.session()).rejects.toMatchObject({ code: "BAD_RESPONSE" });
+    }
+  });
+
+  it("requires an active member in the simulator callback", async () => {
+    stubFetch(
+      json(200, session),
+      json(200, { code: "ticket", appId: "studio" }),
+      json(200, session),
+    );
+    await studioApi.session();
+    await expect(studioApi.signIn(guest.id)).rejects.toMatchObject({ code: "BAD_RESPONSE" });
+  });
+
+  it("does not replay an unauthorized upload or a denied review", async () => {
+    const request = stubFetch(
+      json(200, session),
+      json(401, { code: "UNAUTHENTICATED", message: "Sign in." }),
+      json(403, { code: "FORBIDDEN", message: "Access denied." }),
+    );
+    await studioApi.session();
+    await expect(sourcesApi.upload(new Uint8Array([42]), "test.svg")).rejects.toMatchObject({
+      status: 401,
+    });
+    await expect(
+      applicationsApi.approve({ assetId: "test-art", revision: 1, expectedVersion: 1 }, ""),
+    ).rejects.toMatchObject({ status: 403 });
+    expect(request).toHaveBeenCalledTimes(3);
+    for (const [, init] of (request.mock.calls as unknown as [string, RequestInit][]).slice(1)) {
+      expect(new Headers(init.headers).get("X-CSRF-TOKEN")).toBe("initial");
+    }
   });
 });

@@ -43,6 +43,9 @@ export interface ImportIssueLike {
 }
 
 export type ApiErrorCode =
+  | "UNAUTHENTICATED"
+  | "FORBIDDEN"
+  | "IDENTITY_UNAVAILABLE"
   | "VALIDATION"
   | "STALE"
   | "INVALID_STATE"
@@ -60,6 +63,9 @@ export type ApiErrorCode =
   | "BAD_RESPONSE";
 
 const SERVER_CODES = new Set<string>([
+  "UNAUTHENTICATED",
+  "FORBIDDEN",
+  "IDENTITY_UNAVAILABLE",
   "VALIDATION",
   "STALE",
   "INVALID_STATE",
@@ -378,6 +384,8 @@ function apiUrl(path: string, query?: Record<string, string | number | undefined
 }
 
 function statusCode(status: number): ApiErrorCode {
+  if (status === 401) return "UNAUTHENTICATED";
+  if (status === 403) return "FORBIDDEN";
   if (status === 404) return "NOT_FOUND";
   if (status === 409) return "STALE";
   if (status === 422) return "VALIDATION";
@@ -438,8 +446,14 @@ interface RequestOptions {
   readonly accept?: string;
 }
 
+// The Studio gate loads this per-session token before mounting any private screen.
+// The session cookie itself stays HttpOnly. Neither value belongs in browser storage.
+let csrfToken: string | null = null;
+export const STUDIO_ACCESS_CHANGED = "khmercanvas:studio-access-changed";
+
 async function send(method: "GET" | "POST" | "PUT", path: string, options: RequestOptions = {}) {
   const headers: Record<string, string> = { Accept: options.accept ?? "application/json" };
+  if (method !== "GET" && csrfToken) headers["X-CSRF-TOKEN"] = csrfToken;
   let body: BodyInit | undefined;
   if (options.json !== undefined) {
     headers["Content-Type"] = "application/json";
@@ -451,6 +465,7 @@ async function send(method: "GET" | "POST" | "PUT", path: string, options: Reque
   try {
     response = await fetch(apiUrl(path, options.query), {
       method,
+      credentials: "include",
       headers,
       body: body ?? null,
       cache: "no-store",
@@ -464,7 +479,17 @@ async function send(method: "GET" | "POST" | "PUT", path: string, options: Reque
       { uncertain: method !== "GET" },
     );
   }
-  if (!response.ok) throw await errorFrom(response, method);
+  if (!response.ok) {
+    if (
+      (response.status === 401 || response.status === 403) &&
+      path !== "/api/studio/session" &&
+      typeof window !== "undefined"
+    ) {
+      // Recheck membership and the CSRF token. Never replay a write automatically.
+      window.dispatchEvent(new Event(STUDIO_ACCESS_CHANGED));
+    }
+    throw await errorFrom(response, method);
+  }
   return response;
 }
 
@@ -587,6 +612,92 @@ export const sourcesApi = {
       accept: "application/octet-stream, */*",
     });
     return new Uint8Array(await response.arrayBuffer());
+  },
+};
+
+// ---------------------------------------------------------------------------
+// Studio authentication and membership
+
+export const STUDIO_ROLES = ["DESIGNER", "REVIEWER", "PUBLISHER", "ADMIN"] as const;
+export type StudioRole = (typeof STUDIO_ROLES)[number];
+
+export interface StudioIdentity {
+  readonly id: string;
+  readonly displayName: string;
+}
+
+export interface StudioMember extends StudioIdentity {
+  readonly roles: readonly StudioRole[];
+  readonly active: boolean;
+}
+
+export interface StudioSession {
+  readonly mode: "local" | "simulator" | "disabled";
+  readonly member: StudioMember | null;
+  readonly identities: readonly StudioIdentity[];
+}
+
+function decodeIdentity(value: unknown): StudioIdentity {
+  const v = obj(value, "Studio identity");
+  if (!v.id || !v.displayName) bad("Studio identity");
+  return { id: str(v.id, "member ID"), displayName: str(v.displayName, "member name") };
+}
+
+function decodeMember(value: unknown): StudioMember {
+  const v = obj(value, "Studio member");
+  const roles = arr(v.roles, "member roles").map((role) => {
+    if (!STUDIO_ROLES.includes(role as StudioRole)) bad("member role");
+    return role as StudioRole;
+  });
+  if (typeof v.active !== "boolean" || roles.length === 0) bad("Studio membership");
+  return { ...decodeIdentity(value), active: v.active, roles };
+}
+
+function decodeSession(value: unknown, signal?: AbortSignal): StudioSession {
+  const v = obj(value, "Studio session");
+  if (v.mode !== "local" && v.mode !== "simulator" && v.mode !== "disabled") bad("Studio mode");
+  const identities = arr(v.identities, "demo accounts").map(decodeIdentity);
+  const member = v.member == null ? null : decodeMember(v.member);
+  if (member && (v.mode !== "simulator" || !member.active)) bad("Studio session");
+  const token = optStr(v.csrfToken, "session protection token");
+  if (v.mode === "simulator" && !token) bad("session protection token");
+  signal?.throwIfAborted();
+  csrfToken = token;
+  return { mode: v.mode, identities, member };
+}
+
+export const studioApi = {
+  session(signal?: AbortSignal) {
+    return call("GET", "/api/studio/session", (v) => decodeSession(v, signal), { signal });
+  },
+  async signIn(userId: string) {
+    const ticket = await call(
+      "POST",
+      "/api/studio/simulator/launch",
+      (value) => {
+        const v = obj(value, "launch response");
+        return { code: str(v.code, "launch code"), appId: str(v.appId, "app ID") };
+      },
+      { json: { userId } },
+    );
+    // Only short-lived launch data crosses the browser. Spring performs the exchange.
+    const session = await call("POST", "/api/studio/callback", decodeSession, { json: ticket });
+    if (session.member?.id !== userId) bad("Studio sign-in response");
+    return session;
+  },
+  async signOut() {
+    await send("POST", "/api/studio/logout");
+    csrfToken = null;
+  },
+  members(signal?: AbortSignal) {
+    return call("GET", "/api/studio/members", (v) => arr(v, "members").map(decodeMember), {
+      signal,
+    });
+  },
+  saveMember({ id, displayName, roles, active }: StudioMember) {
+    return call("PUT", `/api/studio/members/${enc(id)}`, decodeMember, {
+      json: { displayName, roles, active },
+    });
   },
 };
 

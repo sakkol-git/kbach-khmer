@@ -17,7 +17,8 @@ built on the workspace `kbach-khmer` library. See the
 | `/catalog`     | Search in Khmer or English, category buttons, cultural review filters, quick previews and shareable URLs                         |
 | `/assets/[id]` | Icon and border editors, shareable color and size, code, SVG and PNG exports, creator credit and reuse terms                     |
 | `/docs`        | Install from a local tarball, quick start, API, errors, asset contract, framework examples, accessibility, fixtures and versions |
-| `/studio`      | Submission workflow: designer, reviewer and publisher views over the API (no sign-in; see below)                                 |
+| `/studio`      | Studio session, designer, reviewer and publisher views over the local API                                                        |
+| `/studio/team` | Administrator workspace for adding members, assigning roles and disabling access in the local MEAKEA simulator                   |
 
 `/catalog` and `/assets/[id]` render on every request. Fixtures come from the package without an
 API call; published assets come only from the API's public endpoints (`/api/public/assets`,
@@ -56,7 +57,7 @@ src/
     catalog/           # Server-rendered catalog; CatalogControls (client) writes filters to the URL
     assets/[id]/       # Asset page and Playground (client): preview, export, code tabs
     docs/              # Documentation page
-    studio/            # Designer, review and publish screens (client) over the API
+    studio/            # Team management, design, review and publication over the API
   components/          # Header nav, theme toggle, border strip, cards, code blocks, tabs, ui.ts recipes
   lib/                 # Catalog data and filtering, code snippets, PNG export, theme, errors
     api/               # Typed API client, public-catalog mapping, recorded API responses for tests
@@ -79,6 +80,29 @@ pnpm dev:web
 
 Builds the library and the SVG importer, then starts the dev server at http://localhost:3000.
 The API allows only this origin (CORS), so use port 3000.
+
+### Studio sign-in
+
+Use the [API setup guide](../api/README.md) to select the local backend mode. The browser reads
+`GET /api/studio/session` on Studio entry, on focus, after access changes and on sign-in or
+sign-out. No MEAKEA credentials belong in Next.js. Use `localhost` consistently on both ports
+to keep the API session cookie same-site.
+
+| API mode    | Studio behavior                                                                                                           |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `disabled`  | Studio is unavailable. Public pages remain accessible.                                                                    |
+| `simulator` | Choose a local test identity. Spring Boot exchanges the one-use launch code and applies the current member's permissions. |
+| `local`     | Original local workflow without sign-in. All workflow actions are available as `local-dev`.                               |
+
+Only run the two development modes on your own machine. In simulator mode anyone with access
+to the local test setup can choose an administrator identity. The real MEAKEA service is
+disconnected. Never use real identity data in the simulator.
+
+Only Studio requests include the API's session cookie. The web client keeps the CSRF token in
+memory and includes it on protected writes. An access denial triggers a session check without
+replaying the write. A sign-out or account switch clears the previous workspace from the view.
+Use separate browser profiles to test multiple concurrent sessions. Tabs in the same profile
+share one session. Spring Boot checks all permissions independently of which actions the page shows.
 
 ### Configuration
 
@@ -124,22 +148,21 @@ generated files are not committed.
   applied before first paint by a small inline script.
 - **PNG export** runs in the browser through a canvas and is limited to 4096 px per side. SVG
   export uses the library and allows up to 8192 px.
-- **Studio (local development, no sign-in).** http://localhost:3000/studio. The designer view
-  (`/studio/designer`) imports SVGs, saves drafts and submits revisions; the reviewer view
-  (`/studio/review`, exact revisions at `/studio/review/{id}/{revision}`) requests changes or
-  approves; the publisher view (`/studio/publish`) publishes. These views are workflow steps, not
-  logins or permissions: anyone who can reach the website and the API can perform every
-  operation, and the API records each change as `local-dev`. Do not expose either beyond your
-  machine. It is included in production builds of this local setup.
+- **Studio.** At http://localhost:3000/studio, designers upload SVGs, save drafts and submit
+  revisions under `/studio/designer`. Reviewers inspect other people's submissions at
+  `/studio/review/{id}/{revision}` and request changes or approve. Publishers release
+  approved revisions at `/studio/publish`. An administrator uses `/studio/team` to add
+  a member by UUID and change other members' roles or status. The simulator account labels
+  are examples. The roles shown under **Assigned access** determine which views are available.
 - **Server authority.** Applications, revisions, history, source files and publications live in
   the API. Every write sends the revision number and `expectedVersion` of the record on screen;
   a conflict is shown with a "Load the current version" choice and never overwrites anything.
   When a write gets no answer, the screen re-reads the record before suggesting a retry.
   Screens refresh on window focus and with a Refresh button (no live updates).
-- **Browser storage.** Only the theme and, after validation errors, failed writes or browser history navigation, a recovery copy of the form input
-  (`khmercanvas.unsaved-draft.v1:*`, offered for restore and removed once the API accepts a save)
-  are kept in the browser. Records from the earlier browser-only simulation
-  (`khmercanvas.demo-workflow.v1`) are left untouched, never imported, and mentioned on `/studio`.
+- **Draft recovery.** Unsaved inputs use `khmercanvas.unsaved-draft.v1:*`. In simulator mode
+  the browser keeps them in tab-scoped session storage by member ID, including during sign-out. Original local mode
+  continues to use local storage. Successful saves remove the recovery copy. Old demo
+  records (`khmercanvas.demo-workflow.v1`) stay untouched and are never imported.
 - **SVG import.** The browser checks and previews the file with `kbach-khmer-svg-import`, uploads
   the original bytes to `POST /api/sources`, and asks the API to convert them; only the API's
   artwork is saved, and any disagreement with the preview is shown. Uploaded markup is never
@@ -147,7 +170,6 @@ generated files are not committed.
   [document 14](../../document/14-svg-import-designer-guide.md); samples in `public/samples/`.
 - **Package exports.** API-published assets have no package export, so their pages show no
   import example; SVG, PNG, CSS and the HTML example use the published geometry.
-- **Not here yet:** sign-in, accounts and real role permissions (they need the API first).
 - **Licensing** is not decided. The site states that nothing on it grants reuse rights.
 
 ## Interaction and design guide
@@ -165,7 +187,7 @@ generated files are not committed.
 - A draft moves through Artwork, Details and Review. Designers can save early with a valid
   ID. Submission sends the exact revision for technical and visual review. The reviewer
   checklist is an aid and is never recorded as a cultural decision. Publishing follows an
-  explicit inspection of the revision and credit. Anyone with access can act in every view.
+  explicit inspection of the revision and credit.
 - Use `pnpm check` to run the workspace checks. For browser acceptance, run the web and API
   locally against an isolated database and follow the tasks below.
 
@@ -185,3 +207,8 @@ generated files are not committed.
 5. Check both themes, keyboard navigation, zoom and reduced motion. Stop the API temporarily
    to verify retry messages and sample browsing. Repeat on real mobile browsers and with
    screen readers before claiming accessibility conformance.
+6. In simulator mode, sign in as the unassigned guest before granting access. Confirm no
+   private data is visible. Sign in as the administrator, grant the guest designer access,
+   then sign in as the guest and verify that only their own drafts appear. Disable their
+   membership in another browser profile and check access again. Use a signed-out window to
+   confirm that catalog, customization, downloads and documentation need no account.

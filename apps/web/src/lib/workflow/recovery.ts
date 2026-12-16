@@ -23,13 +23,18 @@ export interface UnsavedDraft {
   readonly fields: AssetFields;
 }
 
+/** Keep private recovery copies scoped to the member and the current tab. */
+function draftStorage(scope: string) {
+  return scope.startsWith("member:") ? window.sessionStorage : window.localStorage;
+}
+
 function key(scope: string): string {
   return `${PREFIX}${scope}`;
 }
 
 export function keepUnsaved(scope: string, draft: Omit<UnsavedDraft, "savedAt">): void {
   try {
-    window.localStorage.setItem(
+    draftStorage(scope).setItem(
       key(scope),
       JSON.stringify({ ...draft, savedAt: new Date().toISOString() }),
     );
@@ -40,7 +45,7 @@ export function keepUnsaved(scope: string, draft: Omit<UnsavedDraft, "savedAt">)
 
 export function readUnsaved(scope: string): UnsavedDraft | null {
   try {
-    const raw = window.localStorage.getItem(key(scope));
+    const raw = draftStorage(scope).getItem(key(scope));
     if (!raw) return null;
     const value = JSON.parse(raw) as UnsavedDraft;
     return typeof value?.fields === "object" && value.fields !== null ? value : null;
@@ -51,7 +56,7 @@ export function readUnsaved(scope: string): UnsavedDraft | null {
 
 export function clearUnsaved(scope: string): void {
   try {
-    window.localStorage.removeItem(key(scope));
+    draftStorage(scope).removeItem(key(scope));
   } catch {
     // Nothing to do.
   }
