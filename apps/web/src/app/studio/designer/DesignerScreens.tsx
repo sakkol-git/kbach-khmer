@@ -38,6 +38,7 @@ import { useHydrated } from "../../../lib/useHydrated";
 import { withServerArtwork } from "../../../lib/workflow/importArtwork";
 import {
   EMPTY_FIELDS,
+  submissionIssues,
   KIND_LABEL,
   REVISION_STATUSES,
   STATUS_LABEL,
@@ -539,6 +540,13 @@ function DraftForm({
 
   async function submit() {
     if (busy.current || importing) return;
+    const issues = submissionIssues(kind, assetId, fields);
+    if (Object.keys(issues).length) {
+      setErrors(issues);
+      setMessage(null);
+      requestAnimationFrame(() => summaryRef.current?.focus());
+      return;
+    }
     busy.current = true;
     setPending("submit");
     setMessage(null);

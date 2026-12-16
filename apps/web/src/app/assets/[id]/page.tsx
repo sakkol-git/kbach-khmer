@@ -5,7 +5,12 @@ import { Suspense, cache } from "react";
 import { PublicApiError } from "../../../components/PublicApiError";
 import { isApiError } from "../../../lib/api/client";
 import { getPublicAsset } from "../../../lib/api/public";
-import { findEntry, type CatalogEntry } from "../../../lib/catalog";
+import {
+  filtersFromParams,
+  filtersToSearch,
+  findEntry,
+  type CatalogEntry,
+} from "../../../lib/catalog";
 import { AssetDetail } from "./AssetDetail";
 import { IconPlayground } from "./IconPlayground";
 import { IconPlaygroundFromParams } from "./IconPlaygroundFromParams";
@@ -13,6 +18,7 @@ import { Playground } from "./Playground";
 import { PlaygroundFromParams } from "./PlaygroundFromParams";
 
 interface AssetPageProps {
+  readonly searchParams: Promise<Record<string, string | string[] | undefined>>;
   readonly params: Promise<{ id: string }>;
 }
 
@@ -55,7 +61,12 @@ export async function generateMetadata({ params }: AssetPageProps): Promise<Meta
   return { title: found.kind === "missing" ? "Asset not found" : "Asset unavailable" };
 }
 
-export default async function AssetPage({ params }: AssetPageProps) {
+export default async function AssetPage({ params, searchParams }: AssetPageProps) {
+  const query = new URLSearchParams();
+  for (const [key, value] of Object.entries(await searchParams)) {
+    if (typeof value === "string") query.set(key, value);
+  }
+  const catalogHref = "/catalog" + filtersToSearch(filtersFromParams(query));
   const { id } = await params;
   const found = await lookup(id);
   if (found.kind === "missing") notFound();
@@ -63,7 +74,7 @@ export default async function AssetPage({ params }: AssetPageProps) {
     return (
       <div className="max-w-2xl container-page grid gap-4 pt-10 pb-20">
         <nav aria-label="Breadcrumb" className="text-sm">
-          <Link href="/catalog">Catalog</Link>
+          <Link href={catalogHref}>Catalog</Link>
         </nav>
         <h1>Asset unavailable</h1>
         <PublicApiError
@@ -76,6 +87,7 @@ export default async function AssetPage({ params }: AssetPageProps) {
   const { entry } = found;
   return (
     <AssetDetail
+      catalogHref={catalogHref}
       entry={entry}
       playground={
         entry.kind === "icon" ? (

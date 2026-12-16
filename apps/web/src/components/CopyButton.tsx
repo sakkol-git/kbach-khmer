@@ -5,6 +5,7 @@ import { buttonClass, type ButtonVariant } from "./ui";
 
 interface CopyButtonProps {
   readonly text: string;
+  readonly disabled?: boolean;
   /** What is copied, for the accessible name, e.g. "JavaScript code". */
   readonly label: string;
   /** Visible text when idle. Defaults to "Copy", with `label` as the accessible name. */
@@ -18,6 +19,7 @@ type CopyState = "idle" | "copied" | "failed";
 
 export function CopyButton({
   text,
+  disabled,
   label,
   children,
   variant = "ghost",
@@ -46,6 +48,7 @@ export function CopyButton({
         type="button"
         className={buttonClass(variant, size, className)}
         onClick={copy}
+        disabled={disabled}
         // A visible label is already a full name; otherwise name what is copied.
         aria-label={children ? undefined : `Copy ${label}`}
       >

@@ -74,6 +74,7 @@ export function IconPlayground({ entry, initialColor }: IconPlaygroundProps) {
   const colorError = isHexColor(colorText)
     ? null
     : "Use a hex color in #RRGGBB format, e.g. #8B5E34.";
+  const invalid = colorError !== null;
   const isDefault = colorText.toLowerCase() === defaultColor && size === asset.size.default;
 
   // One render per size; every preview, copy and download uses these.
@@ -258,7 +259,7 @@ export function IconPlayground({ entry, initialColor }: IconPlaygroundProps) {
           </div>
         </section>
 
-        <IconExportPanel entry={entry} render={render} color={color} />
+        <IconExportPanel invalid={invalid} entry={entry} render={render} color={color} />
       </div>
 
       {/* 4. Use it: code for the same settings. */}
@@ -281,7 +282,13 @@ export function IconPlayground({ entry, initialColor }: IconPlaygroundProps) {
             technology next to visible text, and alone in a button that carries the accessible name.
           </p>
         </div>
-        <CodeTabs tabs={tabs} label="Code for these settings" wrap />
+        {invalid ? (
+          <p role="status" className={STATUS_ERROR}>
+            Correct the settings above to copy code.
+          </p>
+        ) : (
+          <CodeTabs tabs={tabs} label="Code for these settings" wrap />
+        )}
       </section>
     </div>
   );
@@ -290,11 +297,13 @@ export function IconPlayground({ entry, initialColor }: IconPlaygroundProps) {
 type ExportStatus = { kind: "idle" | "working" | "success" | "error"; message: string };
 
 function IconExportPanel({
+  invalid,
   entry,
   render,
   color,
 }: {
   readonly entry: IconEntry;
+  readonly invalid: boolean;
   readonly render: IconRender;
   readonly color: string;
 }) {
@@ -311,6 +320,7 @@ function IconExportPanel({
       : `PNG size must be a whole number from ${asset.size.min} to ${asset.size.max}.`;
 
   function downloadSvg() {
+    if (invalid) return;
     saveBlob(new Blob([render.svg], { type: render.mimeType }), render.fileName);
     setStatus({
       kind: "success",
@@ -319,6 +329,7 @@ function IconExportPanel({
   }
 
   async function downloadPng() {
+    if (invalid) return;
     if (pngError) {
       setStatus({ kind: "error", message: pngError });
       return;
@@ -350,6 +361,7 @@ function IconExportPanel({
           type="button"
           className={buttonClass("primary", "md", "w-full")}
           onClick={downloadSvg}
+          disabled={invalid}
           aria-describedby={`${ids}-summary`}
         >
           Download SVG
@@ -358,12 +370,13 @@ function IconExportPanel({
           type="button"
           className={buttonClass("primary", "md", "w-full")}
           onClick={() => void downloadPng()}
-          disabled={status.kind === "working"}
+          disabled={invalid || !!pngError || status.kind === "working"}
           aria-describedby={`${ids}-summary`}
         >
           Download PNG
         </button>
         <CopyButton
+          disabled={invalid}
           text={render.svg}
           label="SVG markup"
           variant="secondary"

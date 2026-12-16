@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 import { decodeApplication } from "../api/client";
 import {
   approvalOf,
+  EMPTY_FIELDS,
+  submissionIssues,
   artworkKey,
   getRevision,
   latestChangeRequest,
@@ -68,5 +70,28 @@ describe("suggestId", () => {
   it("marks borders as borders", () => {
     expect(suggestId("Stepped", "horizontal-border")).toBe("stepped-border");
     expect(suggestId("Lotus border", "horizontal-border")).toBe("lotus-border");
+  });
+});
+
+describe("submission guidance", () => {
+  it("reports every missing icon field before a create request", () => {
+    expect(Object.keys(submissionIssues("icon", "", EMPTY_FIELDS))).toEqual([
+      "artwork",
+      "nameEn",
+      "id",
+      "purpose",
+      "creator",
+      "source",
+      "reuseTerms",
+    ]);
+  });
+  it("handles reserved IDs and invalid colors without requiring a border purpose", () => {
+    const issues = submissionIssues("horizontal-border", "dev-art", {
+      ...EMPTY_FIELDS,
+      color: "#ZZZ",
+    });
+    expect(issues.id).toBeDefined();
+    expect(issues.color).toBeDefined();
+    expect(issues.purpose).toBeUndefined();
   });
 });

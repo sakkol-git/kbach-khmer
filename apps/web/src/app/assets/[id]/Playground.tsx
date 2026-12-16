@@ -92,6 +92,7 @@ export function Playground({ entry, initialColor }: PlaygroundProps) {
     ? null
     : "Use a hex color in #RRGGBB format, e.g. #8B5E34.";
   const sizeError = motifError(motifText, asset.motifSize.min, asset.motifSize.max);
+  const invalid = colorError !== null || sizeError !== null;
   const isDefault =
     colorText.toLowerCase() === asset.color.default.toLowerCase() &&
     motifText === String(asset.motifSize.default);
@@ -319,7 +320,13 @@ export function Playground({ entry, initialColor }: PlaygroundProps) {
           </div>
         </section>
 
-        <ExportPanel entry={entry} color={color} motifSize={motifSize} render={render} />
+        <ExportPanel
+          invalid={invalid}
+          entry={entry}
+          color={color}
+          motifSize={motifSize}
+          render={render}
+        />
       </div>
 
       {/* Code for the same settings. Below the preview on wide screens. */}
@@ -341,7 +348,13 @@ export function Playground({ entry, initialColor }: PlaygroundProps) {
             Uses the settings above, so the copied code draws the border shown in the preview.
           </p>
         </div>
-        <CodeTabs tabs={tabs} label="Code for these settings" />
+        {invalid ? (
+          <p role="status" className={STATUS_ERROR}>
+            Correct the settings above to copy code.
+          </p>
+        ) : (
+          <CodeTabs tabs={tabs} label="Code for these settings" />
+        )}
       </section>
     </div>
   );
@@ -351,6 +364,7 @@ type ExportFormat = "svg" | "png";
 type ExportStatus = { kind: "idle" | "working" | "success" | "error"; message: string };
 
 function ExportPanel({
+  invalid,
   entry,
   color,
   motifSize,
@@ -359,6 +373,7 @@ function ExportPanel({
   readonly entry: BorderEntry;
   readonly color: string;
   readonly motifSize: number;
+  readonly invalid: boolean;
   readonly render: BorderRender;
 }) {
   const ids = useId();
@@ -375,6 +390,7 @@ function ExportPanel({
   }`;
 
   async function download() {
+    if (invalid) return;
     try {
       const width = Number(widthText);
       const height = heightText.trim() === "" ? undefined : Number(heightText);
@@ -427,7 +443,7 @@ function ExportPanel({
       <button
         type="submit"
         className={buttonClass("primary", "md", "w-full")}
-        disabled={status.kind === "working"}
+        disabled={invalid || status.kind === "working"}
         aria-describedby={`${ids}-summary`}
       >
         Download {format.toUpperCase()}
@@ -552,7 +568,7 @@ function ExportPanel({
           <button
             type="submit"
             className={buttonClass("secondary", "md", "w-full")}
-            disabled={status.kind === "working"}
+            disabled={invalid || status.kind === "working"}
           >
             Download {format.toUpperCase()} with these options
           </button>

@@ -242,6 +242,7 @@ export function PublishAsset({ id }: { readonly id: string }) {
         />
       ) : null}
 
+      <RevisionDetails asset={app} revision={revision} />
       {publishable ? (
         <section className={cx(CARD, "grid gap-2 p-4 sm:p-5")} aria-busy={pending}>
           <button
@@ -253,7 +254,7 @@ export function PublishAsset({ id }: { readonly id: string }) {
             {pending ? "Publishing…" : `Publish revision ${revision.number} to the catalog`}
           </button>
           <p className={FIELD_HELP}>
-            Publishes exactly revision {revision.number} as shown below. Visitors can then find it
+            Publishes exactly revision {revision.number} as shown above. Visitors can then find it
             without signing in. Publishing does not add the asset to the npm package and does not
             mark it as culturally reviewed.
           </p>
@@ -281,7 +282,6 @@ export function PublishAsset({ id }: { readonly id: string }) {
         </section>
       ) : null}
 
-      <RevisionDetails asset={app} revision={revision} />
       <RevisionHistory events={app.history} />
     </div>
   );

@@ -122,7 +122,7 @@ export function CatalogControls({
         </div>
         <div className={FIELD}>
           <label className={FIELD_LABEL} htmlFor="catalog-review">
-            Review status
+            Cultural review
           </label>
           <select
             id="catalog-review"
@@ -133,7 +133,7 @@ export function CatalogControls({
             }
           >
             <option value="all">Any status{counts ? ` (${counts.all})` : ""}</option>
-            <option value="approved">Approved{counts ? ` (${counts.approved})` : ""}</option>
+            <option value="approved">Verified{counts ? ` (${counts.approved})` : ""}</option>
             <option value="not-reviewed">
               Not reviewed{counts ? ` (${counts["not-reviewed"]})` : ""}
             </option>

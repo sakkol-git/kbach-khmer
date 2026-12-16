@@ -27,8 +27,10 @@ const DL =
 export function AssetDetail({
   entry,
   playground,
+  catalogHref,
 }: {
   readonly entry: CatalogEntry;
+  readonly catalogHref: string;
   readonly playground: ReactNode;
 }) {
   const { asset } = entry;
@@ -39,7 +41,7 @@ export function AssetDetail({
       <nav aria-label="Breadcrumb">
         <ol className="m-0 mb-3 flex list-none flex-wrap gap-2 p-0 text-sm text-fg-muted [&_li+li]:before:mr-2 [&_li+li]:before:content-['/']">
           <li>
-            <Link href="/catalog">Catalog</Link>
+            <Link href={catalogHref}>Catalog</Link>
           </li>
           <li aria-current="page">{entry.nameEn}</li>
         </ol>

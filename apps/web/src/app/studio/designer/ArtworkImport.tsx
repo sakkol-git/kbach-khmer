@@ -245,7 +245,7 @@ export function ArtworkImport({
     attempt !== null && (attempt.phase === "failed" || (attempt.phase === "done" && !succeeded));
 
   return (
-    <div className="grid gap-4">
+    <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] gap-4">
       <fieldset
         className="m-0 grid min-w-0 gap-2 border-0 p-0"
         aria-describedby={`${ids}-kind-help`}
@@ -291,7 +291,7 @@ export function ArtworkImport({
 
       <div
         className={cx(
-          "grid justify-items-start gap-2 rounded-lg border-2 border-dashed p-4",
+          "grid min-w-0 grid-cols-[minmax(0,1fr)] justify-items-start gap-2 rounded-lg border-2 border-dashed p-4",
           dragging ? "border-accent bg-fill" : "border-border-control",
         )}
         onDragOver={(event) => {
@@ -312,7 +312,7 @@ export function ArtworkImport({
           type="file"
           accept=".svg,image/svg+xml"
           disabled={busy}
-          className="max-w-full text-sm file:mr-3 file:min-h-10 file:cursor-pointer file:rounded-md file:border file:border-border-control file:bg-surface-raised file:px-3 file:font-semibold file:text-fg"
+          className="w-full max-w-full min-w-0 text-sm file:mr-3 file:min-h-10 file:cursor-pointer file:rounded-md file:border file:border-border-control file:bg-surface-raised file:px-3 file:font-semibold file:text-fg"
           aria-describedby={`${ids}-file-help${error ? " field-artwork-error" : ""}`}
           aria-invalid={error ? true : undefined}
           onChange={(event) => {

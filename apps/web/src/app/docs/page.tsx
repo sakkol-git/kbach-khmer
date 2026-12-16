@@ -175,7 +175,7 @@ export default function DocsPage() {
             <h3>
               <code>renderBorder(asset, options?)</code>
             </h3>
-            <div className={TABLE_WRAP}>
+            <div className={TABLE_WRAP} tabIndex={0} role="region" aria-label="Library functions">
               <table className={TABLE}>
                 <thead>
                   <tr>
@@ -255,7 +255,7 @@ export default function DocsPage() {
               These protect memory and output size. They are not cultural or design rules, and each
               asset declares a narrower motif range.
             </p>
-            <div className={TABLE_WRAP}>
+            <div className={TABLE_WRAP} tabIndex={0} role="region" aria-label="Technical limits">
               <table className={TABLE}>
                 <thead>
                   <tr>
@@ -308,7 +308,7 @@ export default function DocsPage() {
               Invalid input throws a <code>KbachKhmerError</code> with a <code>code</code>, the
               offending <code>path</code> and a readable message.
             </p>
-            <div className={TABLE_WRAP}>
+            <div className={TABLE_WRAP} tabIndex={0} role="region" aria-label="Error codes">
               <table className={TABLE}>
                 <thead>
                   <tr>
@@ -360,7 +360,7 @@ export default function DocsPage() {
               An asset is plain data. Schema version {BORDER_SCHEMA_VERSION} supports one kind,{" "}
               <code>horizontal-border</code>.
             </p>
-            <div className={TABLE_WRAP}>
+            <div className={TABLE_WRAP} tabIndex={0} role="region" aria-label="Asset fields">
               <table className={TABLE}>
                 <thead>
                   <tr>
@@ -480,7 +480,7 @@ export default function DocsPage() {
           </Section>
 
           <Section id="versions">
-            <div className={TABLE_WRAP}>
+            <div className={TABLE_WRAP} tabIndex={0} role="region" aria-label="Versions">
               <table className={TABLE}>
                 <tbody>
                   <tr>

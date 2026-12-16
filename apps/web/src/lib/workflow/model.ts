@@ -18,7 +18,7 @@
  * - the library's `review.status`, which records cultural review of Khmer
  *   artwork. Published workflow assets stay `"not-reviewed"`.
  */
-import type { Drawing, IconPurpose } from "kbach-khmer";
+import { isHexColor, type Drawing, type IconPurpose } from "kbach-khmer";
 
 /** The workflow steps, as the API labels them in the history. */
 export type WorkflowRole = "designer" | "reviewer" | "publisher";
@@ -227,6 +227,23 @@ export type FieldErrors = Partial<Record<keyof AssetFields | "id" | "kind" | "re
 
 // ---------------------------------------------------------------------------
 // Read-only helpers
+
+/** Catch incomplete submissions together before creating a draft. The API still validates all writes. */
+export function submissionIssues(kind: AssetKind, id: string, fields: AssetFields): FieldErrors {
+  const issues: FieldErrors = {};
+  if (!fields.artwork) issues.artwork = "Upload an SVG file.";
+  if (!isHexColor(fields.color)) issues.color = "Use a six-digit hex color such as #8B5E34.";
+  if (!fields.nameEn.trim()) issues.nameEn = "Enter an English name.";
+  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id) || id.length > 128 || id.startsWith("dev-")) {
+    issues.id =
+      "Use up to 128 lowercase letters, numbers and single hyphens. The dev- prefix is reserved.";
+  }
+  if (kind === "icon" && !fields.purpose) issues.purpose = "Choose functional or decorative.";
+  if (!fields.creator.trim()) issues.creator = "Enter the creator’s name.";
+  if (!fields.source.trim()) issues.source = "Describe the drawing’s source.";
+  if (!fields.reuseTerms.trim()) issues.reuseTerms = "State the terms or enter “Not decided”.";
+  return issues;
+}
 
 /** The working revision (the last one). */
 export function latestRevision(app: Application): Revision {

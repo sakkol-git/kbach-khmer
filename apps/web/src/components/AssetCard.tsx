@@ -107,9 +107,11 @@ function IconPreview({ entry }: { readonly entry: IconEntry }) {
 /** Catalog card. The whole card is one link; its preview has a text alternative. */
 export function AssetCard({
   entry,
+  search = "",
   heading: Heading = "h2",
 }: {
   readonly entry: CatalogEntry;
+  readonly search?: string;
   /** Heading level of the card title within its list. */
   readonly heading?: "h2" | "h3";
 }) {
@@ -119,7 +121,7 @@ export function AssetCard({
       <div className="grid content-start gap-2 px-5 pt-4 pb-5">
         <Heading className="text-lg">
           <Link
-            href={`/assets/${entry.id}`}
+            href={`/assets/${entry.id}${search}`}
             className="text-fg no-underline after:absolute after:inset-0 after:content-[''] hover:no-underline focus-visible:ring-0 focus-visible:ring-offset-0"
           >
             {entry.nameEn}

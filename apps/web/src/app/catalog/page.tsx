@@ -132,7 +132,12 @@ export default async function CatalogPage({
         ) : publishedItems.length > 0 ? (
           <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(100%,300px),1fr))] gap-5 p-0">
             {publishedItems.map((entry) => (
-              <AssetCard key={entry.id} entry={entry} heading="h3" />
+              <AssetCard
+                search={filtersToSearch(filters)}
+                key={entry.id}
+                entry={entry}
+                heading="h3"
+              />
             ))}
           </ul>
         ) : (
@@ -180,7 +185,12 @@ export default async function CatalogPage({
         {fixtures.length > 0 ? (
           <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(100%,300px),1fr))] gap-5 p-0">
             {fixtures.map((entry) => (
-              <AssetCard key={entry.id} entry={entry} heading="h3" />
+              <AssetCard
+                search={filtersToSearch(filters)}
+                key={entry.id}
+                entry={entry}
+                heading="h3"
+              />
             ))}
           </ul>
         ) : (

@@ -2,8 +2,8 @@ import type { AssetReviewStatus } from "kbach-khmer";
 import { badgeClass } from "./ui";
 
 const TEXT: Record<AssetReviewStatus, string> = {
-  approved: "Approved",
-  "not-reviewed": "Not reviewed",
+  approved: "Culturally verified",
+  "not-reviewed": "No cultural review",
 };
 
 export function StatusBadge({
@@ -18,7 +18,7 @@ export function StatusBadge({
       <span className={badgeClass(status === "approved" ? "success" : "warning")}>
         {TEXT[status]}
       </span>
-      {fixture ? <span className={badgeClass()}>Development fixture</span> : null}
+      {fixture ? <span className={badgeClass()}>Sample asset</span> : null}
     </span>
   );
 }
