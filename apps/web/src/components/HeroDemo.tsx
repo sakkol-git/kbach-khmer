@@ -1,121 +1,102 @@
 "use client";
 
+import { Label } from "./LanguagePreview";
 import Link from "next/link";
-import { useId, useMemo, useState } from "react";
+import { useState } from "react";
 import { renderBorder } from "kbach-khmer";
 import type { BorderEntry } from "../lib/catalog";
 import { playgroundHref } from "../lib/playground-link";
 import { BorderStrip } from "./BorderStrip";
-import { CANVAS, CARD, badgeClass, buttonClass, cx } from "./ui";
+import { Rosette } from "./Rosette";
+import { buttonClass } from "./ui";
 
-/** Swatches for the demo. Plain color names only; they carry no cultural meaning. */
 const SWATCHES = [
-  { name: "Brown", color: "#8b5e34" },
-  { name: "Red", color: "#b03a2e" },
-  { name: "Gold", color: "#b7862b" },
-  { name: "Blue", color: "#2f4b7c" },
-  { name: "Green", color: "#3d5a3a" },
+  ["Brown", "#8b5e34"],
+  ["Red", "#b03a2e"],
+  ["Gold", "#b7862b"],
+  ["Blue", "#2f4b7c"],
+  ["Green", "#326453"],
 ] as const;
 
-const DEMO_MOTIF_SIZE = 56;
-
-/**
- * Homepage specimen: one fixture border framing an illustrative page heading.
- * A visitor picks a color, then opens the same asset in the playground with
- * that color already applied (`?color=rrggbb`).
- */
 export function HeroDemo({ entry }: { readonly entry: BorderEntry }) {
-  const ids = useId();
   const [color, setColor] = useState(entry.asset.color.default.toLowerCase());
-  const render = useMemo(
-    () => renderBorder(entry.asset, { color, motifSize: DEMO_MOTIF_SIZE }),
-    [entry.asset, color],
-  );
-  const isSwatch = SWATCHES.some((swatch) => swatch.color === color);
-
+  const render = renderBorder(entry.asset, { color, motifSize: 42 });
   return (
-    <figure className={cx(CARD, "m-0 grid min-w-0 overflow-hidden")} aria-labelledby={`${ids}-cap`}>
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border-subtle px-4 py-3 font-mono text-xs text-fg-muted sm:px-5">
-        <span>
-          Specimen · <span className="text-fg">{entry.asset.id}</span>
-        </span>
-        <span className={cx(badgeClass("warning"), "font-sans")}>Development fixture</span>
-      </div>
-
-      <div className={cx(CANVAS, "m-3 rounded-lg p-3 sm:m-4 sm:p-5")}>
-        {/* Illustrative interface: placeholder text, not a real event or organization. */}
-        <div className="overflow-hidden rounded-md border border-border bg-surface-raised shadow-md">
+    <figure className="demo-frame">
+      <div className="stationery">
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 600 340"
+          preserveAspectRatio="xMidYMid slice"
+          className="absolute inset-0 size-full"
+          fill="none"
+          stroke="currentColor"
+        >
+          {[0, 600].map((x) => (
+            <g key={x} transform={x ? "translate(600) scale(-1 1)" : undefined}>
+              {[0, 340].map((y) => (
+                <g key={y} transform={y ? "translate(0 340) scale(1 -1)" : undefined}>
+                  <path d="M-10 190Q8 74 103 54T238 -9 M-10 200Q8 80 105 60T252 -9" />
+                  <path d="M40 84C12 76 18 24 66 27C103 29 98 58 130 44C106 46 103 12 66 13S6 43 12 68Q15 91 40 84Z" />
+                  <path d="M43 82C22 70 45 35 64 51C78 63 55 78 51 64Q51 57 59 61M12 54Q-6 25 29 7Q10 27 15 43M68 12Q89 -9 131 12Q103 4 94 18M13 113Q-3 88 -15 90" />
+                  <path d="M12 137C30 172 26 190 6 200C30 175 4 174 12 137M144 45Q198 26 228 4Q205 41 144 45Z" />
+                  {[0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map((i) => (
+                    <path
+                      key={i}
+                      transform={`translate(5 173) rotate(${i * 10})`}
+                      d="M0 0 Q-17 -48 0 -73 Q17 -48 0 0Z M0 -9V-54"
+                    />
+                  ))}
+                </g>
+              ))}
+            </g>
+          ))}
+        </svg>
+        <div className="invitation">
           <BorderStrip
             render={render}
-            label={`${entry.nameEn} in ${color}, framing a sample heading`}
+            label={`${entry.nameEn} in ${color}, framing an example invitation`}
           />
-          <div className="grid gap-2 px-5 py-6 text-center sm:px-8 sm:py-9" aria-hidden="true">
-            <span className="font-mono text-xs tracking-[0.18em] text-fg-muted uppercase">
-              Sample event page
-            </span>
-            <span className="text-2xl leading-tight font-bold tracking-tight text-fg sm:text-3xl">
-              Your event title
-            </span>
-            <span className="text-sm text-fg-muted">Date · Venue · Placeholder text</span>
+          <div aria-hidden="true" className="grid justify-items-center gap-2 py-5 sm:py-7">
+            <Rosette className="size-10 sm:size-14" />
+            <p className="text-xs font-medium tracking-[.22em] uppercase">An invitation</p>
+            <p className="display-type">Garden gathering</p>
           </div>
           <BorderStrip render={render} />
         </div>
       </div>
-
-      <div className="grid gap-3 px-4 pb-4 sm:px-5 sm:pb-5">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-          <span id={`${ids}-label`} className="text-sm font-semibold">
-            Try a color
-          </span>
-          <div
-            className="flex flex-wrap items-center gap-2"
-            role="group"
-            aria-labelledby={`${ids}-label`}
-          >
-            {SWATCHES.map((swatch) => (
-              <button
-                key={swatch.color}
-                type="button"
-                className="grid size-9 cursor-pointer place-items-center rounded-full border border-border-control bg-bg p-0 aria-pressed:border-2 aria-pressed:border-fg"
-                aria-pressed={color === swatch.color}
-                onClick={() => setColor(swatch.color)}
-              >
-                <span className="size-6 rounded-full" style={{ background: swatch.color }} />
-                <span className="sr-only">
-                  {swatch.name} ({swatch.color})
-                </span>
-              </button>
-            ))}
-            <label className="inline-flex cursor-pointer items-center gap-1.5 text-xs text-fg-muted">
-              <input
-                type="color"
-                className={cx(
-                  "size-9 flex-none cursor-pointer rounded-full bg-bg p-[3px]",
-                  isSwatch ? "border border-border-control" : "border-2 border-fg",
-                )}
-                value={color}
-                onChange={(event) => setColor(event.target.value.toLowerCase())}
-                aria-label="Custom color"
-              />
-              Custom
-            </label>
-          </div>
-          <code className="text-xs">{color}</code>
+      <figcaption className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-5">
+        <div role="group" aria-label="Sample border color" className="flex items-center gap-1">
+          {SWATCHES.map(([name, value]) => (
+            <button
+              type="button"
+              className="swatch"
+              key={value}
+              aria-label={name + " " + value}
+              title={name}
+              aria-pressed={value === color}
+              onClick={() => setColor(value)}
+            >
+              <span style={{ background: value }} />
+            </button>
+          ))}
+          <label className="swatch relative" title="Custom color">
+            <input
+              className="absolute inset-0 size-full cursor-pointer opacity-0"
+              type="color"
+              aria-label="Custom color"
+              value={color}
+              onChange={(event) => setColor(event.target.value)}
+            />
+            <span className="color-wheel" />
+          </label>
         </div>
         <Link
           href={playgroundHref(entry.id, color)}
-          className={buttonClass("primary", "md", "w-full sm:w-fit")}
+          className={buttonClass("secondary", "md", "max-sm:w-full")}
         >
-          Open in playground with {color}
+          <Label id="Customize border" /> <span aria-hidden="true">↗</span>
         </Link>
-      </div>
-
-      <figcaption
-        id={`${ids}-cap`}
-        className="border-t border-border-subtle px-4 py-3 text-xs text-fg-muted sm:px-5"
-      >
-        Illustrative mock-up with placeholder text; no real event is shown or endorsed. The border
-        is a geometric development fixture rendered live by the library, not Khmer artwork.
       </figcaption>
     </figure>
   );

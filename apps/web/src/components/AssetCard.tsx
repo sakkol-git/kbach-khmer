@@ -1,3 +1,4 @@
+import { Label } from "./LanguagePreview";
 import type { CSSProperties } from "react";
 import Link from "next/link";
 import { renderBorder, renderIcon } from "kbach-khmer";
@@ -8,17 +9,17 @@ import {
   type CatalogEntry,
   type IconEntry,
 } from "../lib/catalog";
+import { QuickPreview } from "./QuickPreview";
 import { StatusBadge } from "./StatusBadge";
 import { badgeClass } from "./ui";
 
 /** Height of the magnified motif on a card, in CSS pixels. */
-const MOTIF_HEIGHT = 72;
+const MOTIF_HEIGHT = 58;
 
 /** Icon sizes shown at actual size on a card. */
 const CARD_ICON_SIZES = [16, 24, 32] as const;
 
-const PREVIEW = "grid gap-5 border-b border-border-subtle bg-canvas px-5 pt-7 pb-5 text-fg";
-
+const PREVIEW = "asset-preview";
 /**
  * Draws the rendered tile as a mask filled with the text color. Every card
  * then shows its shape in the same ink, in either theme, so assets are told
@@ -53,7 +54,8 @@ function BorderPreview({ entry }: { readonly entry: BorderEntry }) {
         className="mx-auto"
         style={inkStyle(render.backgroundImage, {
           width: `${render.tileWidth * zoom}px`,
-          height: `${MOTIF_HEIGHT}px`,
+          maxWidth: "100%",
+          aspectRatio: `${render.tileWidth} / ${render.tileHeight}`,
           ...FIT,
         })}
       />
@@ -88,7 +90,7 @@ function IconPreview({ entry }: { readonly entry: IconEntry }) {
         style={inkStyle(large.dataUrl, { width: MOTIF_HEIGHT, height: MOTIF_HEIGHT, ...FIT })}
       />
       {/* Same 24 px row height as a border card, so cards line up. */}
-      <div className="flex h-6 items-end justify-center gap-4">
+      <div className="flex h-8 items-end justify-center gap-2 sm:gap-4">
         {CARD_ICON_SIZES.map((size) => (
           <div
             key={size}
@@ -116,40 +118,33 @@ export function AssetCard({
   readonly heading?: "h2" | "h3";
 }) {
   return (
-    <li className="relative grid grid-rows-[auto_1fr] overflow-hidden rounded-lg border border-border bg-surface-raised shadow-sm transition-[border-color,box-shadow,transform] duration-(--duration-fast) ease-out focus-within:ring-2 focus-within:ring-accent focus-within:ring-offset-2 focus-within:ring-offset-bg hover:-translate-y-px hover:border-border-control hover:shadow-md">
+    <li className="asset-card" data-kind={entry.category}>
       {entry.kind === "icon" ? <IconPreview entry={entry} /> : <BorderPreview entry={entry} />}
-      <div className="grid content-start gap-2 px-5 pt-4 pb-5">
-        <Heading className="text-lg">
+      <div className="grid gap-1.5 px-3 py-4 sm:px-5">
+        <Heading className="text-base [overflow-wrap:anywhere] sm:text-lg">
           <Link
             href={`/assets/${entry.id}${search}`}
-            className="text-fg no-underline after:absolute after:inset-0 after:content-[''] hover:no-underline focus-visible:ring-0 focus-visible:ring-offset-0"
+            className="text-fg no-underline after:absolute after:inset-0 hover:no-underline"
           >
             {entry.nameEn}
           </Link>
         </Heading>
-        {entry.nameKm ? (
-          <p className="text-sm" lang="km">
-            {entry.nameKm}
-          </p>
-        ) : null}
-        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-fg-muted">
+        {entry.nameKm && <p lang="km">{entry.nameKm}</p>}
+        <div className="flex flex-wrap items-center gap-2 text-xs text-fg-muted">
           <span>
             {CATEGORY_SINGULAR[entry.category]}
-            {entry.kind === "icon" ? ` · ${PURPOSE_LABEL[entry.asset.purpose]}` : null}
+            {entry.kind === "icon" && ` · ${PURPOSE_LABEL[entry.asset.purpose]}`}
           </span>
           {entry.isDevelopmentFixture ? (
-            <span className={`${badgeClass("warning")} ml-auto`}>Development fixture</span>
-          ) : entry.publication ? (
-            <span className={`${badgeClass("warning")} ml-auto`}>
-              Published {entry.publication.revision} · not culturally reviewed
+            <span className={badgeClass()}>
+              <Label id="Sample" />
             </span>
           ) : (
-            <span className="ml-auto">
-              <StatusBadge status={entry.asset.review.status} />
-            </span>
+            <StatusBadge status={entry.asset.review.status} />
           )}
-        </p>
+        </div>
       </div>
+      <QuickPreview entry={entry} search={search} />
     </li>
   );
 }

@@ -103,8 +103,18 @@ export default function DocsPage() {
       </header>
 
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-8 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-12">
+        <details className="rounded-lg border border-border bg-surface p-3 lg:hidden">
+          <summary className="font-semibold">On this page</summary>
+          <nav aria-label="Sections" className="grid gap-2 pt-3">
+            {SECTIONS.map((s) => (
+              <a className="py-1" href={`#${s.id}`} key={s.id}>
+                {s.title}
+              </a>
+            ))}
+          </nav>
+        </details>
         <nav
-          className="grid gap-2 rounded-lg border border-border bg-surface px-5 py-4 text-sm lg:sticky lg:top-22 lg:border-0 lg:bg-transparent lg:p-0"
+          className="hidden gap-2 rounded-lg border border-border bg-surface px-5 py-4 text-sm lg:sticky lg:top-22 lg:grid lg:border-0 lg:bg-transparent lg:p-0"
           aria-labelledby="toc-title"
         >
           <h2

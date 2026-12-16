@@ -1,10 +1,6 @@
 import type { AssetReviewStatus } from "kbach-khmer";
+import { Label } from "./LanguagePreview";
 import { badgeClass } from "./ui";
-
-const TEXT: Record<AssetReviewStatus, string> = {
-  approved: "Culturally verified",
-  "not-reviewed": "No cultural review",
-};
 
 export function StatusBadge({
   status,
@@ -16,7 +12,7 @@ export function StatusBadge({
   return (
     <span className="inline-flex flex-wrap gap-2">
       <span className={badgeClass(status === "approved" ? "success" : "warning")}>
-        {TEXT[status]}
+        {status === "not-reviewed" ? <Label id="No cultural review" /> : "Culturally verified"}
       </span>
       {fixture ? <span className={badgeClass()}>Sample asset</span> : null}
     </span>

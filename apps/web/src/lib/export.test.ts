@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { KbachKhmerError } from "kbach-khmer";
 import { describeError } from "./errors";
-import { PNG_LIMITS, checkPngSize } from "./export";
+import { dimensionIssue, exportPixels, PNG_LIMITS, checkPngSize } from "./export";
 
 describe("checkPngSize", () => {
   it("accepts sizes within the limits", () => {
@@ -29,5 +29,18 @@ describe("describeError", () => {
   it("falls back for other errors", () => {
     expect(describeError(new Error("Canvas failed"))).toBe("Canvas failed");
     expect(describeError("nope")).toMatch(/Something went wrong/);
+  });
+});
+
+describe("export form dimensions", () => {
+  it("uses an automatic height only for an empty field", () => {
+    expect(exportPixels("", 20)).toBe(20);
+    for (const bad of ["", "0x25", "-", "2.1", "2e3", " "]) expect(exportPixels(bad)).toBeNaN();
+    expect(exportPixels("-", 20)).toBeNaN();
+  });
+  it("distinguishes raster and vector limits", () => {
+    expect(dimensionIssue(5000, 20, false)).toBeNull();
+    expect(dimensionIssue(5000, 20, true)).toMatch(/Width/);
+    expect(dimensionIssue(50, NaN, false)).toMatch(/Height/);
   });
 });

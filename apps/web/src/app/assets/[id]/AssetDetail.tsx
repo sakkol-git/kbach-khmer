@@ -1,8 +1,9 @@
+import { Label } from "../../../components/LanguagePreview";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { BORDER_SCHEMA_VERSION, ICON_SCHEMA_VERSION } from "kbach-khmer";
 import { StatusBadge } from "../../../components/StatusBadge";
-import { CARD, badgeClass, cx } from "../../../components/ui";
+import { CARD, cx } from "../../../components/ui";
 import { PURPOSE_LABEL, type CatalogEntry } from "../../../lib/catalog";
 
 function formatDate(iso: string | null): string {
@@ -37,51 +38,47 @@ export function AssetDetail({
   const provenanceNote = asset.provenance.note;
 
   return (
-    <div className="container-page pt-5 pb-20 sm:pt-10">
+    <div className="container-page pt-4 pb-20 sm:pt-8">
       <nav aria-label="Breadcrumb">
         <ol className="m-0 mb-3 flex list-none flex-wrap gap-2 p-0 text-sm text-fg-muted [&_li+li]:before:mr-2 [&_li+li]:before:content-['/']">
           <li>
-            <Link href={catalogHref}>Catalog</Link>
+            <Link href={catalogHref}>
+              <Label id="Catalog" />
+            </Link>
           </li>
           <li aria-current="page">{entry.nameEn}</li>
         </ol>
       </nav>
 
-      <header className="mb-5 grid gap-2 sm:mb-8">
-        <h1>{entry.nameEn}</h1>
-        {entry.nameKm ? (
-          <p className="text-lg" lang="km">
-            {entry.nameKm}
-          </p>
-        ) : null}
-        {entry.isDevelopmentFixture ? (
-          // The one fixture notice on this page; the details below say the same in context.
-          <p role="note" className="max-w-md text-sm text-fg-muted">
-            <span className={cx(badgeClass("warning"), "mr-2 align-[0.1em]")}>
-              Development fixture
+      <header className="mb-4 grid gap-2 sm:mb-6">
+        <div className="flex flex-wrap items-baseline gap-x-4">
+          <h1 className="text-3xl sm:text-4xl">{entry.nameEn}</h1>
+          {entry.nameKm && (
+            <span lang="km" className="text-xl">
+              {entry.nameKm}
             </span>
-            {entry.kind === "icon"
-              ? "A geometric test icon for checking the renderer, not Khmer artwork. Do not present it as a Khmer symbol."
-              : "A geometric test pattern for checking layouts, not Khmer artwork. Do not present it as Khmer ornament."}
-          </p>
-        ) : entry.publication ? (
-          <p role="note" className="max-w-xl text-sm text-fg-muted">
-            <span className={cx(badgeClass("warning"), "mr-2 align-[0.1em]")}>
-              Published {entry.publication.revision} · not culturally reviewed
-            </span>
-            Imported artwork published through the submission workflow on{" "}
-            {formatDate(entry.publication.publishedAt)}. Its workflow approval was a visual and
-            technical check, not a cultural review; do not present it as authentic Khmer artwork.
-          </p>
-        ) : (
+          )}
+        </div>
+        <div className="flex flex-wrap items-center gap-2 text-xs text-fg-muted">
+          <span>
+            {entry.isDevelopmentFixture
+              ? "Geometric sample"
+              : entry.publication
+                ? `Published · ${entry.publication.revision}`
+                : "Library asset"}
+          </span>
           <StatusBadge status={asset.review.status} />
-        )}
+          <a href="#credits">
+            <Label id="Credits & reuse" />
+          </a>
+        </div>
       </header>
-
       {playground}
 
       <section className="mt-16 grid gap-6" aria-labelledby="about-title">
-        <h2 id="about-title">About this asset</h2>
+        <h2 id="about-title">
+          <Label id="About this asset" />
+        </h2>
         <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,380px),1fr))] gap-4">
           <section className={INFO_CARD} aria-labelledby="names-title">
             <h3 id="names-title" className="text-lg">
@@ -140,7 +137,9 @@ export function AssetDetail({
               <dd className="whitespace-pre-wrap">
                 {entry.source ?? "None. Drawn for testing; not based on a source artwork."}
               </dd>
-              <dt>Reuse terms</dt>
+              <dt>
+                <Label id="Reuse terms" />
+              </dt>
               <dd className="whitespace-pre-wrap">
                 {entry.reuseTerms ??
                   "Not decided. Code and artwork licensing need a project decision; nothing on this page grants reuse rights."}

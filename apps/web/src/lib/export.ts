@@ -1,3 +1,4 @@
+import { TECHNICAL_LIMITS } from "kbach-khmer";
 /**
  * Browser-only export helpers for the playground. The core library produces
  * SVG; converting it to PNG needs a canvas, so it lives here, not in the
@@ -71,4 +72,23 @@ export function saveBlob(blob: Blob, fileName: string): void {
   link.click();
   link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/** Validate text first so a partial number cannot silently use an automatic dimension. */
+export function exportPixels(text: string, automatic?: number): number {
+  if (text === "" && automatic !== undefined) return automatic;
+  return /^\d+$/.test(text) ? Number(text) : Number.NaN;
+}
+
+export function dimensionIssue(width: number, height: number, png: boolean): string | null {
+  if (png) return checkPngSize(width, height);
+  const max = TECHNICAL_LIMITS.maxExportDimension;
+  for (const [value, label] of [
+    [width, "Width"],
+    [height, "Height"],
+  ] as const) {
+    if (!Number.isInteger(value) || value < 1 || value > max)
+      return `${label} must be a whole number between 1 and ${max} px.`;
+  }
+  return null;
 }

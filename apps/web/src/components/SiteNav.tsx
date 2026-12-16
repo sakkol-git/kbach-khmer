@@ -1,5 +1,8 @@
 "use client";
 
+import { useRef, useState } from "react";
+import { LanguageSwitch, Label } from "./LanguagePreview";
+import { ThemeToggle } from "./ThemeToggle";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -11,23 +14,74 @@ const LINKS = [
 
 export function SiteNav() {
   const pathname = usePathname();
+  const [open, setOpen] = useState(false);
+  const menu = useRef<HTMLButtonElement>(null);
   return (
-    <nav className="mr-auto flex gap-0 min-[401px]:gap-1" aria-label="Main">
-      {LINKS.map((link) => {
-        const active = link.match.some(
-          (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
-        );
-        return (
-          <Link
-            key={link.href}
-            href={link.href}
-            aria-current={active ? "page" : undefined}
-            className="rounded-md px-2 py-2 text-sm font-medium text-fg-muted no-underline transition-colors duration-(--duration-fast) hover:bg-fill hover:text-fg hover:no-underline aria-[current=page]:bg-fill aria-[current=page]:text-fg min-[401px]:px-3"
-          >
-            {link.label}
-          </Link>
-        );
-      })}
-    </nav>
+    <div
+      className="ml-auto flex items-center gap-2 sm:gap-5"
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false);
+      }}
+      onKeyDown={(e) => {
+        if (e.key === "Escape") {
+          setOpen(false);
+          menu.current?.focus();
+        }
+      }}
+    >
+      <Link
+        className="px-2 py-3 text-sm font-medium no-underline sm:hidden"
+        href="/catalog"
+        onClick={() => setOpen(false)}
+      >
+        <Label id="Catalog" />
+      </Link>
+      <button
+        ref={menu}
+        type="button"
+        aria-expanded={open}
+        aria-controls="main-links"
+        aria-label="Navigation menu"
+        className="grid size-10 place-items-center rounded-lg border border-border bg-surface sm:hidden"
+        onClick={() => setOpen(!open)}
+      >
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 20 20"
+          aria-hidden="true"
+          stroke="currentColor"
+          strokeWidth="1.6"
+        >
+          <path d={open ? "M4 4L16 16M4 16L16 4" : "M2 5H18M2 10H18M2 15H18"} />
+        </svg>
+      </button>
+      <nav
+        id="main-links"
+        className={`${open ? "grid" : "hidden"} absolute inset-x-0 top-full gap-1 border-b border-border bg-bg p-4 shadow-md sm:static sm:flex sm:items-center sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none`}
+        aria-label="Main"
+      >
+        {LINKS.map((link) => {
+          const active = link.match.some(
+            (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
+          );
+          return (
+            <Link
+              key={link.href}
+              onClick={() => setOpen(false)}
+              href={link.href}
+              aria-current={active ? "page" : undefined}
+              className="rounded-md px-2 py-2 text-sm font-medium text-fg-muted no-underline transition-colors duration-(--duration-fast) hover:bg-fill hover:text-fg hover:no-underline aria-[current=page]:bg-fill aria-[current=page]:text-fg min-[401px]:px-3"
+            >
+              <Label id={link.label} />
+            </Link>
+          );
+        })}
+        <div className="mt-2 flex flex-wrap gap-2 sm:mt-0 sm:ml-2">
+          <LanguageSwitch />
+          <ThemeToggle />
+        </div>
+      </nav>
+    </div>
   );
 }

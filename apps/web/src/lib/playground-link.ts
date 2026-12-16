@@ -4,6 +4,7 @@
  * so the link stays readable, and it is checked with the library's own
  * `isHexColor`, the same rule `renderBorder` applies.
  */
+import type { CatalogEntry } from "./catalog";
 import { isHexColor } from "kbach-khmer";
 
 export const COLOR_PARAM = "color";
@@ -25,4 +26,22 @@ export function colorFromParams(params: { get(name: string): string | null }): s
   if (!raw) return null;
   const color = raw.startsWith("#") ? raw : `#${raw}`;
   return isHexColor(color) ? color.toLowerCase() : null;
+}
+
+export const ICON_SIZE_PRESETS: readonly number[] = [16, 24, 32, 48];
+
+/** Only accept sizes the matching editor can render. */
+export function sizeFromParams(
+  params: { get(name: string): string | null },
+  entry: CatalogEntry,
+): number {
+  const icon = entry.kind === "icon";
+  const bounds = icon ? entry.asset.size : entry.asset.motifSize;
+  const value = Number(params.get("size"));
+  return Number.isFinite(value) &&
+    value >= bounds.min &&
+    value <= bounds.max &&
+    (!icon || ICON_SIZE_PRESETS.includes(value))
+    ? value
+    : bounds.default;
 }

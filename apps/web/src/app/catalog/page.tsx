@@ -1,8 +1,9 @@
+import { Label } from "../../components/LanguagePreview";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AssetCard } from "../../components/AssetCard";
 import { PublicApiError } from "../../components/PublicApiError";
-import { CARD, LEAD, NOTICE, buttonClass, cx } from "../../components/ui";
+import { CARD, buttonClass, cx } from "../../components/ui";
 import { isApiError } from "../../lib/api/client";
 import { listPublicAssets, type PublicPage } from "../../lib/api/public";
 import {
@@ -94,70 +95,68 @@ export default async function CatalogPage({
     : null;
   const totalPages = published.ok ? published.page.totalPages : 0;
 
+  const search = filtersToSearch(filters);
+  const items = [...publishedItems, ...fixtures];
+  const outsidePage = published.ok && filters.page > 0 && filters.page >= totalPages;
   return (
-    <div className="container-page pt-12 pb-20">
-      <header className="max-w-2xl mb-8 grid gap-3">
-        <h1>Catalog</h1>
-        <p className={LEAD}>Search and preview assets, then open one to customize and export it.</p>
-        <div className={NOTICE} role="note">
-          <strong>Two kinds of content, neither culturally reviewed</strong>
-          <span>
-            <em>Published through the submission workflow</em>: artwork imported by a designer,
-            approved in a visual and technical review and published by the local KhmerCanvas API.{" "}
-            <em>Development fixtures</em>: geometric test patterns shipped with the package for
-            checking the engine. <Link href="/docs#fixtures">Why fixtures?</Link>
-          </span>
-        </div>
+    <div className="container-page pt-6 pb-16 sm:pt-10">
+      <header className="mb-5 flex flex-wrap items-center justify-between gap-2">
+        <h1 className="display-type">
+          <Label id="Explore assets" />
+        </h1>
+        <Link className="text-sm" href="/docs#fixtures">
+          About samples ↗
+        </Link>
       </header>
-
       <CatalogControls filters={filters} counts={counts} />
-
-      <section className="mt-4 grid gap-4" aria-labelledby="published-title">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 id="published-title" className="text-xl">
-            Published through the submission workflow
-          </h2>
-          {published.ok ? (
-            <p className="text-sm text-fg-muted" role="status">
-              {plural(publishedTotal, "asset", "assets")}
-              {totalPages > 1 ? ` · page ${filters.page + 1} of ${totalPages}` : ""}
+      <div className="mt-5 mb-4 flex flex-wrap items-center justify-between gap-2 text-sm text-fg-muted">
+        <p role="status">
+          {published.ok
+            ? plural(publishedTotal + fixtures.length, "result", "results")
+            : plural(fixtures.length, "sample", "samples")}
+          {totalPages > 1 && filters.review !== "approved" && !outsidePage
+            ? ` · Page ${filters.page + 1} of ${totalPages}`
+            : ""}
+        </p>
+        <span>Samples are geometric tests. Cultural review is pending.</span>
+      </div>
+      {!published.ok && <PublicApiError what="Published assets" detail={published.message} />}
+      {outsidePage && (
+        <p className="mb-4">
+          This page is out of range.{" "}
+          <Link href={`/catalog${filtersToSearch({ ...filters, page: 0 })}`}>
+            Go to the first page
+          </Link>
+        </p>
+      )}
+      {items.length ? (
+        <ul className="asset-grid">
+          {items.map((entry) => (
+            <AssetCard key={entry.id} entry={entry} search={search} />
+          ))}
+        </ul>
+      ) : (
+        !outsidePage && (
+          <section className={cx(CARD, "grid justify-items-center gap-3 px-5 py-10 text-center")}>
+            <h2>{published.ok ? "No matching assets" : "No matching samples"}</h2>
+            <p>
+              {filters.review === "approved"
+                ? "No culturally verified artwork is available yet."
+                : "Try a shorter name in Khmer or English, or choose another category."}
             </p>
-          ) : null}
-        </div>
-        {!published.ok ? (
-          <PublicApiError
-            what="Published assets"
-            detail={`${published.message} Development fixtures below are unaffected.`}
-          />
-        ) : publishedItems.length > 0 ? (
-          <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(100%,300px),1fr))] gap-5 p-0">
-            {publishedItems.map((entry) => (
-              <AssetCard
-                search={filtersToSearch(filters)}
-                key={entry.id}
-                entry={entry}
-                heading="h3"
-              />
-            ))}
-          </ul>
-        ) : (
-          <p className={cx(CARD, "px-5 py-6 text-sm text-fg-muted")}>
-            {filters.review === "approved"
-              ? "Workflow publications are not culturally reviewed, so none is listed as approved."
-              : filters.page > 0 && apiTotal > 0
-                ? "This page is past the last published asset."
-                : apiTotal === 0 && filters.query === "" && filters.category === "all"
-                  ? "Nothing has been published through the workflow yet."
-                  : "No published asset matches your search."}
-          </p>
-        )}
-        {published.ok && totalPages > 1 ? (
+            <Link className={buttonClass()} href="/catalog">
+              Show all assets
+            </Link>
+          </section>
+        )
+      )}
+      {published.ok && totalPages > 1 && !outsidePage && filters.review !== "approved" && (
+        <div className="mt-6">
           <nav className="flex flex-wrap items-center gap-2" aria-label="Published asset pages">
             {filters.page > 0 ? (
               <Link
                 className={buttonClass("secondary", "sm")}
                 href={`/catalog${filtersToSearch({ ...filters, page: filters.page - 1 })}`}
-                scroll={false}
               >
                 ← Previous page
               </Link>
@@ -166,41 +165,13 @@ export default async function CatalogPage({
               <Link
                 className={buttonClass("secondary", "sm")}
                 href={`/catalog${filtersToSearch({ ...filters, page: filters.page + 1 })}`}
-                scroll={false}
               >
                 Next page →
               </Link>
             ) : null}
           </nav>
-        ) : null}
-      </section>
-
-      <section className="mt-12 grid gap-4" aria-labelledby="fixtures-title">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
-          <h2 id="fixtures-title" className="text-xl">
-            Development fixtures
-          </h2>
-          <p className="text-sm text-fg-muted">{plural(fixtures.length, "fixture", "fixtures")}</p>
         </div>
-        {fixtures.length > 0 ? (
-          <ul className="m-0 grid list-none grid-cols-[repeat(auto-fill,minmax(min(100%,300px),1fr))] gap-5 p-0">
-            {fixtures.map((entry) => (
-              <AssetCard
-                search={filtersToSearch(filters)}
-                key={entry.id}
-                entry={entry}
-                heading="h3"
-              />
-            ))}
-          </ul>
-        ) : (
-          <p className={cx(CARD, "px-5 py-6 text-sm text-fg-muted")}>
-            {filters.review === "approved"
-              ? "No artwork has been approved yet; the fixtures are unreviewed test patterns."
-              : "No fixture matches your search."}
-          </p>
-        )}
-      </section>
+      )}
     </div>
   );
 }

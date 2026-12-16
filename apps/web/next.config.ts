@@ -8,6 +8,7 @@ const workspaceRoot = resolve(process.cwd(), "../..");
 const nextConfig: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  devIndicators: false,
   outputFileTracingRoot: workspaceRoot,
   turbopack: { root: workspaceRoot },
 };

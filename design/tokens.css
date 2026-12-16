@@ -77,8 +77,8 @@
 
   /* ----------------------------------------------------------- Radius */
   --radius-sm: 4px; /* tags, small controls */
-  --radius-md: 6px; /* buttons, inputs */
-  --radius-lg: 10px; /* cards, panels */
+  --radius-md: 9px; /* buttons, inputs */
+  --radius-lg: 14px; /* cards, panels */
   --radius-xl: 16px; /* large previews, dialogs */
   --radius-full: 9999px;
 
@@ -129,15 +129,15 @@
   /* accent */
   --accent-1: #fcfdfe;
   --accent-2: #f5f8fe;
-  --accent-3: #eaf2ff;
+  --accent-3: #eeeffe;
   --accent-4: #e0ebfe;
   --accent-5: #d5e4fe;
   --accent-6: #c8dbfe;
   --accent-7: #b5cffe;
   --accent-8: #93b9ff;
-  --accent-9: #4170cb;
-  --accent-10: #3664be;
-  --accent-11: #2b56a9;
+  --accent-9: #414eb5;
+  --accent-10: #33409d;
+  --accent-11: #3946a6;
   --accent-12: #061b44;
   /* danger */
   --danger-1: #fefcfc;
@@ -198,15 +198,15 @@
   /* accent */
   --accent-1: #0a0d13;
   --accent-2: #0e141e;
-  --accent-3: #121c2d;
+  --accent-3: #1d2343;
   --accent-4: #14213b;
   --accent-5: #16284a;
   --accent-6: #182f5a;
   --accent-7: #1f3b70;
   --accent-8: #2c4f94;
-  --accent-9: #406fca;
-  --accent-10: #3463bc;
-  --accent-11: #9abeff;
+  --accent-9: #5969cf;
+  --accent-10: #5260bf;
+  --accent-11: #b1baff;
   --accent-12: #e6effe;
   /* danger */
   --danger-1: #130b0a;
@@ -268,15 +268,15 @@
     /* accent */
     --accent-1: #0a0d13;
     --accent-2: #0e141e;
-    --accent-3: #121c2d;
+    --accent-3: #1d2343;
     --accent-4: #14213b;
     --accent-5: #16284a;
     --accent-6: #182f5a;
     --accent-7: #1f3b70;
     --accent-8: #2c4f94;
-    --accent-9: #406fca;
-    --accent-10: #3463bc;
-    --accent-11: #9abeff;
+    --accent-9: #5969cf;
+    --accent-10: #5260bf;
+    --accent-11: #b1baff;
     --accent-12: #e6effe;
     /* danger */
     --danger-1: #130b0a;

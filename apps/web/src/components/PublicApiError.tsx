@@ -1,3 +1,7 @@
+"use client";
+import { useRouter } from "next/navigation";
+import { useTransition } from "react";
+import { buttonClass } from "./ui";
 import { API_BASE_URL } from "../lib/api/config";
 
 /**
@@ -11,16 +15,29 @@ export function PublicApiError({
   readonly what: string;
   readonly detail: string;
 }) {
+  const router = useRouter();
+  const [pending, start] = useTransition();
   return (
     <div
       role="alert"
-      className="grid gap-1 rounded-lg border-2 border-danger bg-surface-raised px-5 py-4 text-sm"
+      className="mb-4 flex flex-wrap items-center gap-3 rounded-lg border border-border bg-surface-raised px-4 py-2 text-sm"
     >
       <strong className="text-danger-text">{what} could not be loaded</strong>
-      <span>{detail}</span>
-      <span className="text-fg-muted">
-        The catalog API is expected at <code>{API_BASE_URL}</code>. Reload the page to try again.
-      </span>
+      <button
+        type="button"
+        disabled={pending}
+        className={buttonClass("secondary", "sm")}
+        onClick={() => start(() => router.refresh())}
+      >
+        {pending ? "Retrying…" : "Try again"}
+      </button>
+      <details>
+        <summary>Technical details</summary>
+        <span>{detail}</span>
+        <span className="text-fg-muted">
+          The catalog API is expected at <code>{API_BASE_URL}</code>. Reload the page to try again.
+        </span>
+      </details>
     </div>
   );
 }

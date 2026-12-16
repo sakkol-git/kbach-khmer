@@ -14,7 +14,7 @@ export function cx(...parts: ClassPart[]): string {
 // Variants and sizes below never set the same CSS property as the base or as
 // each other: Tailwind does not let a later class override an earlier one.
 const BUTTON_BASE =
-  "inline-flex cursor-pointer items-center justify-center gap-2 rounded-md border leading-none font-semibold whitespace-nowrap no-underline transition-colors duration-(--duration-fast) ease-out hover:no-underline disabled:cursor-not-allowed disabled:opacity-55";
+  "inline-flex cursor-pointer items-center justify-center gap-2 rounded-md border leading-none font-semibold whitespace-nowrap no-underline transition-[background,color,scale] duration-(--duration-fast) ease-out active:scale-[.98] hover:no-underline disabled:cursor-not-allowed disabled:opacity-55";
 
 const BUTTON_VARIANTS = {
   primary: "border-transparent bg-accent text-on-accent hover:bg-accent-hover",

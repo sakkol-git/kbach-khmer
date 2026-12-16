@@ -1,7 +1,7 @@
 import { renderBorder, renderIcon } from "kbach-khmer";
 import { describe, expect, it } from "vitest";
 import { CATALOG } from "./catalog";
-import { COLOR_PARAM, colorFromParams, playgroundHref } from "./playground-link";
+import { sizeFromParams, COLOR_PARAM, colorFromParams, playgroundHref } from "./playground-link";
 
 /** Reads search parameters from a playground link, as the asset page does. */
 function paramsOf(href: string): URLSearchParams {
@@ -49,4 +49,15 @@ describe("homepage color hand-off to the playground", () => {
       expect(colorFromParams(new URLSearchParams(query))).toBeNull();
     }
   });
+});
+
+it("restores valid editor sizes and rejects unsupported values", () => {
+  for (const entry of CATALOG) {
+    const bounds = entry.kind === "icon" ? entry.asset.size : entry.asset.motifSize;
+    const size = entry.kind === "icon" ? 48 : 36.5;
+    expect(sizeFromParams(new URLSearchParams("size=" + size), entry)).toBe(size);
+    for (const params of ["size=0", "size=Infinity", "size=-3", "size=90000", ""]) {
+      expect(sizeFromParams(new URLSearchParams(params), entry)).toBe(bounds.default);
+    }
+  }
 });
