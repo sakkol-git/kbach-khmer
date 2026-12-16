@@ -251,23 +251,23 @@ export function ArtworkImport({
         aria-describedby={`${ids}-kind-help`}
       >
         <legend className={cx(FIELD_LABEL, "mb-1 p-0")}>Asset type</legend>
-        <p id={`${ids}-kind-help`} className="text-sm text-fg-muted">
+        <p id={`${ids}-kind-help`} className="sr-only">
           An icon is a single square drawing, while a border file contains one horizontal repeat
           unit.
         </p>
-        <div className="grid gap-2 sm:grid-cols-2">
+        <div className="grid grid-cols-2 gap-2">
           {(["icon", "horizontal-border"] as const).map((value) => (
             <label
               key={value}
               className={cx(
-                "flex items-start gap-3 rounded-md border border-border-subtle p-3 text-sm has-checked:border-fg",
+                "flex items-start gap-2 rounded-md border border-border-subtle p-2 text-sm has-checked:border-fg sm:p-3",
                 kindFixed && value !== kind ? "opacity-60" : "cursor-pointer",
               )}
             >
               <input
                 type="radio"
                 name={`${ids}-kind`}
-                className="mt-0.5 size-4.5 accent-accent"
+                className="mt-0.5 size-4.5 shrink-0 accent-accent"
                 value={value}
                 checked={kind === value}
                 disabled={(kindFixed && value !== kind) || busy}
@@ -279,7 +279,7 @@ export function ArtworkImport({
               />
               <span className="grid gap-0.5">
                 <strong>{KIND_LABEL[value]}</strong>
-                <span className="text-fg-muted">{KIND_HELP[value]}</span>
+                <span className="hidden text-fg-muted sm:block">{KIND_HELP[value]}</span>
               </span>
             </label>
           ))}

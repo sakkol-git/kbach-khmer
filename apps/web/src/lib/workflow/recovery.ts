@@ -3,8 +3,8 @@
 /**
  * A safety copy of draft input that the API did not accept yet.
  *
- * When saving or submitting fails (network, conflict, validation), the
- * designer's input stays on screen; this copy additionally survives a reload
+ * Keep edits across browser history navigation and failed writes (network,
+ * conflict or validation). The recovery copy survives a reload
  * so nothing has to be retyped or redrawn. It is kept in this browser only,
  * is never sent anywhere by itself, and is removed once the API accepts a
  * save. Imported artwork in it refers to a file the API already stores.

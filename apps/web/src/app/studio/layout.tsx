@@ -13,7 +13,7 @@ export const metadata: Metadata = {
  */
 export default function StudioLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="container-page grid gap-6 pt-6 pb-24 sm:pt-10">
+    <div className="container-page grid grid-cols-[minmax(0,1fr)] gap-5 pt-3 pb-24 sm:pt-6">
       <StudioNav />
       <div>{children}</div>
     </div>

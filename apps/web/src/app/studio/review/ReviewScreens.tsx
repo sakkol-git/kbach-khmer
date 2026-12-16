@@ -215,17 +215,21 @@ function ChangesSince({
       ) : (
         <p className="text-sm">Changed: {changed.map((key) => FIELD_NAMES[key]).join(", ")}.</p>
       )}
-      {artworkChanged && previous.fields.artwork ? (
-        <div className="grid gap-2" data-asset={asset.id}>
-          <span className="text-xs font-semibold text-fg-muted">
-            Revision {previous.number} artwork
-          </span>
-          <ArtworkSpecimen
-            artwork={previous.fields.artwork}
-            color={previous.fields.color}
-            enlarged={72}
-            label={`Revision ${previous.number}`}
-          />
+      {artworkChanged || previous.fields.color !== current.fields.color ? (
+        <div className="grid min-w-0 gap-3 lg:grid-cols-2" data-asset={asset.id}>
+          {[previous, current].map((item) => (
+            <div key={item.number} className="grid min-w-0 gap-2">
+              <span className="text-sm font-semibold">
+                Revision {item.number} · {item.fields.color}
+              </span>
+              <ArtworkSpecimen
+                artwork={item.fields.artwork}
+                color={item.fields.color}
+                enlarged={72}
+                label={`Revision ${item.number}`}
+              />
+            </div>
+          ))}
         </div>
       ) : null}
     </section>
@@ -416,6 +420,22 @@ export function ReviewAsset({
           <h2 id={`${ids}-decide`} className="text-lg">
             Decision on revision {revision.number}
           </h2>
+          <fieldset
+            key={revision.number}
+            className="grid gap-2 rounded-lg bg-surface px-4 pb-4 text-sm"
+          >
+            <legend className="py-3 font-semibold">Review checklist · for your reference</legend>
+            {[
+              "Inspect the shape, color and actual-size preview.",
+              "Compare the artwork with its source and any earlier feedback.",
+              "Check the name, credit and stated reuse terms.",
+            ].map((task) => (
+              <label key={task} className="flex items-start gap-3">
+                <input type="checkbox" className="mt-1 size-4 shrink-0 accent-accent" />
+                {task}
+              </label>
+            ))}
+          </fieldset>
           <div className={FIELD}>
             <label className={FIELD_LABEL} htmlFor={`${ids}-reason`}>
               Comment for the designer{" "}
@@ -447,7 +467,7 @@ export function ReviewAsset({
               )}
             </span>
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="sticky bottom-0 z-5 flex flex-wrap gap-2 bg-bg py-3">
             <button
               type="button"
               className={buttonClass("secondary", "md", "max-sm:flex-1")}

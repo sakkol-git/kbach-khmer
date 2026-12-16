@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useSyncExternalStore } from "react";
-import { CARD, LEAD, NOTICE, buttonClass, cx } from "../../components/ui";
+import { CARD, LEAD, buttonClass, cx } from "../../components/ui";
 import { RefreshControl, ServiceError } from "../../components/workflow/parts";
 import { applicationsApi } from "../../lib/api/client";
 import { listPublicAssets } from "../../lib/api/public";
@@ -11,7 +11,7 @@ import { LEGACY_DEMO_KEY, legacyDemoRecordCount } from "../../lib/workflow/recov
 import { useResource } from "../../lib/workflow/useApi";
 
 const ACTION: Record<WorkflowRole, string> = {
-  designer: "Open the designer view",
+  designer: "View submissions",
   reviewer: "Open the review queue",
   publisher: "Open the publish queue",
 };
@@ -42,20 +42,10 @@ export function StudioHome() {
   return (
     <div className="grid gap-8">
       <header className="max-w-2xl grid gap-3">
-        <h1>Asset workflow studio</h1>
+        <h1>Contributor Studio</h1>
         <p className={LEAD}>
-          A designer imports an SVG icon or border and submits it, a reviewer approves it or asks
-          for changes, and a publisher makes approved revisions public in the catalog.
+          Upload an icon or border, review a revision, or publish approved artwork to the catalog.
         </p>
-        <div className={NOTICE} role="note">
-          <strong>Development setup without sign-in</strong>
-          <span>
-            Records are stored by the KhmerCanvas API. The designer, reviewer and publisher views
-            are steps of the workflow, not logins: anyone who can reach this setup can perform every
-            operation, and the API records each change as <code>local-dev</code>. Approval is a
-            visual and technical check; nothing here is culturally reviewed Khmer artwork.
-          </span>
-        </div>
       </header>
 
       {counts.status === "error" ? (
@@ -66,12 +56,14 @@ export function StudioHome() {
           refreshError={counts.refreshError}
           onRefresh={counts.refresh}
         />
-      ) : null}
+      ) : (
+        <div aria-hidden="true" className="h-8 w-24 animate-pulse rounded-md bg-fill" />
+      )}
 
       <ul className="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(min(100%,240px),1fr))] gap-4 p-0">
         {WORKFLOW_VIEWS.map((view) => (
           <li key={view.id} className={cx(CARD, "grid content-start gap-3 p-5")}>
-            <h2 className="text-lg">{view.label} view</h2>
+            <h2 className="text-lg">{view.label}</h2>
             <p className="text-sm text-fg-muted">{view.description}</p>
             <p className="text-sm" aria-live="polite">
               {counts.status === "ready"

@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useId, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { isHexColor } from "kbach-khmer";
 import {
   CARD,
@@ -106,7 +106,7 @@ export function MySubmissions() {
           </p>
         </div>
         <Link href="/studio/designer/new" className={buttonClass("primary")}>
-          Import artwork
+          Upload artwork
         </Link>
       </header>
 
@@ -421,6 +421,12 @@ function DraftForm({
   const kind = app?.kind ?? chosenKind;
   const [idText, setIdText] = useState("");
   const [idEdited, setIdEdited] = useState(false);
+  const [step, setStep] = useState(0);
+  const stepsRef = useRef<HTMLElement>(null);
+  function moveTo(index: number) {
+    setStep(index);
+    requestAnimationFrame(() => stepsRef.current?.focus());
+  }
   const [errors, setErrors] = useState<FieldErrors>({});
   const [message, setMessage] = useState<Message>(null);
   const [pending, setPending] = useState<"save" | "submit" | null>(null);
@@ -430,7 +436,58 @@ function DraftForm({
   const summaryRef = useRef<HTMLDivElement>(null);
   const assetId = app?.id ?? (idEdited ? idText : suggestId(fields.nameEn, kind));
 
+  const dirty =
+    JSON.stringify(fields) !== JSON.stringify(revision?.fields ?? EMPTY_FIELDS) ||
+    (isNew && (idEdited || kind !== "icon"));
+  useEffect(() => {
+    if (!dirty && !importing) return;
+    function warn(event: BeforeUnloadEvent) {
+      event.preventDefault();
+      event.returnValue = true;
+    }
+    function confirmLeave(event: MouseEvent) {
+      if (
+        event.defaultPrevented ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.button !== 0
+      )
+        return;
+      const link = event.target instanceof Element ? event.target.closest("a") : null;
+      if (
+        !link ||
+        link.hasAttribute("download") ||
+        link.target === "_blank" ||
+        link.pathname === location.pathname
+      )
+        return;
+      if (!window.confirm("Leave without saving your draft?")) event.preventDefault();
+    }
+    window.addEventListener("beforeunload", warn);
+    document.addEventListener("click", confirmLeave, true);
+    return () => {
+      window.removeEventListener("beforeunload", warn);
+      document.removeEventListener("click", confirmLeave, true);
+    };
+  }, [dirty, importing]);
+
+  useEffect(() => {
+    if (!dirty) return;
+    function recoverOnBack() {
+      keepUnsaved(scope, { kind, id: assetId, revision: number, fields });
+    }
+    window.addEventListener("popstate", recoverOnBack);
+    return () => window.removeEventListener("popstate", recoverOnBack);
+  }, [dirty, scope, kind, assetId, number, fields]);
+
   function update(patch: Partial<AssetFields>) {
+    setErrors((current) => {
+      const remaining = { ...current };
+      for (const key of Object.keys(patch) as (keyof AssetFields)[]) delete remaining[key];
+      if (patch.nameEn && !idEdited) delete remaining.id;
+      return remaining;
+    });
     setDraft((current) => ({ ...current, fields: { ...current.fields, ...patch } }));
     setMessage(null);
   }
@@ -495,6 +552,12 @@ function DraftForm({
 
   async function save() {
     if (busy.current || importing) return;
+    if (isNew && !assetId) {
+      setErrors({ id: "Add a name or asset ID to save a draft." });
+      setStep(1);
+      requestAnimationFrame(() => document.getElementById("field-nameEn")?.focus());
+      return;
+    }
     busy.current = true;
     setPending("save");
     setMessage(null);
@@ -542,6 +605,7 @@ function DraftForm({
     if (busy.current || importing) return;
     const issues = submissionIssues(kind, assetId, fields);
     if (Object.keys(issues).length) {
+      keepCopy();
       setErrors(issues);
       setMessage(null);
       requestAnimationFrame(() => summaryRef.current?.focus());
@@ -585,22 +649,43 @@ function DraftForm({
 
   return (
     <form
-      className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]"
+      className="mx-auto grid w-full max-w-[52rem] grid-cols-[minmax(0,1fr)] items-start gap-5"
       noValidate
       aria-busy={pending !== null}
       onSubmit={(event) => {
         event.preventDefault();
-        void submit();
+        if (disabled) return;
+        if (step < 2) moveTo(step + 1);
+        else void submit();
       }}
     >
+      <nav
+        aria-label="Submission steps"
+        ref={stepsRef}
+        tabIndex={-1}
+        className="grid grid-cols-3 rounded-xl bg-fill p-1"
+      >
+        {["Artwork", "Details", "Review"].map((title, index) => (
+          <button
+            type="button"
+            key={title}
+            disabled={disabled}
+            className="min-h-11 cursor-pointer rounded-lg px-1 text-sm font-medium text-fg-muted aria-[current=step]:bg-surface-raised aria-[current=step]:text-accent-text aria-[current=step]:shadow-sm"
+            aria-current={step === index ? "step" : undefined}
+            onClick={() => moveTo(index)}
+          >
+            {index + 1}. {title}
+          </button>
+        ))}
+      </nav>
       {recovered ? (
         <div
           role="note"
-          className="grid gap-2 rounded-lg border border-warning-border bg-warning-subtle px-4 py-3 text-sm lg:col-span-2"
+          className="grid gap-2 rounded-lg border border-warning-border bg-warning-subtle px-4 py-3 text-sm"
         >
           <strong className="text-warning-text">Unsaved edits found</strong>
           <span>
-            A save from this browser failed at {formatTime(recovered.savedAt)}; its input was kept
+            This browser kept a local copy at {formatTime(recovered.savedAt)}; its input was kept
             here (not on the server). Restore it to continue, or discard it.
           </span>
           <div className="flex flex-wrap gap-2">
@@ -641,7 +726,7 @@ function DraftForm({
           ref={summaryRef}
           tabIndex={-1}
           role="alert"
-          className="grid gap-2 rounded-lg border-2 border-danger bg-surface-raised px-5 py-4 lg:col-span-2"
+          className="grid gap-2 rounded-lg border-2 border-danger bg-surface-raised px-5 py-4"
         >
           <strong className="text-danger-text">
             <span aria-hidden="true">! </span>
@@ -651,7 +736,21 @@ function DraftForm({
           <ul className="m-0 grid gap-1 pl-5 text-sm">
             {errorList.map((key) => (
               <li key={key}>
-                <a href={`#field-${key}`}>{FIELD_NAMES[key]}</a>: {errors[key]}
+                <a
+                  href={`#field-${key}`}
+                  onClick={(event) => {
+                    event.preventDefault();
+                    setStep(["kind", "artwork", "color"].includes(key) ? 0 : 1);
+                    requestAnimationFrame(() =>
+                      document
+                        .getElementById("field-" + (key === "kind" ? "artwork" : key))
+                        ?.focus(),
+                    );
+                  }}
+                >
+                  {FIELD_NAMES[key]}
+                </a>
+                : {errors[key]}
               </li>
             ))}
           </ul>
@@ -659,8 +758,11 @@ function DraftForm({
       ) : null}
 
       {/* Artwork first: choose the file, then see the converted preview. */}
-      <section className="grid min-w-0 gap-4" aria-labelledby={`${ids}-art`}>
-        <h2 id={`${ids}-art`} className="text-lg">
+      <section
+        className={step === 0 ? "grid min-w-0 gap-4" : "hidden"}
+        aria-labelledby={`${ids}-art`}
+      >
+        <h2 id={`${ids}-art`} className="sr-only">
           Artwork
         </h2>
         <ArtworkImport
@@ -738,7 +840,7 @@ function DraftForm({
       </section>
 
       <section
-        className={cx(CARD, "grid min-w-0 gap-5 p-4 sm:p-6")}
+        className={step === 1 ? cx(CARD, "grid min-w-0 gap-5 p-4 sm:p-6") : "hidden"}
         aria-labelledby={`${ids}-meta`}
       >
         <h2 id={`${ids}-meta`} className="text-lg">
@@ -760,6 +862,11 @@ function DraftForm({
             value={assetId}
             onChange={(value) => {
               setIdEdited(true);
+              setErrors((current) => {
+                const rest = { ...current };
+                delete rest.id;
+                return rest;
+              });
               setIdText(value.trim().toLowerCase());
             }}
             error={errors.id}
@@ -872,15 +979,41 @@ function DraftForm({
         />
       </section>
 
+      {step === 2 && (
+        <section className={cx(CARD, "grid min-w-0 gap-4 p-4 sm:p-6")}>
+          <h2 className="text-xl">Review revision {number}</h2>
+          <ArtworkSpecimen
+            artwork={fields.artwork}
+            color={fields.color}
+            label={fields.nameEn || "New artwork"}
+          />
+          <FieldList kind={kind} fields={fields} />
+          <p className="text-sm text-fg-muted">
+            Submitting locks this revision for technical and visual review. Publication is a
+            separate step.
+          </p>
+        </section>
+      )}
+
       {/* Actions stay in reach on small screens. */}
-      <div className="sticky bottom-0 z-5 -mx-4 grid gap-2 border-t border-border-subtle bg-bg/95 px-4 py-3 backdrop-blur-sm lg:col-span-2 lg:mx-0 lg:rounded-lg lg:border lg:px-5">
+      <div className="sticky bottom-0 z-5 -mx-4 grid gap-2 border-t border-border-subtle bg-bg/95 px-4 py-3 backdrop-blur-sm lg:mx-0 lg:rounded-lg lg:border lg:px-5">
         <div className="flex flex-wrap items-center gap-2">
+          {step > 0 && (
+            <button
+              type="button"
+              disabled={disabled}
+              className={buttonClass("ghost")}
+              onClick={() => moveTo(step - 1)}
+            >
+              Back
+            </button>
+          )}
           <button
             type="submit"
             className={buttonClass("primary", "md", "max-sm:flex-1")}
             disabled={disabled}
           >
-            {pending === "submit" ? "Submitting…" : `Submit revision ${number} for review`}
+            {step < 2 ? "Continue →" : pending === "submit" ? "Submitting…" : "Submit for review"}
           </button>
           <button
             type="button"
@@ -899,14 +1032,16 @@ function DraftForm({
               ? STATUS_ERROR
               : message
                 ? STATUS_SUCCESS
-                : "min-h-[1.5em] text-xs text-fg-muted"
+                : importing
+                  ? "text-xs text-fg-muted"
+                  : "hidden text-xs text-fg-muted sm:block"
           }
         >
           {message
             ? message.text
             : importing
               ? "Waiting for the API to finish with the file…"
-              : "Save at any time; incomplete drafts are fine. Submitting makes this revision read-only."}
+              : "Save an incomplete draft any time. A name or asset ID is required."}
         </p>
       </div>
     </form>
@@ -916,8 +1051,7 @@ function DraftForm({
 // ---------------------------------------------------------------------------
 // One asset as the designer sees it
 
-function FieldList({ kind, revision }: { readonly kind: AssetKind; readonly revision: Revision }) {
-  const { fields } = revision;
+function FieldList({ kind, fields }: { readonly kind: AssetKind; readonly fields: AssetFields }) {
   const rows: [string, ReactNode][] = [
     ["Asset type", KIND_LABEL[kind]],
     ["Working name", fields.nameEn],
@@ -975,7 +1109,7 @@ export function RevisionDetails({
         {artwork ? <SourceEvidence source={artwork.origin.source} /> : null}
       </div>
       <section className={cx(CARD, "grid gap-4 p-4 sm:p-6")} aria-label="Metadata and provenance">
-        <FieldList kind={asset.kind} revision={revision} />
+        <FieldList kind={asset.kind} fields={revision.fields} />
       </section>
     </div>
   );
@@ -991,20 +1125,11 @@ export function NewAsset() {
       <nav aria-label="Breadcrumb" className="text-sm">
         <Link href="/studio/designer">Submissions</Link>
       </nav>
-      <header className="grid gap-3">
-        <div className="flex flex-wrap gap-2">
-          <span className="inline-flex">
-            <WorkflowStatusBadge status="draft" />
-          </span>
-        </div>
+      <header className="mx-auto w-full max-w-[52rem]">
         <h1 className="text-3xl">
-          {created ? created.id : "Import artwork"}{" "}
-          <span className="font-normal text-fg-muted">· revision 1</span>
+          {created ? created.id : "Upload artwork"}{" "}
+          <span className="text-sm font-medium text-fg-muted">· Rev. 1</span>
         </h1>
-        <p className="text-sm">
-          Choose an SVG file, check the preview, complete the details, then save a draft or submit
-          it for review. Nothing is created until you save.
-        </p>
       </header>
       {hydrated ? (
         <DraftForm
@@ -1022,7 +1147,16 @@ export function NewAsset() {
           }
         />
       ) : (
-        <LoadingState />
+        <div
+          role="status"
+          className="mx-auto grid min-h-[80svh] w-full max-w-[52rem] content-start gap-5"
+        >
+          <span className="sr-only">Preparing the artwork form…</span>
+          <div className="h-13 animate-pulse rounded-xl bg-fill" />
+          <div className="h-20 animate-pulse rounded-lg bg-fill" />
+          <div className="h-44 animate-pulse rounded-lg border border-dashed border-border bg-surface" />
+          <div className="h-44 animate-pulse rounded-lg bg-fill" />
+        </div>
       )}
       <SvgGuide />
     </div>

@@ -12,12 +12,12 @@ import { WORKFLOW_VIEWS } from "../../lib/workflow/model";
 export function StudioNav() {
   const pathname = usePathname();
   return (
-    <div className="grid gap-3 border-b border-border-subtle pb-4">
+    <div className="grid gap-2 border-b border-border-subtle pb-3">
       <nav className="flex flex-wrap items-center gap-1" aria-label="Workflow views">
         <Link
           href="/studio"
           aria-current={pathname === "/studio" ? "page" : undefined}
-          className="rounded-md px-3 py-2 text-sm font-medium text-fg-muted no-underline hover:bg-fill hover:text-fg hover:no-underline aria-[current=page]:bg-fill aria-[current=page]:text-fg"
+          className="rounded-md px-2 py-2 text-xs font-medium text-fg-muted no-underline hover:bg-fill hover:text-fg hover:no-underline aria-[current=page]:bg-fill aria-[current=page]:text-fg sm:px-3 sm:text-sm"
         >
           Overview
         </Link>
@@ -28,17 +28,19 @@ export function StudioNav() {
               key={view.id}
               href={view.href}
               aria-current={active ? "page" : undefined}
-              className="rounded-md px-3 py-2 text-sm font-medium text-fg-muted no-underline hover:bg-fill hover:text-fg hover:no-underline aria-[current=page]:bg-fill aria-[current=page]:text-fg"
+              className="rounded-md px-2 py-2 text-xs font-medium text-fg-muted no-underline hover:bg-fill hover:text-fg hover:no-underline aria-[current=page]:bg-fill aria-[current=page]:text-fg sm:px-3 sm:text-sm"
             >
-              {view.label} view
+              {{ designer: "Design", reviewer: "Review", publisher: "Publish" }[view.id]}
             </Link>
           );
         })}
       </nav>
       <p className="text-xs text-fg-muted">
-        Development setup without sign-in: these views are not accounts or permissions, and every
-        operation is open. The API records every change as{" "}
-        <code className="text-xs">local-dev</code>.
+        Local only · No sign-in. Anyone can edit, review and publish.
+        <span className="hidden sm:inline">
+          {" "}
+          Changes use <code>local-dev</code>.
+        </span>
       </p>
     </div>
   );

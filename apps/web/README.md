@@ -11,13 +11,13 @@ built on the workspace `kbach-khmer` library. See the
 
 ## Pages
 
-| Route          | What it does                                                                                                                              |
-| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
-| `/`            | Project overview, a live specimen with color swatches that opens the playground in that color (`?color=rrggbb`), a code sample and status |
-| `/catalog`     | Search, category and review-status filters with counts, shareable URL (`?q=&category=&review=&page=`); published assets then fixtures     |
-| `/assets/[id]` | Border in context first, then color and size, then Download SVG; PNG and size options, code, credits, review and technical details below  |
-| `/docs`        | Install from a local tarball, quick start, API, errors, asset contract, framework examples, accessibility, fixtures and versions          |
-| `/studio`      | Submission workflow: designer, reviewer and publisher views over the API (no sign-in; see below)                                          |
+| Route          | What it does                                                                                                                     |
+| -------------- | -------------------------------------------------------------------------------------------------------------------------------- |
+| `/`            | Interactive invitation, sample gallery and framework-independent JavaScript example                                              |
+| `/catalog`     | Search in Khmer or English, category buttons, cultural review filters, quick previews and shareable URLs                         |
+| `/assets/[id]` | Icon and border editors, shareable color and size, code, SVG and PNG exports, creator credit and reuse terms                     |
+| `/docs`        | Install from a local tarball, quick start, API, errors, asset contract, framework examples, accessibility, fixtures and versions |
+| `/studio`      | Submission workflow: designer, reviewer and publisher views over the API (no sign-in; see below)                                 |
 
 `/catalog` and `/assets/[id]` render on every request. Fixtures come from the package without an
 API call; published assets come only from the API's public endpoints (`/api/public/assets`,
@@ -115,10 +115,11 @@ generated files are not committed.
 
 ## Notes
 
-- **Language.** The interface chrome is English. Asset names are bilingual fields; a Khmer name
-  shows as "not assigned" until a reviewed name exists. A Khmer interface locale waits for
-  reviewed translations. The header has no Khmer-script wordmark, because none has been
-  reviewed for the name KhmerCanvas.
+- **Language.** Production controls are English. In development, use the Khmer preview
+  switch in the navigation menu to review draft visitor labels in
+  `src/components/LanguagePreview.tsx`. This selection lasts until a reload. Studio, reference
+  text and diagnostics are English. The switch never translates artwork metadata or the brand.
+  Ask the documentation lead to review interface wording and test text fit before release.
 - **Theme.** System, light and dark. The choice is stored in `localStorage` (`kbach-theme`) and
   applied before first paint by a small inline script.
 - **PNG export** runs in the browser through a canvas and is limited to 4096 px per side. SVG
@@ -135,7 +136,7 @@ generated files are not committed.
   a conflict is shown with a "Load the current version" choice and never overwrites anything.
   When a write gets no answer, the screen re-reads the record before suggesting a retry.
   Screens refresh on window focus and with a Refresh button (no live updates).
-- **Browser storage.** Only the theme and, after a failed save, a copy of the unsaved form input
+- **Browser storage.** Only the theme and, after validation errors, failed writes or browser history navigation, a recovery copy of the form input
   (`khmercanvas.unsaved-draft.v1:*`, offered for restore and removed once the API accepts a save)
   are kept in the browser. Records from the earlier browser-only simulation
   (`khmercanvas.demo-workflow.v1`) are left untouched, never imported, and mentioned on `/studio`.
@@ -148,3 +149,39 @@ generated files are not committed.
   import example; SVG, PNG, CSS and the HTML example use the published geometry.
 - **Not here yet:** sign-in, accounts and real role permissions (they need the API first).
 - **Licensing** is not decided. The site states that nothing on it grants reuse rights.
+
+## Interaction and design guide
+
+- Keep controls in Geist, Khmer text in Kantumruy Pro and display lettering in the system serif.
+  Use the shared indigo accent for actions. The rosette and invitation flourishes are original
+  geometric interface decoration with no claim of cultural authenticity.
+- Cards show recognizable geometry. Their color helps distinguish shapes and is independent
+  of the export color. On phones, borders span the grid and icons share rows. Keep sample
+  identification, cultural review, publication and reuse terms separate.
+- The editor keeps the last valid preview visible while someone types. Invalid color or
+  motif size blocks code, link and file actions. The address retains search filters for the
+  breadcrumb. **Copy link** includes only the asset path, color and size. File dimensions,
+  format and preview background stay local. The YAD events header is a layout prototype.
+- A draft moves through Artwork, Details and Review. Designers can save early with a valid
+  ID. Submission sends the exact revision for technical and visual review. The reviewer
+  checklist is an aid and is never recorded as a cultural decision. Publishing follows an
+  explicit inspection of the revision and credit. Anyone with access can act in every view.
+- Use `pnpm check` to run the workspace checks. For browser acceptance, run the web and API
+  locally against an isolated database and follow the tasks below.
+
+### Acceptance checks
+
+1. On a 390 × 844 screen, confirm a catalog preview and name are visible before scrolling.
+   Filter to icons, find a bilingual test entry, inspect its quick preview and open the
+   editor. Return through the breadcrumb and check the query and category.
+2. Pick a color on the homepage and open the border editor. Change the motif width, reload,
+   compare the code to the preview and check SVG and PNG output. Enter an invalid color and
+   confirm the preview remains visible and stale output cannot be downloaded or copied.
+3. Try the border at 360 and 1280 pixels. Compare the seams and artwork proportions with the
+   vanilla and Vue examples. Confirm the page itself has no horizontal scroll at 320 pixels.
+4. Upload the sample icon. Check all missing fields in one summary, then save, submit,
+   request a correction, change the color and resubmit. Compare revisions, approve and
+   check the catalog before and after publication. Earlier reviews must remain visible.
+5. Check both themes, keyboard navigation, zoom and reduced motion. Stop the API temporarily
+   to verify retry messages and sample browsing. Repeat on real mobile browsers and with
+   screen readers before claiming accessibility conformance.

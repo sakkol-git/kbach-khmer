@@ -85,6 +85,11 @@ describe("submission guidance", () => {
       "reuseTerms",
     ]);
   });
+  it("accepts the API's complete icon fields", () => {
+    expect(
+      submissionIssues(published.kind, published.id, latestRevision(published).fields),
+    ).toEqual({});
+  });
   it("handles reserved IDs and invalid colors without requiring a border purpose", () => {
     const issues = submissionIssues("horizontal-border", "dev-art", {
       ...EMPTY_FIELDS,

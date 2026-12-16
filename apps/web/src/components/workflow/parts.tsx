@@ -419,10 +419,10 @@ export function RevisionHistory({
 }) {
   const visible = [...events].reverse().filter((event) => event.kind !== "saved");
   return (
-    <section className={cx(CARD, "grid gap-3 p-4 sm:p-5")} aria-labelledby="history-title">
-      <h2 id="history-title" className="text-lg">
-        Revision history
-      </h2>
+    <details className={cx(CARD, "p-4 sm:p-5")}>
+      <summary className="cursor-pointer text-lg font-semibold">
+        Revision history ({visible.length})
+      </summary>
       {visible.length === 0 ? (
         <p className="text-sm text-fg-muted">Nothing recorded yet.</p>
       ) : (
@@ -453,7 +453,7 @@ export function RevisionHistory({
           ))}
         </ol>
       )}
-    </section>
+    </details>
   );
 }
 
@@ -543,13 +543,16 @@ export function ServiceError({
           ? `The API is unavailable, so ${what} cannot be shown`
           : `Could not load ${what}`}
       </strong>
-      <span className="text-sm">{error.message}</span>
-      {unreachable ? (
-        <span className="text-sm text-fg-muted">
-          Expected at <code>{API_BASE_URL}</code>. Start it (see apps/api/README.md), then try
-          again. Nothing is shown from this browser&apos;s storage instead.
-        </span>
-      ) : null}
+      <details className="text-sm">
+        <summary>Technical details</summary>
+        <p>{error.message}</p>
+        {unreachable ? (
+          <span className="text-sm text-fg-muted">
+            Expected at <code>{API_BASE_URL}</code>. Start it (see apps/api/README.md), then try
+            again. Nothing is shown from this browser&apos;s storage instead.
+          </span>
+        ) : null}
+      </details>
       <button type="button" className={buttonClass("secondary", "sm", "w-fit")} onClick={onRetry}>
         Try again
       </button>
