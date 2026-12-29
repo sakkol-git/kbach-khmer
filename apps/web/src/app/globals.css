@@ -434,7 +434,103 @@ h3:lang(km) {
     outline-offset: 2px;
   }
 
-  /* Documentation. Text keeps a reading width; code and tables use the full column. */
+  /* Documentation. Title, contents, then sections; on wide screens the contents
+     sit in their own column beside one continuous rule. Text keeps a reading
+     width, while code and tables use the full column. */
+  .docs-header {
+    padding-top: 3rem;
+  }
+  .docs-nav {
+    padding-block: 2rem 2.5rem;
+  }
+  .docs-content {
+    min-width: 0;
+    padding-bottom: 5rem;
+  }
+
+  /* The contents rail is drawn per item, so it can step sideways with the
+     depth. Two quarter arcs of radius --arc join the two positions, which is
+     why they are exactly two radii apart. */
+  .docs-toc {
+    --arc: 6px;
+    --outer: 0px;
+    --inner: calc(var(--outer) + 2 * var(--arc));
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: var(--text-sm);
+  }
+  .docs-toc li {
+    --rail: var(--outer);
+    --rail-top: 0px;
+    position: relative;
+  }
+  .docs-toc .nested {
+    --rail: var(--inner);
+  }
+  .docs-toc :is(.step-in, .step-out) {
+    --rail-top: calc(2 * var(--arc));
+  }
+  .docs-toc a {
+    display: block;
+    padding: 0.375rem 0 0.375rem 1.25rem;
+    color: var(--color-text-muted);
+    text-decoration: none;
+  }
+  .docs-toc .nested a {
+    padding-left: 2rem;
+  }
+  .docs-toc a:hover {
+    color: var(--color-text);
+  }
+  .docs-toc a::before {
+    content: "";
+    position: absolute;
+    top: var(--rail-top);
+    bottom: 0;
+    left: var(--rail);
+    width: 1px;
+    background: var(--color-border);
+  }
+  .docs-toc li:hover > a::before {
+    background: var(--color-text);
+  }
+  .docs-toc :is(.step-in, .step-out)::before,
+  .docs-toc :is(.step-in, .step-out)::after {
+    content: "";
+    position: absolute;
+    /* One pixel wider than the radius, so the arcs overlap the rail. */
+    width: calc(var(--arc) + 1px);
+    height: var(--arc);
+    border: 0 solid var(--color-border);
+  }
+  .docs-toc .step-in::before {
+    top: 0;
+    left: var(--outer);
+    border-width: 0 0 1px 1px;
+    border-bottom-left-radius: var(--arc);
+  }
+  .docs-toc .step-in::after {
+    top: calc(var(--arc) - 1px);
+    left: calc(var(--outer) + var(--arc));
+    height: calc(var(--arc) + 1px);
+    border-width: 1px 1px 0 0;
+    border-top-right-radius: var(--arc);
+  }
+  .docs-toc .step-out::before {
+    top: 0;
+    left: calc(var(--outer) + var(--arc));
+    border-width: 0 1px 1px 0;
+    border-bottom-right-radius: var(--arc);
+  }
+  .docs-toc .step-out::after {
+    top: calc(var(--arc) - 1px);
+    left: var(--outer);
+    height: calc(var(--arc) + 1px);
+    border-width: 1px 0 0 1px;
+    border-top-left-radius: var(--arc);
+  }
+
   .docs-section {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
@@ -443,11 +539,6 @@ h3:lang(km) {
     border-top: 1px solid var(--color-border-subtle);
     /* The rule and its space sit above the heading, so links land on the heading. */
     scroll-margin-top: -2.5rem;
-  }
-  .docs-section:first-child {
-    padding-top: 0;
-    border-top: 0;
-    scroll-margin-top: 0;
   }
   .docs-section:last-child {
     padding-bottom: 0;
@@ -548,6 +639,32 @@ h3:lang(km) {
       height: 5rem;
       margin-bottom: 1.25rem;
     }
+    .docs {
+      display: grid;
+      grid-template: "nav header" auto "nav content" 1fr / 15rem minmax(0, 1fr);
+    }
+    .docs-header,
+    .docs-content {
+      padding-left: 3rem;
+      border-left: 1px solid var(--color-border-subtle);
+    }
+    .docs-header {
+      grid-area: header;
+      padding-block: 4rem 3rem;
+    }
+    .docs-content {
+      grid-area: content;
+      padding-bottom: 7rem;
+    }
+    .docs-nav {
+      grid-area: nav;
+      position: sticky;
+      top: 4rem;
+      align-self: start;
+      max-height: calc(100dvh - 4rem);
+      padding-block: 4rem 2rem;
+      overflow-y: auto;
+    }
     .asset-top {
       --page-inset: max(var(--gutter), calc((100% - var(--container-xl)) / 2 + var(--gutter)));
       display: grid;
@@ -640,5 +757,42 @@ dialog::backdrop {
   }
   .export-dock p:first-child {
     font-size: var(--text-xs);
+  }
+}
+
+/* The documentation prints as a plain document, in black on white in either theme. */
+@media print {
+  body:has(.docs) > :is(header, footer),
+  .docs-nav,
+  .docs button {
+    display: none;
+  }
+  body:has(.docs) {
+    background: #fff;
+  }
+  .docs,
+  .docs * {
+    color: #000 !important;
+  }
+  .docs {
+    display: block;
+  }
+  .docs :is(.docs-header, .docs-content) {
+    padding: 0 0 1.5rem;
+    border: 0;
+  }
+  .docs-section {
+    padding-block: 1.5rem;
+  }
+  .docs pre {
+    max-height: none;
+    overflow: visible;
+    white-space: pre-wrap;
+  }
+  .docs :is(h2, h3) {
+    break-after: avoid;
+  }
+  .docs :is(tr, li, pre) {
+    break-inside: avoid;
   }
 }

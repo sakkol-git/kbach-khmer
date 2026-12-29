@@ -87,15 +87,15 @@ export const SEGMENT_TRACK = "flex w-fit max-w-full gap-1 overflow-x-auto rounde
 export const SEGMENT_ITEM =
   "min-h-8 cursor-pointer rounded-sm border-0 bg-transparent px-3 text-sm font-medium whitespace-nowrap text-fg-muted aria-pressed:bg-control-selected aria-pressed:text-fg aria-pressed:shadow-sm aria-selected:bg-control-selected aria-selected:text-fg aria-selected:shadow-sm";
 
-/** Hairline tables: rows separated by rules, with no frame or fill. */
-export const TABLE_WRAP = "overflow-x-auto border-y border-border-subtle";
+/** Compact framed tables. */
+export const TABLE_WRAP = "overflow-x-auto rounded-lg border border-border";
 export const TABLE =
-  "w-full border-collapse text-sm sm:[&_:is(td,th):first-child]:w-64 [&_tbody_tr:last-child_:is(td,th)]:border-b-0";
+  "w-full border-collapse text-sm sm:[&_:is(td,th):first-child]:w-56 [&_tbody_tr:last-child_:is(td,th)]:border-b-0";
 export const TH =
-  "border-b border-border-subtle py-3.5 pr-6 text-left align-top font-medium whitespace-nowrap text-fg-muted";
+  "border-b border-border-subtle bg-surface px-4 py-2.5 text-left align-top text-xs leading-[1.75] font-medium whitespace-nowrap text-fg-muted";
 // Code in a cell keeps its words whole so narrow columns do not split names.
 export const TD =
-  "border-b border-border-subtle py-3.5 pr-6 text-left align-top [&_code]:break-normal";
+  "border-b border-border-subtle px-4 py-2.5 text-left align-top [&_code]:break-normal";
 
 export const EYEBROW = "text-sm font-semibold text-accent-text";
 export const LEAD = "text-lg text-fg-muted";

@@ -1,6 +1,7 @@
 "use client";
 
 import { useId, useRef, useState, type KeyboardEvent } from "react";
+import { Code } from "./Code";
 import { CODE_BAR, CODE_FRAME, CODE_PRE } from "./CodeBlock";
 import { CopyButton } from "./CopyButton";
 import { SEGMENT_ITEM, SEGMENT_TRACK, cx } from "./ui";
@@ -75,7 +76,7 @@ export function CodeTabs({ tabs, label, wrap = false }: CodeTabsProps) {
           <CopyButton text={current.code} label={`${current.label} code`} />
         </div>
         <pre tabIndex={0} className={cx(CODE_PRE, wrap && "break-all whitespace-pre-wrap")}>
-          <code>{current.code}</code>
+          <Code>{current.code}</Code>
         </pre>
       </div>
     </div>

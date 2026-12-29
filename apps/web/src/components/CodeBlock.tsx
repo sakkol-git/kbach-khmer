@@ -1,3 +1,4 @@
+import { Code } from "./Code";
 import { CopyButton } from "./CopyButton";
 import { cx } from "./ui";
 
@@ -23,7 +24,7 @@ export function CodeBlock({ code, title, label, wrap = false }: CodeBlockProps) 
         <CopyButton text={code} label={label ?? `${title} code`} />
       </div>
       <pre tabIndex={0} className={cx(CODE_PRE, wrap && "break-all whitespace-pre-wrap")}>
-        <code>{code}</code>
+        <Code>{code}</Code>
       </pre>
     </div>
   );
