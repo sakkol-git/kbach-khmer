@@ -5,6 +5,7 @@
 import { readFileSync } from "node:fs";
 import { renderIcon } from "kbach-khmer";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { DEFAULT_FILTERS, hasPackageExport, isCulturallyReviewed, reviewCounts } from "../catalog";
 import { API_BASE_URL } from "./config";
 import { getPublicAsset, listPublicAssets, publicEntry } from "./public";
 
@@ -34,6 +35,44 @@ describe("publicEntry", () => {
     expect(entry.asset.review.status).toBe("not-reviewed");
     // The library renders exactly the published geometry.
     expect(renderIcon(entry.kind === "icon" ? entry.asset : (null as never)).svg).toContain("<svg");
+  });
+
+  it("offers an import only when the package has this exact revision", () => {
+    const released = {
+      id: "contract-gate",
+      revision: "r1",
+      since: "0.1.0",
+      importPath: "kbach-khmer/assets/contract-gate",
+      exportName: "contractGate",
+    };
+    const same = publicEntry(recorded, [released]);
+    expect(hasPackageExport(same)).toBe(true);
+    expect(same.importPath).toBe("kbach-khmer/assets/contract-gate");
+    expect(same.release).toEqual({ revision: "r1", since: "0.1.0" });
+
+    // The catalog moved on, or the package has another asset only.
+    const older = publicEntry(recorded, [{ ...released, revision: "r0" }]);
+    expect(hasPackageExport(older)).toBe(false);
+    expect(older.release).toEqual({ revision: "r0", since: "0.1.0" });
+    const other = publicEntry(recorded, [{ ...released, id: "other" }]);
+    expect(hasPackageExport(other)).toBe(false);
+    expect(other.release).toBeNull();
+  });
+
+  it("shows a cultural approval only when the API recorded one", () => {
+    const entry = publicEntry(recorded);
+    expect(entry.publication?.culturallyReviewedOn).toBe("2026-12-28");
+    expect(isCulturallyReviewed(entry)).toBe(true);
+    expect(JSON.stringify(recorded)).not.toMatch(/Test cultural reviewer|Recorded for contract/);
+
+    const publication = { ...(recorded.publication as object), culturalReview: "not-reviewed" };
+    const older = publicEntry({ ...recorded, publication });
+    expect(isCulturallyReviewed(older)).toBe(false);
+    expect(reviewCounts([entry, older], DEFAULT_FILTERS)).toEqual({
+      all: 2,
+      approved: 1,
+      "not-reviewed": 1,
+    });
   });
 
   it("carries no workflow records to visitors", () => {

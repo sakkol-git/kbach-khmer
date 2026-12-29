@@ -36,7 +36,10 @@ public interface ApplicationService {
   /** Submitted revisions, oldest submission first. */
   PageResponse<ApplicationSummary> reviewQueue(@Nullable AssetType kind, int page, int size);
 
-  /** Approved revisions, oldest approval first. */
+  /** Approved revisions without a cultural decision, oldest approval first. */
+  PageResponse<ApplicationSummary> culturalQueue(@Nullable AssetType kind, int page, int size);
+
+  /** Culturally approved revisions, oldest cultural approval first. */
   PageResponse<ApplicationSummary> publishQueue(@Nullable AssetType kind, int page, int size);
 
   ApplicationResponse save(String id, int number, RevisionRequests.Save request);
@@ -46,6 +49,9 @@ public interface ApplicationService {
   ApplicationResponse requestChanges(String id, int number, RevisionRequests.RequestChanges request);
 
   ApplicationResponse approve(String id, int number, RevisionRequests.Approve request);
+
+  /** Records the cultural decision. Publication needs an approval recorded here. */
+  ApplicationResponse reviewCulturally(String id, int number, RevisionRequests.CulturalReview request);
 
   ApplicationResponse startRevision(String id, RevisionRequests.StartRevision request);
 }

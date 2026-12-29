@@ -24,7 +24,7 @@ import { Wall } from "../../components/Wall";
 export const metadata: Metadata = {
   title: "Catalog",
   description:
-    "Browse KhmerCanvas assets (first collection: Kbach Khmer): development fixtures and assets published through the local submission workflow. Nothing is culturally reviewed yet.",
+    "Browse KhmerCanvas assets (first collection: Kbach Khmer): development fixtures and assets published through the submission workflow after a cultural review.",
 };
 
 /** Published assets per page. */
@@ -41,17 +41,27 @@ function toParams(raw: SearchParams): URLSearchParams {
   return params;
 }
 
-type Published = { ok: true; page: PublicPage } | { ok: false; message: string };
+type Published =
+  { ok: true; page: PublicPage; all: number; approved: number } | { ok: false; message: string };
 
 async function loadPublished(filters: CatalogFilters): Promise<Published> {
   try {
-    const page = await listPublicAssets({
+    const query = {
       q: filters.query.trim() || undefined,
       kind: filters.category === "all" ? undefined : CATEGORY_KIND[filters.category],
-      page: filters.page,
-      size: PAGE_SIZE,
-    });
-    return { ok: true, page };
+    };
+    const [page, all, approved] = await Promise.all([
+      listPublicAssets({
+        ...query,
+        culturalReview: filters.review === "all" ? undefined : filters.review,
+        page: filters.page,
+        size: PAGE_SIZE,
+      }),
+      // Totals for the review filter's options.
+      listPublicAssets({ ...query, page: 0, size: 1 }),
+      listPublicAssets({ ...query, culturalReview: "approved", page: 0, size: 1 }),
+    ]);
+    return { ok: true, page, all: all.totalItems, approved: approved.totalItems };
   } catch (error) {
     return {
       ok: false,
@@ -79,30 +89,21 @@ export default async function CatalogPage({
   const fixtures = filterCatalog(CATALOG, filters);
   const fixtureCounts = reviewCounts(CATALOG, filters);
 
-  // Workflow publications are never culturally reviewed, so they only ever
-  // count as "not reviewed"; the status filter is applied to the page as well.
-  const publishedItems = published.ok
-    ? withoutFixtureIds(published.page.items).filter(
-        (entry) => filters.review === "all" || entry.asset.review.status === filters.review,
-      )
-    : [];
-  const publishedTotal =
-    published.ok && filters.review !== "approved" ? published.page.totalItems : 0;
-  const apiTotal = published.ok ? published.page.totalItems : 0;
+  // The API already applied the review filter to this page.
+  const publishedItems = published.ok ? withoutFixtureIds(published.page.items) : [];
+  const publishedTotal = published.ok ? published.page.totalItems : 0;
   const counts = published.ok
     ? {
-        all: fixtureCounts.all + apiTotal,
-        approved: fixtureCounts.approved,
-        "not-reviewed": fixtureCounts["not-reviewed"] + apiTotal,
+        all: fixtureCounts.all + published.all,
+        approved: fixtureCounts.approved + published.approved,
+        "not-reviewed": fixtureCounts["not-reviewed"] + published.all - published.approved,
       }
     : null;
   const totalPages = published.ok ? published.page.totalPages : 0;
 
   const search = filtersToSearch(filters);
-  // Without published pages to follow (API down, or none can match the review
-  // filter), the fixtures are the whole list.
-  const showFixtures =
-    !published.ok || filters.review === "approved" || listsFixtures(filters.page, totalPages);
+  // Without published pages to follow (API down), the fixtures are the whole list.
+  const showFixtures = !published.ok || listsFixtures(filters.page, totalPages);
   const items = showFixtures ? [...publishedItems, ...fixtures] : publishedItems;
   const outsidePage = published.ok && filters.page > 0 && filters.page >= totalPages;
   const pageHref = (page: number) => `/catalog${filtersToSearch({ ...filters, page })}`;
@@ -112,12 +113,10 @@ export default async function CatalogPage({
         {published.ok
           ? plural(publishedTotal + fixtures.length, "result", "results")
           : plural(fixtures.length, "sample", "samples")}
-        {totalPages > 1 && filters.review !== "approved" && !outsidePage
-          ? `, page ${filters.page + 1} of ${totalPages}`
-          : ""}
+        {totalPages > 1 && !outsidePage ? `, page ${filters.page + 1} of ${totalPages}` : ""}
       </p>
       <p>
-        Samples are geometric tests, not Khmer artwork.{" "}
+        Samples are geometric tests, not reviewed Khmer artwork.{" "}
         <Link href="/docs/reference#fixtures">About samples</Link>
       </p>
     </>
@@ -138,7 +137,7 @@ export default async function CatalogPage({
         {items.length === 0 && !outsidePage && (
           <StateMessage title={published.ok ? "No matching assets" : "No matching samples"}>
             <p>
-              {filters.review === "approved"
+              {filters.review === "approved" && publishedTotal === 0
                 ? "No culturally verified artwork is available yet."
                 : "Try a shorter name in Khmer or English, or choose another category."}
             </p>
@@ -153,7 +152,7 @@ export default async function CatalogPage({
           <CatalogList entries={items} search={search} />
         </Wall>
       )}
-      {published.ok && totalPages > 1 && !outsidePage && filters.review !== "approved" && (
+      {published.ok && totalPages > 1 && !outsidePage && (
         <nav
           className="container-page flex flex-wrap items-center gap-2 pt-8"
           aria-label="Published asset pages"

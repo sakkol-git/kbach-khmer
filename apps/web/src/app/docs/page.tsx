@@ -76,8 +76,8 @@ export default function DocsStart() {
         <p>
           The rendering engine, asset contract and this website work. The package contains
           development samples only, so you can build and test before reviewed artwork arrives.
-          Assets published through the local submission workflow appear in the catalog, but are not
-          part of the package and are not culturally reviewed.
+          Assets published through the submission workflow appear in the catalog after a cultural
+          review, but are not part of the package.
         </p>
       </Section>
     </DocsPage>

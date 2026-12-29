@@ -15,7 +15,7 @@ Run the full check, which is the same set of steps CI runs:
 pnpm check
 ```
 
-It runs `format:check`, `lint`, `typecheck`, `test`, `build` and `verify:package`. Run
+It runs `format:check`, `lint`, `typecheck`, `test`, `build`, `verify:package` and `verify:release`. Run
 `pnpm format` to fix formatting.
 
 ## Guidelines

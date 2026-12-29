@@ -38,7 +38,7 @@ const ASSET_FIELDS = [
   [
     "provenance",
     "object",
-    "development-fixture, release-snapshot for approved assets, or catalog-publication for assets published by the API (always not-reviewed)",
+    "development-fixture, release-snapshot for approved assets, or catalog-publication for assets published by the API (always not-reviewed here; the catalog records their cultural review)",
   ],
   ["review", "object", "{ status: not-reviewed | approved }"],
 ] as const;
@@ -276,8 +276,9 @@ export default function DocsReference() {
           ))}
         </ul>
         <p>
-          Reviewed artwork will be published at its own import paths once it passes the
-          project&apos;s review. Do not ship fixtures as Khmer ornament.
+          Reviewed artwork is released at its own import path, such as{" "}
+          <code>kbach-khmer/assets/&lt;asset-id&gt;</code>. Its catalog page shows the import code
+          when the package contains that revision. Do not ship fixtures as Khmer ornament.
         </p>
       </Section>
 

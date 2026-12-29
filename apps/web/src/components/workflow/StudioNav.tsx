@@ -20,7 +20,12 @@ export function StudioNav({
     { href: "/studio", label: "Overview" },
     ...visibleViews(session).map(({ id, href }) => ({
       href,
-      label: { designer: "Design", reviewer: "Review", publisher: "Publish" }[id],
+      label: {
+        designer: "Design",
+        reviewer: "Review",
+        "cultural-reviewer": "Cultural review",
+        publisher: "Publish",
+      }[id],
     })),
     ...(canManageTeam(session) ? [{ href: "/studio/team", label: "Team" }] : []),
   ];

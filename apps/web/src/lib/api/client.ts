@@ -22,6 +22,8 @@ import type {
   Artwork,
   AssetFields,
   AssetKind,
+  CulturalReview,
+  CulturalReviewInput,
   HistoryEvent,
   Page,
   Revision,
@@ -165,6 +167,7 @@ function statusOf(value: unknown): RevisionStatus {
 
 function roleOf(value: unknown): WorkflowRole {
   if (value === "designer" || value === "reviewer" || value === "publisher") return value;
+  if (value === "cultural-reviewer") return value;
   return bad("workflow role");
 }
 
@@ -175,6 +178,7 @@ const EVENT_KINDS = new Set([
   "submitted",
   "changes-requested",
   "approved",
+  "culturally-approved",
   "published",
   "revision-started",
 ]);
@@ -230,6 +234,21 @@ function decodeFields(value: unknown): AssetFields {
   };
 }
 
+function decodeCulturalReview(value: unknown): CulturalReview | null {
+  if (value === null || value === undefined) return null;
+  const v = obj(value, "cultural review");
+  if (v.decision !== "approved" && v.decision !== "changes-requested") bad("cultural decision");
+  return {
+    decision: v.decision,
+    reviewerName: str(v.reviewerName, "cultural reviewer"),
+    reviewedOn: str(v.reviewedOn, "cultural review date"),
+    evidence: str(v.evidence, "cultural review evidence"),
+    note: optStr(v.note, "cultural review note"),
+    recordedBy: str(v.recordedBy, "audit identity"),
+    recordedAt: str(v.recordedAt, "time"),
+  };
+}
+
 function decodeRevision(value: unknown): Revision {
   const v = obj(value, "revision");
   return {
@@ -240,7 +259,9 @@ function decodeRevision(value: unknown): Revision {
     updatedAt: str(v.updatedAt, "time"),
     submittedAt: optStr(v.submittedAt, "time"),
     decidedAt: optStr(v.decidedAt, "time"),
+    culturallyApprovedAt: optStr(v.culturallyApprovedAt, "time"),
     publishedAt: optStr(v.publishedAt, "time"),
+    culturalReview: decodeCulturalReview(v.culturalReview),
   };
 }
 
@@ -304,6 +325,7 @@ export function decodeSummary(value: unknown): ApplicationSummary {
     drawing: decodePreview(v.drawing),
     submittedAt: optStr(v.submittedAt, "time"),
     decidedAt: optStr(v.decidedAt, "time"),
+    culturallyApprovedAt: optStr(v.culturallyApprovedAt, "time"),
     updatedAt: str(v.updatedAt, "time"),
   };
 }
@@ -555,6 +577,14 @@ export const applicationsApi = {
       signal,
     });
   },
+  culturalQueue(query: Omit<ListQuery, "q" | "status">, signal?: AbortSignal) {
+    return call(
+      "GET",
+      "/api/applications/queues/cultural-review",
+      (v) => decodePage(v, decodeSummary),
+      { query: { ...query }, signal },
+    );
+  },
   publishQueue(query: Omit<ListQuery, "q" | "status">, signal?: AbortSignal) {
     return call("GET", "/api/applications/queues/publish", (v) => decodePage(v, decodeSummary), {
       query: { ...query },
@@ -587,6 +617,11 @@ export const applicationsApi = {
   approve(target: Target, note: string) {
     return call("POST", `${revisionPath(target)}/approve`, decodeApplication, {
       json: { expectedVersion: target.expectedVersion, note },
+    });
+  },
+  reviewCulturally(target: Target, input: CulturalReviewInput) {
+    return call("POST", `${revisionPath(target)}/cultural-review`, decodeApplication, {
+      json: { expectedVersion: target.expectedVersion, ...input },
     });
   },
   /** Start revision n+1 as a copy of revision `target.revision`. */
@@ -630,7 +665,13 @@ export const sourcesApi = {
 // ---------------------------------------------------------------------------
 // Studio authentication and membership
 
-export const STUDIO_ROLES = ["DESIGNER", "REVIEWER", "PUBLISHER", "ADMIN"] as const;
+export const STUDIO_ROLES = [
+  "DESIGNER",
+  "REVIEWER",
+  "CULTURAL_REVIEWER",
+  "PUBLISHER",
+  "ADMIN",
+] as const;
 export type StudioRole = (typeof STUDIO_ROLES)[number];
 
 export interface StudioIdentity {

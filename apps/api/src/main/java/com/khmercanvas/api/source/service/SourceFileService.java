@@ -1,5 +1,6 @@
 package com.khmercanvas.api.source.service;
 
+import static com.khmercanvas.api.studio.StudioRole.CULTURAL_REVIEWER;
 import static com.khmercanvas.api.studio.StudioRole.DESIGNER;
 import static com.khmercanvas.api.studio.StudioRole.PUBLISHER;
 import static com.khmercanvas.api.studio.StudioRole.REVIEWER;
@@ -84,6 +85,7 @@ public class SourceFileService {
     if (!isSha256(sha256)) throw missing();
     return ownUpload(sha256)
         .or(() -> workflowUpload(sha256, REVIEWER))
+        .or(() -> workflowUpload(sha256, CULTURAL_REVIEWER))
         .or(() -> workflowUpload(sha256, PUBLISHER))
         .orElseThrow(SourceFileService::missing);
   }

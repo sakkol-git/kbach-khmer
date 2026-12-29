@@ -10,16 +10,18 @@
  * Workflow labels record the capacity in which a member acted. Access is
  * enforced by the API, separately from these historical labels.
  *
- * Two different "reviews" exist and must not be confused:
- * - the workflow decision recorded here (changes requested / approved), a
- *   visual and technical check of the submission, and
- * - the library's `review.status`, which records cultural review of Khmer
- *   artwork. Published workflow assets stay `"not-reviewed"`.
+ * Three different "reviews" exist and must not be confused:
+ * - the technical decision (changes requested / approved), a visual and
+ *   technical check of the submission,
+ * - the cultural decision (`culturalReview`), recorded on an approved
+ *   revision; the API refuses to publish without its approval, and
+ * - the library's `review.status`, reserved for assets in a package release.
+ *   Published workflow assets keep `"not-reviewed"` there.
  */
 import { isHexColor, type Drawing, type IconPurpose } from "kbach-khmer";
 
 /** The workflow steps, as the API labels them in the history. */
-export type WorkflowRole = "designer" | "reviewer" | "publisher";
+export type WorkflowRole = "designer" | "reviewer" | "cultural-reviewer" | "publisher";
 
 export const WORKFLOW_VIEWS: readonly {
   id: WorkflowRole;
@@ -40,16 +42,23 @@ export const WORKFLOW_VIEWS: readonly {
     description: "Request changes on, or approve, submitted revisions.",
   },
   {
+    id: "cultural-reviewer",
+    label: "Cultural reviewer",
+    href: "/studio/cultural-review",
+    description: "Record the cultural decision that publication requires.",
+  },
+  {
     id: "publisher",
     label: "Publisher",
     href: "/studio/publish",
-    description: "Publish approved revisions to the public catalog.",
+    description: "Publish culturally approved revisions to the public catalog.",
   },
 ];
 
 export const ROLE_LABEL: Record<WorkflowRole, string> = {
   designer: "Designer",
   reviewer: "Reviewer",
+  "cultural-reviewer": "Cultural reviewer",
   publisher: "Publisher",
 };
 
@@ -65,7 +74,8 @@ export const KIND_LABEL: Record<AssetKind, string> = {
  * - draft: editable by the designer, private.
  * - submitted: read-only, waiting for a reviewer.
  * - changes-requested: read-only, the reviewer's reason is attached.
- * - approved: read-only, waiting for a publisher. Still private.
+ * - approved: technically approved and still private. Waits for the cultural
+ *   reviewer until `culturallyApprovedAt` is set, then for a publisher.
  * - published: the revision visitors see.
  * - superseded: was published, replaced by a later published revision.
  */
@@ -144,6 +154,7 @@ export type HistoryEventKind =
   | "submitted"
   | "changes-requested"
   | "approved"
+  | "culturally-approved"
   | "published"
   | "revision-started";
 
@@ -168,7 +179,38 @@ export interface Revision {
   readonly updatedAt: string;
   readonly submittedAt: string | null;
   readonly decidedAt: string | null;
+  /** When the cultural approval was recorded, or `null` without one. */
+  readonly culturallyApprovedAt: string | null;
   readonly publishedAt: string | null;
+  readonly culturalReview: CulturalReview | null;
+}
+
+/** The recorded cultural decision on one revision. Never shown to visitors in full. */
+export interface CulturalReview {
+  readonly decision: "approved" | "changes-requested";
+  /** The person who made the judgement; `recordedBy` is the member who entered it. */
+  readonly reviewerName: string;
+  /** ISO date. */
+  readonly reviewedOn: string;
+  readonly evidence: string;
+  readonly note: string | null;
+  readonly recordedBy: string;
+  readonly recordedAt: string;
+}
+
+/** What a cultural reviewer sends. */
+export interface CulturalReviewInput {
+  readonly decision: CulturalReview["decision"];
+  readonly reviewerName: string;
+  readonly reviewedOn: string;
+  readonly evidence: string;
+  readonly note: string;
+}
+
+/** The part of a revision or list row that says how far it has come. */
+export interface Progress {
+  readonly status: RevisionStatus;
+  readonly culturallyApprovedAt?: string | null | undefined;
 }
 
 /** One application with every revision and its history (`ApplicationResponse`). */
@@ -204,6 +246,7 @@ export interface ApplicationSummary {
   readonly drawing: Drawing | null;
   readonly submittedAt: string | null;
   readonly decidedAt: string | null;
+  readonly culturallyApprovedAt: string | null;
   readonly updatedAt: string;
 }
 
@@ -285,7 +328,7 @@ export function artworkKey(artwork: Artwork | null): string {
 }
 
 /** Who acts next on the working revision, for "what happens next" messages. */
-export function nextActor(status: RevisionStatus): WorkflowRole | null {
+export function nextActor({ status, culturallyApprovedAt }: Progress): WorkflowRole | null {
   switch (status) {
     case "draft":
     case "changes-requested":
@@ -293,7 +336,7 @@ export function nextActor(status: RevisionStatus): WorkflowRole | null {
     case "submitted":
       return "reviewer";
     case "approved":
-      return "publisher";
+      return culturallyApprovedAt ? "publisher" : "cultural-reviewer";
     default:
       return null;
   }
@@ -330,6 +373,12 @@ export const STATUS_LABEL: Record<RevisionStatus, string> = {
   superseded: "Superseded",
 };
 
+/** The status in words, telling apart the two things an approved revision can wait for. */
+export function statusText({ status, culturallyApprovedAt }: Progress): string {
+  if (status !== "approved") return STATUS_LABEL[status];
+  return culturallyApprovedAt ? "Ready to publish" : "Awaiting cultural review";
+}
+
 export const EVENT_LABEL: Record<HistoryEventKind, string> = {
   created: "Draft created",
   saved: "Draft saved",
@@ -337,6 +386,7 @@ export const EVENT_LABEL: Record<HistoryEventKind, string> = {
   submitted: "Submitted for review",
   "changes-requested": "Changes requested",
   approved: "Revision approved",
+  "culturally-approved": "Cultural approval recorded",
   published: "Published to catalog",
   "revision-started": "New revision started",
 };

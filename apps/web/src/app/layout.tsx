@@ -22,7 +22,7 @@ export const metadata: Metadata = {
     template: "%s · KhmerCanvas",
   },
   description:
-    "Pre-release design assets for Khmer interfaces. The first collection, Kbach Khmer, covers borders and icons. The catalog shows geometric samples and assets published through a local submission workflow.",
+    "Pre-release design assets for Khmer interfaces. The first collection, Kbach Khmer, covers borders and icons. The catalog shows geometric samples and artwork published after a cultural review.",
   openGraph: { siteName: "KhmerCanvas", type: "website" },
   twitter: { card: "summary_large_image" },
   robots: { index: false, follow: false },

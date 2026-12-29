@@ -6,6 +6,7 @@ import {
   CATEGORY_SINGULAR,
   PURPOSE_LABEL,
   hasPackageExport,
+  isCulturallyReviewed,
   type CatalogEntry,
 } from "../../../lib/catalog";
 import { LIBRARY_VERSION } from "../../../lib/version";
@@ -76,14 +77,17 @@ export function AssetTitle({ entry }: { readonly entry: CatalogEntry }) {
             : `${kind}, library asset`}
       </p>
       <p className="text-small text-fg-muted">
-        {entry.asset.review.status === "approved" ? (
-          "Culturally verified"
-        ) : (
-          <Label id="No cultural review" />
-        )}
+        {isCulturallyReviewed(entry) ? "Culturally verified" : <Label id="No cultural review" />}
       </p>
     </header>
   );
+}
+
+/** The recorded cultural decision. Visitors see its date, never a name. */
+function reviewText(entry: CatalogEntry): string {
+  if (!isCulturallyReviewed(entry)) return "None recorded";
+  const date = entry.publication?.culturallyReviewedOn;
+  return date ? `Culturally verified on ${date}` : "Culturally verified";
 }
 
 function Row({ term, children }: { readonly term: ReactNode; readonly children: ReactNode }) {
@@ -107,9 +111,7 @@ export function AssetCredits({ entry }: { readonly entry: CatalogEntry }) {
         <Row term={<Label id="Source" />}>
           <span className="whitespace-pre-wrap">{entry.source ?? "None"}</span>
         </Row>
-        <Row term={<Label id="Cultural review" />}>
-          {entry.asset.review.status === "approved" ? "Culturally verified" : "None recorded"}
-        </Row>
+        <Row term={<Label id="Cultural review" />}>{reviewText(entry)}</Row>
         <Row term={<Label id="Reuse terms" />}>
           <span className="whitespace-pre-wrap">
             {entry.reuseTerms ?? "Not decided. No reuse rights granted."}
@@ -155,20 +157,23 @@ export function AssetRecord({ entry }: { readonly entry: CatalogEntry }) {
               "Not decided. Code and artwork licensing need a project decision; nothing on this page grants reuse rights."}
           </span>
         </Row>
-        <Row term={<Label id="Cultural review" />}>
-          {asset.review.status === "approved" ? "Culturally verified" : "None recorded"}
-        </Row>
+        <Row term={<Label id="Cultural review" />}>{reviewText(entry)}</Row>
         {publication ? (
           <Row term="Workflow">
-            Revision {publication.revision} was approved on {formatDate(publication.approvedAt)} and
-            published on {formatDate(publication.publishedAt)}. That is a workflow decision, not a
-            cultural review of Khmer artwork.
+            Revision {publication.revision} passed visual and technical review on{" "}
+            {formatDate(publication.approvedAt)} and was published on{" "}
+            {formatDate(publication.publishedAt)}.
           </Row>
         ) : null}
         <Row term="Package version">
           {hasPackageExport(entry) ? (
             <>
               <code>kbach-khmer {LIBRARY_VERSION}</code>, not yet on npm
+            </>
+          ) : entry.release ? (
+            <>
+              This revision is not in the package yet. The package contains revision{" "}
+              {entry.release.revision}, since version {entry.release.since}.
             </>
           ) : (
             "Not included in a package release"
@@ -248,7 +253,7 @@ export function AssetRecord({ entry }: { readonly entry: CatalogEntry }) {
             {entry.importPath ? (
               <code>{entry.importPath}</code>
             ) : (
-              "No package export. Publishing on the website does not create one; download the SVG or PNG instead."
+              "No package export for this revision. Download the SVG or PNG instead."
             )}
           </Row>
         </dl>

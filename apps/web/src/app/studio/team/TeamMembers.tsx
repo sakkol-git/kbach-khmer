@@ -30,7 +30,8 @@ import { useResource } from "../../../lib/workflow/useApi";
 const ROLE_HELP: Record<StudioRole, string> = {
   DESIGNER: "Create and submit their own artwork.",
   REVIEWER: "Review other designers’ submissions.",
-  PUBLISHER: "Release approved revisions to the catalog.",
+  CULTURAL_REVIEWER: "Record cultural decisions on other designers’ artwork.",
+  PUBLISHER: "Release culturally approved revisions to the catalog.",
   ADMIN: "Add members, change roles and disable access.",
 };
 

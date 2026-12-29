@@ -6,7 +6,7 @@ import com.khmercanvas.api.base.support.ApiEnum;
 
 /**
  * History entries. JSON: created, saved, artwork-replaced, submitted, changes-requested, approved,
- * published, revision-started.
+ * culturally-approved, published, revision-started.
  */
 public enum EventType implements ApiEnum {
   CREATED,
@@ -15,6 +15,7 @@ public enum EventType implements ApiEnum {
   SUBMITTED,
   CHANGES_REQUESTED,
   APPROVED,
+  CULTURALLY_APPROVED,
   PUBLISHED,
   REVISION_STARTED;
 

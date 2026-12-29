@@ -41,6 +41,14 @@ public final class RevisionSpecifications {
     };
   }
 
+  /** Revisions with, or without, a recorded cultural approval. */
+  public static Specification<ApplicationRevision> culturallyApproved(boolean approved) {
+    return (root, query, cb) -> {
+      Path<?> recorded = root.get("culturallyApprovedAt");
+      return approved ? cb.isNotNull(recorded) : cb.isNull(recorded);
+    };
+  }
+
   /** Each application's published revision only: the public catalog. */
   public static Specification<ApplicationRevision> published(AssetType kind, String search) {
     return (root, query, cb) -> {

@@ -23,4 +23,5 @@ public record ApplicationSummary(
     Object drawing,
     Instant submittedAt,
     Instant decidedAt,
+    Instant culturallyApprovedAt,
     Instant updatedAt) {}

@@ -7,7 +7,9 @@ built on the workspace `kbach-khmer` library. See the
 > **Pre-release.** The catalog shows two kinds of content, labelled on every card and page:
 > **development fixtures** (geometric test shapes shipped with the package, listed in
 > `src/lib/catalog.ts`) and assets **published through the submission workflow** by the local
-> API in [`apps/api`](../api/README.md). Neither is culturally reviewed Khmer artwork.
+> API in [`apps/api`](../api/README.md). Fixtures are not reviewed Khmer
+> artwork. A published asset shows "Culturally verified" only when the API holds a recorded cultural
+> approval for that revision.
 
 ## Pages
 
@@ -17,7 +19,7 @@ built on the workspace `kbach-khmer` library. See the
 | `/catalog`     | Search in Khmer or English, category buttons, cultural review filters, and a wall with one color for every piece that shows its drawing        |
 | `/assets/[id]` | One stage with three views (finished, drawing, in use), shareable color and size, code, SVG and PNG exports, credits and reuse terms           |
 | `/docs`        | Start, borders, icons, Khmer text and accessibility guides with examples that run on the page, and `/docs/reference`                           |
-| `/studio`      | Work that needs the signed-in person, then designer, reviewer and publisher views over the local API                                           |
+| `/studio`      | Work that needs the signed-in person, then designer, reviewer, cultural reviewer and publisher views over the local API                        |
 | `/studio/team` | Administrator workspace for adding members, assigning roles and disabling access in the local MEAKEA simulator                                 |
 
 `/catalog` and `/assets/[id]` render on every request. Fixtures come from the package without an
@@ -150,8 +152,9 @@ generated files are not committed.
   export uses the library and allows up to 8192 px.
 - **Studio.** At http://localhost:3000/studio, designers upload SVGs, save drafts and submit
   revisions under `/studio/designer`. Reviewers inspect other people's submissions at
-  `/studio/review/{id}/{revision}` and request changes or approve. Publishers release
-  approved revisions at `/studio/publish`. An administrator uses `/studio/team` to add
+  `/studio/review/{id}/{revision}` and request changes or approve. Cultural reviewers
+  record a decision at `/studio/cultural-review`. Publishers release revisions with both approvals
+  at `/studio/publish`. An administrator uses `/studio/team` to add
   a member by UUID and change other members' roles or status. The simulator account labels
   are examples. The roles shown under **Assigned access** determine which views are available.
 - **Server authority.** Applications, revisions, history, source files and publications live in
@@ -168,8 +171,9 @@ generated files are not committed.
   artwork is saved, and any disagreement with the preview is shown. Uploaded markup is never
   inserted into the page. A failed replacement keeps the previous artwork. Designer guide:
   [document 14](../../document/14-svg-import-designer-guide.md); samples in `public/samples/`.
-- **Package exports.** API-published assets have no package export, so their pages show no
-  import example; SVG, PNG, CSS and the HTML example use the published geometry.
+- **Package exports.** An asset page shows import code only when the package contains exactly the
+  published revision, according to `kbach-khmer/release-manifest.json`. Otherwise it names the
+  revision the package has, or says that there is none. Rebuild the site after a package release.
 - **Licensing** is not decided. The site states that nothing on it grants reuse rights.
 
 ## Interaction and design guide
@@ -186,7 +190,8 @@ generated files are not committed.
   format and preview background stay local. The YAD events header is a layout prototype.
 - A draft moves through Artwork, Details and Review. Designers can save early with a valid
   ID. Submission sends the exact revision for technical and visual review. The reviewer
-  checklist is an aid and is never recorded as a cultural decision. Publishing follows an
+  checklist is an aid and is never recorded as a cultural decision. That decision is a separate
+  record with a reviewer, date and evidence. Publishing requires it and follows an
   explicit inspection of the revision and credit.
 - Use `pnpm check` to run the workspace checks. For browser acceptance, run the web and API
   locally against an isolated database and follow the tasks below.

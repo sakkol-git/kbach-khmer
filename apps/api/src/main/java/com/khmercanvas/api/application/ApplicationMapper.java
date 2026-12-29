@@ -7,6 +7,7 @@ import com.khmercanvas.api.application.enums.IconPurpose;
 import com.khmercanvas.api.application.model.Application;
 import com.khmercanvas.api.application.model.ApplicationEvent;
 import com.khmercanvas.api.application.model.ApplicationRevision;
+import com.khmercanvas.api.application.model.CulturalReview;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.ReportingPolicy;
@@ -22,7 +23,13 @@ public interface ApplicationMapper {
   ApplicationResponse toResponse(Application application);
 
   @Mapping(target = "fields", source = ".")
+  @Mapping(
+      target = "culturalReview",
+      expression =
+          "java(revision.getApplication().culturalReview(revision.getNumber()).map(this::toCulturalReview).orElse(null))")
   ApplicationResponse.Revision toRevision(ApplicationRevision revision);
+
+  ApplicationResponse.CulturalReview toCulturalReview(CulturalReview review);
 
   DraftFields toFields(ApplicationRevision revision);
 

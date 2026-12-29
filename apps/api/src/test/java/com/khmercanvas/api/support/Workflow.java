@@ -95,6 +95,21 @@ public final class Workflow {
     return ok(http.post(path(id, n) + "/approve", Map.of("expectedVersion", version, "note", "Private approval note.")));
   }
 
+  /** A complete cultural approval, as the request body. */
+  public static Map<String, Object> culturalDecision(long version) {
+    return Map.of(
+        "expectedVersion", version,
+        "decision", "approved",
+        "reviewerName", "Test cultural reviewer",
+        "reviewedOn", "2026-12-01",
+        "evidence", "Private meeting notes.",
+        "note", "Private cultural note.");
+  }
+
+  public JsonNode approveCulturally(String id, int n, long version) {
+    return ok(http.post(path(id, n) + "/cultural-review", culturalDecision(version)));
+  }
+
   public JsonNode requestChanges(String id, int n, long version) {
     return ok(
         http.post(path(id, n) + "/request-changes", Map.of("expectedVersion", version, "reason", "Make the circle smaller, please.")));
@@ -108,11 +123,12 @@ public final class Workflow {
     return ok(http.post("/api/applications/" + id + "/revisions", Map.of("expectedVersion", version, "from", from)));
   }
 
-  /** Creates, submits, approves and publishes revision 1. Returns the application. */
+  /** Creates, submits, approves (technically and culturally) and publishes revision 1. Returns the application. */
   public JsonNode published(String id, String kind, JsonNode conversion) {
     JsonNode app = create(id, kind);
     app = submit(id, 1, version(app), fields(kind, conversion));
     app = approve(id, 1, version(app));
+    app = approveCulturally(id, 1, version(app));
     return publish(id, 1, version(app));
   }
 

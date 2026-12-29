@@ -69,6 +69,12 @@ public class Application extends BaseAudit {
   @OrderBy("id")
   private List<ApplicationEvent> events = new ArrayList<>();
 
+  /** At most one per revision, oldest first. */
+  @Builder.Default
+  @OneToMany(mappedBy = "application", cascade = CascadeType.ALL)
+  @OrderBy("revisionNumber")
+  private List<CulturalReview> culturalReviews = new ArrayList<>();
+
   /** Appends the next revision as an empty draft. */
   public ApplicationRevision addRevision() {
     int number = revisions.isEmpty() ? 1 : revisions.getLast().getNumber() + 1;
@@ -102,6 +108,19 @@ public class Application extends BaseAudit {
     return event;
   }
 
+  /** Records the cultural decision on one of this application's revisions. */
+  public void addCulturalReview(CulturalReview review) {
+    if (review.getApplication() != this) {
+      throw new IllegalArgumentException("The review belongs to another application");
+    }
+    culturalReviews.add(review);
+  }
+
+  /** The cultural decision on a revision, if one was recorded. */
+  public Optional<CulturalReview> culturalReview(int revisionNumber) {
+    return culturalReviews.stream().filter(r -> r.getRevisionNumber() == revisionNumber).findFirst();
+  }
+
   /** The working revision: the latest one. */
   public ApplicationRevision currentRevision() {
     if (revisions.isEmpty()) throw new IllegalStateException("Application " + id + " has no revisions");
@@ -130,6 +149,10 @@ public class Application extends BaseAudit {
 
   public List<ApplicationRevision> getRevisions() {
     return Collections.unmodifiableList(revisions);
+  }
+
+  public List<CulturalReview> getCulturalReviews() {
+    return Collections.unmodifiableList(culturalReviews);
   }
 
   public List<ApplicationEvent> getEvents() {

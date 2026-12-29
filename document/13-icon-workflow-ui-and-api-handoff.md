@@ -1,6 +1,6 @@
 # 13. Icon workflow UI and API handoff
 
-Updated 2026-12-16. The website uses the Spring Boot API with the [local Studio pilot](15-studio-meakea-pilot.md). The original browser-only simulation is retired. Earlier sections describe the workflow specification.
+Updated 2026-12-29. The website uses the Spring Boot API with the [local Studio pilot](15-studio-meakea-pilot.md). The original browser-only simulation is retired. Earlier sections describe the workflow specification.
 
 This document describes what the website's submission, review and publication screens need from the future API. It covers icons and horizontal borders, both submitted as SVG files (see *Artwork and source file*). The browser-only demonstration in `apps/web` implements the same rules, so the API can be checked against it.
 
@@ -31,13 +31,13 @@ One asset has many revisions. Only the latest revision is the working one.
 | `draft` | Editable, may be incomplete. | Designer | No |
 | `submitted` | Read-only, waiting for review. | Reviewer | No |
 | `changes-requested` | Read-only, with the reviewer's reason. | Designer | No |
-| `approved` | Read-only, waiting for publication. | Publisher | No |
+| `approved` | Read-only. Waits for the cultural decision, then for publication. | Cultural reviewer, then publisher | No |
 | `published` | The revision visitors see. | — | Yes |
 | `superseded` | Was published; replaced by a later one. | — | No |
 
 The asset also records `publishedRevision` (number or `null`). Visitors always get that revision, even while a later revision is a draft, submitted or approved.
 
-**Workflow approval is not cultural review.** The library's `review.status` records cultural review of Khmer artwork and stays `"not-reviewed"` for demonstration content, with `provenance.kind = "development-fixture"`. The library itself rejects any other combination for fixtures. A real release path (`release-snapshot` provenance, `review.status = "approved"`) needs a separate, recorded cultural review and is out of scope here.
+**Workflow approval is not cultural review.** The library's `review.status` records cultural review of Khmer artwork and stays `"not-reviewed"` for demonstration content, with `provenance.kind = "development-fixture"`. The library itself rejects any other combination for fixtures. A real release path (`release-snapshot` provenance, `review.status = "approved"`) needs a separate, recorded cultural review. Since 2026-12-29 Studio records that review and requires it before publication. A script now copies approved publications into the package (see the [library README](../packages/kbach-khmer/README.md#releasing-artwork)).
 
 ## Operations
 
@@ -50,8 +50,9 @@ Every write names the exact record the screen showed: `assetId`, `revision` (num
 | `submitRevision` | designer | `draft` → `submitted` | `{ revision, expectedVersion, fields }` | Validates required fields and artwork (see below); saves nothing if invalid. Records the artwork key on the `submitted` event. |
 | `requestChanges` | reviewer | `submitted` → `changes-requested` | `{ revision, expectedVersion, reason }` | `reason` required (UI minimum 10 characters). |
 | `approveRevision` | reviewer | `submitted` → `approved` | `{ revision, expectedVersion, note? }` | Stays private. Records the artwork key: the approval covers exactly that artwork. |
+| `reviewCulturally` | cultural reviewer | `approved` → `approved` or `changes-requested` | `{ revision, expectedVersion, decision, reviewerName, reviewedOn, evidence, note }` | One decision per revision. Approval requires `evidence`; a change request requires `note`. |
 | `startRevision` | designer | `changes-requested` or `published` → new `draft` | `{ revision, expectedVersion }` | Copies the latest fields into revision n+1. Earlier revisions and comments are kept. |
-| `publishRevision` | publisher | `approved` → `published` | `{ revision, expectedVersion }` | Previous published revision becomes `superseded`. Must be idempotent-safe: a repeat must not create a second entry. Refuse if the artwork key differs from the approval's. |
+| `publishRevision` | publisher | `approved` → `published` | `{ revision, expectedVersion }` | Requires a cultural approval of the same artwork. Previous published revision becomes `superseded`. Must be idempotent-safe: a repeat must not create a second entry. Refuse if the artwork key differs from the approval's. |
 
 Suggested routes from the original handoff, kept for reference. The implemented routes use `/api/applications` for both kinds and `/api/public/assets`; see *API implementation*.
 
@@ -206,7 +207,7 @@ Differences from this handoff, for whoever connects the website:
 - **Versions start at 0** and increase by one per action.
 - **Artwork comes from the server.** Upload the file, then call `conversions`: the returned `artwork` is what to put in `fields.artwork`. The server re-converts the stored bytes on every save and submit, requires an exact geometry match, and rebuilds the artwork object itself. `demo-sample` artwork is refused.
 - **Extra error codes:** `BAD_REQUEST` 400, `PAYLOAD_TOO_LARGE` 413, `UNSUPPORTED_MEDIA_TYPE` 415, `METHOD_NOT_ALLOWED` 405, `CONVERTER_UNAVAILABLE` 503, `CONVERTER_FAILED` 502, `INTERNAL` 500. `VALIDATION` may carry `issues` (the importer's list) besides `fieldErrors`.
-- **Public entries** carry the validated library definition (`asset`) and publication evidence (`publication`: record, source SHA-256, converter, workflow approval time and scope, `culturalReview: "not-reviewed"`). They omit `culturalNotes`, history, comments and source links.
+- **Public entries** carry the validated library definition (`asset`) and publication evidence (`publication`: record, source SHA-256, converter, workflow approval time and scope, `culturalReview` as `"approved"` or `"not-reviewed"`, and `culturallyReviewedOn`). They omit `culturalNotes`, history, comments, source links and the cultural reviewer's name and evidence.
 
 ## Website integration
 
@@ -240,4 +241,6 @@ Connected on 2026-12-08. The website no longer keeps workflow records in the bro
 
 **Verified live** on 2026-12-08 against PostgreSQL 18.6 and the API jar, with the production build of the website, in separate browser tabs for designer, reviewer, publisher and visitor (one browser profile) plus a second HTTP client: incomplete draft and reload; invalid SVG; missing fields; submission; private until published; request changes, revision 2, approval, publication; visitor search, reload, color and size, SVG and PNG downloads checked; revision 3 in progress while visitors see revision 2; a stale approval refused after a second client moved the record on; publication of the replacement switching the public page; a full horizontal-border publication and export; stale save across two tabs; API stopped during a publish and during a first save (recovered after reload); API restart on the same database; 375 px dark and desktop light layouts; keyboard order on the catalog; a fixture export.
 
-**Remaining:** authentication and real permissions; a cultural review and release path into the package; deployment configuration.
+**Verified again** on 2026-12-29 with a horizontal border in simulator mode and a production build of the website: missing details, technical approval, publication unavailable before the cultural decision, an incomplete decision refused, a cultural change request, approval of revision 2, publication, the catalog filter, the public review date and a role change in Team access. The designer's correction and its technical approval were sent through the API rather than the screens.
+
+**Remaining:** the live sign-in connection; separate cultural claims; publication to npm; hosting.

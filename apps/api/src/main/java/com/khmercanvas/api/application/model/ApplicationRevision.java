@@ -104,6 +104,10 @@ public class ApplicationRevision extends BaseAudit {
   @Column(name = "decided_at")
   private Instant decidedAt;
 
+  /** When the cultural approval was recorded; null while the revision has none. */
+  @Column(name = "culturally_approved_at")
+  private Instant culturallyApprovedAt;
+
   @Column(name = "published_at")
   private Instant publishedAt;
 
@@ -160,8 +164,32 @@ public class ApplicationRevision extends BaseAudit {
     this.decidedAt = at;
   }
 
+  public void approveCulturally(Instant at) {
+    requireAwaitingCulturalReview();
+    this.culturallyApprovedAt = at;
+  }
+
+  public void requestCulturalChanges(Instant at) {
+    requireAwaitingCulturalReview();
+    this.status = ApplicationStatus.CHANGES_REQUESTED;
+    this.decidedAt = at;
+  }
+
+  public boolean awaitsCulturalReview() {
+    return status == ApplicationStatus.APPROVED && culturallyApprovedAt == null;
+  }
+
+  private void requireAwaitingCulturalReview() {
+    if (!awaitsCulturalReview()) {
+      throw new IllegalStateException("Revision " + number + " is not waiting for cultural review");
+    }
+  }
+
   public void publish(Instant at) {
     requireStatus(ApplicationStatus.APPROVED);
+    if (culturallyApprovedAt == null) {
+      throw new IllegalStateException("Revision " + number + " has no cultural approval");
+    }
     this.status = ApplicationStatus.PUBLISHED;
     this.publishedAt = at;
   }

@@ -44,6 +44,7 @@ import {
   REVISION_STATUSES,
   STATUS_LABEL,
   latestChangeRequest,
+  statusText,
   latestRevision,
   suggestId,
   targetOf,
@@ -1266,7 +1267,7 @@ export function DesignerAsset({
 
       {record.stale || staleFromWrite ? (
         <StaleNotice
-          message={`Someone acted on this submission elsewhere (now version ${record.live.version}, revision ${record.live.currentRevision}: ${STATUS_LABEL[record.live.currentStatus].toLowerCase()}). This page still shows what you opened.`}
+          message={`Someone acted on this submission elsewhere (now version ${record.live.version}, revision ${record.live.currentRevision}: ${statusText(latestRevision(record.live)).toLowerCase()}). This page still shows what you opened.`}
           unsavedWork={editing}
           onRefresh={() => void loadCurrent()}
         />
@@ -1342,7 +1343,9 @@ export function DesignerAsset({
               {revision.status === "submitted"
                 ? "awaiting review"
                 : revision.status === "approved"
-                  ? "waiting for publication"
+                  ? revision.culturallyApprovedAt
+                    ? "waiting for publication"
+                    : "awaiting cultural review"
                   : "superseded"}
               .
             </p>

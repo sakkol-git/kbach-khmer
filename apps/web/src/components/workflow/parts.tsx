@@ -11,13 +11,14 @@ import {
   EVENT_LABEL,
   KIND_LABEL,
   ROLE_LABEL,
-  STATUS_LABEL,
+  statusText,
   nextActor,
   type Application,
   type ApplicationSummary,
   type Artwork,
   type AssetKind,
   type HistoryEvent,
+  type Progress,
   type Revision,
   type RevisionStatus,
   type SourceFile,
@@ -47,20 +48,23 @@ const STATUS_STYLE: Record<
   superseded: { tone: "neutral", glyph: "○" },
 };
 
-export function WorkflowStatusBadge({ status }: { readonly status: RevisionStatus }) {
-  const style = STATUS_STYLE[status];
+export function WorkflowStatusBadge({ of }: { readonly of: Progress }) {
+  const style =
+    of.status === "approved" && !of.culturallyApprovedAt
+      ? STATUS_STYLE.submitted
+      : STATUS_STYLE[of.status];
   return (
     <span className={badgeClass(style.tone)}>
       <span aria-hidden="true">{style.glyph}</span>
-      {STATUS_LABEL[status]}
+      {statusText(of)}
     </span>
   );
 }
 
-/** Where the artwork came from, stated plainly: never "reviewed" or "fixture". */
+/** Where the artwork came from. Its review state is the status badge's job. */
 export function OriginBadge({ artwork }: { readonly artwork: Artwork | null }) {
   if (artwork) {
-    return <span className={badgeClass("warning")}>Imported SVG · not culturally reviewed</span>;
+    return <span className={badgeClass("neutral")}>Imported SVG</span>;
   }
   return <span className={badgeClass("neutral")}>No artwork yet</span>;
 }
@@ -80,9 +84,9 @@ export function formatTime(iso: string | null | undefined): string {
 }
 
 /** Plain sentence: who acts next on a revision with this status. */
-export function nextStepText(status: RevisionStatus): string {
-  const actor = nextActor(status);
-  switch (status) {
+export function nextStepText(revision: Progress): string {
+  const actor = nextActor(revision);
+  switch (revision.status) {
     case "draft":
       return "Next: the designer finishes the draft and submits it for review.";
     case "submitted":
@@ -90,7 +94,9 @@ export function nextStepText(status: RevisionStatus): string {
     case "changes-requested":
       return "Next: the designer addresses the feedback in a new revision.";
     case "approved":
-      return "Next: a publisher publishes this revision. Until then it stays private.";
+      return actor === "publisher"
+        ? "Next: a publisher publishes this revision. Until then it stays private."
+        : "Next: a cultural reviewer records a decision. It cannot be published without one.";
     case "published":
       return "Public in the catalog. No action is waiting.";
     default:
@@ -211,7 +217,7 @@ export function WorkRow({
         <div className="flex flex-wrap items-center gap-2 text-caption text-fg-muted">
           <span className="font-mono">{row.id}</span>
           <span>{KIND_LABEL[row.kind]}</span>
-          <WorkflowStatusBadge status={row.status} />
+          <WorkflowStatusBadge of={row} />
           {note}
         </div>
       </div>
@@ -468,7 +474,7 @@ export function RevisionSummary({
   children,
 }: {
   readonly asset: Pick<Application, "id" | "kind">;
-  readonly revision: Pick<Revision, "number" | "status" | "fields">;
+  readonly revision: Pick<Revision, "number" | "fields"> & Progress;
   readonly title?: string;
   readonly children?: ReactNode;
 }) {
@@ -477,14 +483,14 @@ export function RevisionSummary({
       <div className="flex flex-wrap items-center gap-2">
         <KindBadge kind={asset.kind} />
         <OriginBadge artwork={revision.fields.artwork} />
-        <WorkflowStatusBadge status={revision.status} />
+        <WorkflowStatusBadge of={revision} />
       </div>
       <h1 className="text-heading">
         {title ?? (revision.fields.nameEn || `Untitled ${KIND_LABEL[asset.kind].toLowerCase()}`)}{" "}
         <span className="font-normal text-fg-muted">· revision {revision.number}</span>
       </h1>
       <p className="font-mono text-caption text-fg-muted">{asset.id}</p>
-      <p className="text-small">{nextStepText(revision.status)}</p>
+      <p className="text-small">{nextStepText(revision)}</p>
       {children}
     </header>
   );
@@ -542,7 +548,7 @@ export function RevisionHistory({
 /** Reviewer feedback the designer must address, shown prominently. */
 export function FeedbackCallout({
   event,
-  heading = "Reviewer feedback",
+  heading = `${ROLE_LABEL[event.by.role]} feedback`,
 }: {
   readonly event: HistoryEvent;
   readonly heading?: string;

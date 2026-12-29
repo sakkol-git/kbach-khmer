@@ -98,7 +98,7 @@ SPRING_PROFILES_ACTIVE=local KHMERCANVAS_STUDIO_MODE=simulator ./mvnw spring-boo
 ```
 
 Use `pnpm dev:web` in a second terminal at the project root. Visit http://localhost:3000/studio.
-Flyway applies V1–V5 on start. The API listens on loopback at `API_PORT` (default 8085).
+Flyway applies V1–V6 on start. The API listens on loopback at `API_PORT` (default 8085).
 Press `Ctrl+C` to stop it. Keep the same hostname (`localhost`) for both browser origins.
 
 | Mode                 | Behavior                                                                                                     |
@@ -129,6 +129,7 @@ GitHub Actions runs the same command on pull requests and on pushes to `main`.
 | Test class                              | Covers                                                                                                                                                                                                                                             |
 | --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `WorkflowIntegrationTests`              | Drafts, invalid vs incomplete fields, tampered artwork, the full request-changes → new revision → approve → publish sequence, public visibility, lists, errors, CORS                                                                               |
+| `CulturalReviewIntegrationTests`        | No publication without a matching cultural approval, change requests, incomplete and repeated decisions, the database constraint                                                                                                                   |
 | `SourceIntegrationTests`                | Server checksums, duplicate and concurrent uploads, size limits, downloads, conversion issues for crossing outlines, scripts and DOCTYPE; curves and holes from upload to publication; artwork saved by converter version 1; previews in list rows |
 | `ConcurrencyIntegrationTests`           | Simultaneous saves, publishes, reviews and creates on one version: exactly one succeeds                                                                                                                                                            |
 | `PublicationRollbackIntegrationTests`   | A failure inside the publication transaction, and a library rejection, change nothing                                                                                                                                                              |
@@ -174,7 +175,8 @@ The data volume is kept. Adding `-v` would delete the database.
 ## 7. Deploy the public catalog
 
 The [Dockerfile](Dockerfile) builds a container that serves the public catalog with Studio closed.
-It works on any host that runs containers and offers PostgreSQL 18. No host has been chosen yet.
+It works on any host that runs containers and offers PostgreSQL 18. The chosen host is
+[Railway](#on-railway); nothing is deployed yet.
 
 From the repository root:
 
@@ -201,8 +203,9 @@ The API does not start if one of the first four is missing, if an origin is malf
 `KHMERCANVAS_STUDIO_MODE` opens Studio. Flyway creates the tables on the first start. Use a new,
 empty database, not the one from the local pilot.
 
-- **Memory:** 512 MB is enough to start and serve an empty catalog.
-- **Health check path:** `/api/public/assets?size=1`. It also checks the database.
+- **Memory:** give the container 512 MB. The Dockerfile caps the Java heap at 192 MB. With 32 published
+  assets it peaked at about 430 MB under load. To change the cap, set `JAVA_TOOL_OPTIONS` on the host.
+- **Health check path:** `/api/public/assets`. It also checks the database.
 - **HTTPS:** the container speaks plain HTTP, so the host must provide HTTPS in front of it.
 
 Then set `NEXT_PUBLIC_KHMERCANVAS_API_URL` to the API's public `https://` address in the website's
@@ -213,6 +216,47 @@ Studio, and Studio needs a real sign-in before it can leave a local machine. The
 shows its built-in samples. The image leaves out Node.js because catalog reads never convert SVG
 files, so the startup warning `SVG converter unavailable` is expected.
 
+### On Railway
+
+Railway's dashboard changes, so the labels may differ slightly. There is no `railway.json` here on
+purpose: Railway stops reading that file on 2027-01-01 and new services cannot use it.
+
+1. Create an account on the Hobby plan, then an empty project. In the workspace's usage settings, add
+   an **email alert**. A hard limit takes the API offline when it is reached.
+2. Add a **PostgreSQL** database and keep its name, `Postgres`. In its settings, check that the image
+   is `postgres-ssl:18` and set the region to **Southeast Asia (Singapore)** before adding any data.
+3. Add an **empty service** named `api`. Before connecting the repository, set:
+
+   | Setting               | Value                      |
+   | --------------------- | -------------------------- |
+   | Root directory        | `/apps/api`                |
+   | Watch paths           | `/apps/api/**`             |
+   | Region                | Southeast Asia (Singapore) |
+   | Replica limit, memory | 512 MB                     |
+   | Health check path     | `/api/public/assets`       |
+
+4. Add these variables to `api`. Railway fills in the `${{…}}` references, so no password is copied,
+   and it sets `PORT` itself.
+
+   ```text
+   SPRING_DATASOURCE_URL=jdbc:postgresql://${{Postgres.PGHOST}}:${{Postgres.PGPORT}}/${{Postgres.PGDATABASE}}?sslmode=require
+   SPRING_DATASOURCE_USERNAME=${{Postgres.PGUSER}}
+   SPRING_DATASOURCE_PASSWORD=${{Postgres.PGPASSWORD}}
+   KHMERCANVAS_ALLOWED_ORIGINS=https://web-livid-zeta-17.vercel.app
+   ```
+
+5. Connect the GitHub repository with the `main` branch and deploy. Railway finds the Dockerfile.
+6. Under the service's networking settings, generate a public domain. Opening
+   `https://<domain>/api/public/assets` should show `"totalItems":0`, and
+   `https://<domain>/api/applications` should be refused with `UNAUTHENTICATED`.
+7. In Vercel, set `NEXT_PUBLIC_KHMERCANVAS_API_URL` to `https://<domain>` for Production and redeploy.
+   The catalog page should no longer say that published assets could not be loaded.
+
+[`apps/web/vercel.json`](../web/vercel.json) runs the website's server code in Singapore, next to the
+API. Vercel reads it only if the project's root directory is `apps/web`.
+
+Turn on daily backups for the database once it holds real artwork. On the Hobby plan they start off.
+
 ## Endpoints
 
 In simulator mode, begin with `GET /api/studio/session`. Send the session cookie and
@@ -222,27 +266,29 @@ membership and role rules. Examples below use the legacy local mode.
 
 All bodies are JSON unless noted. Times are ISO 8601 UTC instants with microsecond precision.
 
-| Method | Path                                                   | Purpose                                                                                                      |
-| ------ | ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
-| POST   | `/api/applications`                                    | Create an application; revision 1 is a draft (201)                                                           |
-| GET    | `/api/applications?q&kind&status&page&size`            | Working revisions, most recently changed first. List and queue rows carry `drawing` and `color` for previews |
-| GET    | `/api/applications/queues/review?kind&page&size`       | Submitted revisions, oldest submission first                                                                 |
-| GET    | `/api/applications/queues/publish?kind&page&size`      | Approved revisions, oldest approval first                                                                    |
-| GET    | `/api/applications/{id}`                               | Full record: every revision and the history                                                                  |
-| GET    | `/api/applications/{id}/revisions/{n}`                 | One exact revision                                                                                           |
-| GET    | `/api/applications/{id}/events`                        | History, in order                                                                                            |
-| PUT    | `/api/applications/{id}/revisions/{n}`                 | Save the working draft                                                                                       |
-| POST   | `/api/applications/{id}/revisions/{n}/submit`          | Save and submit the working draft                                                                            |
-| POST   | `/api/applications/{id}/revisions/{n}/request-changes` | Send back with a reason                                                                                      |
-| POST   | `/api/applications/{id}/revisions/{n}/approve`         | Approve (stays private)                                                                                      |
-| POST   | `/api/applications/{id}/revisions`                     | Start the next revision as a copy (201)                                                                      |
-| POST   | `/api/applications/{id}/revisions/{n}/publish`         | Publish exactly this approved revision                                                                       |
-| POST   | `/api/sources`                                         | Upload an SVG (multipart part `file`): 201 new, 200 already stored                                           |
-| GET    | `/api/sources/{sha256}`                                | The exact stored bytes, as an attachment                                                                     |
-| GET    | `/api/sources/{sha256}/info`                           | Stored file metadata                                                                                         |
-| POST   | `/api/sources/{sha256}/conversions?kind=`              | Convert the stored file; returns artwork ready to save, or issues                                            |
-| GET    | `/api/public/assets?q&kind&page&size`                  | Published assets, sorted by ID                                                                               |
-| GET    | `/api/public/assets/{id}`                              | One published asset; 404 when unknown or unpublished                                                         |
+| Method | Path                                                      | Purpose                                                                                                      |
+| ------ | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| POST   | `/api/applications`                                       | Create an application; revision 1 is a draft (201)                                                           |
+| GET    | `/api/applications?q&kind&status&page&size`               | Working revisions, most recently changed first. List and queue rows carry `drawing` and `color` for previews |
+| GET    | `/api/applications/queues/review?kind&page&size`          | Submitted revisions, oldest submission first                                                                 |
+| GET    | `/api/applications/queues/cultural-review?kind&page&size` | Technically approved revisions without a cultural decision                                                   |
+| GET    | `/api/applications/queues/publish?kind&page&size`         | Revisions with both approvals, oldest technical approval first                                               |
+| GET    | `/api/applications/{id}`                                  | Full record: every revision and the history                                                                  |
+| GET    | `/api/applications/{id}/revisions/{n}`                    | One exact revision                                                                                           |
+| GET    | `/api/applications/{id}/events`                           | History, in order                                                                                            |
+| PUT    | `/api/applications/{id}/revisions/{n}`                    | Save the working draft                                                                                       |
+| POST   | `/api/applications/{id}/revisions/{n}/submit`             | Save and submit the working draft                                                                            |
+| POST   | `/api/applications/{id}/revisions/{n}/request-changes`    | Send back with a reason                                                                                      |
+| POST   | `/api/applications/{id}/revisions/{n}/approve`            | Technical approval; moves to cultural review (stays private)                                                 |
+| POST   | `/api/applications/{id}/revisions/{n}/cultural-review`    | Record the cultural decision                                                                                 |
+| POST   | `/api/applications/{id}/revisions`                        | Start the next revision as a copy (201)                                                                      |
+| POST   | `/api/applications/{id}/revisions/{n}/publish`            | Publish exactly this revision; needs both approvals                                                          |
+| POST   | `/api/sources`                                            | Upload an SVG (multipart part `file`): 201 new, 200 already stored                                           |
+| GET    | `/api/sources/{sha256}`                                   | The exact stored bytes, as an attachment                                                                     |
+| GET    | `/api/sources/{sha256}/info`                              | Stored file metadata                                                                                         |
+| POST   | `/api/sources/{sha256}/conversions?kind=`                 | Convert the stored file; returns artwork ready to save, or issues                                            |
+| GET    | `/api/public/assets?q&kind&culturalReview&page&size`      | Published assets, sorted by ID. `culturalReview` is `approved` or `not-reviewed`                             |
+| GET    | `/api/public/assets/{id}`                                 | One published asset; 404 when unknown or unpublished                                                         |
 
 Lists take `page` (from 0, at most 10000) and `size` (1–100, default 20) and return
 `{items, page, size, totalItems, totalPages}`. `q` (at most 100 characters, NFC-normalized) matches
@@ -253,13 +299,13 @@ ID, so order is deterministic.
 
 The API uses the website's names; the database stores the Java names.
 
-| Field             | Values                                                                                                                |
-| ----------------- | --------------------------------------------------------------------------------------------------------------------- |
-| `kind`            | `icon`, `horizontal-border`                                                                                           |
-| revision `status` | `draft`, `submitted`, `changes-requested`, `approved`, `published`, `superseded`                                      |
-| `fields.purpose`  | `functional`, `decorative`, or `""` while unset (always `""` for borders)                                             |
-| history `kind`    | `created`, `saved`, `artwork-replaced`, `submitted`, `changes-requested`, `approved`, `published`, `revision-started` |
-| history `by.role` | `designer`, `reviewer`, `publisher` (action role)                                                                     |
+| Field             | Values                                                                                                                                       |
+| ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `kind`            | `icon`, `horizontal-border`                                                                                                                  |
+| revision `status` | `draft`, `submitted`, `changes-requested`, `approved`, `published`, `superseded`                                                             |
+| `fields.purpose`  | `functional`, `decorative`, or `""` while unset (always `""` for borders)                                                                    |
+| history `kind`    | `created`, `saved`, `artwork-replaced`, `submitted`, `changes-requested`, `approved`, `culturally-approved`, `published`, `revision-started` |
+| history `by.role` | `designer`, `reviewer`, `cultural-reviewer`, `publisher` (action role)                                                                       |
 
 ### Examples
 
@@ -360,8 +406,12 @@ POST /api/applications/gate-icon/revisions/2/submit
 POST /api/applications/gate-icon/revisions/2/approve
 { "expectedVersion": 4, "note": "Shapes and contrast checked." }
 
+POST /api/applications/gate-icon/revisions/2/cultural-review
+{ "expectedVersion": 5, "decision": "approved", "reviewerName": "A. Reviewer",
+  "reviewedOn": "2026-12-28", "evidence": "Meeting notes, 28 December", "note": "" }
+
 POST /api/applications/gate-icon/revisions/2/publish
-{ "expectedVersion": 5 }
+{ "expectedVersion": 6 }
 ```
 
 A public entry (`GET /api/public/assets/gate-icon`):
@@ -383,7 +433,8 @@ A public entry (`GET /api/public/assets/gate-icon`):
   "publication": {
     "record": "gate-icon/r2", "sourceSha256": "f3aa…", "converter": "kbach-khmer-svg-import/2",
     "workflowReview": { "approvedAt": "…", "scope": "Submission workflow review (visual and technical) … Not a cultural review." },
-    "culturalReview": "not-reviewed"
+    "culturalReview": "approved",
+    "culturallyReviewedOn": "2026-12-28"
   }
 }
 ```
@@ -403,7 +454,7 @@ returned.
 | `IDENTITY_UNAVAILABLE`   | 503  | Simulator exchange failed                                                                                                                                  |
 | `VALIDATION`             | 422  | Invalid or missing fields (`fieldErrors`), artwork problems (`fieldErrors.artwork`, and `issues` from the importer), bad paging or filter values, taken ID |
 | `STALE`                  | 409  | `expectedVersion` or the revision number is not current. Nothing was changed                                                                               |
-| `INVALID_STATE`          | 409  | The action does not apply to the revision's status (e.g. publishing twice)                                                                                 |
+| `INVALID_STATE`          | 409  | The action does not apply to the revision's status (e.g. publishing twice, or before a cultural approval)                                                  |
 | `NOT_FOUND`              | 404  | Unknown ID or revision; any unpublished asset on a public endpoint                                                                                         |
 | `BAD_REQUEST`            | 400  | Malformed JSON, missing multipart part                                                                                                                     |
 | `PAYLOAD_TOO_LARGE`      | 413  | SVG over 256 KB, JSON body over 2 MB                                                                                                                       |
@@ -437,10 +488,29 @@ returned.
   up. A failure rolls back everything.
 - SVG conversion runs before the transaction, so the row is never locked while Node.js works.
 
+### Cultural review
+
+Every publication needs a recorded cultural approval as well as the technical one.
+
+- After technical approval the revision keeps the status `approved` and waits in the cultural
+  review queue. `culturallyApprovedAt` is null until the approval is recorded.
+- `decision` is `approved` or `changes-requested`. Both need the reviewer's name and a decision date
+  that is not in the future. An approval also needs `evidence`, which says where the decision can be
+  checked. A change request needs a `note` for the designer and sends the revision back as
+  `changes-requested`.
+- A member with the `CULTURAL_REVIEWER` role may record the decision of a reviewer who does not use
+  Studio. The record keeps both the reviewer's name and the member who entered it. Nobody can record
+  a decision on their own submission.
+- Each revision gets one decision. It cannot be edited or withdrawn. A new revision needs both
+  reviews again.
+- Assets published before V6 stay public and are reported as `not-reviewed`.
+
 ### Publication
 
-1. The revision must be `approved`, and its approval must cover exactly its artwork (the
-   `artworkKey` `sha256:<hex>` recorded on the `approved` event).
+1. The revision must be `approved` and have a cultural approval. Both must cover exactly its
+   artwork: the technical one through the `artworkKey` `sha256:<hex>` recorded on the `approved`
+   event, the cultural one through the source SHA-256 in `cultural_review`. A database constraint
+   also refuses a new publication record without a matching review.
 2. The API builds the library asset definition and validates and renders it with the library
    itself (`validateIconAsset` / `validateBorderAsset`, `renderIcon` / `renderBorder`).
 3. In one transaction: the previously published revision becomes `superseded` (flushed first, so
@@ -449,7 +519,7 @@ returned.
    event is added.
 
 The `catalog_publication` record holds the application and revision, time, audit identity, source
-SHA-256, converter, the approval event and time, the review scope ("visual and technical … not a
+SHA-256, converter, the approval event and time, the cultural review, the technical review's scope ("visual and technical … not a
 cultural review"), the reviewer's note (private) and the exact asset definition that is served.
 Unique constraints allow one record and one `published` event per revision, and a deferred
 foreign key requires a record for whatever `publishedRevision` names.
@@ -458,15 +528,17 @@ Repeating a publish returns `STALE` (old version) or `INVALID_STATE` (fresh vers
 already published). It never creates a second record or event.
 
 **Provenance and review.** Published assets have `provenance.kind = "catalog-publication"` and
-`review.status = "not-reviewed"`: the workflow approval is not a cultural review, and the library
-refuses `catalog-publication` with `"approved"`. They are served by this API only. No npm release,
-import path, cultural approval or licence is created or implied; `reuseTerms` is the submitter's
+`review.status = "not-reviewed"`, because the library accepts `"approved"` only for package
+releases. The cultural decision is sent beside the definition, in `publication.culturalReview` and
+`publication.culturallyReviewedOn`. Assets are served by this API only. No npm release, import path
+or licence is created or implied; `reuseTerms` is the submitter's
 own text.
 
 ### Public visibility
 
 Public endpoints read only the revision named by `publishedRevision`. They never return other
-revisions, history, cultural notes, reviewer notes or comments, or links to source files. An
+revisions, history, cultural notes, reviewer names, evidence, notes or comments, or links to source
+files. An
 unknown ID and an unpublished one give the same 404.
 
 ### Source files
@@ -517,20 +589,22 @@ origin, change both settings. See [apps/web/README.md](../web/README.md).
 Flyway owns the schema (`src/main/resources/db/migration/`). Once a migration has been applied to
 a database, do not edit it; add the next one. Hibernate is set to `validate`.
 
-| Migration | Adds                                                                              |
-| --------- | --------------------------------------------------------------------------------- |
-| V1        | `application`, `application_revision`, `application_event`, lifecycle constraints |
-| V2        | `created_by` / `updated_by` audit columns                                         |
-| V3        | `source_file`, `catalog_publication`, source and publication constraints          |
-| V4        | Studio memberships, role assignments and administrative history                   |
-| V5        | Per-uploader source access and metadata, backfilled from stored source ownership  |
+| Migration | Adds                                                                                         |
+| --------- | -------------------------------------------------------------------------------------------- |
+| V1        | `application`, `application_revision`, `application_event`, lifecycle constraints            |
+| V2        | `created_by` / `updated_by` audit columns                                                    |
+| V3        | `source_file`, `catalog_publication`, source and publication constraints                     |
+| V4        | Studio memberships, role assignments and administrative history                              |
+| V5        | Per-uploader source access and metadata, backfilled from stored source ownership             |
+| V6        | Cultural reviewer role, `cultural_review` records, and the approval required for publication |
 
 ## Remaining work
 
 - Confirm the real MEAKEA launch, revocation and gateway contract before any live connection.
-- A cultural review step and the `release-snapshot` path that turns reviewed assets into package
-  exports. Catalog publications stay `not-reviewed` until then.
+- Separate cultural claims, each with its own source, scope and decision, instead of one notes field.
 - Object storage for source files if they outgrow the database.
 - Deployment configuration (the API is for local development only).
 
-The installed library never calls this API at render time.
+The installed library never calls this API at render time. `pnpm release:assets` reads the public
+endpoints to copy culturally approved assets into the package; see the
+[library README](../../packages/kbach-khmer/README.md#releasing-artwork).

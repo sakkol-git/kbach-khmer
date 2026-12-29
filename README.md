@@ -96,6 +96,7 @@ pnpm install --frozen-lockfile
 | `pnpm design:contrast` | Checks WCAG contrast of the design tokens in both themes                                                         |
 | `pnpm design:values`   | Fails when the website uses a size, corner, spacing or color that is not a design token                          |
 | `pnpm verify:package`  | Packs the library, inspects the tarball, installs it outside the workspace and checks runtime, exports and types |
+| `pnpm verify:release`  | Rehearses an artwork release in a temporary folder and renders it with the catalog stopped                       |
 | `pnpm check`           | All of the above checks in CI order                                                                              |
 
 The examples consume `kbach-khmer` through its package `exports` (the built `dist/`), not its

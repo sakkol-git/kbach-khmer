@@ -3,26 +3,49 @@
  * Verify the real distributable of `kbach-khmer`, independent of the workspace.
  *
  * 1. Build the library and pack it into a tarball (`pnpm pack`).
- * 2. Check the tarball contains exactly the expected files.
+ * 2. Check the tarball contains exactly the expected files, including one
+ *    module for each asset in the release manifest.
  * 3. Install the tarball into a temporary consumer project OUTSIDE the
  *    workspace with npm, so no workspace link or source alias is involved.
  * 4. In a bare Node.js process with browser/network globals made to throw,
- *    import the root and every fixture subpath, render borders and icons, and
- *    check restricted exports.
+ *    import the root, every fixture and every released asset, render borders
+ *    and icons, and check restricted exports. Released assets must match the
+ *    checksums in the manifest.
  * 5. Type-check a TypeScript consumer against the packed declarations using
  *    `moduleResolution: "nodenext"`.
  *
  * Usage: node scripts/verify-package.mjs [--keep]
+ *          [--package-dir <dir>]  verify a copy of the library instead
+ *          [--work <dir>]         use this empty folder and keep it
  */
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, readdirSync, realpathSync, rmSync, writeFileSync } from "node:fs";
+import {
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  realpathSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { parseArgs } from "node:util";
+import { canonicalJson } from "./lib/release.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const pkgDir = join(root, "packages", "kbach-khmer");
-const keep = process.argv.includes("--keep");
+const { values: options } = parseArgs({
+  options: {
+    keep: { type: "boolean", default: false },
+    "package-dir": { type: "string" },
+    work: { type: "string" },
+  },
+});
+const pkgDir = resolve(options["package-dir"] ?? join(root, "packages", "kbach-khmer"));
+const keep = options.keep || options.work !== undefined;
+const { assets: released } = JSON.parse(
+  readFileSync(join(pkgDir, "release-manifest.json"), "utf8"),
+);
 
 function run(cmd, args, cwd, options = {}) {
   console.log(`$ ${cmd} ${args.join(" ")}  (in ${cwd})`);
@@ -39,7 +62,7 @@ function check(condition, message) {
   console.log(`  ✓ ${message}`);
 }
 
-const work = realpathSync(mkdtempSync(join(tmpdir(), "kbach-khmer-verify-")));
+const work = realpathSync(options.work ?? mkdtempSync(join(tmpdir(), "kbach-khmer-verify-")));
 check(
   relative(root, work).startsWith(".."),
   `temporary consumer is outside the workspace (${work})`,
@@ -47,8 +70,14 @@ check(
 
 try {
   // 1. Build and pack.
-  run("pnpm", ["--filter", "kbach-khmer", "build"], root, { stdio: "inherit" });
-  run("pnpm", ["pack", "--pack-destination", work], pkgDir);
+  if (options["package-dir"]) {
+    // A copy is outside the pnpm workspace, so npm runs the same scripts there.
+    run("npm", ["run", "build"], pkgDir);
+    run("npm", ["pack", "--pack-destination", work], pkgDir);
+  } else {
+    run("pnpm", ["--filter", "kbach-khmer", "build"], root, { stdio: "inherit" });
+    run("pnpm", ["pack", "--pack-destination", work], pkgDir);
+  }
   const tarballs = readdirSync(work).filter((f) => f.endsWith(".tgz"));
   check(tarballs.length === 1, `one tarball produced (${tarballs.join(", ")})`);
   const tarball = join(work, tarballs[0]);
@@ -58,6 +87,10 @@ try {
   console.log(files.map((f) => `    ${f}`).join("\n"));
   const expected = [
     "package/README.md",
+    ...released.flatMap(({ id }) => [
+      `package/dist/assets/${id}.d.ts`,
+      `package/dist/assets/${id}.js`,
+    ]),
     "package/dist/engine/contract.d.ts",
     "package/dist/engine/drawing.d.ts",
     "package/dist/engine/errors.d.ts",
@@ -85,7 +118,8 @@ try {
     "package/dist/index.d.ts",
     "package/dist/index.js",
     "package/package.json",
-  ];
+    "package/release-manifest.json",
+  ].sort();
   check(
     JSON.stringify(files) === JSON.stringify(expected),
     "tarball contains exactly the expected files (no src, tests or config)",
@@ -109,6 +143,7 @@ try {
     join(consumer, "smoke.mjs"),
     `
 import assert from "node:assert/strict";
+import { createHash } from "node:crypto";
 import { realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
@@ -144,6 +179,26 @@ for (const icon of [devDoorway, devBook, devWovenTile]) {
   assert.equal(icon.review.status, "not-reviewed");
 }
 console.log("  ✓ all three icon fixture subpaths import and validate");
+
+${canonicalJson}
+const { default: manifest } = await import("kbach-khmer/release-manifest.json", { with: { type: "json" } });
+const { default: pkg } = await import("kbach-khmer/package.json", { with: { type: "json" } });
+assert.deepEqual(
+  Object.keys(pkg.exports).filter((path) => path.startsWith("./assets/")),
+  manifest.assets.map(({ id }) => "./assets/" + id),
+);
+for (const entry of manifest.assets) {
+  const { [entry.exportName]: asset, ...rest } = await import(entry.importPath);
+  assert.deepEqual(Object.keys(rest), [], entry.id + " exports only " + entry.exportName);
+  const isIcon = entry.kind === "icon";
+  assert.equal((isIcon ? lib.validateIconAsset : lib.validateBorderAsset)(asset), asset);
+  assert.equal(asset.id, entry.id);
+  assert.equal(asset.revision, entry.revision);
+  assert.equal(asset.provenance.kind, "release-snapshot");
+  assert.equal(createHash("sha256").update(canonicalJson(asset)).digest("hex"), entry.definitionSha256);
+  assert.ok(isIcon ? lib.renderIcon(asset).svg : lib.renderBorder(asset).cssText);
+}
+console.log("  ✓ " + manifest.assets.length + " released assets import, match the manifest and render");
 
 assert.deepEqual(Object.keys(lib).sort(), [
   "BORDER_SCHEMA_VERSION", "ICON_SCHEMA_VERSION", "KbachKhmerError", "TECHNICAL_LIMITS",
@@ -218,6 +273,9 @@ import {
 } from "kbach-khmer";
 import { devGeometricBorder } from "kbach-khmer/fixtures/dev-geometric-border";
 import { devDoorway } from "kbach-khmer/fixtures/dev-doorway";
+${released.map((a, i) => `import { ${a.exportName} as released${i} } from "${a.importPath}";`).join("\n")}
+
+${released.map((a, i) => `export const typed${i}: ${a.kind === "icon" ? "IconAsset" : "HorizontalBorderAsset"} = released${i};`).join("\n")}
 
 const icon: IconAsset = devDoorway;
 const iconOptions: RenderIconOptions = { size: 24, color: "#8B5E34" };

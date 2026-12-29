@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useId, useRef, useState } from "react";
+import { useId, useRef, useState, type ReactNode } from "react";
 import { isHexColor } from "kbach-khmer";
 import { ArtworkDrawing } from "../../../components/ArtworkDrawing";
 import { Compare } from "../../../components/Compare";
@@ -39,10 +39,10 @@ import { applicationsApi } from "../../../lib/api/client";
 import { drawingFill, stageTheme } from "../../../lib/artwork";
 import {
   KIND_LABEL,
-  STATUS_LABEL,
   artworkKey,
   getRevision,
   latestRevision,
+  statusText,
   targetOf,
   type Application,
   type Artwork,
@@ -120,8 +120,8 @@ export function ReviewQueue() {
       ) : queue.data.items.length === 0 ? (
         <EmptyState title={kind ? "Nothing of this type to review" : "Nothing to review"}>
           <p>
-            When a designer submits a revision, it appears here. Approved revisions move to the
-            publisher.
+            When a designer submits a revision, it appears here. Approved revisions move to cultural
+            review.
           </p>
           <Link href="/studio" className={buttonClass("secondary")}>
             Studio overview
@@ -314,6 +314,124 @@ function ReviewStage({
   );
 }
 
+/** What a decision led to. The buttons are gone, so keyboard focus moves here. */
+export function Outcome({
+  href,
+  back,
+  children,
+}: {
+  readonly href: string;
+  readonly back: string;
+  readonly children: ReactNode;
+}) {
+  return (
+    <div
+      ref={takeFocus}
+      tabIndex={-1}
+      role="status"
+      className="grid gap-2 rounded-panel border border-success-text bg-success-subtle px-4 py-3 text-small"
+    >
+      <strong>✓ {children}</strong>
+      <Link href={href} className="w-fit">
+        {back}
+      </Link>
+    </div>
+  );
+}
+
+function takeFocus(element: HTMLElement | null) {
+  element?.focus();
+}
+
+/**
+ * One revision under review, technical or cultural: the artwork large on the
+ * left, the decision (`children`) always in view beside it, and the record,
+ * what changed and the history below.
+ */
+export function ReviewWorkspace({
+  app,
+  revision,
+  queue,
+  refresh,
+  notes,
+  revisionHref,
+  children,
+}: {
+  readonly app: Application;
+  readonly revision: Revision;
+  readonly queue: ReactNode;
+  readonly refresh: ReactNode;
+  /** Facts about this revision that belong under its name. */
+  readonly notes?: ReactNode;
+  readonly revisionHref?: (number: number) => string;
+  readonly children: ReactNode;
+}) {
+  const { artwork, color, nameEn, nameKm } = revision.fields;
+  const name = nameEn || `Untitled ${KIND_LABEL[app.kind].toLowerCase()}`;
+  const previous = getRevision(app, revision.number - 1);
+  const earlierFeedback = [...app.history]
+    .reverse()
+    // Only the round this revision answers; older rounds are in the history.
+    .find((event) => event.kind === "changes-requested" && event.revision === revision.number - 1);
+  return (
+    <div className="grid gap-4">
+      <nav
+        aria-label="Breadcrumb"
+        className="-my-2 flex flex-wrap items-center justify-between gap-3 text-small"
+      >
+        {queue}
+        {refresh}
+      </nav>
+      <div className="review">
+        <ReviewStage
+          key={revision.number}
+          kind={app.kind}
+          artwork={artwork}
+          color={color}
+          name={name}
+          number={revision.number}
+          previous={previous}
+        />
+        <aside className="review-decision" aria-label="Revision and decision">
+          <header className="grid justify-items-start gap-2">
+            <h1 className="text-heading">{name}</h1>
+            {nameKm ? (
+              <p lang="km" className="text-subheading">
+                {nameKm}
+              </p>
+            ) : null}
+            <p className="text-small text-fg-muted">
+              Revision {revision.number}, {KIND_LABEL[app.kind].toLowerCase()}, submitted{" "}
+              {formatTime(revision.submittedAt)}
+            </p>
+            <WorkflowStatusBadge of={revision} />
+            {notes}
+          </header>
+          {children}
+        </aside>
+        <div className="grid min-w-0 content-start gap-6">
+          {earlierFeedback ? (
+            <FeedbackCallout event={earlierFeedback} heading="Earlier feedback" />
+          ) : null}
+          {previous ? <ChangesSince previous={previous} current={revision} /> : null}
+          <section className={cx(CARD, "grid gap-4 p-4 sm:p-6")} aria-labelledby="record-title">
+            <h2 id="record-title" className="text-subheading">
+              Name, credit and terms
+            </h2>
+            <FieldList kind={app.kind} fields={revision.fields} />
+            <p className={FIELD_HELP}>
+              This is exactly revision {revision.number} of <code>{app.id}</code>, as loaded at
+              version {app.version}. It is read-only.
+            </p>
+          </section>
+          {artwork ? <SourceEvidence source={artwork.origin.source} /> : null}
+          <RevisionHistory events={app.history} {...(revisionHref ? { revisionHref } : {})} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 /** The given revision, or else the latest one that is not a private draft. */
 function reviewableRevision(app: Application, number?: number): Revision | undefined {
   if (number !== undefined) return getRevision(app, number);
@@ -375,11 +493,6 @@ export function ReviewAsset({
   const ownWork = member?.id === app.createdBy;
   const decidable =
     !ownWork && revision.number === latest.number && revision.status === "submitted";
-  const previous = getRevision(app, revision.number - 1);
-  const earlierFeedback = [...app.history]
-    .reverse()
-    // Only the round this revision answers; older rounds are in the history.
-    .find((event) => event.kind === "changes-requested" && event.revision === revision.number - 1);
 
   async function act(kind: "approve" | "changes") {
     if (busy.current) return;
@@ -425,196 +538,137 @@ export function ReviewAsset({
     }
   }
 
-  const { artwork, color } = revision.fields;
-  const name = revision.fields.nameEn || `Untitled ${KIND_LABEL[app.kind].toLowerCase()}`;
-
   return (
-    <div className="grid gap-4">
-      <nav
-        aria-label="Breadcrumb"
-        className="-my-2 flex flex-wrap items-center justify-between gap-3 text-small"
-      >
-        <Link href="/studio/review">Review queue</Link>
+    <ReviewWorkspace
+      app={app}
+      revision={revision}
+      queue={<Link href="/studio/review">Review queue</Link>}
+      refresh={
         <RefreshControl
           refreshing={record.refreshing}
           refreshError={record.refreshError}
           onRefresh={record.refresh}
         />
-      </nav>
-      <div className="review">
-        <ReviewStage
-          key={revision.number}
-          kind={app.kind}
-          artwork={artwork}
-          color={color}
-          name={name}
-          number={revision.number}
-          previous={previous}
+      }
+      revisionHref={(number) => `/studio/review/${app.id}/${number}`}
+      notes={
+        <>
+          {revision.number !== latest.number ? (
+            <p className="text-small">
+              The designer has since started revision {latest.number} (
+              {latest.status === "draft" ? "a private draft" : statusText(latest).toLowerCase()}
+              ). This page still shows revision {revision.number}.
+            </p>
+          ) : null}
+          {ownWork && (
+            <p className="text-small">Another reviewer must review your own submission.</p>
+          )}
+        </>
+      }
+    >
+      {done ? (
+        <Outcome href="/studio/review" back="Back to the review queue">
+          {done === "approved"
+            ? `Revision ${revision.number} approved. It moves to cultural review and stays private until published.`
+            : `Changes requested on revision ${revision.number}. The designer will see your reason.`}
+        </Outcome>
+      ) : null}
+
+      {record.stale && !error?.stale ? (
+        <StaleNotice
+          message={`Someone acted on this submission elsewhere (now revision ${record.live.currentRevision}: ${statusText(latestRevision(record.live)).toLowerCase()}). This page still shows what you opened, and a decision from it will be refused.`}
+          onRefresh={() => void record.reload()}
         />
-        <aside className="review-decision" aria-label="Revision and decision">
-          <header className="grid justify-items-start gap-2">
-            <h1 className="text-heading">{name}</h1>
-            {revision.fields.nameKm ? (
-              <p lang="km" className="text-subheading">
-                {revision.fields.nameKm}
-              </p>
-            ) : null}
-            <p className="text-small text-fg-muted">
-              Revision {revision.number}, {KIND_LABEL[app.kind].toLowerCase()}, submitted{" "}
-              {formatTime(revision.submittedAt)}
-            </p>
-            <WorkflowStatusBadge status={revision.status} />
-            {revision.number !== latest.number ? (
-              <p className="text-small">
-                The designer has since started revision {latest.number} (
-                {latest.status === "draft"
-                  ? "a private draft"
-                  : STATUS_LABEL[latest.status].toLowerCase()}
-                ). This page still shows revision {revision.number}.
-              </p>
-            ) : null}
-            {ownWork && (
-              <p className="text-small">Another reviewer must review your own submission.</p>
-            )}
-          </header>
-          {done ? (
-            <div
-              // The buttons are gone, so keyboard focus moves to the outcome.
-              ref={(outcome) => outcome?.focus()}
-              tabIndex={-1}
-              role="status"
-              className="grid gap-2 rounded-panel border border-success-text bg-success-subtle px-4 py-3 text-small"
-            >
-              <strong>
-                ✓{" "}
-                {done === "approved"
-                  ? `Revision ${revision.number} approved. It moves to the publisher and stays private until published.`
-                  : `Changes requested on revision ${revision.number}. The designer will see your reason.`}
-              </strong>
-              <Link href="/studio/review" className="w-fit">
-                Back to the review queue
-              </Link>
-            </div>
-          ) : null}
+      ) : null}
 
-          {record.stale && !error?.stale ? (
-            <StaleNotice
-              message={`Someone acted on this submission elsewhere (now revision ${record.live.currentRevision}: ${STATUS_LABEL[record.live.currentStatus].toLowerCase()}). This page still shows what you opened, and a decision from it will be refused.`}
-              onRefresh={() => void record.reload()}
+      {decidable ? (
+        <section
+          id="decision"
+          className="grid gap-4 border-t border-border-subtle pt-4"
+          aria-labelledby={`${ids}-decide`}
+          aria-busy={pending !== null}
+        >
+          <h2 id={`${ids}-decide`} className="sr-only">
+            Decision on revision {revision.number}
+          </h2>
+          <fieldset key={revision.number} className="grid gap-2 text-small">
+            <legend className="sr-only">Review checklist, for your reference</legend>
+            {[
+              "Shape, color and actual size look right.",
+              "It matches its source and any earlier feedback.",
+              "Name, credit and reuse terms are correct.",
+            ].map((task) => (
+              <label key={task} className="flex items-start gap-3">
+                <input type="checkbox" className="mt-0.5 size-4 shrink-0 accent-action" />
+                {task}
+              </label>
+            ))}
+          </fieldset>
+          <div className={FIELD}>
+            <label className={FIELD_LABEL} htmlFor={`${ids}-reason`}>
+              Comment for the designer
+            </label>
+            <textarea
+              ref={reasonRef}
+              id={`${ids}-reason`}
+              className={cx(INPUT, "min-h-20 py-2")}
+              value={reason}
+              maxLength={2000}
+              onChange={(event) => {
+                setReason(event.target.value);
+                setReasonError(null);
+              }}
+              aria-invalid={reasonError ? true : undefined}
+              aria-describedby={`${ids}-reason-help`}
             />
-          ) : null}
-
-          {decidable ? (
-            <section
-              id="decision"
-              className="grid gap-4 border-t border-border-subtle pt-4"
-              aria-labelledby={`${ids}-decide`}
-              aria-busy={pending !== null}
+            <span id={`${ids}-reason-help`} className={reasonError ? STATUS_ERROR : FIELD_HELP}>
+              {reasonError ? (
+                <>
+                  <span aria-hidden="true">! </span>
+                  {reasonError}
+                </>
+              ) : (
+                "Required to request changes: name the shape and the size."
+              )}
+            </span>
+          </div>
+          <div className="review-actions">
+            <button
+              type="button"
+              className={buttonClass("secondary", "standard", "px-2!")}
+              onClick={() => void act("changes")}
+              disabled={pending !== null}
             >
-              <h2 id={`${ids}-decide`} className="sr-only">
-                Decision on revision {revision.number}
-              </h2>
-              <fieldset key={revision.number} className="grid gap-2 text-small">
-                <legend className="sr-only">Review checklist, for your reference</legend>
-                {[
-                  "Shape, color and actual size look right.",
-                  "It matches its source and any earlier feedback.",
-                  "Name, credit and reuse terms are correct.",
-                ].map((task) => (
-                  <label key={task} className="flex items-start gap-3">
-                    <input type="checkbox" className="mt-0.5 size-4 shrink-0 accent-action" />
-                    {task}
-                  </label>
-                ))}
-              </fieldset>
-              <div className={FIELD}>
-                <label className={FIELD_LABEL} htmlFor={`${ids}-reason`}>
-                  Comment for the designer
-                </label>
-                <textarea
-                  ref={reasonRef}
-                  id={`${ids}-reason`}
-                  className={cx(INPUT, "min-h-20 py-2")}
-                  value={reason}
-                  maxLength={2000}
-                  onChange={(event) => {
-                    setReason(event.target.value);
-                    setReasonError(null);
-                  }}
-                  aria-invalid={reasonError ? true : undefined}
-                  aria-describedby={`${ids}-reason-help`}
-                />
-                <span id={`${ids}-reason-help`} className={reasonError ? STATUS_ERROR : FIELD_HELP}>
-                  {reasonError ? (
-                    <>
-                      <span aria-hidden="true">! </span>
-                      {reasonError}
-                    </>
-                  ) : (
-                    "Required to request changes: name the shape and the size."
-                  )}
-                </span>
-              </div>
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  className={buttonClass("secondary", "standard", "px-2!")}
-                  onClick={() => void act("changes")}
-                  disabled={pending !== null}
-                >
-                  {pending === "changes" ? "Sending…" : "Request changes"}
-                </button>
-                <button
-                  type="button"
-                  className={buttonClass("primary", "standard", "px-2!")}
-                  onClick={() => void act("approve")}
-                  disabled={pending !== null}
-                >
-                  {pending === "approve" ? "Approving…" : "Approve"}
-                </button>
-              </div>
-              <p className={FIELD_HELP}>
-                Approval is a visual and technical workflow decision. It does not mark the artwork
-                as culturally reviewed Khmer artwork.
-              </p>
-              {error?.stale ? (
-                <StaleNotice
-                  message={error.text}
-                  onRefresh={() => {
-                    setError(null);
-                    void record.reload();
-                  }}
-                />
-              ) : error ? (
-                <p role="alert" className={STATUS_ERROR}>
-                  {error.text}
-                </p>
-              ) : null}
-            </section>
-          ) : null}
-        </aside>
-        <div className="grid min-w-0 content-start gap-6">
-          {earlierFeedback ? (
-            <FeedbackCallout event={earlierFeedback} heading="Earlier feedback" />
-          ) : null}
-          {previous ? <ChangesSince previous={previous} current={revision} /> : null}
-          <section className={cx(CARD, "grid gap-4 p-4 sm:p-6")} aria-labelledby="record-title">
-            <h2 id="record-title" className="text-subheading">
-              Name, credit and terms
-            </h2>
-            <FieldList kind={app.kind} fields={revision.fields} />
-            <p className={FIELD_HELP}>
-              This is exactly revision {revision.number} of <code>{app.id}</code>, as loaded at
-              version {app.version}. It is read-only.
+              {pending === "changes" ? "Sending…" : "Request changes"}
+            </button>
+            <button
+              type="button"
+              className={buttonClass("primary", "standard", "px-2!")}
+              onClick={() => void act("approve")}
+              disabled={pending !== null}
+            >
+              {pending === "approve" ? "Approving…" : "Approve"}
+            </button>
+          </div>
+          <p className={FIELD_HELP}>
+            Approval is a visual and technical decision. A cultural reviewer must also approve this
+            revision before it can be published.
+          </p>
+          {error?.stale ? (
+            <StaleNotice
+              message={error.text}
+              onRefresh={() => {
+                setError(null);
+                void record.reload();
+              }}
+            />
+          ) : error ? (
+            <p role="alert" className={STATUS_ERROR}>
+              {error.text}
             </p>
-          </section>
-          {artwork ? <SourceEvidence source={artwork.origin.source} /> : null}
-          <RevisionHistory
-            events={app.history}
-            revisionHref={(number) => `/studio/review/${app.id}/${number}`}
-          />
-        </div>
-      </div>
-    </div>
+          ) : null}
+        </section>
+      ) : null}
+    </ReviewWorkspace>
   );
 }

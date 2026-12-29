@@ -58,6 +58,16 @@ const GROUPS: readonly Group[] = [
     note: (row) => <span>Submitted {formatTime(row.submittedAt)}</span>,
   },
   {
+    id: "cultural-review",
+    role: "cultural-reviewer",
+    title: "Waiting for cultural review",
+    allHref: "/studio/cultural-review",
+    load: (signal) => applicationsApi.culturalQueue(FIRST, signal),
+    href: (row) => `/studio/cultural-review/${row.id}`,
+    action: "Review",
+    note: (row) => <span>Technically approved {formatTime(row.decidedAt)}</span>,
+  },
+  {
     id: "publish",
     role: "publisher",
     title: "Ready to publish",
@@ -65,7 +75,7 @@ const GROUPS: readonly Group[] = [
     load: (signal) => applicationsApi.publishQueue(FIRST, signal),
     href: (row) => `/studio/publish/${row.id}`,
     action: "Preview and publish",
-    note: (row) => (row.decidedAt ? <span>Approved {formatTime(row.decidedAt)}</span> : null),
+    note: (row) => <span>Culturally approved {formatTime(row.culturallyApprovedAt)}</span>,
   },
   {
     id: "drafts",

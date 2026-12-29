@@ -58,6 +58,15 @@ public class ApplicationController {
     return applications.reviewQueue(kind, page, size);
   }
 
+  /** Approved revisions waiting for a cultural decision. */
+  @GetMapping("/queues/cultural-review")
+  public PageResponse<ApplicationSummary> culturalQueue(
+      @RequestParam(required = false) AssetType kind,
+      @RequestParam(defaultValue = "0") int page,
+      @RequestParam(defaultValue = "" + PageQuery.DEFAULT_SIZE) int size) {
+    return applications.culturalQueue(kind, page, size);
+  }
+
   @GetMapping("/queues/publish")
   public PageResponse<ApplicationSummary> publishQueue(
       @RequestParam(required = false) AssetType kind,
@@ -109,6 +118,15 @@ public class ApplicationController {
     return applications.approve(id, number, request);
   }
 
+  /** Cultural reviewer: record the decision that publication requires, or request changes. */
+  @PostMapping("/{id}/revisions/{number}/cultural-review")
+  public ApplicationResponse reviewCulturally(
+      @PathVariable String id,
+      @PathVariable int number,
+      @RequestBody RevisionRequests.CulturalReview request) {
+    return applications.reviewCulturally(id, number, request);
+  }
+
   /** Designer: start the next revision as a copy of a changes-requested or published one. */
   @PostMapping("/{id}/revisions")
   @org.springframework.web.bind.annotation.ResponseStatus(HttpStatus.CREATED)
@@ -117,7 +135,7 @@ public class ApplicationController {
     return applications.startRevision(id, request);
   }
 
-  /** Publisher: publish exactly this approved revision to the public catalog. */
+  /** Publisher: publish exactly this technically and culturally approved revision to the public catalog. */
   @PostMapping("/{id}/revisions/{number}/publish")
   public ApplicationResponse publish(
       @PathVariable String id, @PathVariable int number, @RequestBody RevisionRequests.Publish request) {

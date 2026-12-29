@@ -1,7 +1,9 @@
 package com.khmercanvas.api.application.service;
 
+import static com.khmercanvas.api.application.enums.ActorRole.CULTURAL_REVIEWER;
 import static com.khmercanvas.api.application.enums.ActorRole.DESIGNER;
 import static com.khmercanvas.api.application.enums.ActorRole.REVIEWER;
+import static com.khmercanvas.api.application.enums.ApplicationStatus.APPROVED;
 import static com.khmercanvas.api.application.enums.ApplicationStatus.CHANGES_REQUESTED;
 import static com.khmercanvas.api.application.enums.ApplicationStatus.DRAFT;
 import static com.khmercanvas.api.application.enums.ApplicationStatus.PUBLISHED;
@@ -15,9 +17,11 @@ import com.khmercanvas.api.application.dto.DraftFields;
 import com.khmercanvas.api.application.dto.RevisionRequests;
 import com.khmercanvas.api.application.enums.ApplicationStatus;
 import com.khmercanvas.api.application.enums.AssetType;
+import com.khmercanvas.api.application.enums.CulturalDecision;
 import com.khmercanvas.api.application.enums.EventType;
 import com.khmercanvas.api.application.model.Application;
 import com.khmercanvas.api.application.model.ApplicationRevision;
+import com.khmercanvas.api.application.model.CulturalReview;
 import com.khmercanvas.api.application.model.RevisionContent;
 import com.khmercanvas.api.application.repository.ApplicationEventRepository;
 import com.khmercanvas.api.application.repository.ApplicationRepository;
@@ -25,6 +29,7 @@ import com.khmercanvas.api.application.repository.ApplicationRevisionRepository;
 import com.khmercanvas.api.application.repository.RevisionSpecifications;
 import com.khmercanvas.api.base.config.ApiProperties;
 import com.khmercanvas.api.base.error.ApiException;
+import com.khmercanvas.api.base.error.ErrorCode;
 import com.khmercanvas.api.base.support.TimeSource;
 import com.khmercanvas.api.base.web.PageQuery;
 import com.khmercanvas.api.base.web.PageResponse;
@@ -33,12 +38,16 @@ import com.khmercanvas.api.studio.StudioRole;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
 import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.ZoneOffset;
+import java.time.format.DateTimeParseException;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -113,21 +122,33 @@ public class ApplicationServiceImpl implements ApplicationService {
   @Override
   @Transactional(readOnly = true)
   public PageResponse<ApplicationSummary> reviewQueue(@Nullable AssetType kind, int page, int size) {
-    return queue(StudioRole.REVIEWER, kind, SUBMITTED, "submittedAt", page, size);
+    return queue(
+        StudioRole.REVIEWER, RevisionSpecifications.current(kind, SUBMITTED, null), "submittedAt", page, size);
+  }
+
+  @Override
+  @Transactional(readOnly = true)
+  public PageResponse<ApplicationSummary> culturalQueue(@Nullable AssetType kind, int page, int size) {
+    return queue(StudioRole.CULTURAL_REVIEWER, approved(kind, false), "decidedAt", page, size);
   }
 
   @Override
   @Transactional(readOnly = true)
   public PageResponse<ApplicationSummary> publishQueue(@Nullable AssetType kind, int page, int size) {
-    return queue(StudioRole.PUBLISHER, kind, ApplicationStatus.APPROVED, "decidedAt", page, size);
+    return queue(StudioRole.PUBLISHER, approved(kind, true), "culturallyApprovedAt", page, size);
+  }
+
+  private static Specification<ApplicationRevision> approved(AssetType kind, boolean culturally) {
+    return RevisionSpecifications.current(kind, APPROVED, null)
+        .and(RevisionSpecifications.culturallyApproved(culturally));
   }
 
   private PageResponse<ApplicationSummary> queue(
-      StudioRole role, AssetType kind, ApplicationStatus status, String since, int page, int size) {
+      StudioRole role, Specification<ApplicationRevision> waiting, String since, int page, int size) {
     Sort sort = Sort.by(Sort.Order.asc(since), Sort.Order.asc("application.id"));
     return PageResponse.of(
         revisions.findAll(
-            RevisionSpecifications.current(kind, status, null).and(permissions.scope(role)),
+            waiting.and(permissions.scope(role)),
             PageQuery.of(page, size, properties.limits().maxPageSize(), sort)),
         mapper::toSummary);
   }
@@ -291,6 +312,94 @@ public class ApplicationServiceImpl implements ApplicationService {
               note.isEmpty() ? null : note,
               revision.artworkKey());
         });
+  }
+
+  // ---------------------------------------------------------------------------
+  // Cultural reviewer
+
+  @Override
+  public ApplicationResponse reviewCulturally(
+      String id, int number, RevisionRequests.CulturalReview request) {
+    access.require(StudioRole.CULTURAL_REVIEWER);
+    long expected = LifecycleRules.requireExpectedVersion(request.expectedVersion());
+    Decision input = decision(request);
+    boolean approved = input.decision() == CulturalDecision.APPROVED;
+    return changes.apply(
+        StudioRole.CULTURAL_REVIEWER,
+        id,
+        expected,
+        number,
+        (application, revision) -> {
+          LifecycleRules.requireStatus(revision, "record a cultural review", APPROVED);
+          if (!revision.awaitsCulturalReview()) {
+            throw new ApiException(
+                ErrorCode.INVALID_STATE, "Revision " + number + " already has a cultural decision.");
+          }
+          Instant now = time.now();
+          if (approved) revision.approveCulturally(now);
+          else revision.requestCulturalChanges(now);
+          application.addCulturalReview(
+              CulturalReview.builder()
+                  .application(application)
+                  .revisionNumber(number)
+                  .sourceSha256(revision.getSourceSha256())
+                  .decision(input.decision())
+                  .reviewerName(input.reviewerName())
+                  .reviewedOn(input.reviewedOn())
+                  .evidence(input.evidence())
+                  .note(input.note())
+                  .recordedBy(access.actor())
+                  .recordedAt(now)
+                  .build());
+          application.addEvent(
+              number,
+              approved ? EventType.CULTURALLY_APPROVED : EventType.CHANGES_REQUESTED,
+              CULTURAL_REVIEWER,
+              access.actor(),
+              now,
+              input.note(),
+              revision.artworkKey());
+        });
+  }
+
+  /** A complete, checked cultural decision; {@code note} is null when empty. */
+  private record Decision(
+      CulturalDecision decision, String reviewerName, LocalDate reviewedOn, String evidence, String note) {}
+
+  private Decision decision(RevisionRequests.CulturalReview request) {
+    Map<String, String> errors = new LinkedHashMap<>();
+    CulturalDecision decision = null;
+    try {
+      decision = request.decision() == null ? null : CulturalDecision.fromApiValue(request.decision());
+    } catch (IllegalArgumentException ignored) {
+      // reported below
+    }
+    if (decision == null) errors.put("decision", "Choose approved or changes-requested.");
+
+    String reviewer = DraftFieldsValidator.text(request.reviewerName(), "reviewerName", 100, errors);
+    if (reviewer.isEmpty()) errors.put("reviewerName", "Enter the name of the person who made the decision.");
+
+    LocalDate reviewedOn = null;
+    try {
+      if (request.reviewedOn() != null) reviewedOn = LocalDate.parse(request.reviewedOn());
+    } catch (DateTimeParseException ignored) {
+      // reported below
+    }
+    // "Today" in the time zone furthest ahead, so a reviewer's own current date is always accepted.
+    LocalDate latest = LocalDate.ofInstant(time.now(), ZoneOffset.ofHours(14));
+    if (reviewedOn == null) errors.put("reviewedOn", "Enter the date of the decision.");
+    else if (reviewedOn.isAfter(latest)) errors.put("reviewedOn", "The date cannot be in the future.");
+
+    String evidence = DraftFieldsValidator.text(request.evidence(), "evidence", 500, errors);
+    if (evidence.isEmpty() && decision == CulturalDecision.APPROVED) {
+      errors.put("evidence", "Say where this decision can be checked, such as meeting notes.");
+    }
+    String note = DraftFieldsValidator.text(request.note(), "note", DraftFieldsValidator.MAX_NOTES, errors);
+    if (decision == CulturalDecision.CHANGES_REQUESTED && note.codePointCount(0, note.length()) < 10) {
+      errors.put("note", "Write at least 10 characters so the designer knows what to correct.");
+    }
+    if (!errors.isEmpty()) throw ApiException.validation("Check the cultural review.", errors);
+    return new Decision(decision, reviewer, reviewedOn, evidence, note.isEmpty() ? null : note);
   }
 
   // ---------------------------------------------------------------------------
