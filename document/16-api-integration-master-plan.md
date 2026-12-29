@@ -6,7 +6,7 @@
 
 The percentages are planning estimates weighted by engineering judgement. They are not measurements.
 
-**Progress, 29 December 2026.** Parts 2a and 2b of Phase 2 are built and tested on a development machine. Part 2c remains. The figures below show the position before that work.
+**Progress, 29 December 2026.** Parts 2a and 2b of Phase 2 are built and tested on a development machine. Part 2c remains. Phase 3 is also built: a test border and icon went from a local API into a packed library, and the plain JavaScript and Vue examples drew the border with the API stopped. No artwork has been released. The figures below show the position before that work.
 
 ## Where the 39 missing points are
 
@@ -74,9 +74,9 @@ Phases 1 and 2 can run at the same time. Phase 4 can start before Phase 3 if sig
 
 | Pull request | Work |
 | --- | --- |
-| 3a. Release script | Select culturally approved publications, validate each with the library, then write `src/assets/<id>.ts`, the package exports and `release-manifest.json`. The manifest lists the package version, asset revisions, source checksums and publication records. The same input must always give the same output |
-| 3b. Package checks | Extend `verify-package.mjs` to import every released asset in a separate project, with the API unavailable. Compare its output with the website's |
-| 3c. Website | Match catalog entries to the manifest by ID and revision. Show the package version and import code, or say that the revision is not in a package yet |
+| 3a. Release script (built) | Select culturally approved publications, validate each with the library, then write `src/assets/<id>.ts`, the package exports and `release-manifest.json`. The manifest lists the package version, asset revisions, source checksums and publication records. The same input must always give the same output |
+| 3b. Package checks (built) | Extend `verify-package.mjs` to import every released asset in a separate project, with the API unavailable. Compare its output with the website's |
+| 3c. Website (built) | Match catalog entries to the manifest by ID and revision. Show the package version and import code, or say that the revision is not in a package yet |
 
 **Done when** a culturally approved sample goes from the local API into a packed library, renders in the plain JavaScript and Vue examples with the API stopped, and stays unchanged after a newer catalog revision. Test samples are never committed as released assets. Publishing to npm waits for decision 4.
 

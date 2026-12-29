@@ -1,4 +1,10 @@
+import { readFileSync } from "node:fs";
 import { defineConfig } from "vitest/config";
+
+// Released assets come from the manifest that scripts/release-assets.mjs writes.
+const manifest = JSON.parse(
+  readFileSync(new URL("./release-manifest.json", import.meta.url), "utf8"),
+) as { assets: { id: string }[] };
 
 // Library mode builds JavaScript only. Type declarations are emitted separately
 // by `tsc -p tsconfig.build.json` (see the package `build` script).
@@ -18,6 +24,9 @@ export default defineConfig({
         "fixtures/dev-doorway": "src/fixtures/dev-doorway.ts",
         "fixtures/dev-book": "src/fixtures/dev-book.ts",
         "fixtures/dev-woven-tile": "src/fixtures/dev-woven-tile.ts",
+        ...Object.fromEntries(
+          manifest.assets.map(({ id }) => [`assets/${id}`, `src/assets/${id}.ts`]),
+        ),
       },
       formats: ["es"],
       fileName: (_format, entryName) => `${entryName}.js`,

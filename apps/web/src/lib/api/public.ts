@@ -15,6 +15,7 @@ import {
   type IconAsset,
 } from "kbach-khmer";
 import type { CatalogEntry, PublicationInfo } from "../catalog";
+import { RELEASED_ASSETS, type ReleasedAsset } from "../version";
 import { ApiError, apiUrl } from "./client";
 import { API_BASE_URL } from "./config";
 
@@ -40,7 +41,10 @@ function text(value: unknown, what: string): string {
  * Turn one public response into a catalog entry. Throws `BAD_RESPONSE` when
  * the asset definition is not one the library accepts.
  */
-export function publicEntry(value: unknown): CatalogEntry {
+export function publicEntry(
+  value: unknown,
+  releasedAssets: readonly ReleasedAsset[] = RELEASED_ASSETS,
+): CatalogEntry {
   if (typeof value !== "object" || value === null) bad("public asset");
   const v = value as Json;
   const id = text(v.id, "asset id");
@@ -59,6 +63,9 @@ export function publicEntry(value: unknown): CatalogEntry {
         ? text(publication.culturallyReviewedOn, "cultural review date")
         : null,
   };
+  // An import example is right only when the package has this exact revision.
+  const release = releasedAssets.find((asset) => asset.id === id) ?? null;
+  const packaged = release?.revision === info.revision ? release : null;
   const base = {
     id,
     nameKm: text(v.nameKm, "Khmer name") || null,
@@ -70,11 +77,11 @@ export function publicEntry(value: unknown): CatalogEntry {
     reuseTerms: text(v.reuseTerms, "reuse terms") || null,
     // The public endpoint never returns cultural notes: none are reviewed.
     culturalNotes: [] as string[],
-    // Publishing through the API never creates a package export.
-    importPath: typeof v.importPath === "string" && v.importPath !== "" ? v.importPath : null,
-    exportName: null,
+    importPath: packaged?.importPath ?? null,
+    exportName: packaged?.exportName ?? null,
     isDevelopmentFixture: false,
     publication: info,
+    release: release && { revision: release.revision, since: release.since },
   };
   try {
     if (v.kind === "icon") {
@@ -183,7 +190,7 @@ export async function listPublicAssets(
   const v = body as Json;
   const number = (value: unknown) => (typeof value === "number" ? value : bad("page"));
   return {
-    items: (v.items as unknown[]).map(publicEntry),
+    items: (v.items as unknown[]).map((item) => publicEntry(item)),
     page: number(v.page),
     size: number(v.size),
     totalItems: number(v.totalItems),

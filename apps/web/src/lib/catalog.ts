@@ -70,7 +70,7 @@ interface EntryBase {
   readonly culturalNotes: readonly string[];
   /**
    * Package subpath and export name a developer imports, or `null` when the
-   * asset has no package export (web publication alone does not create one).
+   * package does not contain this exact revision.
    */
   readonly importPath: string | null;
   readonly exportName: string | null;
@@ -80,6 +80,18 @@ interface EntryBase {
    * the API; `null` for package assets.
    */
   readonly publication: PublicationInfo | null;
+  /**
+   * The revision of this published asset in the package, which can be older
+   * than the one shown; `null` when no revision was released, and for fixtures.
+   */
+  readonly release: PackageRelease | null;
+}
+
+/** One asset of the package release manifest. */
+export interface PackageRelease {
+  readonly revision: string;
+  /** The first package version with this revision. */
+  readonly since: string;
 }
 
 /** Evidence for an API publication, as the public endpoint returns it. */
@@ -172,6 +184,7 @@ function fixtureRecord(asset: HorizontalBorderAsset | IconAsset, text: FixtureTe
     exportName: text.exportName,
     isDevelopmentFixture: true,
     publication: null,
+    release: null,
   } as const;
 }
 

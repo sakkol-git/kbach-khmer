@@ -45,7 +45,7 @@ describe("catalog integrity", () => {
 
   it("uses import paths the library actually exports", () => {
     for (const item of CATALOG) {
-      // Every static entry is a package fixture; API publications never have an export.
+      // Every static entry is a package fixture.
       expect(item.importPath, item.id).not.toBeNull();
       expect(item.publication).toBeNull();
       const subpath = `./${(item.importPath ?? "").replace(/^kbach-khmer\//, "")}`;

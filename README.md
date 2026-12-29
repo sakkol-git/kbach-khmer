@@ -95,6 +95,7 @@ pnpm install --frozen-lockfile
 | `pnpm test`            | Library and website unit tests (Vitest, Node.js environment)                                                     |
 | `pnpm design:contrast` | Checks WCAG contrast of the draft design tokens in both themes                                                   |
 | `pnpm verify:package`  | Packs the library, inspects the tarball, installs it outside the workspace and checks runtime, exports and types |
+| `pnpm verify:release`  | Rehearses an artwork release in a temporary folder and renders it with the catalog stopped                       |
 | `pnpm check`           | All of the above checks in CI order                                                                              |
 
 The examples consume `kbach-khmer` through its package `exports` (the built `dist/`), not its

@@ -1,12 +1,9 @@
-# Approved release assets (empty)
+# Released assets
 
-This directory is reserved for asset definitions generated from approved,
-culturally reviewed catalog release snapshots (see
-`document/04-technical-architecture-and-border-pilot.md`). Each approved asset
-will be exported from its own package subpath, for example
-`kbach-khmer/assets/<asset-id>`.
+`scripts/release-assets.mjs` generates one file here for each asset in
+`release-manifest.json`. Each comes from a published catalog revision with a
+recorded cultural approval, and is exported at `kbach-khmer/assets/<asset-id>`.
+See "Releasing artwork" in the package README.
 
-No approved assets exist yet. The package `exports` map deliberately has no
-`./assets/*` entry until the first approved snapshot is generated.
-
-Development fixtures live in `src/fixtures/` and must never be copied here.
+Do not edit these files or add any by hand. Development fixtures live in
+`src/fixtures/`. Neither they nor test artwork may be copied here.

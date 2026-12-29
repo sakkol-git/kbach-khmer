@@ -522,8 +522,9 @@ export default function DocsPage() {
             ))}
           </ul>
           <p>
-            Reviewed artwork will be published at its own import paths once it passes the
-            project&apos;s review. Do not ship fixtures as Khmer ornament.
+            Reviewed artwork is released at its own import path, such as{" "}
+            <code>kbach-khmer/assets/&lt;asset-id&gt;</code>. Its catalog page shows the import code
+            when the package contains that revision. Do not ship fixtures as Khmer ornament.
           </p>
         </Section>
 

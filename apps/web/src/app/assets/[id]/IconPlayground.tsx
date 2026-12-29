@@ -219,8 +219,8 @@ export function IconPlayground({ entry, slots, initialSize, initialColor }: Icon
             </h2>
             {hasPackageExport(entry) ? null : (
               <p className="text-sm text-fg-muted">
-                This icon has no package export, so there is no import example. Use the SVG markup
-                or the downloads.
+                This revision is not in the package, so there is no import example. Use the SVG
+                markup or the downloads.
               </p>
             )}
             <p className="text-sm text-fg-muted">
