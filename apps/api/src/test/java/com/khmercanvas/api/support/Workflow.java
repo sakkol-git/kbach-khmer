@@ -1,0 +1,126 @@
+package com.khmercanvas.api.support;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import tools.jackson.databind.JsonNode;
+
+import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
+import java.util.Map;
+
+/** Synthetic artwork and the steps of the workflow, for tests. */
+public final class Workflow {
+
+  public static final String ICON_SVG =
+      """
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" data-test="%s">
+        <rect x="3" y="3" width="18" height="4" fill="#5A3A1B"/>
+        <circle cx="12" cy="15" r="%s" fill="#5A3A1B"/>
+        <polygon points="3,21 21,21 12,18" fill="#5A3A1B"/>
+      </svg>
+      """;
+
+  public static final String BORDER_SVG =
+      """
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 16" data-test="%s">
+        <rect x="0" y="0" width="48" height="2" fill="#7a2e1f"/>
+        <polygon points="0,14 12,4 24,14 36,4 48,14 48,16 0,16" fill="#7a2e1f"/>
+      </svg>
+      """;
+
+  private final Http http;
+
+  public Workflow(Http http) {
+    this.http = http;
+  }
+
+  /** A unique icon file (the tag makes its checksum unique), with circle radius {@code r}. */
+  public static byte[] icon(String tag, int r) {
+    return ICON_SVG.formatted(tag, r).getBytes(StandardCharsets.UTF_8);
+  }
+
+  public static byte[] border(String tag) {
+    return BORDER_SVG.formatted(tag).getBytes(StandardCharsets.UTF_8);
+  }
+
+  /** Uploads and converts a file; returns the conversion response (artwork, color). */
+  public JsonNode artwork(byte[] svg, String kind) {
+    Http.Response uploaded = http.upload("art.svg", svg);
+    assertThat(uploaded.status()).isIn(200, 201);
+    Http.Response converted =
+        http.post("/api/sources/" + uploaded.body().get("sha256").asString() + "/conversions?kind=" + kind, null);
+    assertThat(converted.status()).isEqualTo(200);
+    assertThat(converted.body().get("ok").asBoolean()).as(converted.body().toString()).isTrue();
+    return converted.body();
+  }
+
+  public static Map<String, Object> fields(String kind, JsonNode conversion) {
+    Map<String, Object> fields = new LinkedHashMap<>();
+    fields.put("nameEn", kind.equals("icon") ? "Test gate" : "Test band");
+    fields.put("nameKm", "ទ្វារ");
+    fields.put("purpose", kind.equals("icon") ? "functional" : "");
+    fields.put("summary", "Synthetic test artwork.");
+    fields.put("culturalNotes", "Synthetic data, private notes.");
+    fields.put("creator", "Test suite");
+    fields.put("source", "Original synthetic drawing.");
+    fields.put("reuseTerms", "Not yet decided (synthetic test data).");
+    fields.put("color", conversion == null ? "#8b5e34" : conversion.get("color").asString());
+    fields.put("artwork", conversion == null ? null : conversion.get("artwork"));
+    return fields;
+  }
+
+  public static Map<String, Object> with(Map<String, Object> fields, String key, Object value) {
+    Map<String, Object> copy = new HashMap<>(fields);
+    copy.put(key, value);
+    return copy;
+  }
+
+  public JsonNode create(String id, String kind) {
+    Http.Response created = http.post("/api/applications", Map.of("id", id, "kind", kind));
+    assertThat(created.status()).as(String.valueOf(created.body())).isEqualTo(201);
+    return created.body();
+  }
+
+  public JsonNode ok(Http.Response response) {
+    assertThat(response.status()).as(String.valueOf(response.body())).isBetween(200, 201);
+    return response.body();
+  }
+
+  public JsonNode submit(String id, int n, long version, Map<String, Object> fields) {
+    return ok(http.post(path(id, n) + "/submit", Map.of("expectedVersion", version, "fields", fields)));
+  }
+
+  public JsonNode approve(String id, int n, long version) {
+    return ok(http.post(path(id, n) + "/approve", Map.of("expectedVersion", version, "note", "Private approval note.")));
+  }
+
+  public JsonNode requestChanges(String id, int n, long version) {
+    return ok(
+        http.post(path(id, n) + "/request-changes", Map.of("expectedVersion", version, "reason", "Make the circle smaller, please.")));
+  }
+
+  public JsonNode publish(String id, int n, long version) {
+    return ok(http.post(path(id, n) + "/publish", Map.of("expectedVersion", version)));
+  }
+
+  public JsonNode startRevision(String id, int from, long version) {
+    return ok(http.post("/api/applications/" + id + "/revisions", Map.of("expectedVersion", version, "from", from)));
+  }
+
+  /** Creates, submits, approves and publishes revision 1. Returns the application. */
+  public JsonNode published(String id, String kind, JsonNode conversion) {
+    JsonNode app = create(id, kind);
+    app = submit(id, 1, version(app), fields(kind, conversion));
+    app = approve(id, 1, version(app));
+    return publish(id, 1, version(app));
+  }
+
+  public static long version(JsonNode application) {
+    return application.get("version").asLong();
+  }
+
+  public static String path(String id, int n) {
+    return "/api/applications/" + id + "/revisions/" + n;
+  }
+}

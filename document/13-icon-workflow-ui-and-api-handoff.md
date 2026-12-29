@@ -1,6 +1,6 @@
 # 13. Icon workflow UI and API handoff
 
-Status: web UI implemented as a **local simulation**; the Spring Boot API is not built yet.
+Updated 2026-12-16. The website uses the Spring Boot API with the [local Studio pilot](15-studio-meakea-pilot.md). The original browser-only simulation is retired. Earlier sections describe the workflow specification.
 
 This document describes what the website's submission, review and publication screens need from the future API. It covers icons and horizontal borders, both submitted as SVG files (see *Artwork and source file*). The browser-only demonstration in `apps/web` implements the same rules, so the API can be checked against it.
 
@@ -53,7 +53,7 @@ Every write names the exact record the screen showed: `assetId`, `revision` (num
 | `startRevision` | designer | `changes-requested` or `published` → new `draft` | `{ revision, expectedVersion }` | Copies the latest fields into revision n+1. Earlier revisions and comments are kept. |
 | `publishRevision` | publisher | `approved` → `published` | `{ revision, expectedVersion }` | Previous published revision becomes `superseded`. Must be idempotent-safe: a repeat must not create a second entry. Refuse if the artwork key differs from the approval's. |
 
-Suggested routes (adjust to your conventions):
+Suggested routes from the original handoff, kept for reference. The implemented routes use `/api/applications` for both kinds and `/api/public/assets`; see *API implementation*.
 
 ```
 POST   /api/icons                                  createDraft
@@ -150,7 +150,7 @@ The browser's checks are a convenience. On `saveDraft` (for the artwork part) an
 6. **Single color**: `fields.color` is `#rrggbb`. The file's own color is only the default.
 7. **Required fields** as in the table above, including `purpose` for icons.
 8. **Artwork key**: the key is `sha256:<hex>` for an imported file. Store it on the `submitted` and `approved` events. When a later save changes it, add an `artwork-replaced` event; the earlier approval no longer applies and the new artwork needs a full review.
-9. **Publication**: imported artwork is not a development fixture and has not been culturally reviewed. Do not publish it by relabelling it, and do not generate code or package entries from uploaded text. It reaches the public catalog only through a release step that creates a `release-snapshot` with a recorded cultural review, which is not designed yet. The demo therefore shows approved imports as "waiting for the release step".
+9. **Publication**: imported artwork is not a development fixture and has not been culturally reviewed. Do not publish it by relabelling it, and do not generate code or package entries from uploaded text. *Resolved in the API:* the library contract has a third provenance kind, `catalog-publication` (`publication: "<id>/r<n>"`, `sourceSha256`, `publishedAt`, `note`), which the library accepts only with `review.status = "not-reviewed"`. The API publishes approved imports to its own public catalog with that provenance; they are served by the API, never exported from the npm package (`importPath: null`). A `release-snapshot` with a recorded cultural review remains the only path into the package and is still not designed. The browser demo, which has no API, still shows approved imports as "waiting for the release step".
 
 ## Conflicts and errors
 
@@ -182,3 +182,62 @@ Duplicate publication: the server must make `publishRevision` safe to retry, for
 - Original files live in this browser's `localStorage` (about 5 MB in total). A file is stored only when a saved draft refers to it; "Delete demo records…" removes them.
 - Imported artwork can be submitted, reviewed and approved, but not published in the demo (see validation 9).
 - Records saved before the importer existed (schema 1, with a `geometry` JSON string) are migrated to schema 2 on load as `demo-sample` icons.
+
+## API implementation
+
+Implemented in `apps/api` on 2026-12-08 and verified with Testcontainers integration tests, an HTTP smoke script and a restart check; commands and full examples are in the [API README](../apps/api/README.md).
+
+| Operation | Route |
+| --- | --- |
+| `createDraft` | `POST /api/applications` `{ id, kind, fields? }` → 201 |
+| `saveDraft` | `PUT /api/applications/{id}/revisions/{n}` `{ expectedVersion, fields }` |
+| `submitRevision` | `POST /api/applications/{id}/revisions/{n}/submit` `{ expectedVersion, fields }` |
+| `requestChanges` | `POST /api/applications/{id}/revisions/{n}/request-changes` `{ expectedVersion, reason }` |
+| `approveRevision` | `POST /api/applications/{id}/revisions/{n}/approve` `{ expectedVersion, note? }` |
+| `startRevision` | `POST /api/applications/{id}/revisions` `{ expectedVersion, from }` → 201 |
+| `publishRevision` | `POST /api/applications/{id}/revisions/{n}/publish` `{ expectedVersion }` |
+| Staff reads | `GET /api/applications` (`q`, `kind`, `status`, `page`, `size`), `/queues/review`, `/queues/publish`, `/{id}`, `/{id}/revisions/{n}`, `/{id}/events` |
+| Sources | `POST /api/sources` (multipart `file`), `GET /api/sources/{sha256}`, `POST /api/sources/{sha256}/conversions?kind=` |
+| Public | `GET /api/public/assets`, `GET /api/public/assets/{id}` |
+
+Differences from this handoff, for whoever connects the website:
+
+- **Identity and permissions.** Simulator mode enforces role, ownership and revision state. Unauthenticated requests can receive 401 and denied actions can receive 403. Historical records retain the original audit identity.
+- **Versions start at 0** and increase by one per action.
+- **Artwork comes from the server.** Upload the file, then call `conversions`: the returned `artwork` is what to put in `fields.artwork`. The server re-converts the stored bytes on every save and submit, requires an exact geometry match, and rebuilds the artwork object itself. `demo-sample` artwork is refused.
+- **Extra error codes:** `BAD_REQUEST` 400, `PAYLOAD_TOO_LARGE` 413, `UNSUPPORTED_MEDIA_TYPE` 415, `METHOD_NOT_ALLOWED` 405, `CONVERTER_UNAVAILABLE` 503, `CONVERTER_FAILED` 502, `INTERNAL` 500. `VALIDATION` may carry `issues` (the importer's list) besides `fieldErrors`.
+- **Public entries** carry the validated library definition (`asset`) and publication evidence (`publication`: record, source SHA-256, converter, workflow approval time and scope, `culturalReview: "not-reviewed"`). They omit `culturalNotes`, history, comments and source links.
+
+## Website integration
+
+Connected on 2026-12-08. The website no longer keeps workflow records in the browser.
+
+**Configuration.** One setting, `NEXT_PUBLIC_KHMERCANVAS_API_URL` (default `http://localhost:8085`), used by the studio in the browser and by the catalog and asset pages on the Next.js server. It is inlined at build time. The API's CORS setting must allow the website's origin (`http://localhost:3000` by default). No Next.js route handlers sit in between and no workflow rule lives in the website.
+
+**Identity.** The simulator signs team members into Studio. Designer, reviewer, publisher and admin access follow local membership. Spring Boot checks each action. Workflow events record the acting role and member UUID. Public browsing and export stay anonymous. The earlier no-sign-in workflow remains available in explicit local mode.
+
+**Mapping.**
+
+| Screen | Calls |
+| --- | --- |
+| Submissions list | `GET /api/applications?q&kind&status&page&size` |
+| Import artwork | local `importSvg` preview → `POST /api/sources` (original bytes) → `POST /api/sources/{sha}/conversions?kind=`; only the API's artwork is saved |
+| Draft form | `POST /api/applications` (first save), `PUT …/revisions/{n}`, `POST …/revisions/{n}/submit` |
+| New revision | `POST /api/applications/{id}/revisions { expectedVersion, from }` |
+| Review queue / decision | `GET /queues/review`; `GET /api/applications/{id}` then `…/request-changes` or `…/approve` on the revision in the URL |
+| Publish queue / publish | `GET /queues/publish`; `POST …/revisions/{n}/publish` |
+| Catalog, asset page | `GET /api/public/assets?q&kind&page&size`, `GET /api/public/assets/{id}` only |
+
+**Behaviour.**
+
+- A screen keeps the record as it first loaded it (pinned) and sends that record's revision number and `expectedVersion` with every write, then shows the record the API returns. A reviewer therefore cannot approve content newer than what is on screen: the API answers `STALE`, the screen says so and offers "Load the current version", and nothing is overwritten.
+- When a write gets no answer (network failure, 502/504), the screen re-reads the record: if the change is there it reports success, if the record is unchanged it says a retry is safe, otherwise it reports a conflict; if the API still cannot be reached it says not to repeat the action yet.
+- Buttons are disabled while a request is pending. Lists and records refresh on window focus and with a Refresh button. There are no live updates.
+- Loading, refreshing, empty and unavailable are separate states. An outage never shows as an empty queue and never falls back to stored records.
+- Form input that the API did not accept stays on screen, server field errors appear beside their fields, and a copy is kept in the browser (`khmercanvas.unsaved-draft.v1:*`) so a reload after a failed save offers to restore it, including uploaded artwork, without redrawing. The copy is removed after a successful save. A failed artwork replacement keeps the previous artwork.
+- Records left by the earlier simulation (`khmercanvas.demo-workflow.v1`) are kept untouched in the browser, never imported, and counted on `/studio`.
+- The catalog and asset pages render per request with uncached API reads, so a publication or a newer published revision appears on reload without a rebuild. Fixtures render from the package without the API. The API refuses IDs starting with `dev-`; the website also gives a fixture precedence on any shared ID. Published assets show their published revision and publication evidence, never history, drafts or comments, and have no package import example.
+
+**Verified live** on 2026-12-08 against PostgreSQL 18.6 and the API jar, with the production build of the website, in separate browser tabs for designer, reviewer, publisher and visitor (one browser profile) plus a second HTTP client: incomplete draft and reload; invalid SVG; missing fields; submission; private until published; request changes, revision 2, approval, publication; visitor search, reload, color and size, SVG and PNG downloads checked; revision 3 in progress while visitors see revision 2; a stale approval refused after a second client moved the record on; publication of the replacement switching the public page; a full horizontal-border publication and export; stale save across two tabs; API stopped during a publish and during a first save (recovered after reload); API restart on the same database; 375 px dark and desktop light layouts; keyboard order on the catalog; a fixture export.
+
+**Remaining:** authentication and real permissions; a cultural review and release path into the package; deployment configuration.

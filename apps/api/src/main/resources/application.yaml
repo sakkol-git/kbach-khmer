@@ -20,6 +20,55 @@ spring:
     hibernate:
       ddl-auto: validate
     open-in-view: false
+  servlet:
+    multipart:
+      # Source SVG uploads. The importer's own limit is 256 KB (262144 bytes);
+      # the service checks the exact byte count again before reading the file.
+      max-file-size: 256KB
+      max-request-size: 300KB
 
 server:
+  address: 127.0.0.1
   port: ${API_PORT:8085}
+  servlet:
+    session:
+      timeout: 30m
+      tracking-modes: cookie
+      cookie:
+        name: KC_STUDIO
+        path: /api
+        http-only: true
+        same-site: strict
+  error:
+    # Errors are returned as {code, message, fieldErrors} by GlobalExceptionHandler;
+    # never include internals in a response.
+    include-stacktrace: never
+    include-message: never
+    include-exception: false
+
+springdoc:
+  api-docs:
+    version: openapi_3_0
+  swagger-ui:
+    supported-submit-methods: []
+    disable-swagger-default-url: true
+
+khmercanvas:
+  studio:
+    # Both development modes require the local profile and a loopback listener.
+    mode: ${KHMERCANVAS_STUDIO_MODE:disabled}
+    ticket-ttl: 120s
+  cors:
+    allowed-origins:
+      - http://localhost:3000
+  converter:
+    # Node.js 22.12 or later. The script path is relative to apps/api.
+    node-command: node
+    script: node/svg-bridge.mjs
+    timeout: 15s
+    max-concurrent: 2
+    queue-timeout: 5s
+    max-output: 4MB
+  limits:
+    max-json-body: 2MB
+    max-page-size: 100

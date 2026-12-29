@@ -33,6 +33,7 @@ import {
   WorkflowStatusBadge,
   formatTime,
 } from "../../../components/workflow/parts";
+import { useStudio } from "../../../components/workflow/StudioGate";
 import { applicationsApi } from "../../../lib/api/client";
 import { useHydrated } from "../../../lib/useHydrated";
 import { withServerArtwork } from "../../../lib/workflow/importArtwork";
@@ -102,7 +103,7 @@ export function MySubmissions() {
         <div className="grid gap-2">
           <h1>Submissions</h1>
           <p className="text-fg-muted">
-            Every icon and border in the workflow, newest change first, with what to do next.
+            Icons and borders you can manage, with the most recent changes first.
           </p>
         </div>
         <Link href="/studio/designer/new" className={buttonClass("primary")}>
@@ -376,8 +377,9 @@ function TextField({
 }
 
 /** Browser-only recovery copy of this form's input. */
-function recoveryScope(app: Application | undefined, revision: number): string {
-  return app ? `${app.id}/r${revision}` : "new";
+function recoveryScope(app: Application | undefined, revision: number, memberId?: string): string {
+  const draft = app ? `${app.id}/r${revision}` : "new";
+  return memberId ? `member:${memberId}:${draft}` : draft;
 }
 
 function DraftForm({
@@ -402,7 +404,8 @@ function DraftForm({
   const ids = useId();
   const isNew = app === undefined;
   const number = revision?.number ?? 1;
-  const scope = recoveryScope(app, number);
+  const memberId = useStudio().member?.id;
+  const scope = recoveryScope(app, number, memberId);
   // Input kept in this browser after an earlier failed save, offered back once.
   const [recovered, setRecovered] = useState(() => {
     const kept = readUnsaved(scope);
@@ -473,13 +476,21 @@ function DraftForm({
   }, [dirty, importing]);
 
   useEffect(() => {
+    // The server can revoke a membership or expire a session while the designer edits.
+    // Keep a tab-scoped recovery copy before a session change unmounts the form.
+    if (memberId) {
+      if (recovered) return;
+      if (dirty) keepUnsaved(scope, { kind, id: assetId, revision: number, fields });
+      else clearUnsaved(scope);
+      return;
+    }
     if (!dirty) return;
     function recoverOnBack() {
       keepUnsaved(scope, { kind, id: assetId, revision: number, fields });
     }
     window.addEventListener("popstate", recoverOnBack);
     return () => window.removeEventListener("popstate", recoverOnBack);
-  }, [dirty, scope, kind, assetId, number, fields]);
+  }, [dirty, scope, kind, assetId, number, fields, memberId, recovered]);
 
   function update(patch: Partial<AssetFields>) {
     setErrors((current) => {
@@ -545,7 +556,7 @@ function DraftForm({
       fail(result, "Saving");
       return null;
     }
-    clearUnsaved("new");
+    clearUnsaved(recoveryScope(undefined, number, memberId));
     onCreated(result.app);
     return result.app;
   }
@@ -635,7 +646,7 @@ function DraftForm({
         return;
       }
       clearUnsaved(scope);
-      clearUnsaved(recoveryScope(base, number));
+      clearUnsaved(recoveryScope(base, number, memberId));
       setErrors({});
       onSubmitted(result.app);
     } finally {
@@ -1170,6 +1181,7 @@ export function DesignerAsset({
   readonly id: string;
   readonly flash: "saved" | "submitted" | null;
 }) {
+  const { member } = useStudio();
   const record = useApplication(id);
   const [submitted, setSubmitted] = useState<number | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
@@ -1184,10 +1196,10 @@ export function DesignerAsset({
   if (record.status === "error") {
     return <ServiceError error={record.error} onRetry={record.refresh} what="this submission" />;
   }
-  if (record.status === "not-found") {
+  if (record.status === "not-found" || (member && record.app.createdBy !== member.id)) {
     return (
       <EmptyState title="Submission not found">
-        <p>The API has no application with the ID {id}.</p>
+        <p>The submission is unavailable in your workspace.</p>
         <Link href="/studio/designer" className={buttonClass("primary")}>
           Submissions
         </Link>

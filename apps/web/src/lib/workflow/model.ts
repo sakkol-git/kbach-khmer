@@ -7,10 +7,8 @@
  * the exact revision and `expectedVersion` it showed and then displays what
  * the server returned. Nothing here changes a record.
  *
- * There is no sign-in in this development setup. "Designer", "Reviewer" and
- * "Publisher" are workflow views (and the labels the API records on history
- * entries), not identities or permissions; the API records every change
- * under its fixed audit identity `local-dev`.
+ * Workflow labels record the capacity in which a member acted. Access is
+ * enforced by the API, separately from these historical labels.
  *
  * Two different "reviews" exist and must not be confused:
  * - the workflow decision recorded here (changes requested / approved), a
@@ -183,7 +181,7 @@ export interface Application {
   readonly currentRevision: number;
   readonly currentStatus: RevisionStatus;
   readonly createdAt: string;
-  /** The API's audit identity (`local-dev`); there is no sign-in. */
+  /** Stable member ID in the simulator, or `local-dev` for local records. */
   readonly createdBy: string;
   readonly updatedAt: string;
   readonly updatedBy: string;

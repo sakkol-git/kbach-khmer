@@ -27,6 +27,7 @@ import {
   WorkflowStatusBadge,
   formatTime,
 } from "../../../components/workflow/parts";
+import { useStudio } from "../../../components/workflow/StudioGate";
 import { applicationsApi } from "../../../lib/api/client";
 import {
   KIND_LABEL,
@@ -251,6 +252,7 @@ export function ReviewAsset({
   readonly revisionNumber?: number;
 }) {
   const ids = useId();
+  const { member } = useStudio();
   const record = useApplication(id);
   const [reason, setReason] = useState("");
   const [reasonError, setReasonError] = useState<string | null>(null);
@@ -293,7 +295,9 @@ export function ReviewAsset({
   const revision: Revision = found;
   const latest = latestRevision(app);
   // Decisions apply only to the working revision while it awaits review.
-  const decidable = revision.number === latest.number && revision.status === "submitted";
+  const ownWork = member?.id === app.createdBy;
+  const decidable =
+    !ownWork && revision.number === latest.number && revision.status === "submitted";
   const previous = getRevision(app, revision.number - 1);
   const earlierFeedback = [...app.history]
     .reverse()
@@ -371,6 +375,7 @@ export function ReviewAsset({
             ). This page still shows revision {revision.number}.
           </p>
         ) : null}
+        {ownWork && <p className="text-sm">Another reviewer must review your own submission.</p>}
         {decidable ? (
           <a href="#decision" className={buttonClass("secondary", "md", "w-fit")}>
             Go to decision ↓
@@ -487,7 +492,7 @@ export function ReviewAsset({
           </div>
           <p className={FIELD_HELP}>
             Approval is a visual and technical workflow decision. It does not mark the artwork as
-            culturally reviewed Khmer artwork. There is no sign-in in this development setup.
+            culturally reviewed Khmer artwork.
           </p>
           {error?.stale ? (
             <StaleNotice

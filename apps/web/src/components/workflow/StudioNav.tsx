@@ -2,46 +2,69 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { WORKFLOW_VIEWS } from "../../lib/workflow/model";
+import type { StudioSession } from "../../lib/api/client";
+import { canManageTeam, ROLE_NAMES, visibleViews } from "../../lib/workflow/studio";
+import { badgeClass, buttonClass } from "../ui";
 
-/**
- * Switches between the studio's workflow views. These are screens for each
- * step of the workflow, not identities: there is no sign-in, and every view
- * and operation is open to anyone who can reach this development setup.
- */
-export function StudioNav() {
+export function StudioNav({
+  session,
+  signingOut,
+  onSignOut,
+}: {
+  readonly session: StudioSession;
+  readonly signingOut: boolean;
+  readonly onSignOut: () => void;
+}) {
   const pathname = usePathname();
+  const links = [
+    { href: "/studio", label: "Overview" },
+    ...visibleViews(session).map(({ id, href }) => ({
+      href,
+      label: { designer: "Design", reviewer: "Review", publisher: "Publish" }[id],
+    })),
+    ...(canManageTeam(session) ? [{ href: "/studio/team", label: "Team" }] : []),
+  ];
+  const { member } = session;
   return (
     <div className="grid gap-2 border-b border-border-subtle pb-3">
       <nav className="flex flex-wrap items-center gap-1" aria-label="Workflow views">
-        <Link
-          href="/studio"
-          aria-current={pathname === "/studio" ? "page" : undefined}
-          className="rounded-md px-2 py-2 text-xs font-medium text-fg-muted no-underline hover:bg-fill hover:text-fg hover:no-underline aria-[current=page]:bg-fill aria-[current=page]:text-fg sm:px-3 sm:text-sm"
-        >
-          Overview
-        </Link>
-        {WORKFLOW_VIEWS.map((view) => {
-          const active = pathname === view.href || pathname.startsWith(`${view.href}/`);
-          return (
-            <Link
-              key={view.id}
-              href={view.href}
-              aria-current={active ? "page" : undefined}
-              className="rounded-md px-2 py-2 text-xs font-medium text-fg-muted no-underline hover:bg-fill hover:text-fg hover:no-underline aria-[current=page]:bg-fill aria-[current=page]:text-fg sm:px-3 sm:text-sm"
-            >
-              {{ designer: "Design", reviewer: "Review", publisher: "Publish" }[view.id]}
-            </Link>
-          );
-        })}
+        {links.map(({ href, label }) => (
+          <Link
+            key={href}
+            href={href}
+            aria-current={
+              pathname === href || (href !== "/studio" && pathname.startsWith(`${href}/`))
+                ? "page"
+                : undefined
+            }
+            className="rounded-md px-2 py-2 text-xs font-medium text-fg-muted no-underline hover:bg-fill hover:text-fg hover:no-underline aria-[current=page]:bg-fill aria-[current=page]:text-fg sm:px-3 sm:text-sm"
+          >
+            {label}
+          </Link>
+        ))}
       </nav>
-      <p className="text-xs text-fg-muted">
-        Local only · No sign-in. Anyone can edit, review and publish.
-        <span className="hidden sm:inline">
-          {" "}
-          Changes use <code>local-dev</code>.
-        </span>
-      </p>
+      {member ? (
+        <div className="flex flex-wrap items-center gap-2 text-sm">
+          <span className={badgeClass("warning")}>Simulator</span>
+          <strong className="wrap-anywhere">{member.displayName}</strong>
+          <span className="text-xs text-fg-muted">
+            Assigned access · {member.roles.map((r) => ROLE_NAMES[r]).join(", ")}
+          </span>
+          <button
+            type="button"
+            className={buttonClass("secondary", "sm", "ml-auto")}
+            disabled={signingOut}
+            onClick={onSignOut}
+          >
+            {signingOut ? "Signing out…" : "Sign out"}
+          </button>
+        </div>
+      ) : (
+        <p className="text-xs text-fg-muted">
+          Local only · No sign-in. Anyone can edit, review and publish. Changes use{" "}
+          <code>local-dev</code>.
+        </p>
+      )}
     </div>
   );
 }

@@ -20,6 +20,12 @@ function asApiError(error: unknown): ApiError {
   return new ApiError("BAD_RESPONSE", error instanceof Error ? error.message : String(error));
 }
 
+// A former reader can lose access as a revision changes stage or membership ends.
+// Only keep the prior screen during a transient failure, never after an access denial.
+function accessEnded(error: ApiError): boolean {
+  return error.status === 401 || error.status === 403 || error.status === 404;
+}
+
 function isAbort(error: unknown): boolean {
   return error instanceof DOMException && error.name === "AbortError";
 }
@@ -85,7 +91,7 @@ export function useResource<T>(
         if (isAbort(error)) return;
         const failure = asApiError(error);
         setState((previous) =>
-          previous.key === key && previous.data !== undefined
+          previous.key === key && previous.data !== undefined && !accessEnded(failure)
             ? { ...previous, refreshing: false, refreshError: failure }
             : { key, error: failure, refreshing: false, refreshError: null },
         );
@@ -182,10 +188,10 @@ export function useApplication(id: string): PinnedApplication & {
         const failure = asApiError(error);
         setState((previous) => {
           const known = previous.id === id && previous.pinned !== null;
-          if (failure.code === "NOT_FOUND" && !known) {
-            return { ...previous, id, notFound: true, error: null, refreshing: false };
+          if (failure.code === "NOT_FOUND") {
+            return { id, pinned: null, live: null, notFound: true, error: null, refreshing: false };
           }
-          return known
+          return known && !accessEnded(failure)
             ? { ...previous, error: failure, refreshing: false }
             : { id, pinned: null, live: null, notFound: false, error: failure, refreshing: false };
         });

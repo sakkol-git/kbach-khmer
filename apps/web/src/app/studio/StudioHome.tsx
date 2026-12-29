@@ -4,9 +4,11 @@ import Link from "next/link";
 import { useSyncExternalStore } from "react";
 import { CARD, LEAD, buttonClass, cx } from "../../components/ui";
 import { RefreshControl, ServiceError } from "../../components/workflow/parts";
+import { useStudio } from "../../components/workflow/StudioGate";
+import { canManageTeam, visibleViews } from "../../lib/workflow/studio";
 import { applicationsApi } from "../../lib/api/client";
 import { listPublicAssets } from "../../lib/api/public";
-import { WORKFLOW_VIEWS, type WorkflowRole } from "../../lib/workflow/model";
+import type { WorkflowRole } from "../../lib/workflow/model";
 import { LEGACY_DEMO_KEY, legacyDemoRecordCount } from "../../lib/workflow/recovery";
 import { useResource } from "../../lib/workflow/useApi";
 
@@ -23,19 +25,29 @@ function plural(count: number, one: string, many: string): string {
 const noSubscription = () => () => undefined;
 
 export function StudioHome() {
-  // Totals only: each list is asked for one row.
+  const session = useStudio();
+  const views = visibleViews(session);
   const counts = useResource("counts", async (signal) => {
-    const [all, review, publish, published] = await Promise.all([
-      applicationsApi.list({ page: 0, size: 1 }, signal),
-      applicationsApi.reviewQueue({ page: 0, size: 1 }, signal),
-      applicationsApi.publishQueue({ page: 0, size: 1 }, signal),
-      listPublicAssets({ page: 0, size: 1 }, signal),
-    ]);
-    return {
-      designer: plural(all.totalItems, "submission", "submissions"),
-      reviewer: `${review.totalItems} awaiting review`,
-      publisher: `${publish.totalItems} ready to publish · ${plural(published.totalItems, "asset", "assets")} published`,
-    } satisfies Record<WorkflowRole, string>;
+    const one = { page: 0, size: 1 };
+    const totals: Partial<Record<WorkflowRole, string>> = {};
+    await Promise.all(
+      views.map(async ({ id }) => {
+        if (id === "designer") {
+          const list = await applicationsApi.list(one, signal);
+          totals.designer = plural(list.totalItems, "submission", "submissions");
+        } else if (id === "reviewer") {
+          const queue = await applicationsApi.reviewQueue(one, signal);
+          totals.reviewer = `${queue.totalItems} awaiting review`;
+        } else {
+          const [queue, published] = await Promise.all([
+            applicationsApi.publishQueue(one, signal),
+            listPublicAssets(one, signal),
+          ]);
+          totals.publisher = `${queue.totalItems} ready to publish · ${plural(published.totalItems, "asset", "assets")} published`;
+        }
+      }),
+    );
+    return totals;
   });
   const legacy = useSyncExternalStore(noSubscription, legacyDemoRecordCount, () => 0);
 
@@ -44,11 +56,13 @@ export function StudioHome() {
       <header className="max-w-2xl grid gap-3">
         <h1>Contributor Studio</h1>
         <p className={LEAD}>
-          Upload an icon or border, review a revision, or publish approved artwork to the catalog.
+          {session.member
+            ? "Choose a workspace to get started."
+            : "Upload an icon or border, review a revision, or publish approved artwork to the catalog."}
         </p>
       </header>
 
-      {counts.status === "error" ? (
+      {views.length === 0 ? null : counts.status === "error" ? (
         <ServiceError error={counts.error} onRetry={counts.refresh} what="the workflow totals" />
       ) : counts.status === "ready" ? (
         <RefreshControl
@@ -61,7 +75,7 @@ export function StudioHome() {
       )}
 
       <ul className="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(min(100%,240px),1fr))] gap-4 p-0">
-        {WORKFLOW_VIEWS.map((view) => (
+        {views.map((view) => (
           <li key={view.id} className={cx(CARD, "grid content-start gap-3 p-5")}>
             <h2 className="text-lg">{view.label}</h2>
             <p className="text-sm text-fg-muted">{view.description}</p>
@@ -77,9 +91,18 @@ export function StudioHome() {
             </Link>
           </li>
         ))}
+        {canManageTeam(session) && (
+          <li className={cx(CARD, "grid content-start gap-3 p-5")}>
+            <h2 className="text-lg">Team access</h2>
+            <p className="text-sm text-fg-muted">Manage Studio memberships, roles and access.</p>
+            <Link href="/studio/team" className={buttonClass("primary", "md", "w-fit")}>
+              Manage team
+            </Link>
+          </li>
+        )}
       </ul>
 
-      {legacy > 0 ? (
+      {session.mode === "local" && legacy > 0 ? (
         <section className="max-w-2xl grid gap-2 text-sm" aria-labelledby="legacy-title">
           <h2 id="legacy-title" className="text-lg">
             Records from the earlier local simulation

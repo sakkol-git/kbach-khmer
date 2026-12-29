@@ -24,7 +24,7 @@ backend will manage artwork, metadata, review and publication.
 ```text
 apps/
   web/                  # Website: catalog, playground and docs (Next.js)
-  api/                  # Submission workflow and public catalog API (Spring Boot, local dev, no auth)
+  api/                  # Submission workflow and public catalog API (Spring Boot, local Studio simulator)
 packages/
   kbach-khmer/          # The library (TypeScript → ESM + declarations)
     src/
@@ -121,23 +121,24 @@ The API in `apps/api` uses Java 21, Spring Boot and PostgreSQL, separately from 
 workspace. See [apps/api/README.md](apps/api/README.md) to start the database and the
 application.
 
-To run the whole submission workflow locally:
+To run the Studio pilot locally, follow these steps.
 
-1. Start PostgreSQL and the API (`apps/api/README.md`, steps 1–4). It listens on
+1. Start PostgreSQL and the API in simulator mode (`apps/api/README.md`, steps 1–4). It listens on
    http://localhost:8085.
 2. Run `pnpm dev:web` and open http://localhost:3000/studio (designer, reviewer and publisher
    views) and http://localhost:3000/catalog (published assets and fixtures).
 
-There is no sign-in yet: every studio operation is open to anyone who can reach these ports, and
-the API records every change as `local-dev`. Keep both on your machine. The website's API
-address is `NEXT_PUBLIC_KHMERCANVAS_API_URL` ([apps/web/README.md](apps/web/README.md)).
+The public catalog, customization, exports and JavaScript package work without signing in.
+Studio is closed by default. The [local MEAKEA pilot](document/15-studio-meakea-pilot.md)
+uses fictional identities, with membership and role checks in Spring Boot. Keep it on loopback.
+Anyone with access to the simulator can select its administrator. No live MEAKEA service is connected.
 
 ## Status and open decisions
 
 - **Artwork and cultural review.** No original or approved Khmer artwork exists in the repository
   yet. The pilot motif, names, sources, permissions and reviewers are pending (documents 06
   and 10).
-- **Future work.** Authentication and role permissions, a cultural review step and the release
+- **Future work.** Live provider approval and connection, a cultural review step and the release
   path into the package, object storage, deployment, a Khmer interface locale and package
   publication.
 - **Licensing.** Code and artwork licenses are **not yet decided**. No license file is included.

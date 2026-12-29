@@ -1,0 +1,41 @@
+import type { StudioRole, StudioSession } from "../api/client";
+import { WORKFLOW_VIEWS, type WorkflowRole } from "./model";
+
+export const ROLE_NAMES: Record<StudioRole, string> = {
+  DESIGNER: "Designer",
+  REVIEWER: "Reviewer",
+  PUBLISHER: "Publisher",
+  ADMIN: "Administrator",
+};
+
+const WORKFLOW_ROLES: Record<WorkflowRole, StudioRole> = {
+  designer: "DESIGNER",
+  reviewer: "REVIEWER",
+  publisher: "PUBLISHER",
+};
+
+/** Navigation hints only. Spring checks every operation, including ownership. */
+export function visibleViews(session: StudioSession) {
+  return WORKFLOW_VIEWS.filter(
+    ({ id }) =>
+      session.mode === "local" ||
+      (session.mode === "simulator" &&
+        session.member?.active &&
+        session.member.roles.includes(WORKFLOW_ROLES[id])),
+  );
+}
+
+export function canManageTeam(session: StudioSession): boolean {
+  return (
+    session.mode === "simulator" &&
+    !!session.member?.active &&
+    session.member.roles.includes("ADMIN")
+  );
+}
+
+export function canOpen(session: StudioSession, path: string): boolean {
+  if (path === "/studio")
+    return session.mode === "local" || visibleViews(session).length > 0 || canManageTeam(session);
+  if (path === "/studio/team") return canManageTeam(session);
+  return visibleViews(session).some(({ href }) => path === href || path.startsWith(`${href}/`));
+}

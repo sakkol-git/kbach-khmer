@@ -18,6 +18,7 @@ The documents below form the planning baseline for the library and its supportin
 | [12. Web client implementation record](<12-web-client-implementation-record.md>) | First website version: pages, decisions, verification evidence and limitations |
 | [13. Icon workflow UI and API handoff](<13-icon-workflow-ui-and-api-handoff.md>) | Submission, review and publication states, operations and the validations the API must repeat |
 | [14. Importing SVG artwork: designer guide](<14-svg-import-designer-guide.md>) | Preparing and exporting SVG files, a working sample and common corrections |
+| [15. Studio and the local MEAKEA pilot](15-studio-meakea-pilot.md) | Local sign-in, team permissions, testing and provider handoff |
 
 ## How to use this set
 

@@ -1,0 +1,100 @@
+package com.khmercanvas.api.publication.service;
+
+import com.khmercanvas.api.application.enums.ApplicationStatus;
+import com.khmercanvas.api.application.enums.AssetType;
+import com.khmercanvas.api.application.model.Application;
+import com.khmercanvas.api.application.model.ApplicationRevision;
+import com.khmercanvas.api.application.repository.ApplicationRevisionRepository;
+import com.khmercanvas.api.application.repository.RevisionSpecifications;
+import com.khmercanvas.api.base.config.ApiProperties;
+import com.khmercanvas.api.base.error.ApiException;
+import com.khmercanvas.api.base.web.PageQuery;
+import com.khmercanvas.api.base.web.PageResponse;
+import com.khmercanvas.api.publication.dto.PublicAssetResponse;
+import com.khmercanvas.api.publication.model.CatalogPublication;
+import com.khmercanvas.api.publication.repository.CatalogPublicationRepository;
+import lombok.RequiredArgsConstructor;
+import org.jspecify.annotations.Nullable;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Sort;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+/**
+ * The public catalog. Every read goes through the application's {@code publishedRevision}, so a
+ * draft, a submitted, approved or changes-requested revision, or a newer revision in progress is
+ * never visible; an unknown and an unpublished ID give the same 404.
+ */
+@Service
+@RequiredArgsConstructor
+public class PublicAssetService {
+
+  private final ApplicationRevisionRepository revisions;
+  private final CatalogPublicationRepository publications;
+  private final ApiProperties properties;
+
+  @Transactional(readOnly = true)
+  public PageResponse<PublicAssetResponse> list(@Nullable String q, @Nullable AssetType kind, int page, int size) {
+    Page<ApplicationRevision> found =
+        revisions.findAll(
+            RevisionSpecifications.published(kind, PageQuery.search(q)),
+            PageQuery.of(page, size, properties.limits().maxPageSize(), Sort.by("application.id")));
+    Map<String, CatalogPublication> records =
+        publications
+            .findByApplicationIdIn(found.map(r -> r.getApplication().getId()).toList())
+            .stream()
+            .collect(Collectors.toMap(CatalogPublication::reference, Function.identity()));
+    return PageResponse.of(
+        found, revision -> toResponse(revision, records.get(reference(revision))));
+  }
+
+  @Transactional(readOnly = true)
+  public PublicAssetResponse get(String id) {
+    return revisions
+        .findOne(RevisionSpecifications.published(null, null).and(byApplication(id)))
+        .map(revision -> toResponse(revision, publications
+            .findByApplicationIdAndRevisionNumber(id, revision.getNumber())
+            .orElseThrow()))
+        .orElseThrow(() -> ApiException.notFound("No published asset has the ID " + id + "."));
+  }
+
+  private static org.springframework.data.jpa.domain.Specification<ApplicationRevision> byApplication(String id) {
+    return (root, query, cb) -> cb.equal(root.get("application").get("id"), id);
+  }
+
+  private static String reference(ApplicationRevision revision) {
+    return revision.getApplication().getId() + "/r" + revision.getNumber();
+  }
+
+  private static PublicAssetResponse toResponse(ApplicationRevision revision, CatalogPublication record) {
+    Application application = revision.getApplication();
+    if (revision.getStatus() != ApplicationStatus.PUBLISHED || record == null) {
+      throw new IllegalStateException("Published revision without a publication record: " + reference(revision));
+    }
+    return new PublicAssetResponse(
+        application.getId(),
+        application.getAssetType(),
+        "r" + revision.getNumber(),
+        revision.getNameEn(),
+        revision.getNameKm().isEmpty() ? null : revision.getNameKm(),
+        revision.getSummary(),
+        revision.getPurpose() == null ? null : revision.getPurpose().apiValue(),
+        revision.getCreator(),
+        revision.getSource(),
+        revision.getReuseTerms(),
+        revision.getColor(),
+        record.getPublishedAt(),
+        null,
+        record.getAssetDefinition(),
+        new PublicAssetResponse.Publication(
+            record.reference(),
+            record.getSourceSha256(),
+            record.getConverter(),
+            new PublicAssetResponse.WorkflowReview(record.getApprovedAt(), record.getReviewScope()),
+            "not-reviewed"));
+  }
+}

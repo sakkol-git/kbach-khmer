@@ -125,6 +125,7 @@ async function getJson(
   let response: Response;
   try {
     response = await fetch(url, {
+      credentials: "omit",
       cache: "no-store",
       headers: { Accept: "application/json" },
       ...(signal ? { signal } : {}),
