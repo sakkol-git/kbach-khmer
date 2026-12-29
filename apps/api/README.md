@@ -4,8 +4,9 @@ A Spring Boot REST API for submitting, reviewing and publishing icons and horizo
 stores applications, their revisions, history, original SVG files and publication records in
 PostgreSQL, and serves the published revisions as a public catalog.
 
-> **Local development only.** Studio is closed by default. Use the explicit local profile and
-> simulator mode for the authenticated pilot. Anyone with access to this simulator can select
+> **Studio is for local development only.** It is closed by default, and only the read-only
+> public catalog can be [deployed](#7-deploy-the-public-catalog). Use the explicit local profile
+> and simulator mode for the authenticated pilot. Anyone with access to this simulator can select
 > a test administrator. Use a disposable local database and fictional data. The public catalog
 > remains anonymous. No request goes to MEAKEA.
 
@@ -133,6 +134,8 @@ GitHub Actions runs the same command on pull requests and on pushes to `main`.
 | `PublicationRollbackIntegrationTests`   | A failure inside the publication transaction, and a library rejection, change nothing                                                                                |
 | `RendererCompatibilityIntegrationTests` | Public responses validated and rendered by the JavaScript library in Node.js                                                                                         |
 | `ConverterUnavailableIntegrationTests`  | No Node.js: clear 503, uploads and drafts still work                                                                                                                 |
+| `ProductionProfileIntegrationTests`     | The deployed settings: catalog open, Studio and API docs closed, only the configured websites allowed                                                                |
+| `ApiPropertiesTests` (no database)      | Malformed website origins are refused at startup                                                                                                                     |
 | `SvgConverterTests` (no database)       | The bridge's timeout, output limit, concurrency limit and missing modules                                                                                            |
 
 `pom.xml` sets `TESTCONTAINERS_TRANSPORT_TYPE=httpclient5` for the tests, because a user-level
@@ -167,6 +170,48 @@ docker compose down
 ```
 
 The data volume is kept. Adding `-v` would delete the database.
+
+## 7. Deploy the public catalog
+
+The [Dockerfile](Dockerfile) builds a container that serves the public catalog with Studio closed.
+It works on any host that runs containers and offers PostgreSQL 18. No host has been chosen yet.
+
+From the repository root:
+
+```bash
+docker build -t khmercanvas-api apps/api
+```
+
+On a host that builds from the repository, set the root directory to `apps/api`. The image
+activates the `production` profile ([application-production.yaml](src/main/resources/application-production.yaml)).
+Set these variables on the host, never in a committed file:
+
+| Variable                      | Value                                                                                     |
+| ----------------------------- | ----------------------------------------------------------------------------------------- |
+| `SPRING_DATASOURCE_URL`       | `jdbc:postgresql://<host>:5432/<database>?sslmode=require`                                |
+| `SPRING_DATASOURCE_USERNAME`  | Database user                                                                             |
+| `SPRING_DATASOURCE_PASSWORD`  | Database password                                                                         |
+| `KHMERCANVAS_ALLOWED_ORIGINS` | The website's origin, e.g. `https://example.org`, no trailing slash. Commas separate more |
+| `PORT`                        | Optional, default 8080. Many hosts set it themselves                                      |
+
+Many hosts show the database address as `postgres://user:password@host/database`. Rewrite it in the
+`jdbc:` form above, with the user and password in their own variables.
+
+The API does not start if one of the first four is missing, if an origin is malformed, or if
+`KHMERCANVAS_STUDIO_MODE` opens Studio. Flyway creates the tables on the first start. Use a new,
+empty database, not the one from the local pilot.
+
+- **Memory:** 512 MB is enough to start and serve an empty catalog.
+- **Health check path:** `/api/public/assets?size=1`. It also checks the database.
+- **HTTPS:** the container speaks plain HTTP, so the host must provide HTTPS in front of it.
+
+Then set `NEXT_PUBLIC_KHMERCANVAS_API_URL` to the API's public `https://` address in the website's
+host and **rebuild the website**, because Next.js fixes the value at build time.
+
+**The deployed catalog starts empty, and nothing can be published to it yet.** Publishing needs
+Studio, and Studio needs a real sign-in before it can leave a local machine. The website still
+shows its built-in samples. The image leaves out Node.js because catalog reads never convert SVG
+files, so the startup warning `SVG converter unavailable` is expected.
 
 ## Endpoints
 

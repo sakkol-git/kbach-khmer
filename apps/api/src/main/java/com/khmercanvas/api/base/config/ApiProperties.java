@@ -12,8 +12,19 @@ import java.util.List;
 public record ApiProperties(
     @DefaultValue Cors cors, @DefaultValue Converter converter, @DefaultValue Limits limits) {
 
-  /** Browser origins allowed to call /api/** (the website's dev server). */
-  public record Cors(@DefaultValue("http://localhost:3000") List<String> allowedOrigins) {}
+  /** Browser origins allowed to call /api/** (by default, the website's dev server). */
+  public record Cors(@DefaultValue("http://localhost:3000") List<String> allowedOrigins) {
+    public Cors {
+      for (String origin : allowedOrigins) {
+        // Browsers send exactly this form, so anything else (a trailing slash, a path, an unset
+        // environment variable's placeholder) would silently never match.
+        if (!origin.matches("https?://[a-z0-9.-]+(:\\d+)?")) {
+          throw new IllegalArgumentException(
+              "khmercanvas.cors.allowed-origins needs origins like https://example.org, not \"" + origin + "\".");
+        }
+      }
+    }
+  }
 
   /** The Node.js bridge to packages/svg-import and the library. */
   public record Converter(

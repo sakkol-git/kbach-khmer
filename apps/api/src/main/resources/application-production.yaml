@@ -1,0 +1,34 @@
+# A deployed, public, read-only catalog. The Dockerfile activates this profile.
+#
+# Studio stays closed: StudioSecurity stops the application if a development mode is set
+# with any profile other than "local". Values without a default must come from the host's
+# environment, and the application does not start without them.
+spring:
+  datasource:
+    # JDBC form: jdbc:postgresql://host:5432/database?sslmode=require
+    url: ${SPRING_DATASOURCE_URL}
+    username: ${SPRING_DATASOURCE_USERNAME}
+    password: ${SPRING_DATASOURCE_PASSWORD}
+
+server:
+  # Reachable from outside the container. The host terminates HTTPS in front of it.
+  address: 0.0.0.0
+  port: ${PORT:8080}
+  servlet:
+    session:
+      cookie:
+        secure: true
+
+# Security already refuses these routes while Studio is closed; do not build them either.
+springdoc:
+  api-docs:
+    enabled: false
+  swagger-ui:
+    enabled: false
+
+khmercanvas:
+  studio:
+    mode: disabled
+  cors:
+    # The website's origin, e.g. https://example.org. No trailing slash. Separate several with commas.
+    allowed-origins: ${KHMERCANVAS_ALLOWED_ORIGINS}
