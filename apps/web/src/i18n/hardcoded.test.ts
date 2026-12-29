@@ -21,6 +21,7 @@ const BASELINE = fileURLToPath(new URL("../../hardcoded-baseline.json", import.m
 
 /** Files whose strings are never interface text. Each needs a reason. */
 const EXCEPTED_FILES: Record<string, string> = {
+  "i18n/config.ts": "Names each language in that language, the same in every translation.",
   "lib/snippets.ts": "Generates code samples, which stay in English.",
   "lib/theme.ts": "Holds an inline script, not text.",
 };

@@ -78,7 +78,7 @@ The API value never changes. Only the displayed text is translated.
 | Next page | ទំព័របន្ទាប់ | Pending |
 | Sign out | ចាកចេញ | Pending |
 
-The development preview in `apps/web/src/components/LanguagePreview.tsx` holds further drafts. Review them when each screen moves to message files.
+The files in `apps/web/messages/km/` and `apps/web/src/components/LanguagePreview.tsx` hold further drafts. Review them when each screen moves to message files.
 
 ## Keep unchanged
 

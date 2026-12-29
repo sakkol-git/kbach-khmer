@@ -59,7 +59,6 @@
   "components/CopyButton.tsx": 6,
   "components/HomeStory.tsx": 23,
   "components/InUse.tsx": 30,
-  "components/LanguagePreview.tsx": 2,
   "components/LiveExample.tsx": 10,
   "components/Pagination.tsx": 5,
   "components/PublicApiError.tsx": 6,

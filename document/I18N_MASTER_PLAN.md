@@ -1,6 +1,6 @@
 # English–Khmer interface: master plan
 
-Status: phase 1 is built and waits for the documentation lead's decisions on terms (step 1.1). Step 2.1 is built. The remaining steps are proposals. Checked against `main` at commit 51cb24d on 2026-12-30. Paths are relative to the repository root; `web/` is short for `apps/web/src/` and `api/` for `apps/api/src/main/java/com/khmercanvas/api/`.
+Status: phase 1 is built and waits for the documentation lead's decisions on terms (step 1.1). Phase 2 and step 3.1 are built, with Khmer switched off by default. The remaining steps are proposals. Section 2 describes the website before this work. Checked against `main` at commit 51cb24d on 2026-12-30. Paths are relative to the repository root; `web/` is short for `apps/web/src/` and `api/` for `apps/api/src/main/java/com/khmercanvas/api/`.
 
 Labels used below: **[C]** confirmed in the repository or by a command run for this plan, **[D]** stated in official documentation, **[A]** assumption to check during implementation.
 
@@ -11,7 +11,7 @@ Labels used below: **[C]** confirmed in the repository or by a command run for t
 3. **Switch with a Server Action that sets the cookie.** Next.js returns the re-rendered UI in the same round trip without unmounting it, so the route, query string and unsaved Studio input survive.
 4. **Replace the existing prototype.** `web/components/LanguagePreview.tsx` is a development-only switch with 44 draft Khmer labels keyed by their English text. Move its translations into message files, then delete it.
 5. **Translate API failures in the website from stable codes.** Keep the API's English `message` unchanged. Only one additive API field is needed, for per-field validation codes (step 5.2).
-6. **Keep Khmer off in production until a fluent reviewer signs it off.** Document 10 already records this condition: "Add a Khmer interface locale once reviewed translations exist." One server setting controls it and is also the rollback.
+6. **Keep Khmer off in production until a fluent reviewer signs it off.** Document 10 already records this condition: "Add a Khmer interface locale once reviewed translations exist." One build setting, `NEXT_PUBLIC_KHMERCANVAS_KHMER_UI`, controls it and is also the rollback. While it is off, pages stay prerendered.
 
 The main cost: reading a cookie in the root layout makes every page render per request. Today `/`, the seven `/docs` pages, all 128 study pages and the fixed Studio pages are prerendered **[C]**. That is acceptable while the site is `robots: noindex`, but it is a real cost: measure it in step 2.2 before going further. Section 9 states when to choose URLs instead.
 
@@ -164,14 +164,14 @@ apps/web/
       resolve.ts             pure: cookie + Accept-Language + setting -> locale
       resolve.test.ts
       messages.ts            loads namespaces; fills missing Khmer from English
+      messages.km.ts         the Khmer files, loaded only for Khmer
       request.ts             next-intl request configuration
       actions.ts             setLocale() Server Action
       format.ts              formatTime(), formatBytes()
       messages.test.ts       key, argument and enum parity
       hardcoded.test.ts      hard-coded English scan with a shrinking baseline
     components/
-      LanguageSwitch.tsx     visible control
-      LocaleSync.tsx         refreshes other open tabs
+      LanguageSwitch.tsx     visible control; refreshes other open tabs
     global.d.ts              typed locale and message keys (tsconfig.json includes only src/)
 ```
 
@@ -179,61 +179,12 @@ apps/web/
 
 ### Core code
 
-These are sketches to adapt, not tested code.
+Built in phase 2; the files are the reference:
 
-```ts
-// src/i18n/config.ts
-export const LOCALES = ["en", "km"] as const;
-export type Locale = (typeof LOCALES)[number];
-export const DEFAULT_LOCALE: Locale = "en";
-export const LOCALE_COOKIE = "KHMERCANVAS_LOCALE";
-export const isLocale = (v: unknown): v is Locale => LOCALES.includes(v as Locale);
-```
-
-```ts
-// src/i18n/resolve.ts — pure, so every rule has a unit test
-export function resolveLocale(input: {
-  cookie: string | undefined;
-  acceptLanguage: string | null;
-  khmerEnabled: boolean;
-}): Locale {
-  if (!input.khmerEnabled) return "en";
-  if (isLocale(input.cookie)) return input.cookie;
-  const ranked = (input.acceptLanguage ?? "")
-    .split(",")
-    .map((part) => {
-      const [tag = "", ...params] = part.trim().split(";");
-      const q = params.find((p) => p.trim().startsWith("q="));
-      return { base: tag.toLowerCase().split("-")[0], q: q ? Number(q.trim().slice(2)) : 1 };
-    })
-    .filter(({ base, q }) => isLocale(base) && q > 0)
-    .sort((a, b) => b.q - a.q);
-  return (ranked[0]?.base as Locale | undefined) ?? DEFAULT_LOCALE;
-}
-```
-
-```ts
-// src/i18n/request.ts
-export default getRequestConfig(async () => {
-  const locale = resolveLocale({
-    cookie: (await cookies()).get(LOCALE_COOKIE)?.value,
-    acceptLanguage: (await headers()).get("accept-language"),
-    khmerEnabled: process.env.KHMERCANVAS_KHMER_UI === "on",
-  });
-  return { locale, messages: await loadMessages(locale), timeZone: "UTC" };
-});
-```
-
-```ts
-// src/i18n/actions.ts
-"use server";
-export async function setLocale(locale: string): Promise<void> {
-  if (!isLocale(locale)) return;
-  (await cookies()).set(LOCALE_COOKIE, locale, {
-    path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax",
-  });
-}
-```
+- `config.ts`: languages, their own names, the cookie name and the `KHMER_UI` setting.
+- `resolve.ts`: a pure function, cookie, then `Accept-Language`, then English.
+- `request.ts`: returns English at once while `KHMER_UI` is off, without reading the cookie. This keeps pages prerendered.
+- `actions.ts`: `setLocale()` saves the choice for one year.
 
 ### Rules
 
@@ -353,7 +304,7 @@ The full list, with owners, is [document 17](17-khmer-interface-glossary.md).
 | Route and query | Unchanged: nothing navigates |
 | Unsaved Studio form | Kept. The unsaved-work guard in `DesignerScreens.tsx` reacts to links, not buttons |
 | Refresh, new tab, later visit | The cookie is read on the server |
-| Other open tabs | `LocaleSync` listens on `BroadcastChannel("khmercanvas-locale")` and calls `router.refresh()`. Without it, a later in-app navigation there could mix languages, because the shared layout is not re-fetched |
+| Other open tabs | `LanguageSwitch` listens on `BroadcastChannel("khmercanvas-locale")` and calls `router.refresh()`. Without it, a later in-app navigation there could mix languages, because the shared layout is not re-fetched |
 | Sign in or out | No effect: same browser, same cookie |
 | Unsupported or altered cookie | Ignored; falls through to browser language, then English |
 
@@ -406,10 +357,23 @@ Run `pnpm check` after every step. Each step is one reviewable change. Khmer sta
 #### Step 2.2 Resolve the locale on the server
 - **Objective.** Correct language in the first HTML.
 - **Files.** `web/i18n/resolve.ts`, `resolve.test.ts`, `request.ts`; `web/app/layout.tsx`; `apps/web/.env.example`.
-- **Do.** Add `resolveLocale()`. Make `RootLayout` async and set `<html lang={await getLocale()}>`. Add `KHMERCANVAS_KHMER_UI` (server only; default off) and document it. Render `NextIntlClientProvider` with the selected namespaces. **Land step 2.4 first or in the same change.**
+- **Do.** Add `resolveLocale()`. Make `RootLayout` async and set `<html lang={await getLocale()}>`. Add `NEXT_PUBLIC_KHMERCANVAS_KHMER_UI` (default off, fixed at build time like the other website settings) and document it. Render `NextIntlClientProvider` with the selected namespaces. **Land step 2.4 first or in the same change.**
 - **Depends on.** 2.1.
 - **Accept.** Unit tests cover: setting off; each cookie value; invalid cookie; `km-KH`; `en;q=0.9,km;q=0.8`; `fr`; empty header; `q=0`. `curl` with a Khmer cookie returns `<html lang="km">`.
-- **Risks.** Pages become dynamic. About 145 prerendered pages are affected, most of them study pages. Compare the build's route list and the response times of `/` and one study page before and after. If they are too slow, decide on `/[locale]` URLs now, before text is migrated. Rollback: turn the setting off, or revert.
+- **Status.** Done. The "setting off" case was checked over HTTP, not in a unit test. With Khmer off, the build's route list is identical to before. With Khmer on, about 145 prerendered pages render on every visit. Measured on 2026-12-30 with a production build on one development Mac, 150 requests per page, median time and requests per second for one server process:
+
+  | Page | Before | Khmer off | Khmer on |
+  |---|---|---|---|
+  | `/` | 10.8 ms, 324/s | 11.5 ms, 325/s | 19.4 ms, 96/s |
+  | `/docs` | 2.6 ms, 1353/s | 2.8 ms, 1299/s | 5.2 ms, 359/s |
+  | `/docs/reference` | 1.3 ms, 1751/s | 1.4 ms, 1778/s | 3.3 ms, 445/s |
+  | `/docs/studies` | 2.4 ms, 928/s | 2.5 ms, 895/s | 5.9 ms, 217/s |
+  | One study page | 3.3 ms, 1110/s | 3.6 ms, 1061/s | 5.3 ms, 412/s |
+  | `/studio` | 0.5 ms, 3254/s | 0.6 ms, 3398/s | 1.5 ms, 908/s |
+  | `/catalog` (always dynamic) | 2.6 ms, 600/s | 2.7 ms, 557/s | 2.5 ms, 565/s |
+
+  The added time is small. These numbers leave out the larger effect on Vercel: a prerendered page comes from a cache near the visitor, but a dynamic one always comes from the Singapore server. Visitors in Cambodia are close to it; distant visitors will notice it more. Measure that on a preview deployment before step 7.3.
+- **Risks.** If a preview deployment is too slow, choose `/[locale]` URLs before most text is migrated (step 4.1). Rollback: turn the setting off and rebuild, or revert.
 
 #### Step 2.3 Add key and argument checks
 - **Objective.** Catch missing or broken translations in CI.
@@ -417,20 +381,14 @@ Run `pnpm check` after every step. Each step is one reviewable change. Khmer sta
 - **Do.** Check: Khmer has no key that English lacks; argument and tag names match; every message parses as ICU; every `REVISION_STATUSES`, event, kind, role, claim kind, claim verdict and `ApiErrorCode` value has a key. Report missing Khmer keys as a percentage per namespace. Make missing keys fail once a file is marked `reviewed`.
 - **Depends on.** 2.1.
 - **Accept.** Removing a key, renaming `{count}`, or adding a status without a key each fails with a clear message.
-- **Risks.** Parsing ICU needs a parser; prefer the one next-intl already brings, added as a direct development dependency **[A]**. Rollback: delete the test.
+- **Status.** Done, with `@formatjs/icu-messageformat-parser`, the parser next-intl already uses. The `workflow` and `errors` files were added now, because the checks need them. Until step 4.1 the test also compares them with the labels in code. A missing error code fails type checking; the other cases fail the test. Each was tried.
+- **Risks.** Checks cannot judge the quality of a translation. Rollback: delete the test.
 
 #### Step 2.4 Make the Khmer CSS safe for whole pages
 - **Objective.** Keep code monospaced and headings readable when `<html lang="km">`.
 - **Files.** `design/tokens.css`; `CodeBlock.tsx`, `Code.tsx`, `CodeTabs.tsx`, `LiveExample.tsx`.
-- **Do.** Add an unlayered rule after the existing Khmer title rules:
-  ```css
-  :is(code, kbd, pre, pre *, .font-mono):lang(km),
-  :is(h1, h2) code:lang(km) {
-    font-family: var(--font-mono);
-    line-height: inherit;
-  }
-  ```
-  Set `lang="en"` on code blocks. Decide with the design lead whether interface headings use Moul or Kantumruy Pro: Moul suits short titles, not long Studio headings. If only some use it, limit the rule to `.khmer-title`. Check the seven text roles with Khmer text, and keep `pnpm design:values` passing.
+- **Do.** Keep code in Geist Mono with `:lang(km)` rules, and set `lang="en"` on code. Khmer headings use Kantumruy Pro; only `.khmer-title` uses Moul.
+- **Status.** Done. Checked in the browser on `/docs/borders` with `lang="km"`: every code element is Geist Mono, headings are Kantumruy Pro, and marks are not clipped. The design lead has still to confirm the heading typeface.
 - **Depends on.** Nothing; must precede 2.2 being used with Khmer.
 - **Accept.** With `lang="km"` set in dev tools, computed `font-family` on code is Geist Mono; Khmer headings do not clip marks above or below. English pages are unchanged.
 - **Risks.** Affects shared design rules: coordinate with the design lead. Rollback: revert the CSS.
@@ -439,11 +397,12 @@ Run `pnpm check` after every step. Each step is one reviewable change. Khmer sta
 
 #### Step 3.1 Build the switcher
 - **Objective.** Let people change and keep their language.
-- **Files.** `web/i18n/actions.ts`, `web/components/LanguageSwitch.tsx`, `LocaleSync.tsx`, `SiteNav.tsx`, `layout.tsx`.
-- **Do.** Follow section 6. Pass the enabled setting from the layout; render nothing when it is off. Temporarily let the old `useLabel()` read next-intl's `useLocale()`, so existing labels follow the new switch until they are migrated.
+- **Files.** `web/i18n/actions.ts`, `web/components/LanguageSwitch.tsx`, `LanguagePreview.tsx`, `SiteNav.tsx`, `layout.tsx`.
+- **Do.** Follow section 6. Render nothing when the setting is off. Temporarily let the old `useLabel()` read next-intl's `useLocale()`, so existing labels follow the new switch until they are migrated.
 - **Depends on.** 2.2.
 - **Accept.** Every row in section 6 works. Type unsaved text in `/studio/designer/new`, switch twice, and the text is still there.
-- **Risks.** An async layout change could remount a client subtree **[A]**: the unsaved-text check covers it. Rollback: setting off.
+- **Status.** Done. Checked in the browser: unsaved Studio text, form step, address, query and keyboard focus survive a switch; a reload keeps the choice; a second tab follows; an offline attempt shows a message and can be repeated; the phone menu stays open. Not checked: signing in and out, screen readers, Safari and Firefox.
+- **Risks.** Most text is still English when Khmer is chosen, until phases 3 and 4 move it. Rollback: setting off.
 
 #### Step 3.2 Pilot: header, footer and `/catalog`
 - **Objective.** Prove server text, client text, plurals, links, metadata and an API failure on one real screen.
@@ -565,7 +524,7 @@ Use the same routine for each step: move text to messages, draft Khmer, lower th
 - **Do.** Enable in a preview environment, then production. Add contributor rules: every new string needs an English key, a Khmer draft and review.
 - **Depends on.** 7.2.
 - **Accept.** A fresh Khmer browser sees Khmer; an English browser sees no change.
-- **Rollback.** Set `KHMERCANVAS_KHMER_UI` off. Saved cookies are then ignored, and no data needs changing.
+- **Rollback.** Turn `NEXT_PUBLIC_KHMERCANVAS_KHMER_UI` off and rebuild. Saved cookies are then ignored, and no data needs changing.
 
 ## 8. Test matrix and acceptance criteria
 
@@ -663,10 +622,10 @@ Implementation order:
 1. [ ] **P0** 1.1 Decisions and glossary (written; terms await approval)
 2. [x] **P0** 1.2 Hard-coded text scan
 3. [x] **P0** 2.1 `next-intl` setup
-4. [ ] **P0** 2.4 Khmer CSS fix
-5. [ ] **P0** 2.2 Server locale
-6. [ ] **P0** 2.3 Message checks
-7. [ ] **P0** 3.1 Switcher
+4. [x] **P0** 2.4 Khmer CSS fix
+5. [x] **P0** 2.2 Server locale
+6. [x] **P0** 2.3 Message checks
+7. [x] **P0** 3.1 Switcher
 8. [ ] **P0** 3.2 Catalog pilot, then team review
 9. [ ] **P1** 4.1 Shared helpers
 10. [ ] **P1** 4.2 Public pages

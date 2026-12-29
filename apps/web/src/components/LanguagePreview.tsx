@@ -1,11 +1,11 @@
 "use client";
 
-import { createContext, useContext, useState, type ReactNode } from "react";
-import { buttonClass } from "./ui";
+import { useLocale } from "next-intl";
 
-// Draft interface copy, shown only in development. It must be approved by a Khmer
-// proofreader before the language switch appears on the public site. No asset
-// metadata is translated here.
+// Draft Khmer labels from before the message files. They follow the language
+// switch until each screen moves to `messages/` (document/I18N_MASTER_PLAN.md,
+// step 4.6). A Khmer proofreader must approve them first. No asset metadata is
+// translated here.
 const labels = {
   Catalog: "បណ្ណាល័យ",
   Studio: "ស្ទូឌីយោ",
@@ -54,37 +54,8 @@ const labels = {
 } as const;
 type Label = keyof typeof labels;
 
-const LanguageContext = createContext({ khmer: false, toggle: () => {} });
-export function LanguagePreview({ children }: { readonly children: ReactNode }) {
-  const [khmer, setKhmer] = useState(false);
-  return (
-    <LanguageContext.Provider value={{ khmer, toggle: () => setKhmer((current) => !current) }}>
-      {children}
-    </LanguageContext.Provider>
-  );
-}
-export function LanguageSwitch() {
-  const { khmer, toggle } = useContext(LanguageContext);
-  if (process.env.NODE_ENV !== "development") return null;
-  return (
-    <button
-      type="button"
-      className={buttonClass("secondary", "compact", "w-fit")}
-      onClick={toggle}
-      aria-pressed={khmer}
-    >
-      {khmer ? (
-        "English"
-      ) : (
-        <>
-          <span lang="km">ខ្មែរ</span> · Preview
-        </>
-      )}
-    </button>
-  );
-}
 export function useLabel() {
-  const { khmer } = useContext(LanguageContext);
+  const khmer = useLocale() === "km";
   return (key: Label) => (khmer ? labels[key] : key);
 }
 export function Label({ id }: { readonly id: Label }) {

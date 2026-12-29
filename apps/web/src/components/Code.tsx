@@ -11,7 +11,7 @@ const TONES: Record<TokenKind, string> = {
 /** Code text with weight and tone, not color: only artwork is colored. The text is unchanged. */
 export function Code({ children }: { readonly children: string }) {
   return (
-    <code>
+    <code lang="en">
       {highlight(children).map((token, index) =>
         token.kind && TONES[token.kind] ? (
           <span key={index} className={TONES[token.kind]}>

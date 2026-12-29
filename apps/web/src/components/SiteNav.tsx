@@ -1,7 +1,9 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { LanguageSwitch, Label } from "./LanguagePreview";
+import { KHMER_UI } from "../i18n/config";
+import { Label } from "./LanguagePreview";
+import { LanguageSwitch } from "./LanguageSwitch";
 import { ThemeToggle } from "./ThemeToggle";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -78,7 +80,7 @@ export function SiteNav() {
           );
         })}
         <div className="mt-2 flex flex-wrap gap-2 sm:mt-0 sm:ml-2">
-          <LanguageSwitch />
+          {KHMER_UI ? <LanguageSwitch /> : null}
           <ThemeToggle />
         </div>
       </nav>

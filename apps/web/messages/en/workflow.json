@@ -1,0 +1,42 @@
+{
+  "status": {
+    "draft": "Draft",
+    "submitted": "Awaiting review",
+    "changes-requested": "Changes requested",
+    "approved": "Approved, not published",
+    "published": "Published",
+    "superseded": "Superseded"
+  },
+  "event": {
+    "created": "Draft created",
+    "saved": "Draft saved",
+    "artwork-replaced": "Artwork replaced",
+    "submitted": "Submitted for review",
+    "changes-requested": "Changes requested",
+    "approved": "Revision approved",
+    "culturally-approved": "Cultural approval recorded",
+    "published": "Published to catalog",
+    "revision-started": "New revision started"
+  },
+  "kind": {
+    "icon": "Icon",
+    "horizontal-border": "Horizontal border"
+  },
+  "role": {
+    "DESIGNER": "Designer",
+    "REVIEWER": "Reviewer",
+    "CULTURAL_REVIEWER": "Cultural reviewer",
+    "PUBLISHER": "Publisher",
+    "ADMIN": "Administrator"
+  },
+  "claimKind": {
+    "documented": "Documented",
+    "advice": "Advice",
+    "project-choice": "Project choice"
+  },
+  "claimVerdict": {
+    "accepted": "Accepted",
+    "disputed": "Disputed",
+    "rejected": "Rejected"
+  }
+}

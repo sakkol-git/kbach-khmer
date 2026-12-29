@@ -138,6 +138,7 @@ export function LiveExample({
       <div className="px-2 py-3">
         <textarea
           id={id}
+          lang="en"
           className="block field-sizing-content w-full resize-none rounded-control border border-border-control bg-bg p-2 font-mono text-small text-fg"
           rows={source.split("\n").length}
           value={source}

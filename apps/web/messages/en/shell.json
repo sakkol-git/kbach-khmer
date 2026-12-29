@@ -7,5 +7,9 @@
     "catalog": "Catalog",
     "docs": "Docs",
     "studio": "Studio"
+  },
+  "language": {
+    "label": "Language",
+    "failed": "The language did not change. Try again."
   }
 }

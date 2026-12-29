@@ -1,4 +1,6 @@
 import type { Metadata, Viewport } from "next";
+import { NextIntlClientProvider } from "next-intl";
+import { getLocale, getMessages } from "next-intl/server";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -9,7 +11,6 @@ import "@fontsource/moul/khmer.css";
 import "../../../../design/tokens.css";
 import "./globals.css";
 
-import { LanguagePreview } from "../components/LanguagePreview";
 import { SiteNav } from "../components/SiteNav";
 import { Rosette } from "../components/Rosette";
 
@@ -43,14 +44,16 @@ const FOOTER_LINKS = [
   ["/docs/studies", "Ornament studies"],
 ] as const;
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  // Only the text that client components on every page use goes to the browser.
+  const { shell } = await getMessages();
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang={await getLocale()} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
       <body>
-        <LanguagePreview>
+        <NextIntlClientProvider messages={{ shell }}>
           <a
             className="absolute -top-24 left-4 z-60 rounded-control bg-action px-4 py-2 font-medium text-on-action no-underline focus:top-4"
             href="#main"
@@ -104,7 +107,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               </nav>
             </div>
           </footer>
-        </LanguagePreview>
+        </NextIntlClientProvider>
       </body>
     </html>
   );

@@ -39,7 +39,7 @@ asset the package contains is imported instead.
 | @fontsource-variable/\*            | 5.3.0   | Self-hosted Geist, Geist Mono and Kantumruy Pro (all SIL OFL). 5.3.1 was inside pnpm's minimum-release-age window |
 | eslint-plugin-react-hooks          | 7.1.1   | Wired directly in the root `eslint.config.js`                                                                     |
 | @next/eslint-plugin-next           | 16.5.0  | Wired directly; `eslint-config-next` does not yet support ESLint 10                                               |
-| next-intl                          | 4.17.5  | Interface text from `messages/` (setup only so far; no page uses it yet)                                          |
+| next-intl                          | 4.17.5  | Interface text from `messages/`, in English and Khmer                                                             |
 | tailwindcss / @tailwindcss/postcss | 4.3.5   | Utility CSS through PostCSS (`postcss.config.mjs`), with postcss 8.5.34                                           |
 | typescript / vitest / @types/\*    | pinned  | Same TypeScript and Vitest versions as the rest of the workspace                                                  |
 
@@ -146,11 +146,15 @@ generated files are not committed.
 
 ## Notes
 
-- **Language.** Production controls are English. In development, use the Khmer preview
-  switch in the navigation menu to review draft visitor labels in
-  `src/components/LanguagePreview.tsx`. This selection lasts until a reload. Studio, reference
-  text and diagnostics are English. The switch never translates artwork metadata or the brand.
-  Ask the documentation lead to review interface wording and test text fit before release.
+- **Language.** Production is English. Set `NEXT_PUBLIC_KHMERCANVAS_KHMER_UI=true` and restart or
+  rebuild to show the English/Khmer switch in the header. The choice is saved in the
+  `KHMERCANVAS_LOCALE` cookie; without one, the browser's language decides. While the setting is on,
+  every page renders on each request. Only some labels have Khmer drafts so far, and none is
+  reviewed, so keep it off in production.
+- **Interface text.** New text goes in `messages/en/`, with a Khmer draft in `messages/km/`. Missing
+  Khmer shows in English. Tests check the keys and arguments (`src/i18n/messages.test.ts`) and stop
+  new hard-coded text (`src/i18n/hardcoded.test.ts`). Artwork metadata and the brand are never
+  translated. See the [plan](../../document/I18N_MASTER_PLAN.md).
 - **Theme.** System, light and dark. The choice is stored in `localStorage` (`kbach-theme`) and
   applied before first paint by a small inline script.
 - **PNG export** runs in the browser through a canvas and is limited to 4096 px per side. SVG

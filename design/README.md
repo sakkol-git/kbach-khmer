@@ -38,8 +38,10 @@ Seven roles. In the website they are the classes `text-display` to `text-caption
 - `display` and `title` use -0.04em letter spacing and `heading` -0.015em. All other text uses none.
 - Mark Khmer text with `lang="km"`. It then uses Kantumruy Pro with taller lines and **no letter
   spacing**, which would split Khmer letter clusters.
-- Khmer titles (`h1`, `h2`, or the class `khmer-title`) use **Moul**. It has one weight, so it is
-  never made bold, and it is never used for running text.
+- Short Khmer display titles with the class `khmer-title` use **Moul**. It has one weight, so it is
+  never made bold, and it is never used for running text. Other Khmer headings use Kantumruy Pro for
+  now; the design lead has still to confirm this.
+- Code keeps Geist Mono, also on a page with `lang="km"`.
 
 ## Space, controls and corners
 

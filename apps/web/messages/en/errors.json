@@ -1,0 +1,21 @@
+{
+  "api": {
+    "UNAUTHENTICATED": "Sign in to continue.",
+    "FORBIDDEN": "You do not have permission to do that.",
+    "IDENTITY_UNAVAILABLE": "Sign-in is not available right now. Try again later.",
+    "VALIDATION": "Some information is missing or not valid. Check the marked fields.",
+    "STALE": "This record changed after you opened it. Load the latest version and try again.",
+    "INVALID_STATE": "This is not possible at the record's current step.",
+    "NOT_FOUND": "This record was not found.",
+    "BAD_REQUEST": "The request was not understood.",
+    "PAYLOAD_TOO_LARGE": "The file is too large.",
+    "TOO_MANY_ATTEMPTS": "Too many attempts. Wait a moment and try again.",
+    "UNSUPPORTED_MEDIA_TYPE": "This type of file is not supported.",
+    "METHOD_NOT_ALLOWED": "This action is not supported.",
+    "CONVERTER_UNAVAILABLE": "The SVG converter is not available right now. Try again later.",
+    "CONVERTER_FAILED": "The SVG converter could not finish. Try again.",
+    "INTERNAL": "Something went wrong on the server. Try again later.",
+    "UNAVAILABLE": "The service could not be reached. Try again.",
+    "BAD_RESPONSE": "The service gave an unexpected answer. Try again later."
+  }
+}

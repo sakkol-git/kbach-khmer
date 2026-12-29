@@ -378,11 +378,26 @@
   letter-spacing: 0;
 }
 
-/* Titles use Moul. It has one weight, so browsers must not fake a bold. */
-:is(h1, h2, .khmer-title):lang(km),
-:is(h1, h2) :lang(km) {
+/* Headings keep Kantumruy Pro, because a Khmer page sets lang="km" on <html>. */
+:is(h1, h2, h3, h4):lang(km),
+:is(h1, h2, h3, h4) :lang(km) {
+  line-height: var(--leading-khmer-title);
+}
+
+/* Short display titles use Moul. It has one weight, so browsers must not fake a bold. */
+.khmer-title:lang(km),
+.khmer-title :lang(km) {
   font-family: var(--font-khmer-title);
   font-weight: var(--weight-regular);
   font-synthesis: none;
   line-height: var(--leading-khmer-title);
+}
+
+/* Code stays monospaced on a Khmer page. */
+:lang(km):where(code, code *, kbd, pre, pre *, .font-mono) {
+  font-family: var(--font-mono);
+  line-height: inherit;
+}
+pre:lang(km) {
+  line-height: var(--leading-body);
 }
