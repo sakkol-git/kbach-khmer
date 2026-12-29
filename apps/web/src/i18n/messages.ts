@@ -3,12 +3,14 @@
  * Khmer may have gaps while it waits for review; a gap shows the English text.
  * `messages.test.ts` checks the files.
  */
+import asset from "../../messages/en/asset.json";
+import catalog from "../../messages/en/catalog.json";
 import errors from "../../messages/en/errors.json";
 import shell from "../../messages/en/shell.json";
 import workflow from "../../messages/en/workflow.json";
 import type { Locale } from "./config";
 
-const english = { errors, shell, workflow };
+const english = { asset, catalog, errors, shell, workflow };
 
 export type Messages = typeof english;
 

@@ -58,8 +58,8 @@ describe("catalog integrity", () => {
     expect(ICONS.map((i) => i.id)).toEqual(["dev-doorway", "dev-book", "dev-woven-tile"]);
     for (const category of CATEGORIES) {
       expect(
-        CATALOG.some((item) => item.category === category.id),
-        category.id,
+        CATALOG.some((item) => item.category === category),
+        category,
       ).toBe(true);
     }
   });

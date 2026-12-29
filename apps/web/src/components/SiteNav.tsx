@@ -1,20 +1,21 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { KHMER_UI } from "../i18n/config";
-import { Label } from "./LanguagePreview";
 import { LanguageSwitch } from "./LanguageSwitch";
 import { ThemeToggle } from "./ThemeToggle";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const LINKS = [
-  { href: "/catalog", label: "Catalog", match: ["/catalog", "/assets"] },
-  { href: "/docs", label: "Docs", match: ["/docs"] },
-  { href: "/studio", label: "Studio", match: ["/studio"] },
+  { href: "/catalog", label: "nav.catalog", match: ["/catalog", "/assets"] },
+  { href: "/docs", label: "nav.docs", match: ["/docs"] },
+  { href: "/studio", label: "nav.studio", match: ["/studio"] },
 ] as const;
 
 export function SiteNav() {
+  const t = useTranslations("shell");
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const menu = useRef<HTMLButtonElement>(null);
@@ -36,14 +37,14 @@ export function SiteNav() {
         href="/catalog"
         onClick={() => setOpen(false)}
       >
-        <Label id="Catalog" />
+        {t("nav.catalog")}
       </Link>
       <button
         ref={menu}
         type="button"
         aria-expanded={open}
         aria-controls="main-links"
-        aria-label="Navigation menu"
+        aria-label={t("nav.menu")}
         className="grid size-control place-items-center rounded-control border border-border sm:hidden"
         onClick={() => setOpen(!open)}
       >
@@ -61,7 +62,7 @@ export function SiteNav() {
       <nav
         id="main-links"
         className={`${open ? "grid" : "hidden"} absolute inset-x-0 top-full gap-1 border-b border-border bg-bg p-4 shadow-float sm:static sm:flex sm:items-center sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none`}
-        aria-label="Main"
+        aria-label={t("nav.main")}
       >
         {LINKS.map((link) => {
           const active = link.match.some(
@@ -75,7 +76,7 @@ export function SiteNav() {
               aria-current={active ? "page" : undefined}
               className="flex min-h-control items-center rounded-control px-3 text-small font-medium text-fg-muted no-underline transition-colors duration-(--duration-press) hover:text-fg hover:no-underline aria-[current=page]:bg-fill-active aria-[current=page]:text-fg sm:touch-area sm:min-h-control-compact"
             >
-              <Label id={link.label} />
+              {t(link.label)}
             </Link>
           );
         })}

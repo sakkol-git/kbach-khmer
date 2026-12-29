@@ -1,12 +1,12 @@
 "use client";
 
-import { Label, useLabel } from "../../components/LanguagePreview";
+import { useTranslations } from "next-intl";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import {
   CATEGORIES,
   DEFAULT_FILTERS,
-  REVIEWED_TEXT,
+  REVIEWED_KEY,
   filtersToSearch,
   type CatalogFilters,
   type ReviewFilter,
@@ -27,7 +27,7 @@ export function CatalogControls({
   /** Results per review-status option, for the current search and category. */
   readonly counts: Record<ReviewFilter, number> | null;
 }) {
-  const label = useLabel();
+  const t = useTranslations("catalog");
   const sheet = useRef<HTMLDialogElement>(null);
   const router = useRouter();
   const pathname = usePathname();
@@ -63,7 +63,7 @@ export function CatalogControls({
 
   const reviewControl = (select: string) => (
     <label className="flex min-w-0 items-center gap-2 text-small text-fg-muted">
-      <Label id="Cultural review" />
+      {t("filter.review")}
       <select
         className={select}
         value={filters.review}
@@ -71,13 +71,16 @@ export function CatalogControls({
           go({ ...filters, query, review: event.target.value as ReviewFilter, page: 0 })
         }
       >
-        <option value="all">Any{counts && ` (${counts.all})`}</option>
+        <option value="all">
+          {t("filter.any")}
+          {counts && ` (${counts.all})`}
+        </option>
         <option value="approved">
-          {DEMO_SITE ? REVIEWED_TEXT : label("Verified")}
+          {DEMO_SITE ? t(REVIEWED_KEY) : t("filter.verified")}
           {counts && ` (${counts.approved})`}
         </option>
         <option value="not-reviewed">
-          {label("Not reviewed")}
+          {t("filter.notReviewed")}
           {counts && ` (${counts["not-reviewed"]})`}
         </option>
       </select>
@@ -96,7 +99,7 @@ export function CatalogControls({
       >
         <div className="relative min-w-0 flex-[1_1_100%] lg:flex-1">
           <label className="sr-only" htmlFor="catalog-search">
-            Search
+            {t("search.label")}
           </label>
           <svg
             className="pointer-events-none absolute top-3 left-0 text-fg"
@@ -123,27 +126,25 @@ export function CatalogControls({
               if (timer.current) clearTimeout(timer.current);
               timer.current = setTimeout(() => go({ ...filters, query: value, page: 0 }), 300);
             }}
-            placeholder={label("Search in Khmer or English")}
+            placeholder={t("search.placeholder")}
             aria-describedby="catalog-search-help"
             autoComplete="off"
             spellCheck={false}
           />
           <span id="catalog-search-help" className="sr-only">
-            Matches Khmer and English names and asset IDs.
+            {t("search.help")}
           </span>
         </div>
-        <div className="mr-auto flex gap-6 lg:mr-0" role="group" aria-label="Category">
-          {[{ id: "all" as const, label: "All" }, ...CATEGORIES].map((category) => (
+        <div className="mr-auto flex gap-6 lg:mr-0" role="group" aria-label={t("category.label")}>
+          {(["all", ...CATEGORIES] as const).map((category) => (
             <button
               type="button"
-              key={category.id}
-              aria-pressed={filters.category === category.id}
+              key={category}
+              aria-pressed={filters.category === category}
               className="tab-line"
-              onClick={() => go({ ...filters, query, category: category.id, page: 0 })}
+              onClick={() => go({ ...filters, query, category, page: 0 })}
             >
-              <Label
-                id={category.id === "icon" ? "Icons" : category.id === "border" ? "Borders" : "All"}
-              />
+              {t(`category.${category}`)}
             </button>
           ))}
         </div>
@@ -153,13 +154,10 @@ export function CatalogControls({
           className={buttonClass("ghost", "standard", "-mr-4 lg:hidden")}
           onClick={() => sheet.current?.showModal()}
         >
-          <Label id="Filters" />
-          {filters.review !== "all" ? " (1)" : ""}
+          {filters.review === "all" ? t("filter.title") : t("filter.titleActive", { count: 1 })}
         </button>
-        <dialog ref={sheet} aria-label="Filters" className="filter-sheet">
-          <h2 className="text-subheading">
-            <Label id="Filters" />
-          </h2>
+        <dialog ref={sheet} aria-label={t("filter.title")} className="filter-sheet">
+          <h2 className="text-subheading">{t("filter.title")}</h2>
           <div className="my-5">{reviewControl(SELECT)}</div>
           <div className="flex gap-3">
             <button
@@ -170,14 +168,14 @@ export function CatalogControls({
                 sheet.current?.close();
               }}
             >
-              Reset review
+              {t("filter.resetReview")}
             </button>
             <button
               type="button"
               className={buttonClass("primary")}
               onClick={() => sheet.current?.close()}
             >
-              <Label id="Done" />
+              {t("filter.done")}
             </button>
           </div>
         </dialog>
@@ -189,12 +187,12 @@ export function CatalogControls({
       >
         <p className="text-fg-muted" aria-live="polite">
           {pending
-            ? "Updating…"
+            ? t("filter.updating")
             : filters.review === "all"
               ? ""
               : filters.review === "approved"
-                ? REVIEWED_TEXT
-                : "No cultural review"}
+                ? t(REVIEWED_KEY)
+                : t("review.none")}
         </p>
         {isFiltered ? (
           <button
@@ -205,7 +203,7 @@ export function CatalogControls({
               go(DEFAULT_FILTERS);
             }}
           >
-            <Label id="Clear filters" />
+            {t("filter.clear")}
           </button>
         ) : null}
       </div>

@@ -15,14 +15,18 @@ export function pageItems(page: number, totalPages: number): (number | null)[] {
   return [0, null, ...run(page - 1, page + 1), null, last];
 }
 
-/** Which items a page shows, such as "49–72 of 138 results". */
-export function pageRange(
-  { page, size, totalItems }: { page: number; size: number; totalItems: number },
-  [one, many]: readonly [string, string],
-): string {
-  const noun = totalItems === 1 ? one : many;
-  if (totalItems <= size) return `${totalItems} ${noun}`;
+/** Which items a page shows, such as "49–72", or `null` when it shows them all. */
+export function pageRange({
+  page,
+  size,
+  totalItems,
+}: {
+  page: number;
+  size: number;
+  totalItems: number;
+}): string | null {
+  if (totalItems <= size) return null;
   const first = page * size + 1;
   const last = Math.min(totalItems, first + size - 1);
-  return `${first === last ? first : `${first}–${last}`} of ${totalItems} ${noun}`;
+  return first === last ? `${first}` : `${first}–${last}`;
 }

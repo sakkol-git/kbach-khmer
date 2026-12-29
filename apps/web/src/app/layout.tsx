@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { NextIntlClientProvider } from "next-intl";
-import { getLocale, getMessages } from "next-intl/server";
+import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -11,23 +10,23 @@ import "@fontsource/moul/khmer.css";
 import "../../../../design/tokens.css";
 import "./globals.css";
 
+import { ClientMessages } from "../components/ClientMessages";
 import { SiteNav } from "../components/SiteNav";
 import { Rosette } from "../components/Rosette";
 
 import { THEME_INIT_SCRIPT } from "../lib/theme";
 import { LIBRARY_VERSION } from "../lib/version";
 
-export const metadata: Metadata = {
-  title: {
-    default: "KhmerCanvas — Khmer design assets for digital interfaces (pre-release)",
-    template: "%s · KhmerCanvas",
-  },
-  description:
-    "Pre-release design assets for Khmer interfaces. The first collection, Kbach Khmer, covers borders and icons. The npm package includes AI-drawn ornament studies that no Khmer specialist has reviewed.",
-  openGraph: { siteName: "KhmerCanvas", type: "website" },
-  twitter: { card: "summary_large_image" },
-  robots: { index: false, follow: false },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("shell.meta");
+  return {
+    title: { default: t("title"), template: "%s · KhmerCanvas" },
+    description: t("description"),
+    openGraph: { siteName: "KhmerCanvas", type: "website" },
+    twitter: { card: "summary_large_image" },
+    robots: { index: false, follow: false },
+  };
+}
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -39,33 +38,32 @@ export const viewport: Viewport = {
 };
 
 const FOOTER_LINKS = [
-  ["/catalog", "Catalog"],
-  ["/docs", "Documentation"],
-  ["/docs/studies", "Ornament studies"],
+  ["/catalog", "nav.catalog"],
+  ["/docs", "footer.documentation"],
+  ["/docs/studies", "footer.studies"],
 ] as const;
 
 export default async function RootLayout({ children }: { children: ReactNode }) {
-  // Only the text that client components on every page use goes to the browser.
-  const { shell } = await getMessages();
+  const t = await getTranslations("shell");
   return (
     <html lang={await getLocale()} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
       <body>
-        <NextIntlClientProvider messages={{ shell }}>
+        <ClientMessages>
           <a
             className="absolute -top-24 left-4 z-60 rounded-control bg-action px-4 py-2 font-medium text-on-action no-underline focus:top-4"
             href="#main"
           >
-            Skip to content
+            {t("skipToContent")}
           </a>
           <header className="site-header sticky top-0 z-10 border-b border-border-subtle bg-bg/82 backdrop-blur-md backdrop-saturate-150">
             <div className="container-page flex min-h-header items-center gap-2 sm:gap-6">
               <Link
                 href="/"
                 className="inline-flex items-center gap-2 text-body font-semibold whitespace-nowrap text-fg no-underline hover:no-underline"
-                aria-label="KhmerCanvas home"
+                aria-label={t("homeLink")}
               >
                 {/* No Khmer-script wordmark: none has been reviewed for this name (document 10). */}
                 <Rosette className="size-8 text-fg" />
@@ -81,33 +79,27 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             <div className="container-page grid gap-x-16 gap-y-10 md:grid-cols-[minmax(0,2fr)_minmax(0,2fr)_minmax(0,1fr)]">
               <div className="grid content-start gap-3">
                 <strong className="text-subheading text-fg">KhmerCanvas</strong>
-                <p>
-                  Preview v{LIBRARY_VERSION}. Kbach Khmer includes unreviewed studies of Khmer
-                  ornaments. The package is on npm as kbach-khmer.
-                </p>
+                <p>{t("footer.summary", { version: LIBRARY_VERSION })}</p>
               </div>
               <div className="grid content-start gap-3">
-                <strong className="text-fg">Licensing</strong>
-                <p>
-                  The kbach-khmer library uses the MIT License. Artwork has its own terms, shown on
-                  each asset. Nothing else on this site grants reuse rights.
-                </p>
+                <strong className="text-fg">{t("footer.licensing")}</strong>
+                <p>{t("footer.licensingText")}</p>
               </div>
-              <nav className="grid content-start" aria-label="Footer">
-                <strong className="pb-1 text-fg">Explore</strong>
+              <nav className="grid content-start" aria-label={t("footer.label")}>
+                <strong className="pb-1 text-fg">{t("footer.explore")}</strong>
                 {FOOTER_LINKS.map(([href, label]) => (
                   <Link
                     key={href}
                     href={href}
                     className="w-fit py-2 text-fg-muted no-underline hover:text-fg hover:underline"
                   >
-                    {label}
+                    {t(label)}
                   </Link>
                 ))}
               </nav>
             </div>
           </footer>
-        </NextIntlClientProvider>
+        </ClientMessages>
       </body>
     </html>
   );

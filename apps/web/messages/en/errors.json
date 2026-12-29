@@ -17,5 +17,13 @@
     "INTERNAL": "Something went wrong on the server. Try again later.",
     "UNAVAILABLE": "The service could not be reached. Try again.",
     "BAD_RESPONSE": "The service gave an unexpected answer. Try again later."
-  }
+  },
+  "load": {
+    "catalog": "The catalog could not be loaded.",
+    "asset": "This asset could not be loaded."
+  },
+  "retry": "Try again",
+  "retrying": "Retrying…",
+  "details": "Technical details",
+  "apiAddress": "The catalog API is expected at <code>{url}</code>. Reload the page to try again."
 }

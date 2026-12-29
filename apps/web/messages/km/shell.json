@@ -1,5 +1,9 @@
 {
+  "skipToContent": "រំលងទៅខ្លឹមសារ",
+  "homeLink": "ទំព័រដើម KhmerCanvas",
   "nav": {
+    "main": "ម៉ឺនុយមេ",
+    "menu": "ម៉ឺនុយ",
     "catalog": "បណ្ណាល័យ",
     "docs": "ឯកសារ",
     "studio": "ស្ទូឌីយោ"
@@ -7,5 +11,52 @@
   "language": {
     "label": "ភាសា",
     "failed": "មិនអាចប្តូរភាសាបានទេ។ សូមព្យាយាមម្តងទៀត។"
+  },
+  "theme": {
+    "label": "ពណ៌ផ្ទៃទំព័រ",
+    "system": "តាមប្រព័ន្ធ",
+    "light": "ផ្ទៃភ្លឺ",
+    "dark": "ផ្ទៃងងឹត"
+  },
+  "meta": {
+    "title": "KhmerCanvas — ធាតុរចនាខ្មែរសម្រាប់ផ្ទៃប្រើប្រាស់ឌីជីថល (មុនចេញផ្សាយ)",
+    "description": "ធាតុរចនាមុនចេញផ្សាយសម្រាប់ផ្ទៃប្រើប្រាស់ជាភាសាខ្មែរ។ បណ្តុំដំបូង Kbach Khmer មានស៊ុម និងរូបតំណាង។ កញ្ចប់ npm មានគំនូរសាកល្បងក្បាច់ដែលគូរដោយ AI ហើយមិនទាន់មានអ្នកជំនាញខ្មែរណាម្នាក់ពិនិត្យទេ។"
+  },
+  "footer": {
+    "label": "បាតទំព័រ",
+    "summary": "កំណែសាកល្បង v{version}។ Kbach Khmer មានគំនូរសាកល្បងក្បាច់ខ្មែរដែលមិនទាន់បានពិនិត្យ។ កញ្ចប់នេះមាននៅលើ npm ក្រោមឈ្មោះ kbach-khmer។",
+    "licensing": "អាជ្ញាប័ណ្ណ",
+    "licensingText": "បណ្ណាល័យកូដ kbach-khmer ប្រើអាជ្ញាប័ណ្ណ MIT។ ស្នាដៃនីមួយៗមានលក្ខខណ្ឌផ្ទាល់ខ្លួន ដែលបង្ហាញនៅលើធាតុរចនានោះ។ គ្មានអ្វីផ្សេងទៀតនៅលើគេហទំព័រនេះផ្តល់សិទ្ធិប្រើប្រាស់ឡើងវិញទេ។",
+    "explore": "ស្វែងរក",
+    "documentation": "ឯកសារណែនាំ",
+    "studies": "គំនូរសាកល្បងក្បាច់"
+  },
+  "copy": {
+    "action": "ចម្លង",
+    "named": "ចម្លង {label}",
+    "copied": "បានចម្លង",
+    "failed": "ចម្លងមិនបាន",
+    "copiedStatus": "បានចម្លង {label}",
+    "failedStatus": "មិនអាចចម្លង {label} បានទេ។ សូមជ្រើសអត្ថបទ រួចចម្លងដោយដៃ។"
+  },
+  "pagination": {
+    "previous": "មុន",
+    "next": "បន្ទាប់",
+    "page": "ទំព័រទី {page}",
+    "pageOf": "ទំព័រទី {page} នៃ {total}",
+    "count": {
+      "results": "លទ្ធផល {total, number}",
+      "submissions": "សំណើ {total, number}",
+      "awaitingReview": "កំណែរង់ចាំការពិនិត្យ {total, number}",
+      "awaitingCulturalReview": "កំណែរង់ចាំការពិនិត្យផ្នែកវប្បធម៌ {total, number}",
+      "approved": "កំណែដែលបានអនុម័ត {total, number}"
+    },
+    "range": {
+      "results": "{range} ក្នុងចំណោមលទ្ធផល {total, number}",
+      "submissions": "{range} ក្នុងចំណោមសំណើ {total, number}",
+      "awaitingReview": "{range} ក្នុងចំណោមកំណែរង់ចាំការពិនិត្យ {total, number}",
+      "awaitingCulturalReview": "{range} ក្នុងចំណោមកំណែរង់ចាំការពិនិត្យផ្នែកវប្បធម៌ {total, number}",
+      "approved": "{range} ក្នុងចំណោមកំណែដែលបានអនុម័ត {total, number}"
+    }
   }
 }

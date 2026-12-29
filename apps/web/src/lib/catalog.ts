@@ -20,6 +20,7 @@
  * with `renderIcon`. Code that needs the asset geometry checks `kind` first.
  */
 import type { HorizontalBorderAsset, IconAsset, IconPurpose } from "kbach-khmer";
+import type { Locale } from "../i18n/config";
 import { DEMO_SITE } from "./api/config";
 import type { CulturalClaim } from "./claims";
 import { devBook } from "kbach-khmer/fixtures/dev-book";
@@ -32,10 +33,7 @@ import { devWovenTile } from "kbach-khmer/fixtures/dev-woven-tile";
 
 export type CategoryId = "border" | "icon";
 
-export const CATEGORIES: readonly { id: CategoryId; label: string }[] = [
-  { id: "border", label: "Borders" },
-  { id: "icon", label: "Icons" },
-];
+export const CATEGORIES: readonly CategoryId[] = ["border", "icon"];
 
 /** Singular label for one entry of a category, e.g. on a card. */
 export const CATEGORY_SINGULAR: Record<CategoryId, string> = { border: "Border", icon: "Icon" };
@@ -55,6 +53,9 @@ export function isCulturallyReviewed(entry: CatalogEntry): boolean {
  * with the code can record one, so it is never called a verification.
  */
 export const REVIEWED_TEXT = DEMO_SITE ? "Test review only" : "Culturally verified";
+
+/** The same as a key of the `catalog` messages. */
+export const REVIEWED_KEY = DEMO_SITE ? "review.demo" : "review.verified";
 
 interface EntryBase {
   /** Stable asset identifier, also the URL segment. */
@@ -140,6 +141,19 @@ export interface IconEntry extends EntryBase {
 }
 
 export type CatalogEntry = BorderEntry | IconEntry;
+
+/**
+ * The name to show first in one language. A piece without a reviewed Khmer
+ * name keeps its English one, marked as English.
+ */
+export function displayName(
+  entry: Pick<EntryBase, "nameKm" | "nameEn">,
+  locale: Locale,
+): { readonly name: string; readonly lang: Locale } {
+  return locale === "km" && entry.nameKm
+    ? { name: entry.nameKm, lang: "km" }
+    : { name: entry.nameEn, lang: "en" };
+}
 
 /** An entry the npm package exports, so an import example exists for it. */
 export type Exported<T extends CatalogEntry> = T & {
@@ -324,7 +338,7 @@ export function filtersFromParams(params: { get(name: string): string | null }):
   const page = Number(params.get("page") ?? "1");
   return {
     query: (params.get("q") ?? "").slice(0, 100),
-    category: CATEGORIES.some((c) => c.id === category) ? (category as CategoryId) : "all",
+    category: CATEGORIES.some((id) => id === category) ? (category as CategoryId) : "all",
     review: review === "approved" || review === "not-reviewed" ? review : "all",
     // The URL counts pages from 1; the API from 0.
     page: Number.isInteger(page) && page >= 1 && page <= 10000 ? page - 1 : 0,

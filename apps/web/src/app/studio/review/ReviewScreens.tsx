@@ -135,7 +135,7 @@ export function ReviewQueue() {
             size={queue.data.size}
             totalPages={queue.data.totalPages}
             totalItems={queue.data.totalItems}
-            noun={["revision awaiting review", "revisions awaiting review"]}
+            unit="awaitingReview"
             onPage={setPage}
           />
           <ul className="m-0 grid list-none gap-3 p-0">

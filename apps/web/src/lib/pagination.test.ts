@@ -27,10 +27,9 @@ describe("page numbers", () => {
   });
 
   it("says which items are shown", () => {
-    const noun = ["result", "results"] as const;
-    expect(pageRange({ page: 2, size: 24, totalItems: 138 }, noun)).toBe("49–72 of 138 results");
-    expect(pageRange({ page: 5, size: 24, totalItems: 138 }, noun)).toBe("121–138 of 138 results");
-    expect(pageRange({ page: 1, size: 24, totalItems: 25 }, noun)).toBe("25 of 25 results");
-    expect(pageRange({ page: 0, size: 24, totalItems: 1 }, noun)).toBe("1 result");
+    expect(pageRange({ page: 2, size: 24, totalItems: 138 })).toBe("49–72");
+    expect(pageRange({ page: 5, size: 24, totalItems: 138 })).toBe("121–138");
+    expect(pageRange({ page: 1, size: 24, totalItems: 25 })).toBe("25");
+    expect(pageRange({ page: 0, size: 24, totalItems: 1 })).toBeNull();
   });
 });

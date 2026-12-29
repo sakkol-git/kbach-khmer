@@ -1,11 +1,12 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { createContext, useContext, useState, type CSSProperties, type ReactNode } from "react";
 import { stageTheme } from "../lib/artwork";
 import { assetHref } from "../lib/playground-link";
 import { ColorPresets } from "./ColorPresets";
-import { Label } from "./LanguagePreview";
+
 import { COLOR_INPUT, SEGMENT_ITEM, SEGMENT_TRACK, buttonClass } from "./ui";
 
 /** The color chosen for the whole wall, or `null` for the page's own ink. */
@@ -71,13 +72,14 @@ export function Wall({
   readonly children: ReactNode;
 }) {
   const [color, setColor] = useState<string | null>(null);
+  const t = useTranslations("catalog.wall");
   const [drawings, setDrawings] = useState(false);
   return (
     <>
       <div className="container-page flex flex-wrap items-center justify-between gap-x-8 gap-y-3 py-4">
         <div className="text-small text-fg-muted">{summary}</div>
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3 max-sm:w-full">
-          <div role="group" aria-label="Show every piece" className={SEGMENT_TRACK}>
+          <div role="group" aria-label={t("show")} className={SEGMENT_TRACK}>
             {([false, true] as const).map((value) => (
               <button
                 key={String(value)}
@@ -86,7 +88,7 @@ export function Wall({
                 aria-pressed={drawings === value}
                 onClick={() => setDrawings(value)}
               >
-                <Label id={value ? "Drawing" : "Finished"} />
+                {value ? t("drawing") : t("finished")}
               </button>
             ))}
           </div>
@@ -101,7 +103,7 @@ export function Wall({
               className={COLOR_INPUT}
               value={color ?? "#262626"}
               onChange={(event) => setColor(event.target.value)}
-              aria-label="Color for every piece"
+              aria-label={t("color")}
             />
             <button
               type="button"
@@ -109,7 +111,7 @@ export function Wall({
               disabled={color === null}
               onClick={() => setColor(null)}
             >
-              <Label id="Reset" />
+              {t("reset")}
             </button>
           </div>
         </div>

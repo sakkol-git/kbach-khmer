@@ -1,14 +1,14 @@
+import { useLocale, useTranslations } from "next-intl";
 import { ViewTransition, type CSSProperties } from "react";
 import { QuickPreview } from "./QuickPreview";
 import { WallLink } from "./Wall";
 import { inheritedMask, maskLayout, pieceFile, wallImages } from "../lib/artwork";
 import {
   artTransition,
-  CATEGORY_SINGULAR,
-  PURPOSE_LABEL,
+  displayName,
   isBorderEntry,
   isCulturallyReviewed,
-  REVIEWED_TEXT,
+  REVIEWED_KEY,
   isIconEntry,
   isPackageStudy,
   type BorderEntry,
@@ -45,46 +45,47 @@ function Artwork({
   );
 }
 
-function kindText(entry: CatalogEntry): string {
-  const kind =
-    entry.kind === "icon"
-      ? `${CATEGORY_SINGULAR.icon}, ${PURPOSE_LABEL[entry.asset.purpose].toLowerCase()}`
-      : CATEGORY_SINGULAR.border;
-  if (isPackageStudy(entry)) return `${kind}, AI-drawn study, not reviewed`;
-  return isCulturallyReviewed(entry)
-    ? `${kind}, ${REVIEWED_TEXT.toLowerCase()}`
-    : `${kind}, no cultural review`;
+/** The message that says what a piece is and whether it was reviewed. */
+function kindKey(entry: CatalogEntry) {
+  const kind = entry.kind === "icon" ? entry.asset.purpose : "border";
+  if (isPackageStudy(entry)) return `entry.${kind}.study` as const;
+  if (!isCulturallyReviewed(entry)) return `entry.${kind}.none` as const;
+  return `entry.${kind}.${REVIEWED_KEY === "review.demo" ? "demo" : "verified"}` as const;
 }
 
 function Name({ entry, search }: { readonly entry: CatalogEntry; readonly search: string }) {
+  const t = useTranslations("catalog");
+  const { name, lang } = displayName(entry, useLocale());
+  const other = lang === "km" ? entry.nameEn : entry.nameKm;
   return (
     <div className="min-w-0">
-      <h3 className="text-subheading font-medium">
+      <h3 className="text-subheading font-medium" lang={lang}>
         {/* The link covers the whole entry; the quick preview button sits above it. */}
         <WallLink
           id={entry.id}
           search={search}
           className="text-fg no-underline after:absolute after:inset-0 hover:no-underline"
         >
-          {entry.nameEn}
+          {name}
         </WallLink>
       </h3>
-      {entry.nameKm && (
-        <p lang="km" className="text-subheading">
-          {entry.nameKm}
+      {other && (
+        <p lang={lang === "km" ? "en" : "km"} className="text-subheading">
+          {other}
         </p>
       )}
-      <p className="text-small text-fg-muted">{kindText(entry)}</p>
+      <p className="text-small text-fg-muted">{t(kindKey(entry))}</p>
     </div>
   );
 }
 
 function Preview({ entry, search }: { readonly entry: CatalogEntry; readonly search: string }) {
-  const kind = isPackageStudy(entry) ? "AI-drawn study" : "Published artwork";
-  const review = isCulturallyReviewed(entry) ? REVIEWED_TEXT : "No cultural review";
+  const t = useTranslations("catalog");
+  const kind = isPackageStudy(entry) ? t("preview.study") : t("preview.published");
+  const review = isCulturallyReviewed(entry) ? t(REVIEWED_KEY) : t("review.none");
   return (
     <QuickPreview
-      name={entry.nameEn}
+      name={displayName(entry, useLocale()).name}
       file={pieceFile(entry, "preview.svg")}
       isIcon={entry.kind === "icon"}
       status={`${kind} · ${review}`}
@@ -95,13 +96,11 @@ function Preview({ entry, search }: { readonly entry: CatalogEntry; readonly sea
 }
 
 function BorderRow({ entry, search }: { readonly entry: BorderEntry; readonly search: string }) {
+  const t = useTranslations("catalog");
+  const { name } = displayName(entry, useLocale());
   return (
     <li className="border-row" data-piece style={wallImages(entry)}>
-      <Artwork
-        entry={entry}
-        label={`${entry.nameEn}, repeated and enlarged`}
-        className="border-row-art"
-      />
+      <Artwork entry={entry} label={t("borderArt", { name })} className="border-row-art" />
       <div className="container-page flex items-center justify-between gap-4">
         <Name entry={entry} search={search} />
         <Preview entry={entry} search={search} />
@@ -111,9 +110,11 @@ function BorderRow({ entry, search }: { readonly entry: BorderEntry; readonly se
 }
 
 function IconTile({ entry, search }: { readonly entry: IconEntry; readonly search: string }) {
+  const t = useTranslations("catalog");
+  const { name } = displayName(entry, useLocale());
   return (
     <li className="icon-tile" data-piece style={wallImages(entry)}>
-      <Artwork entry={entry} label={`${entry.nameEn}, enlarged`} className="icon-tile-art" />
+      <Artwork entry={entry} label={t("iconArt", { name })} className="icon-tile-art" />
       <div className="mb-6 flex items-end justify-center gap-4" aria-hidden="true">
         {ACTUAL_SIZES.map((size) => (
           <span key={size} style={{ width: size, height: size, ...inheritedMask(false) }} />
@@ -137,12 +138,13 @@ export function CatalogList({
 }) {
   const borders = entries.filter(isBorderEntry);
   const icons = entries.filter(isIconEntry);
+  const t = useTranslations("catalog.category");
   return (
     <>
       {borders.length > 0 && (
         <section aria-labelledby="borders-title">
           <h2 id="borders-title" className="sr-only">
-            Borders
+            {t("border")}
           </h2>
           <ul className="border-rows">
             {borders.map((entry) => (
@@ -154,7 +156,7 @@ export function CatalogList({
       {icons.length > 0 && (
         <section aria-labelledby="icons-title">
           <h2 id="icons-title" className="sr-only">
-            Icons
+            {t("icon")}
           </h2>
           <ul className="icon-tiles">
             {icons.map((entry) => (

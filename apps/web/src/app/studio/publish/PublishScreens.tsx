@@ -81,7 +81,7 @@ export function PublishQueue() {
             size={queue.data.size}
             totalPages={queue.data.totalPages}
             totalItems={queue.data.totalItems}
-            noun={["approved revision", "approved revisions"]}
+            unit="approved"
             onPage={setPage}
           />
           <ul className="m-0 grid list-none gap-3 p-0">

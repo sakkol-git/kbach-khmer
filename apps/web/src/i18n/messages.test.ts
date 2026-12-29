@@ -214,6 +214,18 @@ describe("the message files", () => {
   });
 });
 
+describe("counting", () => {
+  it.each([
+    [0, "0 results"],
+    [1, "1 result"],
+    [2, "2 results"],
+  ])("%i in English", async (count, text) => {
+    const t = createTranslator({ locale: "en", messages: await loadMessages("en") });
+    expect(t("catalog.results", { count })).toBe(text);
+    expect(t("shell.pagination.count.results", { total: count })).toBe(text);
+  });
+});
+
 describe("loading messages", () => {
   it("fills missing Khmer text from English, at every level", () => {
     const english = { a: "A", group: { b: "B", c: "C" } };
@@ -227,7 +239,7 @@ describe("loading messages", () => {
   it("works with next-intl", async () => {
     const t = createTranslator({ locale: "km", messages: await loadMessages("km") });
     expect(t("shell.nav.docs")).toBe("ឯកសារ");
-    expect(t("shell.skipToContent")).toBe("Skip to content");
+    expect(t("catalog.results", { count: 0 })).toBe("លទ្ធផល 0");
     expect(t("workflow.status.changes-requested")).toBe("បានស្នើឱ្យកែប្រែ");
   });
 });

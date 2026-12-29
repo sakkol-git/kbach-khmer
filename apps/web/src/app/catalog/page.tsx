@@ -1,11 +1,12 @@
-import { Label } from "../../components/LanguagePreview";
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import Link from "next/link";
+import { ClientMessages } from "../../components/ClientMessages";
 import { Pagination } from "../../components/Pagination";
 import { PublicApiError } from "../../components/PublicApiError";
 import { StateMessage } from "../../components/StateMessage";
 import { buttonClass } from "../../components/ui";
-import { isApiError } from "../../lib/api/client";
+import { isApiError, type ApiErrorCode } from "../../lib/api/client";
 import { listPublicAssets, type PublicPage } from "../../lib/api/public";
 import {
   CATEGORY_KIND,
@@ -18,11 +19,10 @@ import { CatalogControls } from "./CatalogControls";
 import { CatalogList } from "../../components/CatalogList";
 import { Wall } from "../../components/Wall";
 
-export const metadata: Metadata = {
-  title: "Catalog",
-  description:
-    "Browse KhmerCanvas assets (first collection: Kbach Khmer), published through the submission workflow after a cultural review.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("catalog");
+  return { title: t("title"), description: t("description") };
+}
 
 /** Published assets per page. */
 const PAGE_SIZE = 24;
@@ -39,7 +39,8 @@ function toParams(raw: SearchParams): URLSearchParams {
 }
 
 type Published =
-  { ok: true; page: PublicPage; all: number; approved: number } | { ok: false; message: string };
+  | { ok: true; page: PublicPage; all: number; approved: number }
+  | { ok: false; code: ApiErrorCode; message: string };
 
 async function loadPublished(filters: CatalogFilters): Promise<Published> {
   try {
@@ -60,15 +61,10 @@ async function loadPublished(filters: CatalogFilters): Promise<Published> {
     ]);
     return { ok: true, page, all: all.totalItems, approved: approved.totalItems };
   } catch (error) {
-    return {
-      ok: false,
-      message: isApiError(error) ? error.message : "The API answered unexpectedly.",
-    };
+    return isApiError(error)
+      ? { ok: false, code: error.code, message: error.message }
+      : { ok: false, code: "BAD_RESPONSE", message: String(error) };
   }
-}
-
-function plural(count: number, one: string, many: string): string {
-  return `${count} ${count === 1 ? one : many}`;
 }
 
 /**
@@ -83,6 +79,7 @@ export default async function CatalogPage({
 }: {
   readonly searchParams: Promise<SearchParams>;
 }) {
+  const t = await getTranslations("catalog");
   const filters = filtersFromParams(toParams(await searchParams));
   const published = await loadPublished(filters);
 
@@ -105,65 +102,66 @@ export default async function CatalogPage({
   const summary = (
     <>
       <p role="status">
-        {plural(total, "result", "results")}
-        {totalPages > 1 && !outsidePage ? `, page ${filters.page + 1} of ${totalPages}` : ""}
+        {totalPages > 1 && !outsidePage
+          ? t("resultsPage", { count: total, page: filters.page + 1, total: totalPages })
+          : t("results", { count: total })}
       </p>
-      <p>
-        Live from the catalog server. <Link href="/docs#catalog">Use a piece with the package</Link>
-      </p>
+      <p>{t.rich("live", { link: (chunks) => <Link href="/docs#catalog">{chunks}</Link> })}</p>
     </>
   );
   return (
-    <div className="pb-16">
-      <div className="container-page pt-8 sm:pt-12">
-        <h1 className="text-title">
-          <Label id="Catalog" />
-        </h1>
-        <CatalogControls filters={filters} counts={counts} />
-        {!published.ok && <PublicApiError what="The catalog" detail={published.message} />}
-        {outsidePage && (
-          <p className="py-10">
-            This page is out of range. <Link href={pageHref(0)}>Go to the first page</Link>
-          </p>
-        )}
-        {published.ok && items.length === 0 && !outsidePage && (
-          <StateMessage title={unfiltered ? "Nothing published yet" : "No matching assets"}>
-            <p>
-              {unfiltered
-                ? "Pieces appear here when the server publishes them. The package includes ornament studies you can try now."
-                : filters.review === "approved"
-                  ? "No culturally verified artwork matches."
-                  : "Try a shorter name in Khmer or English, or choose another category."}
+    <ClientMessages also={["catalog"]}>
+      <div className="pb-16">
+        <div className="container-page pt-8 sm:pt-12">
+          <h1 className="text-title">{t("title")}</h1>
+          <CatalogControls filters={filters} counts={counts} />
+          {!published.ok && (
+            <PublicApiError what="catalog" code={published.code} message={published.message} />
+          )}
+          {outsidePage && (
+            <p className="py-10">
+              {t.rich("outOfRange", { link: (chunks) => <Link href={pageHref(0)}>{chunks}</Link> })}
             </p>
-            {unfiltered ? (
-              <Link className={buttonClass("secondary")} href="/docs/studies">
-                See the studies
-              </Link>
-            ) : (
-              <Link className={buttonClass("secondary")} href="/catalog">
-                Show all assets
-              </Link>
-            )}
-          </StateMessage>
+          )}
+          {published.ok && items.length === 0 && !outsidePage && (
+            <StateMessage title={unfiltered ? t("empty.nothingTitle") : t("empty.noMatchTitle")}>
+              <p>
+                {unfiltered
+                  ? t("empty.nothingText")
+                  : filters.review === "approved"
+                    ? t("empty.noVerified")
+                    : t("empty.tryAnother")}
+              </p>
+              {unfiltered ? (
+                <Link className={buttonClass("secondary")} href="/docs/studies">
+                  {t("empty.studies")}
+                </Link>
+              ) : (
+                <Link className={buttonClass("secondary")} href="/catalog">
+                  {t("empty.showAll")}
+                </Link>
+              )}
+            </StateMessage>
+          )}
+        </div>
+        {items.length > 0 && (
+          <Wall summary={summary}>
+            <CatalogList entries={items} search={search} />
+          </Wall>
+        )}
+        {published.ok && totalPages > 1 && !outsidePage && (
+          <Pagination
+            page={filters.page}
+            size={PAGE_SIZE}
+            totalItems={total}
+            totalPages={totalPages}
+            unit="results"
+            label={t("pages")}
+            href={pageHref}
+            className="container-page pt-8"
+          />
         )}
       </div>
-      {items.length > 0 && (
-        <Wall summary={summary}>
-          <CatalogList entries={items} search={search} />
-        </Wall>
-      )}
-      {published.ok && totalPages > 1 && !outsidePage && (
-        <Pagination
-          page={filters.page}
-          size={PAGE_SIZE}
-          totalItems={total}
-          totalPages={totalPages}
-          noun={["result", "results"]}
-          label="Catalog pages"
-          href={pageHref}
-          className="container-page pt-8"
-        />
-      )}
-    </div>
+    </ClientMessages>
   );
 }

@@ -1,7 +1,10 @@
 "use client";
+import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { buttonClass } from "./ui";
+import { useErrorText } from "../i18n/errorText";
+import type { ApiErrorCode } from "../lib/api/client";
 import { API_BASE_URL } from "../lib/api/config";
 
 /**
@@ -10,11 +13,16 @@ import { API_BASE_URL } from "../lib/api/config";
  */
 export function PublicApiError({
   what,
-  detail,
+  code,
+  message,
 }: {
-  readonly what: string;
-  readonly detail: string;
+  readonly what: "catalog" | "asset";
+  readonly code: ApiErrorCode;
+  /** The API's own words, in English. */
+  readonly message: string;
 }) {
+  const t = useTranslations("errors");
+  const { text, detail } = useErrorText()({ code, message });
   const router = useRouter();
   const [pending, start] = useTransition();
   return (
@@ -22,21 +30,25 @@ export function PublicApiError({
       role="status"
       className="flex flex-wrap items-center gap-x-3 pt-4 text-small text-fg-muted"
     >
-      <span>{what} could not be loaded.</span>
+      <span>{t(`load.${what}`)}</span>
       <button
         type="button"
         disabled={pending}
         className={buttonClass("ghost", "compact", "-ml-3")}
         onClick={() => start(() => router.refresh())}
       >
-        {pending ? "Retrying…" : "Try again"}
+        {pending ? t("retrying") : t("retry")}
       </button>
       <details>
-        <summary className="cursor-pointer">Technical details</summary>
-        <span>{detail}</span>
-        <span className="text-fg-muted">
-          The catalog API is expected at <code>{API_BASE_URL}</code>. Reload the page to try again.
-        </span>
+        <summary className="cursor-pointer">{t("details")}</summary>
+        <p>{text}</p>
+        {detail ? <p lang="en">{detail}</p> : null}
+        <p>
+          {t.rich("apiAddress", {
+            url: API_BASE_URL,
+            code: (url) => <code lang="en">{url}</code>,
+          })}
+        </p>
       </details>
     </div>
   );

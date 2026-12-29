@@ -1,10 +1,12 @@
+import { useTranslations } from "next-intl";
 import type { CSSProperties } from "react";
 
 /** The catalog's own layout, empty, so nothing jumps when the artwork arrives. */
 export default function Loading() {
+  const t = useTranslations("catalog");
   return (
     <div className="pb-16" role="status">
-      <span className="sr-only">Loading assets…</span>
+      <span className="sr-only">{t("loading")}</span>
       <div aria-hidden="true">
         <div className="container-page grid gap-8 pt-8 pb-12 sm:pt-12">
           <div className="h-12 w-48 animate-pulse bg-fill" />

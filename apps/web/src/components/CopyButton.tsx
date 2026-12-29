@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { buttonClass, type ButtonSize, type ButtonVariant } from "./ui";
 
@@ -26,6 +27,7 @@ export function CopyButton({
   size = "compact",
   className,
 }: CopyButtonProps) {
+  const t = useTranslations("shell.copy");
   const [state, setState] = useState<CopyState>("idle");
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
 
@@ -50,15 +52,19 @@ export function CopyButton({
         onClick={copy}
         disabled={disabled}
         // A visible label is already a full name; otherwise name what is copied.
-        aria-label={children ? undefined : `Copy ${label}`}
+        aria-label={children ? undefined : t("named", { label })}
       >
-        {state === "copied" ? "Copied" : state === "failed" ? "Copy failed" : (children ?? "Copy")}
+        {state === "copied"
+          ? t("copied")
+          : state === "failed"
+            ? t("failed")
+            : (children ?? t("action"))}
       </button>
       <span className="sr-only" role="status">
         {state === "copied"
-          ? `${label} copied to clipboard`
+          ? t("copiedStatus", { label })
           : state === "failed"
-            ? `Could not copy ${label}. Select the text and copy it manually.`
+            ? t("failedStatus", { label })
             : ""}
       </span>
     </>

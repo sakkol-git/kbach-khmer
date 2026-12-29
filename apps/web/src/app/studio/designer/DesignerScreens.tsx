@@ -201,7 +201,7 @@ export function MySubmissions() {
               size={list.data.size}
               totalPages={list.data.totalPages}
               totalItems={list.data.totalItems}
-              noun={["submission", "submissions"]}
+              unit="submissions"
               onPage={setPage}
             />
             <RefreshControl

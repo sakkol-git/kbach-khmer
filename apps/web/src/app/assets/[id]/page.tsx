@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
+import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense, cache } from "react";
 import { PublicApiError } from "../../../components/PublicApiError";
 import { StatePage } from "../../../components/StateMessage";
-import { isApiError } from "../../../lib/api/client";
+import { isApiError, type ApiErrorCode } from "../../../lib/api/client";
 import { getPublicAsset } from "../../../lib/api/public";
 import {
+  displayName,
   filtersFromParams,
   filtersToSearch,
   findEntry,
@@ -44,7 +46,9 @@ interface AssetPageProps {
 export const dynamic = "force-dynamic";
 
 type Lookup =
-  { kind: "found"; entry: CatalogEntry } | { kind: "missing" } | { kind: "error"; message: string };
+  | { kind: "found"; entry: CatalogEntry }
+  | { kind: "missing" }
+  | { kind: "error"; code: ApiErrorCode; message: string };
 
 /** One API request per page render, shared by the metadata and the page. */
 const lookup = cache(async (id: string): Promise<Lookup> => {
@@ -56,10 +60,9 @@ const lookup = cache(async (id: string): Promise<Lookup> => {
   } catch (error) {
     const study = studyEntry(id);
     if (study) return { kind: "found", entry: study };
-    return {
-      kind: "error",
-      message: isApiError(error) ? error.message : "The API answered unexpectedly.",
-    };
+    return isApiError(error)
+      ? { kind: "error", code: error.code, message: error.message }
+      : { kind: "error", code: "BAD_RESPONSE", message: String(error) };
   }
 });
 
@@ -67,9 +70,11 @@ export async function generateMetadata({ params }: AssetPageProps): Promise<Meta
   const { id } = await params;
   const found = await lookup(id);
   if (found.kind === "found") {
-    return { title: found.entry.nameEn, description: found.entry.summary };
+    const { name } = displayName(found.entry, await getLocale());
+    return { title: name, description: found.entry.summary };
   }
-  return { title: found.kind === "missing" ? "Asset not found" : "Asset unavailable" };
+  const t = await getTranslations("asset");
+  return { title: found.kind === "missing" ? t("notFound") : t("unavailable.title") };
 }
 
 export default async function AssetPage({ params, searchParams }: AssetPageProps) {
@@ -82,15 +87,14 @@ export default async function AssetPage({ params, searchParams }: AssetPageProps
   const found = await lookup(id);
   if (found.kind === "missing") notFound();
   if (found.kind === "error") {
+    const t = await getTranslations("asset.unavailable");
     return (
-      <StatePage title="Asset unavailable">
-        <p>The catalog service did not answer, so this asset cannot be shown right now.</p>
-        <PublicApiError
-          what="This asset"
-          detail={`${found.message} Whether “${id}” is published cannot be checked right now.`}
-        />
+      <StatePage title={t("title")}>
+        <p>{t("text")}</p>
+        <p>{t("unknown", { id })}</p>
+        <PublicApiError what="asset" code={found.code} message={found.message} />
         <Link href={catalogHref} className="flex min-h-control items-center text-body">
-          Back to the catalog
+          {t("back")}
         </Link>
       </StatePage>
     );

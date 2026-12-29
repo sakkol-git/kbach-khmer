@@ -96,7 +96,7 @@ export function CulturalQueue() {
             size={queue.data.size}
             totalPages={queue.data.totalPages}
             totalItems={queue.data.totalItems}
-            noun={["revision awaiting cultural review", "revisions awaiting cultural review"]}
+            unit="awaitingCulturalReview"
             onPage={setPage}
           />
           <ul className="m-0 grid list-none gap-3 p-0">

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useSyncExternalStore } from "react";
 import { THEME_CHOICES, THEME_STORAGE_KEY, parseThemeChoice, type ThemeChoice } from "../lib/theme";
 
@@ -40,12 +41,6 @@ function applyChoice(choice: ThemeChoice): void {
   for (const listener of listeners) listener();
 }
 
-const LABELS: Record<ThemeChoice, string> = {
-  system: "System theme",
-  light: "Light theme",
-  dark: "Dark theme",
-};
-
 function Icon({ choice }: { choice: ThemeChoice }) {
   const common = {
     width: 16,
@@ -84,17 +79,18 @@ function Icon({ choice }: { choice: ThemeChoice }) {
 
 /** Three-way theme switch (system, light, dark). */
 export function ThemeToggle() {
+  const t = useTranslations("shell.theme");
   const choice = useSyncExternalStore(subscribe, readChoice, () => "system" as ThemeChoice);
   return (
-    <div className="inline-flex gap-1" role="group" aria-label="Color theme">
+    <div className="inline-flex gap-1" role="group" aria-label={t("label")}>
       {THEME_CHOICES.map((option) => (
         <button
           key={option}
           type="button"
           className="touch-area grid size-control-compact cursor-pointer place-items-center rounded-control text-fg-muted transition-colors duration-(--duration-control) hover:text-fg aria-pressed:bg-fill-active aria-pressed:text-fg"
           aria-pressed={choice === option}
-          aria-label={LABELS[option]}
-          title={LABELS[option]}
+          aria-label={t(option)}
+          title={t(option)}
           onClick={() => applyChoice(option)}
         >
           <Icon choice={option} />

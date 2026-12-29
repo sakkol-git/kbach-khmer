@@ -1,0 +1,9 @@
+{
+  "unavailable": {
+    "title": "Asset unavailable",
+    "text": "The catalog service did not answer, so this asset cannot be shown right now.",
+    "unknown": "Whether “{id}” is published cannot be checked right now.",
+    "back": "Back to the catalog"
+  },
+  "notFound": "Asset not found"
+}

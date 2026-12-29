@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { pageItems, pageRange } from "../lib/pagination";
@@ -31,7 +32,7 @@ export function Pagination({
   size,
   totalItems,
   totalPages,
-  noun,
+  unit,
   label,
   className,
   ...go
@@ -41,12 +42,15 @@ export function Pagination({
   readonly size: number;
   readonly totalItems: number;
   readonly totalPages: number;
-  /** One item and several, such as ["result", "results"]. */
-  readonly noun: readonly [string, string];
+  /** What is counted; its text is `shell.pagination.count.*` and `range.*`. */
+  readonly unit:
+    "results" | "submissions" | "awaitingReview" | "awaitingCulturalReview" | "approved";
   /** What the pages belong to, for assistive technology. */
   readonly label: string;
   readonly className?: string;
 } & ({ readonly href: (page: number) => string } | { readonly onPage: (page: number) => void })) {
+  const t = useTranslations("shell.pagination");
+  const range = pageRange({ page, size, totalItems });
   const control = (
     to: number,
     content: ReactNode,
@@ -82,7 +86,9 @@ export function Pagination({
       aria-label={label}
     >
       <p className="text-small text-fg-muted tabular-nums">
-        {pageRange({ page, size, totalItems }, noun)}
+        {range === null
+          ? t(`count.${unit}`, { total: totalItems })
+          : t(`range.${unit}`, { range, total: totalItems })}
       </p>
       {totalPages > 1 ? (
         <div className="flex items-center gap-2 max-sm:w-full max-sm:justify-between">
@@ -90,12 +96,12 @@ export function Pagination({
             page - 1,
             <>
               <Chevron d="M10 3 5 8l5 5" />
-              Previous
+              {t("previous")}
             </>,
             buttonClass("secondary"),
           )}
           <span className="text-small tabular-nums sm:hidden">
-            Page {page + 1} of {totalPages}
+            {t("pageOf", { page: page + 1, total: totalPages })}
           </span>
           <ol className="m-0 flex list-none gap-1 p-0 max-sm:hidden">
             {pageItems(page, totalPages).map((item, place) => (
@@ -116,7 +122,7 @@ export function Pagination({
                       "square",
                       "w-full tabular-nums has-[[data-pending]]:bg-fill",
                     ),
-                    { current: item === page, name: `Page ${item + 1}` },
+                    { current: item === page, name: t("page", { page: item + 1 }) },
                   )
                 )}
               </li>
@@ -125,7 +131,7 @@ export function Pagination({
           {control(
             page + 1,
             <>
-              Next
+              {t("next")}
               <Chevron d="m6 3 5 5-5 5" />
             </>,
             buttonClass("secondary"),

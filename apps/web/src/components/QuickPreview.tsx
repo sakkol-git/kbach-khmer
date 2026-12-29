@@ -1,7 +1,8 @@
 "use client";
-import { Label } from "./LanguagePreview";
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useId, useRef, useState } from "react";
+import { langOf } from "../lib/claims";
 import { CopyButton } from "./CopyButton";
 import { STATUS_ERROR, buttonClass } from "./ui";
 
@@ -24,6 +25,7 @@ export function QuickPreview({
   /** The piece's own page. */
   readonly href: string;
 }) {
+  const t = useTranslations("catalog.preview");
   const dialog = useRef<HTMLDialogElement>(null);
   const title = useId();
   const [svg, setSvg] = useState("");
@@ -46,8 +48,8 @@ export function QuickPreview({
         type="button"
         className="relative grid size-control flex-none cursor-pointer place-items-center rounded-control border border-border bg-bg text-fg transition-colors duration-(--duration-press) hover:border-border-control"
         onClick={preview}
-        aria-label={`Preview ${name}`}
-        title="Quick preview"
+        aria-label={t("open", { name })}
+        title={t("title")}
       >
         <svg
           width="18"
@@ -72,7 +74,7 @@ export function QuickPreview({
       >
         <div className="grid gap-4">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-subheading" id={title}>
+            <h2 className="text-subheading" id={title} lang={langOf(name) ?? "en"}>
               {name}
             </h2>
             <button
@@ -80,7 +82,7 @@ export function QuickPreview({
               className={buttonClass("ghost")}
               onClick={() => dialog.current?.close()}
             >
-              <Label id="Close" />
+              {t("close")}
             </button>
           </div>
           <div role="img" aria-label={name} className="grid h-48 place-items-center canvas-grid">
@@ -96,13 +98,17 @@ export function QuickPreview({
             )}
             {failed && (
               <p role="status" className={STATUS_ERROR}>
-                The drawing did not load. Close this and try again.
+                {t("failed")}
               </p>
             )}
           </div>
           <p className="text-small text-fg-muted">{status}</p>
           <p className="text-small [overflow-wrap:anywhere]">
-            Reuse terms: {reuseTerms || "Undecided. No reuse rights granted."}
+            {reuseTerms
+              ? t.rich("terms", {
+                  terms: () => <span lang={langOf(reuseTerms) ?? "en"}>{reuseTerms}</span>,
+                })
+              : t("noTerms")}
           </p>
           <div className="flex flex-wrap gap-2">
             <Link
@@ -110,10 +116,10 @@ export function QuickPreview({
               href={href}
               onClick={() => dialog.current?.close()}
             >
-              <Label id="Customize" />
+              {t("customize")}
             </Link>
             <CopyButton text={svg} disabled={!svg} label="SVG" variant="secondary" size="standard">
-              Copy SVG
+              {t("copySvg")}
             </CopyButton>
           </div>
         </div>

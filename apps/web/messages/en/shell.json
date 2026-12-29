@@ -11,5 +11,52 @@
   "language": {
     "label": "Language",
     "failed": "The language did not change. Try again."
+  },
+  "theme": {
+    "label": "Color theme",
+    "system": "System theme",
+    "light": "Light theme",
+    "dark": "Dark theme"
+  },
+  "meta": {
+    "title": "KhmerCanvas — Khmer design assets for digital interfaces (pre-release)",
+    "description": "Pre-release design assets for Khmer interfaces. The first collection, Kbach Khmer, covers borders and icons. The npm package includes AI-drawn ornament studies that no Khmer specialist has reviewed."
+  },
+  "footer": {
+    "label": "Footer",
+    "summary": "Preview v{version}. Kbach Khmer includes unreviewed studies of Khmer ornaments. The package is on npm as kbach-khmer.",
+    "licensing": "Licensing",
+    "licensingText": "The kbach-khmer library uses the MIT License. Artwork has its own terms, shown on each asset. Nothing else on this site grants reuse rights.",
+    "explore": "Explore",
+    "documentation": "Documentation",
+    "studies": "Ornament studies"
+  },
+  "copy": {
+    "action": "Copy",
+    "named": "Copy {label}",
+    "copied": "Copied",
+    "failed": "Copy failed",
+    "copiedStatus": "{label} copied to clipboard",
+    "failedStatus": "Could not copy {label}. Select the text and copy it manually."
+  },
+  "pagination": {
+    "previous": "Previous",
+    "next": "Next",
+    "page": "Page {page}",
+    "pageOf": "Page {page} of {total}",
+    "count": {
+      "results": "{total, plural, one {# result} other {# results}}",
+      "submissions": "{total, plural, one {# submission} other {# submissions}}",
+      "awaitingReview": "{total, plural, one {# revision awaiting review} other {# revisions awaiting review}}",
+      "awaitingCulturalReview": "{total, plural, one {# revision awaiting cultural review} other {# revisions awaiting cultural review}}",
+      "approved": "{total, plural, one {# approved revision} other {# approved revisions}}"
+    },
+    "range": {
+      "results": "{range} of {total, plural, one {# result} other {# results}}",
+      "submissions": "{range} of {total, plural, one {# submission} other {# submissions}}",
+      "awaitingReview": "{range} of {total, plural, one {# revision awaiting review} other {# revisions awaiting review}}",
+      "awaitingCulturalReview": "{range} of {total, plural, one {# revision awaiting cultural review} other {# revisions awaiting cultural review}}",
+      "approved": "{range} of {total, plural, one {# approved revision} other {# approved revisions}}"
+    }
   }
 }

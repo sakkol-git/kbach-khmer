@@ -1,11 +1,17 @@
 {
+  "asset": {
+    "status": "draft"
+  },
+  "catalog": {
+    "status": "draft"
+  },
+  "errors": {
+    "status": "draft"
+  },
   "shell": {
     "status": "draft"
   },
   "workflow": {
-    "status": "draft"
-  },
-  "errors": {
     "status": "draft"
   }
 }

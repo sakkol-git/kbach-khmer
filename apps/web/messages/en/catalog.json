@@ -1,0 +1,97 @@
+{
+  "title": "Catalog",
+  "description": "Browse KhmerCanvas assets (first collection: Kbach Khmer), published through the submission workflow after a cultural review.",
+  "results": "{count, plural, one {# result} other {# results}}",
+  "resultsPage": "{count, plural, one {# result} other {# results}}, page {page} of {total}",
+  "live": "Live from the catalog server. <link>Use a piece with the package</link>",
+  "outOfRange": "This page is out of range. <link>Go to the first page</link>",
+  "empty": {
+    "nothingTitle": "Nothing published yet",
+    "nothingText": "Pieces appear here when the server publishes them. The package includes ornament studies you can try now.",
+    "studies": "See the studies",
+    "noMatchTitle": "No matching assets",
+    "noVerified": "No culturally verified artwork matches.",
+    "tryAnother": "Try a shorter name in Khmer or English, or choose another category.",
+    "showAll": "Show all assets"
+  },
+  "pages": "Catalog pages",
+  "loading": "Loading assets…",
+  "category": {
+    "label": "Category",
+    "all": "All",
+    "border": "Borders",
+    "icon": "Icons"
+  },
+  "search": {
+    "label": "Search",
+    "placeholder": "Search in Khmer or English",
+    "help": "Matches Khmer and English names and asset IDs."
+  },
+  "filter": {
+    "title": "Filters",
+    "titleActive": "Filters ({count})",
+    "review": "Cultural review",
+    "any": "Any",
+    "verified": "Verified",
+    "notReviewed": "Not reviewed",
+    "resetReview": "Reset review",
+    "done": "Done",
+    "clear": "Clear filters",
+    "updating": "Updating…"
+  },
+  "review": {
+    "verified": "Culturally verified",
+    "demo": "Test review only",
+    "none": "No cultural review"
+  },
+  "entry": {
+    "border": {
+      "study": "Border, AI-drawn study, not reviewed",
+      "verified": "Border, culturally verified",
+      "demo": "Border, test review only",
+      "none": "Border, no cultural review"
+    },
+    "functional": {
+      "study": "Icon, functional, AI-drawn study, not reviewed",
+      "verified": "Icon, functional, culturally verified",
+      "demo": "Icon, functional, test review only",
+      "none": "Icon, functional, no cultural review"
+    },
+    "decorative": {
+      "study": "Icon, decorative, AI-drawn study, not reviewed",
+      "verified": "Icon, decorative, culturally verified",
+      "demo": "Icon, decorative, test review only",
+      "none": "Icon, decorative, no cultural review"
+    }
+  },
+  "borderArt": "{name}, repeated and enlarged",
+  "iconArt": "{name}, enlarged",
+  "wall": {
+    "show": "Show every piece",
+    "finished": "Finished",
+    "drawing": "Drawing",
+    "color": "Color for every piece",
+    "reset": "Reset"
+  },
+  "colors": {
+    "label": "Color presets",
+    "brown": "Brown",
+    "red": "Red",
+    "gold": "Gold",
+    "blue": "Blue",
+    "green": "Green",
+    "black": "Black"
+  },
+  "preview": {
+    "open": "Preview {name}",
+    "title": "Quick preview",
+    "close": "Close",
+    "failed": "The drawing did not load. Close this and try again.",
+    "study": "AI-drawn study",
+    "published": "Published artwork",
+    "terms": "Reuse terms: <terms></terms>",
+    "noTerms": "Reuse terms: Undecided. No reuse rights granted.",
+    "customize": "Customize",
+    "copySvg": "Copy SVG"
+  }
+}

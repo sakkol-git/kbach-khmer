@@ -1,13 +1,14 @@
+import { useTranslations } from "next-intl";
 import { cx } from "./ui";
 
 /** Starting points for trying a color. Plain names: they carry no cultural meaning. */
 const PRESETS = [
-  ["Brown", "#8b5e34"],
-  ["Red", "#a3312a"],
-  ["Gold", "#b7862b"],
-  ["Blue", "#2f4b7c"],
-  ["Green", "#326453"],
-  ["Black", "#262626"],
+  ["brown", "#8b5e34"],
+  ["red", "#a3312a"],
+  ["gold", "#b7862b"],
+  ["blue", "#2f4b7c"],
+  ["green", "#326453"],
+  ["black", "#262626"],
 ] as const;
 
 /** A row of preset colors for the artwork. */
@@ -20,20 +21,17 @@ export function ColorPresets({
   readonly onPick: (color: string) => void;
   readonly className?: string;
 }) {
+  const t = useTranslations("catalog.colors");
   return (
-    <div
-      className={cx("grid grid-cols-6 gap-2", className)}
-      role="group"
-      aria-label="Color presets"
-    >
+    <div className={cx("grid grid-cols-6 gap-2", className)} role="group" aria-label={t("label")}>
       {PRESETS.map(([name, value]) => (
         <button
           key={value}
           type="button"
           className="color-preset"
           style={{ backgroundColor: value }}
-          aria-label={`${name} ${value}`}
-          title={name}
+          aria-label={`${t(name)} ${value}`}
+          title={t(name)}
           aria-pressed={value === color}
           onClick={() => onPick(value)}
         />
