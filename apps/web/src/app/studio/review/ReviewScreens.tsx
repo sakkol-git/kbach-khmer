@@ -21,6 +21,7 @@ import {
 } from "../../../components/ui";
 import {
   ActualSizes,
+  AssetName,
   ArtworkSpecimen,
   ChangedElsewhere,
   EmptyState,
@@ -421,7 +422,9 @@ export function ReviewWorkspace({
         />
         <aside className="review-decision" aria-label={t("aside")}>
           <header className="grid justify-items-start gap-2">
-            <h1 className="text-heading">{name}</h1>
+            <h1 className="text-heading">
+              <AssetName kind={app.kind} nameEn={nameEn} />
+            </h1>
             {nameKm ? (
               <p lang="km" className="text-subheading">
                 {nameKm}

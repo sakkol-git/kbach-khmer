@@ -185,7 +185,7 @@ export function WorkRow({
   readonly heading?: "h2" | "h3";
 }) {
   const t = useTranslations("workflow");
-  const name = row.nameEn || t(`unnamed.${row.kind}`);
+  const name = <AssetName kind={row.kind} nameEn={row.nameEn} />;
   return (
     <li className={cx(CARD, "flex flex-wrap items-center gap-4 p-4 sm:p-5")}>
       <ArtworkThumb kind={row.kind} drawing={row.drawing} color={row.color} />
@@ -212,6 +212,12 @@ export function WorkRow({
       </Link>
     </li>
   );
+}
+
+/** The English name as entered, or a label in the reader's language while there is none. */
+export function AssetName({ kind, nameEn }: { readonly kind: AssetKind; readonly nameEn: string }) {
+  const t = useTranslations("workflow");
+  return nameEn ? <span lang="en">{nameEn}</span> : t(`unnamed.${kind}`);
 }
 
 /** Artwork at the sizes it is used at: an icon at 16 to 48 px, a border at 48 and 24 px per unit. */
@@ -465,7 +471,7 @@ export function RevisionSummary({
         <WorkflowStatusBadge of={revision} />
       </div>
       <h1 className="text-heading">
-        {revision.fields.nameEn || t(`unnamed.${asset.kind}`)}{" "}
+        <AssetName kind={asset.kind} nameEn={revision.fields.nameEn} />{" "}
         <span className="font-normal text-fg-muted">
           · {t("revision", { number: revision.number })}
         </span>
