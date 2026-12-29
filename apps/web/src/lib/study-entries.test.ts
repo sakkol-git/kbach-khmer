@@ -19,7 +19,7 @@ describe("studies as catalog entries", () => {
   it("shows only package studies on the homepage, each once", () => {
     const pieces = [homeBorder(), ...homeCollection()];
     expect(pieces.every(isPackageStudy)).toBe(true);
-    expect(wallImages(homeBorder()).art).toEqual({
+    expect(wallImages(homeBorder())).toMatchObject({
       "--art": 'url("/docs/studies/kbach-angkor-border/drawing.svg")',
     });
     expect(new Set(pieces.map(({ id }) => id)).size).toBe(pieces.length);

@@ -74,8 +74,9 @@ function plural(count: number, one: string, many: string): string {
 /**
  * The catalog shows what the server has published and nothing else. It renders
  * on every request from the API's public endpoint (never from studio records),
- * so a newly published asset appears without a rebuild. The package's own
- * studies are on the homepage and in the docs.
+ * so a newly published asset appears without a rebuild. The list may be up to
+ * two minutes old. The package's own studies are on the homepage and in the
+ * docs.
  */
 export default async function CatalogPage({
   searchParams,

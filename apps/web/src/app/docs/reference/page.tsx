@@ -269,7 +269,7 @@ export default function DocsReference() {
         </p>
         <ul className="docs-fixtures">
           {studyEntries(EXAMPLES).map((entry) => (
-            <li key={entry.id} style={wallImages(entry).art}>
+            <li key={entry.id} style={wallImages(entry)}>
               <span
                 aria-hidden="true"
                 className={entry.kind === "icon" ? "size-control" : "h-12"}

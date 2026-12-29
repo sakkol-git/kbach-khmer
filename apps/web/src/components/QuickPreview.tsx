@@ -2,44 +2,43 @@
 import { Label } from "./LanguagePreview";
 import Link from "next/link";
 import { useId, useRef, useState } from "react";
-import {
-  KbachKhmerError,
-  exportBorderSvg,
-  renderIcon,
-  type HorizontalBorderAsset,
-} from "kbach-khmer";
-import {
-  isCulturallyReviewed,
-  isPackageStudy,
-  REVIEWED_TEXT,
-  type CatalogEntry,
-} from "../lib/catalog";
 import { CopyButton } from "./CopyButton";
-import { buttonClass } from "./ui";
+import { STATUS_ERROR, buttonClass } from "./ui";
 
-/** A 600 px strip, or one repeat when the motif is too detailed for that. */
-function previewStrip(asset: HorizontalBorderAsset): string {
-  try {
-    return exportBorderSvg(asset, { width: 600 }).svg;
-  } catch (error) {
-    if (!(error instanceof KbachKhmerError && error.code === "EXPORT_TOO_LARGE")) throw error;
-    return exportBorderSvg(asset, { width: Math.ceil(asset.motifSize.default) }).svg;
-  }
-}
-
+/** A closer look at one piece of a wall. Its drawing loads when it is first opened. */
 export function QuickPreview({
-  entry,
-  search,
+  name,
+  file,
+  isIcon,
+  status,
+  reuseTerms,
+  href,
 }: {
-  readonly entry: CatalogEntry;
-  readonly search: string;
+  readonly name: string;
+  /** Address of the SVG to show and copy. */
+  readonly file: string;
+  readonly isIcon: boolean;
+  /** What the piece is and whether it was reviewed. */
+  readonly status: string;
+  readonly reuseTerms: string | null;
+  /** The piece's own page. */
+  readonly href: string;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const title = useId();
   const [svg, setSvg] = useState("");
-  function preview() {
-    setSvg(entry.kind === "icon" ? renderIcon(entry.asset).svg : previewStrip(entry.asset));
+  const [failed, setFailed] = useState(false);
+  async function preview() {
     dialog.current?.showModal();
+    if (svg) return;
+    setFailed(false);
+    try {
+      const response = await fetch(file);
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      setSvg(await response.text());
+    } catch {
+      setFailed(true);
+    }
   }
   return (
     <>
@@ -47,7 +46,7 @@ export function QuickPreview({
         type="button"
         className="relative grid size-control flex-none cursor-pointer place-items-center rounded-control border border-border bg-bg text-fg transition-colors duration-(--duration-press) hover:border-border-control"
         onClick={preview}
-        aria-label={`Preview ${entry.nameEn}`}
+        aria-label={`Preview ${name}`}
         title="Quick preview"
       >
         <svg
@@ -74,7 +73,7 @@ export function QuickPreview({
         <div className="grid gap-4">
           <div className="flex items-center justify-between gap-2">
             <h2 className="text-subheading" id={title}>
-              {entry.nameEn}
+              {name}
             </h2>
             <button
               type="button"
@@ -84,42 +83,36 @@ export function QuickPreview({
               <Label id="Close" />
             </button>
           </div>
-          <div
-            role="img"
-            aria-label={entry.nameEn}
-            className="grid h-48 place-items-center canvas-grid"
-          >
+          <div role="img" aria-label={name} className="grid h-48 place-items-center canvas-grid">
             {svg && (
               <div
                 className="bg-contain bg-center bg-no-repeat"
                 style={{
-                  width: entry.kind === "icon" ? 120 : "100%",
+                  width: isIcon ? 120 : "100%",
                   height: 120,
                   backgroundImage: `url("data:image/svg+xml,${encodeURIComponent(svg)}")`,
                 }}
               />
             )}
+            {failed && (
+              <p role="status" className={STATUS_ERROR}>
+                The drawing did not load. Close this and try again.
+              </p>
+            )}
           </div>
-          <p className="text-small text-fg-muted">
-            {entry.isDevelopmentFixture
-              ? "Geometric sample"
-              : isPackageStudy(entry)
-                ? "AI-drawn study"
-                : "Published artwork"}{" "}
-            · {isCulturallyReviewed(entry) ? REVIEWED_TEXT : "No cultural review"}
-          </p>
+          <p className="text-small text-fg-muted">{status}</p>
           <p className="text-small [overflow-wrap:anywhere]">
-            Reuse terms: {entry.reuseTerms || "Undecided. No reuse rights granted."}
+            Reuse terms: {reuseTerms || "Undecided. No reuse rights granted."}
           </p>
           <div className="flex flex-wrap gap-2">
             <Link
               className={buttonClass("primary")}
-              href={`/assets/${entry.id}${search}`}
+              href={href}
               onClick={() => dialog.current?.close()}
             >
               <Label id="Customize" />
             </Link>
-            <CopyButton text={svg} label="SVG" variant="secondary" size="standard">
+            <CopyButton text={svg} disabled={!svg} label="SVG" variant="secondary" size="standard">
               Copy SVG
             </CopyButton>
           </div>

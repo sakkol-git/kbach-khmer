@@ -24,7 +24,7 @@ const recorded = (name: string): unknown =>
 function json(status: number, body: unknown): Response {
   return new Response(JSON.stringify(body), {
     status,
-    headers: { "Content-Type": "application/json" },
+    headers: { "Content-Type": "application/json", Date: new Date().toUTCString() },
   });
 }
 

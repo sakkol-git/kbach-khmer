@@ -1,7 +1,7 @@
 import { ViewTransition, type CSSProperties } from "react";
 import { QuickPreview } from "./QuickPreview";
 import { WallLink } from "./Wall";
-import { inheritedMask, wallImages } from "../lib/artwork";
+import { inheritedMask, maskLayout, pieceFile, wallImages } from "../lib/artwork";
 import {
   artTransition,
   CATEGORY_SINGULAR,
@@ -39,7 +39,7 @@ function Artwork({
         style={unit ? ({ "--unit": unit.height / unit.width } as CSSProperties) : undefined}
       >
         <div className="piece-finished" style={inheritedMask(entry.kind === "border")} />
-        <div className="piece-drawing" style={wallImages(entry).lines} />
+        <div className="piece-drawing" style={maskLayout(entry.kind === "border")} />
       </div>
     </ViewTransition>
   );
@@ -50,7 +50,6 @@ function kindText(entry: CatalogEntry): string {
     entry.kind === "icon"
       ? `${CATEGORY_SINGULAR.icon}, ${PURPOSE_LABEL[entry.asset.purpose].toLowerCase()}`
       : CATEGORY_SINGULAR.border;
-  if (entry.isDevelopmentFixture) return `${kind} sample`;
   if (isPackageStudy(entry)) return `${kind}, AI-drawn study, not reviewed`;
   return isCulturallyReviewed(entry)
     ? `${kind}, ${REVIEWED_TEXT.toLowerCase()}`
@@ -80,9 +79,24 @@ function Name({ entry, search }: { readonly entry: CatalogEntry; readonly search
   );
 }
 
+function Preview({ entry, search }: { readonly entry: CatalogEntry; readonly search: string }) {
+  const kind = isPackageStudy(entry) ? "AI-drawn study" : "Published artwork";
+  const review = isCulturallyReviewed(entry) ? REVIEWED_TEXT : "No cultural review";
+  return (
+    <QuickPreview
+      name={entry.nameEn}
+      file={pieceFile(entry, "preview.svg")}
+      isIcon={entry.kind === "icon"}
+      status={`${kind} · ${review}`}
+      reuseTerms={entry.reuseTerms}
+      href={`/assets/${entry.id}${search}`}
+    />
+  );
+}
+
 function BorderRow({ entry, search }: { readonly entry: BorderEntry; readonly search: string }) {
   return (
-    <li className="border-row" style={wallImages(entry).art}>
+    <li className="border-row" data-piece style={wallImages(entry)}>
       <Artwork
         entry={entry}
         label={`${entry.nameEn}, repeated and enlarged`}
@@ -90,7 +104,7 @@ function BorderRow({ entry, search }: { readonly entry: BorderEntry; readonly se
       />
       <div className="container-page flex items-center justify-between gap-4">
         <Name entry={entry} search={search} />
-        <QuickPreview entry={entry} search={search} />
+        <Preview entry={entry} search={search} />
       </div>
     </li>
   );
@@ -98,7 +112,7 @@ function BorderRow({ entry, search }: { readonly entry: BorderEntry; readonly se
 
 function IconTile({ entry, search }: { readonly entry: IconEntry; readonly search: string }) {
   return (
-    <li className="icon-tile" style={wallImages(entry).art}>
+    <li className="icon-tile" data-piece style={wallImages(entry)}>
       <Artwork entry={entry} label={`${entry.nameEn}, enlarged`} className="icon-tile-art" />
       <div className="mb-6 flex items-end justify-center gap-4" aria-hidden="true">
         {ACTUAL_SIZES.map((size) => (
@@ -107,7 +121,7 @@ function IconTile({ entry, search }: { readonly entry: IconEntry; readonly searc
       </div>
       <div className="flex items-center justify-between gap-4">
         <Name entry={entry} search={search} />
-        <QuickPreview entry={entry} search={search} />
+        <Preview entry={entry} search={search} />
       </div>
     </li>
   );
