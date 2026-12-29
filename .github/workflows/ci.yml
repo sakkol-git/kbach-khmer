@@ -32,6 +32,30 @@ jobs:
       - run: pnpm build
       - run: pnpm verify:package
 
+  api:
+    name: API tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+      - run: pnpm install --frozen-lockfile
+      # The API converts and validates artwork with the built packages through Node.js.
+      - run: pnpm build:packages
+      # The tests start their own PostgreSQL containers, one per forked JVM.
+      - name: Test and package the API
+        run: ./mvnw --batch-mode --no-transfer-progress verify -DforkCount=2
+        working-directory: apps/api
+
   node-compat:
     name: Packed library on Node.js ${{ matrix.node }}
     runs-on: ubuntu-latest

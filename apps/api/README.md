@@ -123,6 +123,7 @@ Compiles, runs the tests and packages the jar. The integration tests start their
 18.6 in a throwaway Docker container through Testcontainers; they override every datasource and
 Flyway connection setting, check that they are connected to that container, and never touch the
 database in `.env`. They also run the converter, so build the packages first (step 3).
+GitHub Actions runs the same command on pull requests and on pushes to `main`.
 
 | Test class                              | Covers                                                                                                                                                               |
 | --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
