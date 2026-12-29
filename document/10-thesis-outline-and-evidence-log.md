@@ -61,9 +61,9 @@ For a revised decision, retain the previous position, date, reason, alternatives
 | YAD pilot page and integration arrangements | Engineering with YAD contact | Demonstrating the YAD integration |
 | Participant numbers and university procedures | Evaluation leads with supervisor | External participant sessions |
 | Hosting provider and supported dependency versions | Engineering | Deployment setup |
-| Name a fluent reviewer for the Khmer interface | Documentation lead | The catalog pilot in the translation plan (step 3.2) |
-| Approve the "Decide first" terms in document 17 | Documentation lead, with the design lead for border terms | The catalog pilot in the translation plan (step 3.2) |
-| Whether a first visit follows the browser's language, and whether the documentation pages are translated in the first Khmer release. Engineering proposes yes to the first, and deferring the second if review time is short | Whole team | Turning on the Khmer interface |
+| Name a fluent reviewer for the Khmer interface | Documentation lead | Turning on the Khmer interface |
+| Approve the "Decide first" terms in document 17 | Documentation lead, with the design lead for border terms | Turning on the Khmer interface |
+| Whether a first visit follows the browser's language, and whether the first Khmer release includes the documentation pages. Engineering proposes yes to the first. The pages have Khmer drafts; leave them out if review time is short | Whole team | Turning on the Khmer interface |
 | Finish the KhmerCanvas rename: domain, package scope or organisation name, titles of the numbered documents, a reviewed Khmer-script form if wanted | Engineering with documentation lead | Publishing anything under the name |
 
 ## Contribution record

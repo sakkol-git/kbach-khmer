@@ -150,12 +150,14 @@ generated files are not committed.
 - **Language.** Production is English. Set `NEXT_PUBLIC_KHMERCANVAS_KHMER_UI=true` and restart or
   rebuild to show the English/Khmer switch in the header. The choice is saved in the
   `KHMERCANVAS_LOCALE` cookie; without one, the browser's language decides. While the setting is on,
-  every page renders on each request. Only some labels have Khmer drafts so far, and none is
-  reviewed, so keep it off in production.
+  every page renders on each request. The whole website has Khmer drafts, but no fluent speaker has
+  reviewed them, so keep it off in production.
 - **Interface text.** New text goes in `messages/en/`, with a Khmer draft in `messages/km/`. Missing
-  Khmer shows in English. Tests check the keys and arguments (`src/i18n/messages.test.ts`) and stop
-  new hard-coded text (`src/i18n/hardcoded.test.ts`). Artwork metadata and the brand are never
-  translated. See the [plan](../../document/I18N_MASTER_PLAN.md).
+  Khmer shows in English. Tests check the messages, every place that uses them, and new hard-coded
+  text (`src/i18n/*.test.ts`). Artwork metadata and the brand are never translated. See the
+  [contributor rules](../../CONTRIBUTING.md#interface-text), the
+  [plan](../../document/I18N_MASTER_PLAN.md) and the
+  [test record](../../document/18-khmer-interface-test-record.md).
 - **Theme.** System, light and dark. The choice is stored in `localStorage` (`kbach-theme`) and
   applied before first paint by a small inline script.
 - **PNG export** runs in the browser through a canvas and is limited to 4096 px per side. SVG

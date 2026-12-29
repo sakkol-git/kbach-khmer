@@ -27,7 +27,7 @@
   "stage": {
     "label": "ស្នាដៃ",
     "view": "របៀបមើលស្នាដៃ",
-    "finished": "រួចរាល់",
+    "finished": "រូបសម្រេច",
     "drawing": "គំនូរ",
     "compare": "ប្រៀបធៀប<more>ជាមួយកំណែទី {number}</more>",
     "amount": "ចំណែកនៃកំណែទី {number} ដែលបង្ហាញ",

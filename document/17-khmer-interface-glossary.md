@@ -18,17 +18,17 @@ These terms appear on many screens or carry meaning that is easy to get wrong. D
 | Concept | Meaning in the product | Khmer draft | Question for the reviewer | Owner | Approved term |
 | --- | --- | --- | --- | --- | --- |
 | Catalog | The public list of icons and borders | បណ្ណាល័យ | This also means "library", and the product has a JavaScript library. Is កាតាឡុក clearer? | Documentation lead | Pending |
-| Library | The `kbach-khmer` JavaScript package | None | Which term cannot be confused with the catalog? | Documentation lead | Pending |
+| Library | The `kbach-khmer` JavaScript package | បណ្ណាល័យកូដ | Which term cannot be confused with the catalog? | Documentation lead | Pending |
 | Asset | One icon or border, with its records | ធាតុរចនា | This reads as "design element". Does it suit both icons and borders? | Documentation lead | Pending |
 | Border | An asset that repeats along a line | ស៊ុម | Does this suggest a full picture frame instead of a repeating strip? | Documentation and design leads | Pending |
-| Motif | The repeating unit of a border | ក្បាច់ | The samples are geometric tests. Is this word misleading before cultural review? | Documentation lead | Pending |
-| Submission | An asset sent through the Studio workflow | None | Needs a noun that also works for an unfinished draft | Documentation lead | Pending |
-| Revision | A numbered version of one submission | None | Must differ from "review" and from a software version | Documentation lead | Pending |
-| Technical review | A reviewer's check of the drawing and its records | ការពិនិត្យ | Must be clearly different from cultural review. Would ការពិនិត្យបច្ចេកទេស be right? | Documentation lead | Pending |
+| Motif | The repeating unit of a border | ផ្នែកដដែលៗ | The draft says "repeating part" and keeps ក្បាច់ for real ornament. Is that clear to designers? | Documentation lead | Pending |
+| Submission | An asset sent through the Studio workflow | សំណើ | Needs a noun that also works for an unfinished draft | Documentation lead | Pending |
+| Revision | A numbered version of one submission | កំណែ | Must differ from "review" and from a software version | Documentation lead | Pending |
+| Technical review | A reviewer's check of the drawing and its records | ការពិនិត្យ; approval is អនុម័តផ្នែកបច្ចេកទេស | Must be clearly different from cultural review. Should every use say "technical"? | Documentation lead | Pending |
 | Cultural review | The separate decision on Khmer cultural content that publication requires | ការពិនិត្យផ្នែកវប្បធម៌ | Must never sound as if technical approval includes it | Documentation lead | Pending |
-| Culturally verified | The asset passed cultural review | បានផ្ទៀងផ្ទាត់ | The draft only says "verified". Should it name culture? | Documentation lead | Pending |
-| Cultural claim | One sourced statement about an asset's name, meaning or use, reviewed on its own | None | Must sound like a statement to check, not a fact or a complaint | Documentation lead | Pending |
-| Study | An AI-drawn drawing that no specialist has reviewed | None | Must not suggest research or approval | Documentation lead | Pending |
+| Culturally verified | The asset passed cultural review | បានផ្ទៀងផ្ទាត់ផ្នែកវប្បធម៌ | Does it say that culture was checked, and not only the file? | Documentation lead | Pending |
+| Cultural claim | One sourced statement about an asset's name, meaning or use, reviewed on its own | សេចក្តីអះអាង | Must sound like a statement to check, not a fact or a complaint | Documentation lead | Pending |
+| Study | An AI-drawn drawing that no specialist has reviewed | គំនូរសាកល្បង | Must not suggest research or approval | Documentation lead | Pending |
 | Publish | Make an approved revision public | ផ្សព្វផ្សាយ | Compare បោះពុម្ពផ្សាយ | Documentation lead | Pending |
 | Studio | The contributor area of the website | ស្ទូឌីយោ | Keep the borrowed word, or describe the area? | Documentation lead | Pending |
 
@@ -78,7 +78,7 @@ The API value never changes. Only the displayed text is translated.
 | Next page | ទំព័របន្ទាប់ | Pending |
 | Sign out | ចាកចេញ | Pending |
 
-The files in `apps/web/messages/km/` and `apps/web/src/components/LanguagePreview.tsx` hold further drafts. Review them when each screen moves to message files.
+The files in `apps/web/messages/km/` hold a draft for every message. Review each file with its screen open.
 
 ## Keep unchanged
 

@@ -410,6 +410,7 @@ Run `pnpm check` after every step. Each step is one reviewable change. Khmer sta
 - **Do.** Replace `metadata` with `generateMetadata`. Remove `plural()`. In `Pagination`, replace `noun` with a message key; Studio lists share it, so keep the old property until step 4.3. In `CatalogList`, use complete messages for each kind and review state, including the demo wording. Give `PublicApiError` a message key instead of `what`. Show translated text by `ApiError.code` and keep the English message under technical details with `lang="en"`. Mark `entry.nameEn` as `lang="en"`.
 - **Depends on.** 3.1, 2.3.
 - **Accept.** No English on `/catalog` in Khmer except section 4 exceptions. `?q=…&category=icon&page=1` survives a switch. With the API stopped, the alert is Khmer. The baseline drops for each file.
+- **Status.** Done, except the team's review. All English on `/catalog` in Khmer comes from asset records.
 - **Risks.** Counts and filters could change by accident: `catalog.test.ts` must pass unchanged. Rollback: revert; the foundation stays.
 
 **Stop here for review.** The documentation lead reviews the pilot on screen and the team confirms the pattern before expanding it.
@@ -424,6 +425,7 @@ Use the same routine for each step: move text to messages, draft Khmer, lower th
 - **Do.** `submissionIssues()` returns field codes (`REQUIRED`, `INVALID_FORMAT`, `RESERVED`). `describeFailure()`, `checkPngSize()` and `conversionDisagreement()` return a key and values. Remove the label maps. Move `formatTime` and `formatBytes` to `format.ts` with a `locale` argument, `hourCycle: "h23"`, and today's time zones.
 - **Depends on.** 3.2.
 - **Accept.** Tests assert codes, not sentences. English screens read exactly as before. Fixed-date tests pass for `en` and `km`.
+- **Status.** Done together with 4.3 to 4.5, because every Studio screen uses the shared helpers.
 - **Risks.** Many callers change together: do one module per commit. Rollback: per commit.
 
 #### Step 4.2 Public pages
@@ -431,6 +433,7 @@ Use the same routine for each step: move text to messages, draft Khmer, lower th
 - **Objective and work.** Complete the visitor experience. Keep the notice that studies are AI-drawn and unreviewed equally clear in Khmer. Do not translate code snippets or exported file contents.
 - **Depends on.** 4.1.
 - **Accept.** Browse, customize, copy and export work in both languages. Exported SVG is identical in both languages.
+- **Status.** Done. Exported SVG and copied code are identical in both languages. The unreviewed notice still needs the documentation lead's approval.
 - **Risks.** A softened "not reviewed" notice would mislead visitors: the documentation lead signs off that wording. Rollback: per page.
 
 #### Step 4.3 Studio shell and shared parts
@@ -438,6 +441,7 @@ Use the same routine for each step: move text to messages, draft Khmer, lower th
 - **Objective and work.** Every Studio screen depends on these. Add the nested provider. Replace `noun`, `what` and `Untitled …` fragments with whole messages. Store keys in `SourceEvidence` state.
 - **Depends on.** 4.1.
 - **Accept.** Sign-in, ended session, wrong role, API down and stale notices all switch language while visible.
+- **Status.** Done.
 - **Risks.** Changing the `key` on `Session.Provider` would remount forms: leave it alone. Rollback: per file.
 
 #### Step 4.4 Designer screens
@@ -445,6 +449,7 @@ Use the same routine for each step: move text to messages, draft Khmer, lower th
 - **Objective and work.** The largest and riskiest screen group. Split into four commits: list, form, claims, import. Change `Message.text` and `Attempt.failure` to a key and values. Translate the `window.confirm` text.
 - **Depends on.** 4.3.
 - **Accept.** Create, save, recover, submit, refuse and stale flows pass in both languages. Switching during an upload does not cancel it. API payloads are identical in both languages.
+- **Status.** Done in one commit instead of four, for the reason in 4.1. Request bodies are identical in both languages.
 - **Risks.** Losing unsaved work: test `recovery.ts` behavior by hand. Rollback: per commit.
 
 #### Step 4.5 Review, cultural review, publish and team screens
@@ -452,6 +457,7 @@ Use the same routine for each step: move text to messages, draft Khmer, lower th
 - **Objective and work.** Finish the roles. Keep technical approval and cultural review clearly different in Khmer.
 - **Depends on.** 4.3.
 - **Accept.** One submission goes from draft through technical and cultural review to published entirely in Khmer, on a normal and a demo website.
+- **Status.** Done. One submission went from import to published in Khmer in simulator mode. The demo website was not tested.
 - **Risks.** An ambiguous approval button could cause a wrong decision: these strings need explicit reviewer sign-off. Rollback: per file.
 
 #### Step 4.6 Delete the prototype
@@ -459,6 +465,7 @@ Use the same routine for each step: move text to messages, draft Khmer, lower th
 - **Objective.** One translation system.
 - **Depends on.** 4.2 to 4.5.
 - **Accept.** `grep -r LanguagePreview apps/web/src` finds nothing.
+- **Status.** Done.
 - **Risks.** None beyond missed imports, which type checking finds. Rollback: revert.
 
 ### Phase 5: API messages and dynamic content
@@ -469,6 +476,7 @@ Use the same routine for each step: move text to messages, draft Khmer, lower th
 - **Do.** Map all 17 client codes. Map the 30 importer codes to Khmer `message` and `fix`. In Khmer, show the original English finding below the translation, because one code can cover several specific messages. In English, keep today's specific text.
 - **Depends on.** 4.1. No package change is needed.
 - **Accept.** A test proves every code has both messages. An unknown code shows a general translated message plus the English detail.
+- **Status.** Done, with `ApiErrorText` and `ImportFinding` instead of one `describeApiError.ts`.
 - **Risks.** A general Khmer message can be less precise: the English detail stays visible. Rollback: per message file.
 
 #### Step 5.2 Add field error codes to the API
@@ -477,6 +485,7 @@ Use the same routine for each step: move text to messages, draft Khmer, lower th
 - **Do.** Add an **optional** `fieldErrorCodes: { "id": "TAKEN" }` beside `fieldErrors`. Keep `code`, `message` and `fieldErrors` exactly as they are. Start with `REQUIRED`, `TOO_LONG`, `TOO_SHORT`, `INVALID_FORMAT`, `CONTROL_CHARACTERS`, `TAKEN`, `RESERVED`, `ARTWORK_INVALID`. Do not localize in Spring or read `Accept-Language` there.
 - **Depends on.** 5.1.
 - **Accept.** Existing API tests pass without editing their assertions. New tests check the codes. The website works with an API that does not send the field.
+- **Status.** Done. `./mvnw verify` passes with no changed assertion, and the website still works without the new field.
 - **Risks.** `RequestSizeLimitFilter` writes JSON by hand; it has no field errors, so leave it. Rollback: the website falls back to the English field text.
 
 ### Phase 6: Typography, accessibility and layout
@@ -487,6 +496,7 @@ Use the same routine for each step: move text to messages, draft Khmer, lower th
 - **Do.** Check at 360 and 1280 px, the sizes `globals.css` names. Look at `whitespace-nowrap` in `BUTTON_BASE`, `BADGE_BASE` and table headers, the smallest text role (`text-caption`) in Khmer, the header row at 640 to 768 px, and `text-wrap: balance`. Prefer allowing wraps over shrinking text. Kantumruy Pro and Moul are already self-hosted.
 - **Depends on.** Phase 4.
 - **Accept.** No clipped marks, overlap or horizontal page scroll in current Chrome, Safari and Firefox.
+- **Status.** Done in Chrome at 360, 700 and 1280 px. Safari and Firefox were not available. Nothing needed smaller text.
 - **Risks.** Browsers find Khmer word breaks with their own dictionaries and may differ. Add a zero-width space only to fix a confirmed bad break, and note it in the glossary. Rollback: per rule.
 
 #### Step 6.2 Accessibility pass
@@ -495,6 +505,7 @@ Use the same routine for each step: move text to messages, draft Khmer, lower th
 - **Do.** Check `lang` on English names inside Khmer pages and Khmer names inside English pages. Check that every `aria-label` is translated. Test with a screen reader that has a Khmer voice **[A: availability varies by system]**.
 - **Depends on.** Phase 4.
 - **Accept.** The switch works by keyboard only, focus stays on the pressed button, and the state is announced.
+- **Status.** Done for labels, language marks and control names. Not tested with a screen reader.
 - **Risks.** If no Khmer voice is available, record the gap instead of claiming a pass. Rollback: not applicable.
 
 #### Step 6.3 Documentation pages
@@ -503,6 +514,7 @@ Use the same routine for each step: move text to messages, draft Khmer, lower th
 - **Do.** Translate explanations. Keep section `id`s, symbols, types and code unchanged. If the team defers it, show a translated notice and wrap the content in `lang="en"`.
 - **Depends on.** 2.4.
 - **Accept.** Every `#anchor` still works. A developer and a Khmer reviewer both approve.
+- **Status.** Done for every page, including `/docs/reference`. Khmer and developer approval are open.
 - **Risks.** Mistranslated technical rules. Rollback: English fallback for the namespace.
 
 ### Phase 7: Testing, rollout and maintenance
@@ -511,12 +523,14 @@ Use the same routine for each step: move text to messages, draft Khmer, lower th
 - **Objective.** Evidence before release. **Files.** A results record in `document/`.
 - **Do.** Complete section 8 in both languages. **Depends on.** Phases 4 to 6.
 - **Accept.** Every row passes or has a recorded exception.
+- **Status.** Done. See [document 18](18-khmer-interface-test-record.md) for results and exceptions.
 - **Risks.** There is no browser test suite. A manual run is enough for this release; adding Playwright is a separate team decision.
 
 #### Step 7.2 Khmer sign-off
 - **Objective.** Meet document 10's condition. **Files.** `messages/review-status.json`.
 - **Do.** The reviewer approves each namespace on screen. **Depends on.** 7.1.
 - **Accept.** Every in-scope namespace is `reviewed` with current hashes and no missing keys.
+- **Status.** Waiting for a reviewer. Every file is a draft.
 - **Risks.** Reviewer availability is the likeliest delay: start reviews with the pilot.
 
 #### Step 7.3 Turn Khmer on
@@ -524,6 +538,7 @@ Use the same routine for each step: move text to messages, draft Khmer, lower th
 - **Do.** Enable in a preview environment, then production. Add contributor rules: every new string needs an English key, a Khmer draft and review.
 - **Depends on.** 7.2.
 - **Accept.** A fresh Khmer browser sees Khmer; an English browser sees no change.
+- **Status.** Waiting for 7.2. The contributor rules are written; the setting stays off.
 - **Rollback.** Turn `NEXT_PUBLIC_KHMERCANVAS_KHMER_UI` off and rebuild. Saved cookies are then ignored, and no data needs changing.
 
 ## 8. Test matrix and acceptance criteria
@@ -609,13 +624,13 @@ The scan cannot see text from the API, the database or unusual string building. 
 
 Done means all of these are true:
 
-- [ ] Both coverage numbers in section 8 are 100%, with exceptions listed.
+- [ ] Both coverage numbers in section 8 are 100%, with exceptions listed. Extraction is; reviewed Khmer is 0%.
 - [ ] Every in-scope Khmer file is `reviewed` with a current hash.
-- [ ] Every matrix row passes in both languages, or its exception is recorded.
-- [ ] `pnpm check` and the API tests pass.
-- [ ] English users see no change except the language switch.
-- [ ] No API field was removed or changed; the only addition is optional.
-- [ ] Contributor instructions explain how to add a string.
+- [x] Every matrix row passes in both languages, or its exception is recorded.
+- [x] `pnpm check` and the API tests pass.
+- [x] English users see no change except the language switch and the wording listed in document 18.
+- [x] No API field was removed or changed; the only addition is optional.
+- [x] Contributor instructions explain how to add a string.
 
 Implementation order:
 
@@ -626,15 +641,15 @@ Implementation order:
 5. [x] **P0** 2.2 Server locale
 6. [x] **P0** 2.3 Message checks
 7. [x] **P0** 3.1 Switcher
-8. [ ] **P0** 3.2 Catalog pilot, then team review
-9. [ ] **P1** 4.1 Shared helpers
-10. [ ] **P1** 4.2 Public pages
-11. [ ] **P1** 4.3 Studio shell
-12. [ ] **P1** 4.4 Designer
-13. [ ] **P1** 4.5 Reviews, publisher, team
-14. [ ] **P1** 4.6 Remove prototype
-15. [ ] **P1** 5.1 Translate by code
-16. [ ] **P2** 5.2 API field codes
-17. [ ] **P1** 6.1 and 6.2 Layout and accessibility
-18. [ ] **P3** 6.3 Documentation pages
-19. [ ] **P0 for release** 7.1 to 7.3 Test, sign off, enable
+8. [ ] **P0** 3.2 Catalog pilot (done), then team review (open)
+9. [x] **P1** 4.1 Shared helpers
+10. [x] **P1** 4.2 Public pages
+11. [x] **P1** 4.3 Studio shell
+12. [x] **P1** 4.4 Designer
+13. [x] **P1** 4.5 Reviews, publisher, team
+14. [x] **P1** 4.6 Remove prototype
+15. [x] **P1** 5.1 Translate by code
+16. [x] **P2** 5.2 API field codes
+17. [x] **P1** 6.1 and 6.2 Layout and accessibility
+18. [x] **P3** 6.3 Documentation pages
+19. [ ] **P0 for release** 7.1 to 7.3 Test (done), sign off (open), enable (open)

@@ -30,3 +30,21 @@ It runs `format:check`, `lint`, `typecheck`, `test`, `build`, `verify:package` a
   must stay clearly labelled and must not be exported from the package root.
 - Do not publish the package. Publication, versioning and licensing are team decisions.
 - Planning documents in `document/` are maintained by the team and are excluded from Prettier.
+
+## Interface text
+
+The website is written in English and Khmer. Text people read never goes directly in a component.
+
+1. Add the English to a file in `apps/web/messages/en/`. Write whole sentences, and use values such
+   as `{name}` instead of joining pieces.
+2. Add a Khmer draft with the same key in `apps/web/messages/km/`. Use the words in the
+   [glossary](document/17-khmer-interface-glossary.md). If you do not know Khmer, leave the key out:
+   the page shows English and a reviewer adds it later.
+3. Use it with `useTranslations`, or `getTranslations` in a server component. A module without
+   components returns the key and values, and the component translates them.
+4. Mark text that stays English, such as an asset name or an API message, with `lang="en"`.
+5. Run `pnpm --filter web test`. It finds missing keys, missing values, unused messages and new
+   hard-coded text.
+
+Only a fluent reviewer may set a file to `reviewed` in `apps/web/messages/review-status.json`. When
+its English changes later, the test asks for a new review.
