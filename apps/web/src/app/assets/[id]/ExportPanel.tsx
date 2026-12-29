@@ -3,19 +3,12 @@ import { Label, useLabel } from "../../../components/LanguagePreview";
 import { useId, useRef, useState } from "react";
 import { exportBorderSvg, renderIcon } from "kbach-khmer";
 import { CopyButton } from "../../../components/CopyButton";
-import {
-  CARD,
-  FIELD,
-  FIELD_HELP,
-  INPUT_MONO,
-  SELECT,
-  STATUS_ERROR,
-  buttonClass,
-  cx,
-} from "../../../components/ui";
+import { FIELD, FIELD_HELP, INPUT_MONO, STATUS_ERROR, buttonClass } from "../../../components/ui";
 import type { CatalogEntry } from "../../../lib/catalog";
 import { describeError } from "../../../lib/errors";
 import { dimensionIssue, exportPixels, saveBlob, svgToPng } from "../../../lib/export";
+
+const FORMATS = ["svg", "png"] as const;
 
 interface Props {
   readonly entry: CatalogEntry;
@@ -36,7 +29,7 @@ export function ExportPanel({ entry, color, size, tileHeight, invalid, copyText 
     options.current.querySelector("input")?.focus({ preventScroll: true });
     options.current.scrollIntoView({ block: "center" });
   }
-  const [format, setFormat] = useState("svg");
+  const [format, setFormat] = useState<(typeof FORMATS)[number]>("svg");
   const [width, setWidth] = useState("1280");
   const [height, setHeight] = useState("");
   const [pngSize, setPngSize] = useState("");
@@ -75,20 +68,23 @@ export function ExportPanel({ entry, color, size, tileHeight, invalid, copyText 
         : new Blob([file.svg], { type: file.mimeType });
       const name = png ? file.fileName.replace(/\.svg$/, ".png") : file.fileName;
       saveBlob(blob, name);
-      setStatus({ kind: "success", text: `Downloaded ${format.toUpperCase()} · ${w} × ${h} px` });
+      setStatus({ kind: "success", text: `Downloaded ${format.toUpperCase()}, ${w} × ${h} px` });
     } catch (error) {
       setStatus({ kind: "error", text: describeError(error) });
     }
   }
   return (
-    <section aria-label="Export" className={cx(CARD, "grid min-w-0 gap-3 p-4 sm:p-5")}>
+    <section
+      aria-label="Export"
+      className="grid min-w-0 gap-3 lg:border-t lg:border-border-subtle lg:pt-6"
+    >
       <div className="export-dock">
-        <div className="flex items-center justify-between gap-2">
-          <p className="min-w-0 text-xs text-fg-muted">
+        <div className="flex items-center justify-between gap-2 lg:order-last">
+          <p className="min-w-0 text-xs text-fg-muted lg:text-sm">
             <a href="#credits">
               <Label id="Reuse terms" />
-            </a>{" "}
-            · {entry.reuseTerms || "No reuse rights granted"}
+            </a>
+            : {entry.reuseTerms || "No reuse rights granted"}
           </p>
           {(!icon || png) && (
             <button
@@ -100,40 +96,51 @@ export function ExportPanel({ entry, color, size, tileHeight, invalid, copyText 
             </button>
           )}
         </div>
-        <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-2">
-          <CopyButton
-            disabled={invalid}
-            text={copyText}
-            label={icon ? "SVG" : "CSS"}
-            variant="secondary"
-            size="md"
-            className="px-2!"
+        <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] gap-2 lg:grid-cols-1">
+          <div
+            role="group"
+            aria-label="Download format"
+            className="grid grid-cols-2 gap-1.5 lg:gap-2"
           >
-            {label(icon ? "Copy SVG" : "Copy CSS")}
-          </CopyButton>
+            {FORMATS.map((option) => (
+              <button
+                key={option}
+                type="button"
+                className="choice"
+                aria-pressed={format === option}
+                disabled={busy}
+                onClick={() => {
+                  setFormat(option);
+                  setStatus(null);
+                }}
+              >
+                {option.toUpperCase()}
+              </button>
+            ))}
+          </div>
           <button
             type="button"
-            className={buttonClass("primary", "md", "px-2!")}
+            className={buttonClass("primary", "lg", "px-2! lg:min-h-12!")}
             disabled={!!issue || busy}
             onClick={() => void download()}
             aria-label={`${label("Download")} ${format.toUpperCase()}`}
             aria-describedby={id}
           >
-            <Label id="Download" />
+            <span>
+              <Label id="Download" />
+              <span className="max-lg:hidden"> {format.toUpperCase()}</span>
+            </span>
           </button>
-          <select
-            className={cx(SELECT, "text-sm!")}
-            value={format}
-            disabled={busy}
-            aria-label="Download format"
-            onChange={(e) => {
-              setFormat(e.target.value);
-              setStatus(null);
-            }}
+          <CopyButton
+            disabled={invalid}
+            text={copyText}
+            label={icon ? "SVG" : "CSS"}
+            variant="quiet"
+            size="lg"
+            className="px-3!"
           >
-            <option value="svg">SVG</option>
-            <option value="png">PNG</option>
-          </select>
+            {label(icon ? "Copy SVG" : "Copy CSS")}
+          </CopyButton>
         </div>
         <p
           id={id}
@@ -142,7 +149,7 @@ export function ExportPanel({ entry, color, size, tileHeight, invalid, copyText 
         >
           {issue ??
             status?.text ??
-            `${w} × ${h} px · ${png && !transparent ? background : "Transparent"} · ${color}`}
+            `${w} × ${h} px, ${png && !transparent ? `on ${background}` : "transparent"}, ${color}`}
         </p>
       </div>
       {(!icon || png) && (
@@ -227,7 +234,7 @@ export function ExportPanel({ entry, color, size, tileHeight, invalid, copyText 
         </details>
       )}
       <p className="text-sm text-fg-muted">
-        By {entry.creator || "unknown creator"} · <a href="#credits">View credits</a>
+        By {entry.creator || "unknown creator"}. <a href="#credits">View credits</a>
       </p>
     </section>
   );

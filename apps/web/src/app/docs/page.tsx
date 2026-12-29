@@ -4,7 +4,8 @@ import type { ReactNode } from "react";
 import { BORDER_SCHEMA_VERSION, TECHNICAL_LIMITS } from "kbach-khmer";
 import { CodeBlock } from "../../components/CodeBlock";
 import { CodeTabs } from "../../components/CodeTabs";
-import { LEAD, NOTICE, TABLE, TABLE_WRAP, TD, TH } from "../../components/ui";
+import { LEAD, NOTICE, TABLE, TABLE_WRAP, TD, TH, cx } from "../../components/ui";
+import { inkMask } from "../../lib/artwork";
 import { BORDERS, CATALOG } from "../../lib/catalog";
 import { javascriptSnippet, reactSnippet, vueSnippet } from "../../lib/snippets";
 import { LIBRARY_VERSION } from "../../lib/version";
@@ -32,12 +33,8 @@ type SectionId = (typeof SECTIONS)[number]["id"];
 function Section({ id, children }: { readonly id: SectionId; readonly children: ReactNode }) {
   const title = SECTIONS.find((section) => section.id === id)?.title ?? id;
   return (
-    <section
-      id={id}
-      className="grid min-w-0 gap-4 [&_h3]:mt-2 [&_h3]:text-lg [&_ol]:m-0 [&_ol]:grid [&_ol]:gap-2 [&_ol]:pl-5 [&_ul]:m-0 [&_ul]:grid [&_ul]:gap-2 [&_ul]:pl-5"
-      aria-labelledby={`${id}-title`}
-    >
-      <h2 id={`${id}-title`} className="pt-2">
+    <section id={id} className="docs-section" aria-labelledby={`${id}-title`}>
+      <h2 id={`${id}-title`} className="docs-title">
         <a href={`#${id}`} className="text-inherit no-underline hover:underline">
           {title}
         </a>
@@ -93,42 +90,45 @@ export default function DocsPage() {
   const settings = { color: first.asset.color.default, motifSize: first.asset.motifSize.default };
 
   return (
-    <div className="container-page pt-12 pb-20">
-      <header className="mb-8 grid max-w-md gap-3">
-        <h1>Documentation</h1>
-        <p className={LEAD}>
-          How to install and use the library during pre-release. Everything here describes version{" "}
-          {LIBRARY_VERSION}.
-        </p>
+    <div className="gallery">
+      <header className="border-b border-border-subtle">
+        <div className="container-page grid gap-4 pt-12 pb-10 sm:pt-16 sm:pb-12">
+          <h1 className="gallery-title">Documentation</h1>
+          <p className={cx(LEAD, "max-w-[56ch]")}>
+            How to install and use the library during pre-release. Everything here describes version{" "}
+            {LIBRARY_VERSION}.
+          </p>
+        </div>
       </header>
 
-      <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-8 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-12">
-        <details className="rounded-lg border border-border bg-surface p-3 lg:hidden">
-          <summary className="font-semibold">On this page</summary>
-          <nav aria-label="Sections" className="grid gap-2 pt-3">
+      <div className="container-page grid grid-cols-[minmax(0,1fr)] items-start gap-10 pt-8 pb-20 lg:grid-cols-[12rem_minmax(0,1fr)] lg:gap-16 lg:pt-14 lg:pb-28">
+        <details className="rounded-lg border border-border px-4 lg:hidden">
+          <summary className="cursor-pointer py-3 text-sm font-medium">On this page</summary>
+          <nav aria-label="Sections" className="grid pb-3">
             {SECTIONS.map((s) => (
-              <a className="py-1" href={`#${s.id}`} key={s.id}>
+              <a
+                className="py-2.5 text-fg-muted no-underline hover:text-fg"
+                href={`#${s.id}`}
+                key={s.id}
+              >
                 {s.title}
               </a>
             ))}
           </nav>
         </details>
         <nav
-          className="hidden gap-2 rounded-lg border border-border bg-surface px-5 py-4 text-sm lg:sticky lg:top-22 lg:grid lg:border-0 lg:bg-transparent lg:p-0"
+          className="hidden gap-3 text-sm lg:sticky lg:top-24 lg:grid"
           aria-labelledby="toc-title"
         >
-          <h2
-            id="toc-title"
-            className="text-xs font-semibold tracking-[0.06em] text-fg-muted uppercase"
-          >
+          <h2 id="toc-title" className="text-sm font-medium tracking-normal">
             On this page
           </h2>
-          <ol className="m-0 grid list-none gap-1 border-l border-border-subtle p-0">
+          <ol className="m-0 grid list-none p-0">
             {SECTIONS.map((section) => (
               <li key={section.id}>
                 <a
                   href={`#${section.id}`}
-                  className="-ml-px block border-l border-transparent px-3 py-1 text-fg-muted no-underline hover:border-border-control hover:text-fg hover:no-underline"
+                  className="block py-1.5 text-fg-muted no-underline hover:text-fg hover:no-underline"
                 >
                   {section.title}
                 </a>
@@ -137,7 +137,7 @@ export default function DocsPage() {
           </ol>
         </nav>
 
-        <div className="grid max-w-md min-w-0 gap-16">
+        <div className="min-w-0">
           <Section id="status">
             <div className={NOTICE} role="note">
               <strong>Pre-release</strong>
@@ -475,10 +475,17 @@ export default function DocsPage() {
               <strong>not Khmer artwork</strong>, have no cultural meaning, and have not been
               reviewed.
             </p>
-            <ul>
+            <ul className="docs-fixtures">
               {CATALOG.map((entry) => (
                 <li key={entry.id}>
-                  <Link href={`/assets/${entry.id}`}>{entry.nameEn}</Link> —{" "}
+                  <span
+                    aria-hidden="true"
+                    className={entry.kind === "icon" ? "size-8" : "h-6"}
+                    style={inkMask(entry)}
+                  />
+                  <Link href={`/assets/${entry.id}`} className="font-medium">
+                    {entry.nameEn}
+                  </Link>
                   <code>{entry.importPath}</code>
                 </li>
               ))}
@@ -490,7 +497,7 @@ export default function DocsPage() {
           </Section>
 
           <Section id="versions">
-            <div className={TABLE_WRAP} tabIndex={0} role="region" aria-label="Versions">
+            <div className={TABLE_WRAP} tabIndex={0} role="region" aria-label="Version details">
               <table className={TABLE}>
                 <tbody>
                   <tr>

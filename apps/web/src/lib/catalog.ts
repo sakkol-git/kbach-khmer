@@ -245,6 +245,15 @@ export function withoutFixtureIds<T extends { readonly id: string }>(entries: re
   return entries.filter((entry) => !taken.has(entry.id));
 }
 
+/**
+ * Whether a catalog page lists the package fixtures. They follow the last
+ * published asset, so paging through the catalog shows each of them once.
+ * `publishedPages` is 0 when nothing published matches.
+ */
+export function listsFixtures(page: number, publishedPages: number): boolean {
+  return page === Math.max(publishedPages, 1) - 1;
+}
+
 /** The API's asset kind for a catalog category. */
 export const CATEGORY_KIND: Record<CategoryId, "icon" | "horizontal-border"> = {
   border: "horizontal-border",
@@ -275,7 +284,7 @@ export interface CatalogFilters {
   readonly query: string;
   readonly category: CategoryId | "all";
   readonly review: ReviewFilter;
-  /** Page of published assets, from 0. Fixtures are always listed in full. */
+  /** Catalog page, from 0. Published assets are paged; fixtures follow the last of them. */
   readonly page: number;
 }
 

@@ -1,10 +1,10 @@
 export default function Loading() {
   return (
-    <div className="container-page py-10" role="status">
-      <p className="mb-6 text-lg">Loading assets…</p>
-      <div className="asset-grid" aria-hidden="true">
-        {Array.from({ length: 6 }, (_, i) => (
-          <div key={i} className="h-60 animate-pulse rounded-lg bg-fill" />
+    <div className="gallery" role="status">
+      <p className="container-page py-10 text-lg">Loading assets…</p>
+      <div className="grid gap-20" aria-hidden="true">
+        {Array.from({ length: 3 }, (_, i) => (
+          <div key={i} className="h-24 animate-pulse bg-fill" />
         ))}
       </div>
     </div>

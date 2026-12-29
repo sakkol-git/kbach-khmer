@@ -11,7 +11,7 @@ import {
   findEntry,
   type CatalogEntry,
 } from "../../../lib/catalog";
-import { AssetDetail } from "./AssetDetail";
+import { AssetBreadcrumb, AssetRecord, AssetTitle, type AssetSlots } from "./AssetDetail";
 import { IconPlayground } from "./IconPlayground";
 import { IconPlaygroundFromParams } from "./IconPlaygroundFromParams";
 import { Playground } from "./Playground";
@@ -85,21 +85,18 @@ export default async function AssetPage({ params, searchParams }: AssetPageProps
     );
   }
   const { entry } = found;
-  return (
-    <AssetDetail
-      catalogHref={catalogHref}
-      entry={entry}
-      playground={
-        entry.kind === "icon" ? (
-          <Suspense fallback={<IconPlayground entry={entry} />}>
-            <IconPlaygroundFromParams entry={entry} />
-          </Suspense>
-        ) : (
-          <Suspense fallback={<Playground entry={entry} />}>
-            <PlaygroundFromParams entry={entry} />
-          </Suspense>
-        )
-      }
-    />
+  const slots: AssetSlots = {
+    breadcrumb: <AssetBreadcrumb entry={entry} catalogHref={catalogHref} />,
+    title: <AssetTitle entry={entry} />,
+    record: <AssetRecord entry={entry} />,
+  };
+  return entry.kind === "icon" ? (
+    <Suspense fallback={<IconPlayground entry={entry} slots={slots} />}>
+      <IconPlaygroundFromParams entry={entry} slots={slots} />
+    </Suspense>
+  ) : (
+    <Suspense fallback={<Playground entry={entry} slots={slots} />}>
+      <PlaygroundFromParams entry={entry} slots={slots} />
+    </Suspense>
   );
 }

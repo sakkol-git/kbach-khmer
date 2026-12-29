@@ -1,9 +1,8 @@
 import { Label } from "../../components/LanguagePreview";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { AssetCard } from "../../components/AssetCard";
 import { PublicApiError } from "../../components/PublicApiError";
-import { CARD, buttonClass, cx } from "../../components/ui";
+import { buttonClass } from "../../components/ui";
 import { isApiError } from "../../lib/api/client";
 import { listPublicAssets, type PublicPage } from "../../lib/api/public";
 import {
@@ -12,11 +11,13 @@ import {
   filterCatalog,
   filtersFromParams,
   filtersToSearch,
+  listsFixtures,
   reviewCounts,
   withoutFixtureIds,
   type CatalogFilters,
 } from "../../lib/catalog";
 import { CatalogControls } from "./CatalogControls";
+import { CatalogList } from "../../components/CatalogList";
 
 export const metadata: Metadata = {
   title: "Catalog",
@@ -96,81 +97,71 @@ export default async function CatalogPage({
   const totalPages = published.ok ? published.page.totalPages : 0;
 
   const search = filtersToSearch(filters);
-  const items = [...publishedItems, ...fixtures];
+  // Without published pages to follow (API down, or none can match the review
+  // filter), the fixtures are the whole list.
+  const showFixtures =
+    !published.ok || filters.review === "approved" || listsFixtures(filters.page, totalPages);
+  const items = showFixtures ? [...publishedItems, ...fixtures] : publishedItems;
   const outsidePage = published.ok && filters.page > 0 && filters.page >= totalPages;
+  const pageHref = (page: number) => `/catalog${filtersToSearch({ ...filters, page })}`;
   return (
-    <div className="container-page pt-6 pb-16 sm:pt-10">
-      <header className="mb-5 flex flex-wrap items-center justify-between gap-2">
-        <h1 className="display-type">
-          <Label id="Explore assets" />
+    <div className="gallery pb-16">
+      <div className="container-page pt-8 sm:pt-14">
+        <h1 className="gallery-title">
+          <Label id="Catalog" />
         </h1>
-        <Link className="text-sm" href="/docs#fixtures">
-          About samples ↗
-        </Link>
-      </header>
-      <CatalogControls filters={filters} counts={counts} />
-      <div className="mt-5 mb-4 flex flex-wrap items-center justify-between gap-2 text-sm text-fg-muted">
-        <p role="status">
-          {published.ok
-            ? plural(publishedTotal + fixtures.length, "result", "results")
-            : plural(fixtures.length, "sample", "samples")}
-          {totalPages > 1 && filters.review !== "approved" && !outsidePage
-            ? ` · Page ${filters.page + 1} of ${totalPages}`
-            : ""}
-        </p>
-        <span>Samples are geometric tests. Cultural review is pending.</span>
-      </div>
-      {!published.ok && <PublicApiError what="Published assets" detail={published.message} />}
-      {outsidePage && (
-        <p className="mb-4">
-          This page is out of range.{" "}
-          <Link href={`/catalog${filtersToSearch({ ...filters, page: 0 })}`}>
-            Go to the first page
-          </Link>
-        </p>
-      )}
-      {items.length ? (
-        <ul className="asset-grid">
-          {items.map((entry) => (
-            <AssetCard key={entry.id} entry={entry} search={search} />
-          ))}
-        </ul>
-      ) : (
-        !outsidePage && (
-          <section className={cx(CARD, "grid justify-items-center gap-3 px-5 py-10 text-center")}>
+        <CatalogControls filters={filters} counts={counts} />
+        <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-4 text-sm text-fg-muted">
+          <p role="status">
+            {published.ok
+              ? plural(publishedTotal + fixtures.length, "result", "results")
+              : plural(fixtures.length, "sample", "samples")}
+            {totalPages > 1 && filters.review !== "approved" && !outsidePage
+              ? `, page ${filters.page + 1} of ${totalPages}`
+              : ""}
+          </p>
+          <p>
+            Samples are geometric tests. Cultural review is pending.{" "}
+            <Link href="/docs#fixtures">About samples</Link>
+          </p>
+        </div>
+        {!published.ok && <PublicApiError what="Published assets" detail={published.message} />}
+        {outsidePage && (
+          <p className="py-10">
+            This page is out of range. <Link href={pageHref(0)}>Go to the first page</Link>
+          </p>
+        )}
+        {items.length === 0 && !outsidePage && (
+          <section className="grid justify-items-start gap-3 border-t border-border-subtle py-14">
             <h2>{published.ok ? "No matching assets" : "No matching samples"}</h2>
-            <p>
+            <p className="text-fg-muted">
               {filters.review === "approved"
                 ? "No culturally verified artwork is available yet."
                 : "Try a shorter name in Khmer or English, or choose another category."}
             </p>
-            <Link className={buttonClass()} href="/catalog">
+            <Link className={buttonClass("secondary", "lg")} href="/catalog">
               Show all assets
             </Link>
           </section>
-        )
-      )}
+        )}
+      </div>
+      <CatalogList entries={items} search={search} />
       {published.ok && totalPages > 1 && !outsidePage && filters.review !== "approved" && (
-        <div className="mt-6">
-          <nav className="flex flex-wrap items-center gap-2" aria-label="Published asset pages">
-            {filters.page > 0 ? (
-              <Link
-                className={buttonClass("secondary", "sm")}
-                href={`/catalog${filtersToSearch({ ...filters, page: filters.page - 1 })}`}
-              >
-                ← Previous page
-              </Link>
-            ) : null}
-            {filters.page + 1 < totalPages ? (
-              <Link
-                className={buttonClass("secondary", "sm")}
-                href={`/catalog${filtersToSearch({ ...filters, page: filters.page + 1 })}`}
-              >
-                Next page →
-              </Link>
-            ) : null}
-          </nav>
-        </div>
+        <nav
+          className="container-page flex flex-wrap items-center gap-2 pt-8"
+          aria-label="Published asset pages"
+        >
+          {filters.page > 0 ? (
+            <Link className={buttonClass("secondary", "lg")} href={pageHref(filters.page - 1)}>
+              Previous page
+            </Link>
+          ) : null}
+          {filters.page + 1 < totalPages ? (
+            <Link className={buttonClass("secondary", "lg")} href={pageHref(filters.page + 1)}>
+              Next page
+            </Link>
+          ) : null}
+        </nav>
       )}
     </div>
   );
