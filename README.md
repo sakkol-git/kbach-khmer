@@ -144,5 +144,5 @@ Anyone with access to the simulator can select its administrator. No live MEAKEA
 - **Licensing.** The library in `packages/kbach-khmer` uses the
   [MIT License](packages/kbach-khmer/LICENSE). The rest of the repository and all artwork have no
   license yet, so do not assume any reuse terms for them.
-- **Package.** Version 0.1.0 of [`kbach-khmer`](https://www.npmjs.com/package/kbach-khmer) is on
+- **Package.** Version 0.1.1 of [`kbach-khmer`](https://www.npmjs.com/package/kbach-khmer) is on
   npm, with test samples only.
