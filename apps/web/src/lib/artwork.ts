@@ -87,14 +87,12 @@ export function iconFill(entry: IconEntry, color: string): CSSProperties {
   };
 }
 
-/** The mask of an element inside one that has the `art` of `wallImages`, without sending its image again. */
-export function inheritedMask(repeats: boolean): CSSProperties {
+/** How a mask sits in its box, for an element whose mask image a style sheet sets. */
+export function maskLayout(repeats: boolean): CSSProperties {
   const size = repeats ? "auto 100%" : "contain";
   const repeat = repeats ? "repeat-x" : "no-repeat";
   return {
     backgroundColor: "currentColor",
-    maskImage: "var(--art)",
-    WebkitMaskImage: "var(--art)",
     maskSize: size,
     WebkitMaskSize: size,
     maskRepeat: repeat,
@@ -102,6 +100,11 @@ export function inheritedMask(repeats: boolean): CSSProperties {
     maskPosition: "center",
     WebkitMaskPosition: "center",
   };
+}
+
+/** The mask of an element inside one that has `wallImages`, without sending its image again. */
+export function inheritedMask(repeats: boolean): CSSProperties {
+  return { ...maskLayout(repeats), maskImage: "var(--art)", WebkitMaskImage: "var(--art)" };
 }
 
 /** An image as a mask over the text color. The page holds the image once, in `--art`. */
@@ -112,18 +115,23 @@ function mask(image: string, repeats: boolean): CSSProperties {
 /** About how tall artwork is drawn on the wall, which sets the line width of its drawing. */
 export const WALL_HEIGHT = 120;
 
+/** The address of one of a piece's files, listed in `drawing-files.ts`. */
+export function pieceFile(entry: CatalogEntry, file: string): string {
+  const folder = isPackageStudy(entry)
+    ? `/docs/studies/${entry.id}`
+    : `/catalog/drawings/${entry.id}/${encodeURIComponent(entry.publication?.revision ?? "")}`;
+  return `${folder}/${file}`;
+}
+
 /**
- * A wall piece's images for elements inside it: `art` with `inheritedMask`, and
- * `lines` as a mask of its own. A package study is loaded from its files, which
- * browsers keep; any other piece is part of the page.
+ * A wall piece's images, for the elements inside it: the finished drawing for
+ * `inheritedMask`, and its lines, which globals.css shows as `.piece-drawing`.
  */
-export function wallImages(entry: CatalogEntry): { art: CSSProperties; lines: CSSProperties } {
-  const file = (name: string) => `url("/docs/studies/${entry.id}/${name}.svg")`;
-  const study = isPackageStudy(entry);
+export function wallImages(entry: CatalogEntry): CSSProperties {
   return {
-    art: { "--art": study ? file("drawing") : artworkImage(entry) } as CSSProperties,
-    lines: study ? mask(file("lines"), entry.kind === "border") : lineMask(entry, WALL_HEIGHT),
-  };
+    "--art": `url("${pieceFile(entry, "drawing.svg")}")`,
+    "--lines": `url("${pieceFile(entry, "lines.svg")}")`,
+  } as CSSProperties;
 }
 
 /**

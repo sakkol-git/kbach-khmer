@@ -11,6 +11,28 @@ import { COLOR_INPUT, SEGMENT_ITEM, SEGMENT_TRACK, buttonClass } from "./ui";
 /** The color chosen for the whole wall, or `null` for the page's own ink. */
 const WallColor = createContext<string | null>(null);
 
+/**
+ * Loads the lines of the piece that holds `target`, then lets globals.css show
+ * them. Until then the piece keeps its finished look.
+ */
+function loadLines(target: EventTarget) {
+  const piece = target instanceof Element ? target.closest<HTMLElement>("[data-piece]") : null;
+  if (!piece || piece.dataset.lines) return;
+  const file = /url\("(.+)"\)/.exec(piece.style.getPropertyValue("--lines"))?.[1];
+  if (!file) return;
+  piece.dataset.lines = "loading";
+  const image = new Image();
+  // As a mask is requested, so the mask finds this image already loaded.
+  image.crossOrigin = "anonymous";
+  image.onload = () => {
+    piece.dataset.lines = "ready";
+  };
+  image.onerror = () => {
+    delete piece.dataset.lines;
+  };
+  image.src = file;
+}
+
 /** Everything inside is drawn in one color, on a ground where that color shows. */
 export function WallSurface({
   color,
@@ -28,6 +50,10 @@ export function WallSurface({
         className="art-theme wall"
         data-theme={color ? stageTheme(color) : undefined}
         data-drawings={drawings || undefined}
+        onPointerOver={(event) => {
+          if (event.pointerType !== "touch") loadLines(event.target);
+        }}
+        onFocus={(event) => loadLines(event.target)}
         style={color ? ({ "--art-ink": color } as CSSProperties) : undefined}
       >
         {children}

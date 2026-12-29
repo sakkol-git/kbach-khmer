@@ -362,6 +362,14 @@
   .piece-art > .piece-drawing {
     inset-block: -8%;
     opacity: 0;
+    /* Nothing, so the file with the lines loads only where a rule below asks for it. */
+    -webkit-mask-image: linear-gradient(transparent, transparent);
+    mask-image: linear-gradient(transparent, transparent);
+  }
+  .wall[data-drawings] .piece-drawing,
+  [data-lines="ready"] .piece-drawing {
+    -webkit-mask-image: var(--lines);
+    mask-image: var(--lines);
   }
   .wall[data-drawings] .piece-finished {
     opacity: 0.14;
@@ -370,17 +378,17 @@
     opacity: 1;
   }
   @media (hover: hover) {
-    :is(.border-row, .icon-tile):hover .piece-finished {
+    [data-lines="ready"]:hover .piece-finished {
       opacity: 0.14;
     }
-    :is(.border-row, .icon-tile):hover .piece-drawing {
+    [data-lines="ready"]:hover .piece-drawing {
       opacity: 1;
     }
   }
-  :is(.border-row, .icon-tile):has(a:focus-visible) .piece-finished {
+  [data-lines="ready"]:has(a:focus-visible) .piece-finished {
     opacity: 0.14;
   }
-  :is(.border-row, .icon-tile):has(a:focus-visible) .piece-drawing {
+  [data-lines="ready"]:has(a:focus-visible) .piece-drawing {
     opacity: 1;
   }
   .icon-tiles {
