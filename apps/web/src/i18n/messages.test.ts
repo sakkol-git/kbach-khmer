@@ -22,10 +22,11 @@ import {
 } from "@formatjs/icu-messageformat-parser";
 import { createTranslator } from "next-intl";
 import { describe, expect, it } from "vitest";
-import type { ApiErrorCode } from "../lib/api/client";
+import type { ApiErrorCode, FieldErrorCode } from "../lib/api/client";
 import { CLAIM_KINDS } from "../lib/claims";
-import { CLAIM_VERDICT_LABEL, EVENT_LABEL, KIND_LABEL, STATUS_LABEL } from "../lib/workflow/model";
-import { ROLE_NAMES } from "../lib/workflow/studio";
+import { STUDIO_ROLES } from "../lib/api/client";
+import { CLAIM_VERDICTS, REVISION_STATUSES } from "../lib/workflow/model";
+import type { AssetKind, HistoryEventKind } from "../lib/workflow/model";
 import { loadMessages, withFallback, type MessageTree } from "./messages";
 import khmerFiles from "./messages.km";
 
@@ -197,20 +198,20 @@ describe("the message files", () => {
     expect(problems(english, khmer, reviews[name] ?? { status: "draft" })).toEqual([]);
   });
 
-  // The labels in code stay until step 4.1 of the plan. Until then both must agree.
   it("have the text of every value the API can send", async () => {
     const { errors, workflow } = await loadMessages("en");
-    expect(workflow.status).toEqual(STATUS_LABEL);
-    expect(workflow.event).toEqual(EVENT_LABEL);
-    expect(workflow.kind).toEqual(KIND_LABEL);
-    expect(workflow.role).toEqual(ROLE_NAMES);
-    expect(workflow.claimVerdict).toEqual(CLAIM_VERDICT_LABEL);
-    expect(workflow.claimKind).toEqual(
-      Object.fromEntries(CLAIM_KINDS.map(({ id, label }) => [id, label])),
-    );
-    // Type checking fails here when an error code has no text.
+    const sorted = (values: readonly string[]) => [...values].sort();
+    expect(sorted(Object.keys(workflow.status))).toEqual(sorted(REVISION_STATUSES));
+    expect(sorted(Object.keys(workflow.role))).toEqual(sorted(STUDIO_ROLES));
+    expect(sorted(Object.keys(workflow.claimVerdict))).toEqual(sorted(CLAIM_VERDICTS));
+    expect(sorted(Object.keys(workflow.claimKind))).toEqual(sorted(CLAIM_KINDS));
+    // Type checking fails here when a value has no text.
     const codes: Record<ApiErrorCode, string> = errors.api;
+    const fields: Record<FieldErrorCode, string> = errors.field;
+    const events: Record<HistoryEventKind, string> = workflow.event;
+    const kinds: Record<AssetKind, string> = workflow.kind;
     expect(Object.keys(codes)).toContain("UNAVAILABLE");
+    expect([fields.REQUIRED, events.published, kinds.icon]).not.toContain(undefined);
   });
 });
 

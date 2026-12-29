@@ -1,9 +1,10 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { StudioSession } from "../../lib/api/client";
-import { canManageTeam, ROLE_NAMES, visibleViews } from "../../lib/workflow/studio";
+import { canManageTeam, visibleViews } from "../../lib/workflow/studio";
 import { badgeClass, buttonClass } from "../ui";
 
 export function StudioNav({
@@ -15,24 +16,18 @@ export function StudioNav({
   readonly signingOut: boolean;
   readonly onSignOut: () => void;
 }) {
+  const t = useTranslations("studio.nav");
+  const roles = useTranslations("workflow.role");
   const pathname = usePathname();
   const links = [
-    { href: "/studio", label: "Overview" },
-    ...visibleViews(session).map(({ id, href }) => ({
-      href,
-      label: {
-        designer: "Design",
-        reviewer: "Review",
-        "cultural-reviewer": "Cultural review",
-        publisher: "Publish",
-      }[id],
-    })),
-    ...(canManageTeam(session) ? [{ href: "/studio/team", label: "Team" }] : []),
+    { href: "/studio", label: t("overview") },
+    ...visibleViews(session).map(({ id, href }) => ({ href, label: t(id) })),
+    ...(canManageTeam(session) ? [{ href: "/studio/team", label: t("team") }] : []),
   ];
   const { member } = session;
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b border-border-subtle pb-3">
-      <nav className="flex flex-wrap items-center gap-1" aria-label="Workflow views">
+      <nav className="flex flex-wrap items-center gap-1" aria-label={t("label")}>
         {links.map(({ href, label }) => (
           <Link
             key={href}
@@ -51,11 +46,11 @@ export function StudioNav({
       {member ? (
         <div className="flex flex-wrap items-center gap-2 text-small">
           <span className={badgeClass("warning")}>
-            {session.mode === "demo" ? "Demo" : "Simulator"}
+            {session.mode === "demo" ? t("demo") : t("simulator")}
           </span>
           <strong className="wrap-anywhere">{member.displayName}</strong>
           <span className="text-caption text-fg-muted">
-            Assigned access · {member.roles.map((r) => ROLE_NAMES[r]).join(", ")}
+            {t("access", { roles: member.roles.map((role) => roles(role)).join(", ") })}
           </span>
           <button
             type="button"
@@ -63,13 +58,12 @@ export function StudioNav({
             disabled={signingOut}
             onClick={onSignOut}
           >
-            {signingOut ? "Signing out…" : "Sign out"}
+            {signingOut ? t("signingOut") : t("signOut")}
           </button>
         </div>
       ) : (
         <p className="text-caption text-fg-muted">
-          Local only · No sign-in. Anyone can edit, review and publish. Changes use{" "}
-          <code>local-dev</code>.
+          {t.rich("local", { code: (chunks) => <code>{chunks}</code> })}
         </p>
       )}
     </div>

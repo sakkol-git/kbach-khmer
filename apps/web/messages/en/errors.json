@@ -34,5 +34,16 @@
     "width": "This width is not valid.",
     "height": "This height is not valid.",
     "tooLarge": "This file would be too large. Use a larger motif size or a narrower border."
+  },
+  "field": {
+    "unknown": "This value is not valid.",
+    "REQUIRED": "This field is required.",
+    "TOO_LONG": "This text is too long.",
+    "TOO_SHORT": "This text is too short.",
+    "INVALID_FORMAT": "This value is not in the right format.",
+    "CONTROL_CHARACTERS": "This text contains characters that cannot be used.",
+    "TAKEN": "This ID is already in use.",
+    "RESERVED": "This ID is reserved.",
+    "ARTWORK_INVALID": "This artwork cannot be used."
   }
 }

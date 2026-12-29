@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useState, type FormEvent } from "react";
 import {
   CARD,
@@ -16,24 +17,25 @@ import {
   cx,
 } from "../../../components/ui";
 import { LoadingState, RefreshControl, ServiceError } from "../../../components/workflow/parts";
+import { ErrorText } from "../../../components/ErrorText";
 import { useStudio } from "../../../components/workflow/StudioGate";
+import { ProblemText } from "../../../components/workflow/text";
 import {
   STUDIO_ROLES,
   isApiError,
   studioApi,
+  type ApiError,
   type StudioMember,
   type StudioRole,
 } from "../../../lib/api/client";
-import { ROLE_NAMES } from "../../../lib/workflow/studio";
+import { problemsOf } from "../../../lib/workflow/model";
 import { useResource } from "../../../lib/workflow/useApi";
 
-const ROLE_HELP: Record<StudioRole, string> = {
-  DESIGNER: "Create and submit their own artwork.",
-  REVIEWER: "Review other designers’ submissions.",
-  CULTURAL_REVIEWER: "Record cultural decisions on other designers’ artwork.",
-  PUBLISHER: "Release culturally approved revisions to the catalog.",
-  ADMIN: "Add members, change roles and disable access.",
-};
+/** What the API refused: one field when it names one. */
+function RefusalText({ error }: { readonly error: ApiError }) {
+  const [problem] = Object.values(problemsOf(error));
+  return problem ? <ProblemText of={problem} /> : <ErrorText error={error} />;
+}
 
 function MembershipForm({
   existing,
@@ -46,6 +48,8 @@ function MembershipForm({
   readonly onCancel: () => void;
   readonly onSaved: (member: StudioMember) => void;
 }) {
+  const t = useTranslations("studio.team");
+  const roleNames = useTranslations("workflow.role");
   const { identities } = useStudio();
   const available = identities.filter((identity) => !members.some((m) => m.id === identity.id));
   const [id, setId] = useState(existing?.id ?? "");
@@ -53,29 +57,25 @@ function MembershipForm({
   const [roles, setRoles] = useState<readonly StudioRole[]>(existing?.roles ?? []);
   const [active, setActive] = useState(existing?.active ?? true);
   const [pending, setPending] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState<"exists" | "incomplete" | "failed" | ApiError | null>(null);
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!existing && members.some((m) => m.id === id.toLowerCase())) {
-      setError("This identity already has a membership. Edit it in the team list.");
+      setError("exists");
       return;
     }
     if (!name.trim() || !roles.length) {
-      setError("Enter a display name and choose at least one role.");
+      setError("incomplete");
       return;
     }
-    setError("");
+    setError(null);
     setPending(true);
     try {
       const saved = await studioApi.saveMember({ id, displayName: name.trim(), active, roles });
       onSaved(saved);
     } catch (failure) {
-      setError(
-        isApiError(failure)
-          ? (Object.values(failure.fieldErrors)[0] ?? failure.message)
-          : "Could not update membership.",
-      );
+      setError(isApiError(failure) ? failure : "failed");
       setPending(false);
     }
   }
@@ -84,11 +84,11 @@ function MembershipForm({
     <form onSubmit={save} className={cx(CARD, "max-w-sm p-5 sm:p-6")}>
       <fieldset className="grid min-w-0 gap-5" disabled={pending}>
         <legend className="pb-5 text-subheading font-semibold">
-          {existing ? "Edit member" : "Add member"}
+          {existing ? t("editMember") : t("add")}
         </legend>
         {!existing && available.length > 0 && (
           <label className={FIELD}>
-            <span className={FIELD_LABEL}>Simulator identity</span>
+            <span className={FIELD_LABEL}>{t("identity")}</span>
             <select
               className={SELECT}
               value={available.find((identity) => identity.id === id)?.id ?? ""}
@@ -98,7 +98,7 @@ function MembershipForm({
                 setName(chosen?.displayName ?? "");
               }}
             >
-              <option value="">Enter a UUID manually</option>
+              <option value="">{t("manual")}</option>
               {available.map((identity) => (
                 <option key={identity.id} value={identity.id}>
                   {identity.displayName}
@@ -108,7 +108,7 @@ function MembershipForm({
           </label>
         )}
         <label className={FIELD}>
-          <span className={FIELD_LABEL}>MEAKEA user ID</span>
+          <span className={FIELD_LABEL}>{t("id")}</span>
           <input
             className={INPUT_MONO}
             required
@@ -119,14 +119,10 @@ function MembershipForm({
             pattern="[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}"
             placeholder="00000000-0000-0000-0000-000000000000"
           />
-          {!existing && (
-            <span className={FIELD_HELP}>
-              Use a test UUID. Sign-in is limited to the simulator’s listed accounts.
-            </span>
-          )}
+          {!existing && <span className={FIELD_HELP}>{t("idHelp")}</span>}
         </label>
         <label className={FIELD}>
-          <span className={FIELD_LABEL}>Display name</span>
+          <span className={FIELD_LABEL}>{t("name")}</span>
           <input
             className={INPUT}
             required
@@ -136,7 +132,7 @@ function MembershipForm({
           />
         </label>
         <fieldset className="grid min-w-0 gap-2 sm:grid-cols-2">
-          <legend className={cx(FIELD_LABEL, "pb-2")}>Assigned roles · choose at least one</legend>
+          <legend className={cx(FIELD_LABEL, "pb-2")}>{t("roles")}</legend>
           {STUDIO_ROLES.map((role) => (
             <label
               key={role}
@@ -153,8 +149,8 @@ function MembershipForm({
                 }
               />
               <span className="grid gap-1 text-small">
-                <strong>{ROLE_NAMES[role]}</strong>
-                <span className={FIELD_HELP}>{ROLE_HELP[role]}</span>
+                <strong>{roleNames(role)}</strong>
+                <span className={FIELD_HELP}>{t(`help.${role}`)}</span>
               </span>
             </label>
           ))}
@@ -166,24 +162,20 @@ function MembershipForm({
             checked={active}
             onChange={(e) => setActive(e.target.checked)}
           />
-          <strong>Active membership</strong>
+          <strong>{t("membership")}</strong>
         </label>
-        {!active && (
-          <p className="text-small text-warning-text">
-            Saving will block this person’s Studio access while preserving their history.
-          </p>
-        )}
+        {!active && <p className="text-small text-warning-text">{t("blocks")}</p>}
         {error && (
           <p role="alert" className={STATUS_ERROR}>
-            {error}
+            {typeof error === "string" ? t(`error.${error}`) : <RefusalText error={error} />}
           </p>
         )}
         <div className="flex flex-wrap gap-2">
           <button type="submit" className={buttonClass("primary")}>
-            {pending ? "Saving…" : existing ? "Save changes" : "Add member"}
+            {pending ? t("saving") : existing ? t("save") : t("add")}
           </button>
           <button type="button" onClick={onCancel} className={buttonClass("secondary")}>
-            Cancel
+            {t("cancel")}
           </button>
         </div>
       </fieldset>
@@ -192,17 +184,20 @@ function MembershipForm({
 }
 
 export function TeamMembers() {
+  const t = useTranslations("studio.team");
+  const studio = useTranslations("studio");
+  const roleNames = useTranslations("workflow.role");
   const { member } = useStudio();
   const list = useResource("studio-members", studioApi.members);
   const [editor, setEditor] = useState<StudioMember | "new" | null>(null);
-  const [message, setMessage] = useState("");
+  const [savedName, setSavedName] = useState<string | null>(null);
 
-  if (list.status === "loading") return <LoadingState label="Loading memberships…" />;
+  if (list.status === "loading") return <LoadingState of="team" />;
   if (list.status === "error")
-    return <ServiceError error={list.error} onRetry={list.refresh} what="the team" />;
+    return <ServiceError error={list.error} onRetry={list.refresh} of="team" />;
 
   function edit(value: StudioMember | "new") {
-    setMessage("");
+    setSavedName(null);
     setEditor(value);
     window.scrollTo({ top: 0 });
   }
@@ -211,14 +206,12 @@ export function TeamMembers() {
     <div className="grid gap-5">
       <header className="flex flex-wrap items-center justify-between gap-4">
         <div className="grid gap-2">
-          <h1 className="text-heading">Team access</h1>
-          <p className="text-fg-muted">
-            Manage who can use Studio. The public catalog stays open to everyone.
-          </p>
+          <h1 className="text-heading">{studio("title.team")}</h1>
+          <p className="text-fg-muted">{t("text")}</p>
         </div>
         {!editor && (
           <button type="button" onClick={() => edit("new")} className={buttonClass("primary")}>
-            Add member
+            {t("add")}
           </button>
         )}
       </header>
@@ -229,7 +222,7 @@ export function TeamMembers() {
           onCancel={() => setEditor(null)}
           onSaved={(saved) => {
             setEditor(null);
-            setMessage(`Membership saved for ${saved.displayName}.`);
+            setSavedName(saved.displayName);
             list.refresh();
           }}
         />
@@ -240,9 +233,9 @@ export function TeamMembers() {
             refreshError={list.refreshError}
             onRefresh={list.refresh}
           />
-          {message && (
+          {savedName !== null && (
             <p role="status" className={STATUS_SUCCESS}>
-              {message}
+              {t("saved", { name: savedName })}
             </p>
           )}
           <ul className={cx(CARD, "divide-y divide-border-subtle")}>
@@ -255,7 +248,7 @@ export function TeamMembers() {
                   <div className="flex flex-wrap items-center gap-2">
                     <strong className="wrap-anywhere">{person.displayName}</strong>
                     <span className={badgeClass(person.active ? "success" : "warning")}>
-                      {person.active ? "Active" : "Disabled"}
+                      {person.active ? t("active") : t("disabled")}
                     </span>
                   </div>
                   <span className="font-mono text-caption wrap-anywhere text-fg-muted">
@@ -265,20 +258,20 @@ export function TeamMembers() {
                 <div className="flex flex-wrap gap-1">
                   {person.roles.map((role) => (
                     <span key={role} className={badgeClass()}>
-                      {ROLE_NAMES[role]}
+                      {roleNames(role)}
                     </span>
                   ))}
                 </div>
                 {member?.id === person.id ? (
-                  <span className="text-small text-fg-muted">You</span>
+                  <span className="text-small text-fg-muted">{t("you")}</span>
                 ) : (
                   <button
                     type="button"
                     className={buttonClass("secondary", "compact", "w-fit")}
                     onClick={() => edit(person)}
-                    aria-label={`Edit ${person.displayName}`}
+                    aria-label={t("editNamed", { name: person.displayName })}
                   >
-                    Edit
+                    {t("edit")}
                   </button>
                 )}
               </li>

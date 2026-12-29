@@ -1,9 +1,12 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 import { CARD, FIELD_HELP, STATUS_ERROR, buttonClass, cx } from "../../../components/ui";
+import { OriginalText } from "../../../components/OriginalText";
 import {
+  ChangedElsewhere,
   EmptyState,
   LoadingState,
   RefreshControl,
@@ -12,26 +15,30 @@ import {
   ServiceError,
   StaleNotice,
   WorkRow,
-  formatTime,
 } from "../../../components/workflow/parts";
+import { FailureText, useTime, type Failure } from "../../../components/workflow/text";
 import { Pagination } from "../../../components/Pagination";
 import { applicationsApi } from "../../../lib/api/client";
 import {
   approvalOf,
   getRevision,
   latestRevision,
-  statusText,
+  statusKey,
   targetOf,
   type AssetKind,
 } from "../../../lib/workflow/model";
 import { useApplication, useResource } from "../../../lib/workflow/useApi";
-import { describeFailure, performWrite } from "../../../lib/workflow/write";
+import { performWrite } from "../../../lib/workflow/write";
 import { RevisionDetails } from "../designer/DesignerScreens";
 import { KindFilter } from "../review/ReviewScreens";
 
 const PAGE_SIZE = 20;
 
 export function PublishQueue() {
+  const t = useTranslations("review.queue");
+  const studio = useTranslations("studio");
+  const moments = useTranslations("workflow.time");
+  const time = useTime();
   const [kind, setKind] = useState<AssetKind | "">("");
   const [page, setPage] = useState(0);
   const queue = useResource(JSON.stringify({ kind, page }), (signal) =>
@@ -41,10 +48,8 @@ export function PublishQueue() {
   return (
     <div className="grid gap-6">
       <header className="grid gap-2">
-        <h1 className="text-heading">Publish queue</h1>
-        <p className="text-fg-muted">
-          Technically and culturally approved revisions that are not public yet.
-        </p>
+        <h1 className="text-heading">{studio("title.publishQueue")}</h1>
+        <p className="text-fg-muted">{t("publishText")}</p>
       </header>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <KindFilter
@@ -63,20 +68,20 @@ export function PublishQueue() {
         ) : null}
       </div>
       {queue.status === "loading" ? (
-        <LoadingState label="Loading the publish queue…" />
+        <LoadingState of="publishQueue" />
       ) : queue.status === "error" ? (
-        <ServiceError error={queue.error} onRetry={queue.refresh} what="the publish queue" />
+        <ServiceError error={queue.error} onRetry={queue.refresh} of="publishQueue" />
       ) : queue.data.items.length === 0 ? (
-        <EmptyState title={kind ? "Nothing of this type to publish" : "Nothing ready to publish"}>
-          <p>Revisions appear here after both the technical and the cultural approval.</p>
+        <EmptyState title={kind ? t("emptyPublishKind") : t("emptyPublish")}>
+          <p>{t("emptyPublishText")}</p>
           <Link href="/catalog" className={buttonClass("secondary")}>
-            Browse the catalog
+            {studio("browse")}
           </Link>
         </EmptyState>
       ) : (
         <>
           <Pagination
-            label="Queue pages"
+            label={studio("queuePages")}
             page={queue.data.page}
             size={queue.data.size}
             totalPages={queue.data.totalPages}
@@ -90,14 +95,16 @@ export function PublishQueue() {
                 key={row.id}
                 row={row}
                 href={`/studio/publish/${row.id}`}
-                action="Preview and publish"
+                action={t("publishAction")}
                 note={
                   <>
                     {row.culturallyApprovedAt ? (
-                      <span>Culturally approved {formatTime(row.culturallyApprovedAt)}</span>
+                      <span>
+                        {moments("culturallyApproved", { time: time(row.culturallyApprovedAt) })}
+                      </span>
                     ) : null}
                     {row.publishedRevision !== null ? (
-                      <span>· replaces public revision {row.publishedRevision}</span>
+                      <span>· {t("replaces", { number: row.publishedRevision })}</span>
                     ) : null}
                   </>
                 }
@@ -110,23 +117,35 @@ export function PublishQueue() {
   );
 }
 
+const strong = (chunks: ReactNode) => <strong>{chunks}</strong>;
+
+/** A person's own words, for a tag in a message. */
+const quoted = (text: string) =>
+  function Quoted() {
+    return <OriginalText>{text}</OriginalText>;
+  };
+
 export function PublishAsset({ id }: { readonly id: string }) {
+  const t = useTranslations("review.publish");
+  const studio = useTranslations("studio");
+  const workflow = useTranslations("workflow");
+  const time = useTime();
   const record = useApplication(id);
-  const [error, setError] = useState<{ stale: boolean; text: string } | null>(null);
+  const [error, setError] = useState<Failure | null>(null);
   const [published, setPublished] = useState<number | null>(null);
   const [pending, setPending] = useState(false);
   // Blocks a second click before React re-renders the disabled button.
   const busy = useRef(false);
 
-  if (record.status === "loading") return <LoadingState label="Loading the submission…" />;
+  if (record.status === "loading") return <LoadingState of="submission" />;
   if (record.status === "error") {
-    return <ServiceError error={record.error} onRetry={record.refresh} what="this submission" />;
+    return <ServiceError error={record.error} onRetry={record.refresh} of="submission" />;
   }
   if (record.status === "not-found") {
     return (
-      <EmptyState title="Submission not found">
+      <EmptyState title={studio("notFound")}>
         <Link href="/studio/publish" className={buttonClass("primary")}>
-          Publish queue
+          {studio("title.publishQueue")}
         </Link>
       </EmptyState>
     );
@@ -165,7 +184,7 @@ export function PublishAsset({ id }: { readonly id: string }) {
         window.scrollTo({ top: 0 });
         return;
       }
-      setError({ stale: result.kind === "stale", text: describeFailure(result) });
+      setError(result);
     } finally {
       busy.current = false;
       setPending(false);
@@ -175,10 +194,10 @@ export function PublishAsset({ id }: { readonly id: string }) {
   return (
     <div className="grid gap-6">
       <nav
-        aria-label="Breadcrumb"
+        aria-label={studio("breadcrumb")}
         className="flex flex-wrap items-center justify-between gap-3 text-small"
       >
-        <Link href="/studio/publish">Publish queue</Link>
+        <Link href="/studio/publish">{studio("title.publishQueue")}</Link>
         <RefreshControl
           refreshing={record.refreshing}
           refreshError={record.refreshError}
@@ -188,27 +207,33 @@ export function PublishAsset({ id }: { readonly id: string }) {
       <RevisionSummary asset={app} revision={revision}>
         {approval ? (
           <p className="text-small">
-            <strong>Approved revision: {revision.number}</strong>, recorded as{" "}
-            <code className="text-caption">{approval.by.name}</code> on {formatTime(approval.at)}.
-            {approval.comment ? ` Note: “${approval.comment}”` : ""}
+            {t.rich("approval", {
+              number: revision.number,
+              strong,
+              name: () => <code className="text-caption">{approval.by.name}</code>,
+              time: time(approval.at),
+            })}{" "}
+            {approval.comment ? t.rich("note", { note: quoted(approval.comment) }) : null}
           </p>
         ) : null}
         {cultural?.decision === "approved" ? (
           <p className="text-small">
-            <strong>Cultural approval:</strong> {cultural.reviewerName}, {cultural.reviewedOn}.
-            Evidence: {cultural.evidence}
+            {t.rich("cultural", {
+              strong,
+              name: quoted(cultural.reviewerName),
+              date: cultural.reviewedOn,
+              evidence: quoted(cultural.evidence),
+            })}
           </p>
         ) : null}
         {app.publishedRevision !== null && app.publishedRevision !== revision.number ? (
           <p className="text-small text-fg-muted">
-            Visitors currently see revision {app.publishedRevision}. Publishing replaces it.
+            {t("replaces", { number: app.publishedRevision })}
           </p>
         ) : null}
         {latest.number !== revision.number ? (
           <p className="text-small text-fg-muted">
-            The designer has started revision {latest.number} (
-            {latest.status === "draft" ? "a private draft" : statusText(latest).toLowerCase()}
-            ); it is not part of this publication.
+            {t("newer", { latest: latest.number, status: workflow(statusKey(latest)) })}
           </p>
         ) : null}
       </RevisionSummary>
@@ -218,29 +243,32 @@ export function PublishAsset({ id }: { readonly id: string }) {
           role="status"
           className="grid gap-2 rounded-panel border border-success-text bg-success-subtle px-4 py-3"
         >
-          <strong>✓ Revision {published} is published in the catalog.</strong>
+          <strong>{t("done", { number: published })}</strong>
           <div className="flex flex-wrap gap-3">
             <Link
               href={`/assets/${app.id}`}
               className={buttonClass("primary", "standard", "w-fit")}
             >
-              View public page
+              {studio("viewPublic")}
             </Link>
             <Link href="/studio/publish" className={buttonClass("secondary", "standard", "w-fit")}>
-              Back to the publish queue
+              {t("back")}
             </Link>
           </div>
         </div>
       ) : app.publishedRevision !== null ? (
         <p className="text-small">
-          <Link href={`/assets/${app.id}`}>View the public page</Link> (revision{" "}
-          {app.publishedRevision}).
+          {t.rich("current", {
+            number: app.publishedRevision,
+            link: (chunks) => <Link href={`/assets/${app.id}`}>{chunks}</Link>,
+          })}
         </p>
       ) : null}
 
-      {record.stale && !error?.stale ? (
-        <StaleNotice
-          message={`Someone acted on this submission elsewhere (now revision ${record.live.currentRevision}: ${statusText(latestRevision(record.live)).toLowerCase()}). This page still shows what you opened, and publishing from it will be refused.`}
+      {record.stale && error?.kind !== "stale" ? (
+        <ChangedElsewhere
+          live={record.live}
+          then="publishing"
           onRefresh={() => void record.reload()}
         />
       ) : null}
@@ -254,16 +282,12 @@ export function PublishAsset({ id }: { readonly id: string }) {
             onClick={() => void publish()}
             disabled={pending}
           >
-            {pending ? "Publishing…" : `Publish revision ${revision.number} to the catalog`}
+            {pending ? t("publishing") : t("action", { number: revision.number })}
           </button>
-          <p className={FIELD_HELP}>
-            Publishes exactly revision {revision.number} as shown above. Visitors can then find it
-            without signing in and see that it was culturally reviewed, with the accepted claims.
-            Publishing does not add the asset to the npm package.
-          </p>
-          {error?.stale ? (
+          <p className={FIELD_HELP}>{t("help", { number: revision.number })}</p>
+          {error?.kind === "stale" ? (
             <StaleNotice
-              message={error.text}
+              message={<FailureText of={error} />}
               onRefresh={() => {
                 setError(null);
                 void record.reload();
@@ -271,16 +295,18 @@ export function PublishAsset({ id }: { readonly id: string }) {
             />
           ) : error ? (
             <p role="alert" className={STATUS_ERROR}>
-              {error.text}
+              <FailureText of={error} />
             </p>
           ) : null}
         </section>
       ) : published === null ? (
         <section className={cx(CARD, "grid gap-2 p-4 sm:p-5")}>
-          <h2 className="text-subheading">Nothing to publish</h2>
+          <h2 className="text-subheading">{t("nothing")}</h2>
           <p className="text-small">
-            Revision {revision.number} is {statusText(revision).toLowerCase()}. Only a technically
-            and culturally approved revision can be published.
+            {t("nothingText", {
+              number: revision.number,
+              status: workflow(statusKey(revision)),
+            })}
           </p>
         </section>
       ) : null}

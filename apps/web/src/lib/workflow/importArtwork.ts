@@ -17,6 +17,11 @@ export function sameDrawing(a: Drawing, b: Drawing): boolean {
   return JSON.stringify(a) === JSON.stringify(b);
 }
 
+/** How the two conversions differ. The text is `designer.import.disagree.<key>`. */
+export type Disagreement =
+  | { readonly key: "refused" | "accepted" | "kind" | "shapes" }
+  | { readonly key: "color"; readonly server: string; readonly local: string };
+
 /**
  * Why the server's conversion differs from the browser's preview, or `null`
  * when they agree. The server's result is the one that counts.
@@ -24,22 +29,22 @@ export function sameDrawing(a: Drawing, b: Drawing): boolean {
 export function conversionDisagreement(
   local: ImportResult,
   server: ServerConversion,
-): string | null {
+): Disagreement | null {
   if (local.ok && !server.ok) {
-    return "The API refused a file that the preview accepted. Its findings are listed below; the API's result is the one that counts.";
+    return { key: "refused" };
   }
   if (!local.ok && server.ok) {
-    return "The API accepted a file that the preview refused. The API's conversion is used.";
+    return { key: "accepted" };
   }
   if (local.ok && server.ok) {
     if (local.artwork.kind !== server.artwork.kind) {
-      return "The API converted the file as a different asset type than the preview.";
+      return { key: "kind" };
     }
     if (!sameDrawing(local.artwork.drawing, server.artwork.drawing)) {
-      return "The API's converted shapes differ from the preview. The preview now shows the API's shapes, which are the ones saved.";
+      return { key: "shapes" };
     }
     if (local.artwork.color.toLowerCase() !== server.color.toLowerCase()) {
-      return `The API found the color ${server.color}, the preview ${local.artwork.color}. The API's color is used.`;
+      return { key: "color", server: server.color, local: local.artwork.color };
     }
   }
   return null;

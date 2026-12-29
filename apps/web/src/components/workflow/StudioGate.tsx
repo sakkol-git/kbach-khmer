@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
@@ -16,6 +17,7 @@ import {
   hasTestAccounts,
   isApiError,
   studioApi,
+  type ApiError,
   type StudioIdentity,
   type StudioSession,
 } from "../../lib/api/client";
@@ -30,6 +32,7 @@ import {
   badgeClass,
   buttonClass,
 } from "../ui";
+import { ErrorText } from "../ErrorText";
 import { EmptyState, LoadingState, ServiceError } from "./parts";
 import { StudioNav } from "./StudioNav";
 
@@ -50,40 +53,39 @@ function notifyOtherTabs() {
 
 /** The heading beside both sign-in steps. */
 function LoginIntro({ demo }: { readonly demo: boolean }) {
+  const t = useTranslations("studio");
   return (
     <header className="grid content-start justify-items-start gap-4">
       <span className={badgeClass("warning")}>
-        {demo ? "Demo and test server" : "Local MEAKEA simulator"}
+        {demo ? t("login.demoServer") : t("login.simulator")}
       </span>
-      <h1>Contributor Studio</h1>
+      <h1>{t("name")}</h1>
       <p className="max-w-sm text-subheading text-fg-muted">
-        Use a test account to design, review or publish artwork.{" "}
-        {demo
-          ? "Everyone with the code shares these accounts, so use test data only."
-          : "All sign-ins stay on this machine."}
+        {t("login.text")} {demo ? t("login.shared") : t("login.local")}
       </p>
       <Link href="/catalog" className="flex min-h-control items-center font-medium">
-        Browse without signing in
+        {t("login.browse")}
       </Link>
     </header>
   );
 }
 
 function AccessCodeForm({ refresh }: { readonly refresh: () => void }) {
+  const t = useTranslations("studio.code");
   const [pending, setPending] = useState(false);
-  const [error, setError] = useState("");
+  const [error, setError] = useState<"empty" | "failed" | ApiError | null>(null);
   const input = useRef<HTMLInputElement>(null);
 
   async function unlock(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const code = input.current?.value.trim() ?? "";
     if (!code) {
-      setError("Enter the access code.");
+      setError("empty");
       input.current?.focus();
       return;
     }
     setPending(true);
-    setError("");
+    setError(null);
     try {
       await studioApi.enterDemo(code);
       notifyOtherTabs();
@@ -91,8 +93,8 @@ function AccessCodeForm({ refresh }: { readonly refresh: () => void }) {
     } catch (failure) {
       setError(
         isApiError(failure) && (failure.status === 422 || failure.status === 429)
-          ? failure.message
-          : "Could not check the code. Try again.",
+          ? failure
+          : "failed",
       );
       setPending(false);
       input.current?.focus();
@@ -105,7 +107,7 @@ function AccessCodeForm({ refresh }: { readonly refresh: () => void }) {
       <form noValidate onSubmit={unlock} className="grid content-start justify-items-start gap-4">
         <div className={`${FIELD} w-full max-w-sm`}>
           <label htmlFor="demo-code" className={FIELD_LABEL}>
-            Access code
+            {t("label")}
           </label>
           <input
             ref={input}
@@ -115,18 +117,26 @@ function AccessCodeForm({ refresh }: { readonly refresh: () => void }) {
             className={INPUT}
             aria-invalid={error ? true : undefined}
             aria-describedby="demo-code-help"
-            onChange={() => setError("")}
+            onChange={() => setError(null)}
           />
           <p
             id="demo-code-help"
             role={error ? "alert" : undefined}
             className={error ? STATUS_ERROR : FIELD_HELP}
           >
-            {error || "Ask the project team for the code."}
+            {error === null ? (
+              t("help")
+            ) : typeof error === "string" ? (
+              t(error)
+            ) : error.status === 422 ? (
+              t("wrong")
+            ) : (
+              <ErrorText error={error} />
+            )}
           </p>
         </div>
         <button type="submit" className={buttonClass("primary")} disabled={pending}>
-          {pending ? "Checking…" : "Continue"}
+          {pending ? t("checking") : t("submit")}
         </button>
       </form>
     </div>
@@ -144,12 +154,13 @@ function SimulatorLogin({
   readonly demo: boolean;
   readonly refresh: () => void;
 }) {
+  const t = useTranslations("studio.login");
   const [pending, setPending] = useState<string | null>(null);
-  const [error, setError] = useState("");
+  const [error, setError] = useState<"noAccess" | "expired" | "demo" | "local" | null>(null);
 
   async function launch(id: string) {
     setPending(id);
-    setError("");
+    setError(null);
     try {
       await studioApi.signIn(id);
       notifyOtherTabs();
@@ -157,12 +168,12 @@ function SimulatorLogin({
     } catch (failure) {
       setError(
         isApiError(failure) && failure.status === 403
-          ? "This account has no active Studio access. Ask an administrator to check its membership."
+          ? "noAccess"
           : isApiError(failure) && failure.status === 401
-            ? "The launch expired. Choose an account again."
+            ? "expired"
             : demo
-              ? "Could not confirm sign-in. Try again."
-              : "Could not confirm sign-in. Check the local API and try again.",
+              ? "demo"
+              : "local",
       );
       setPending(null);
     }
@@ -173,17 +184,15 @@ function SimulatorLogin({
       <LoginIntro demo={demo} />
       <section aria-labelledby="select-account" className="grid min-w-0 content-start gap-4">
         <h2 id="select-account" className="text-subheading">
-          Choose a test account
+          {t("choose")}
         </h2>
-        <p className="text-small text-fg-muted">
-          Each name describes a demo identity. Your assigned roles determine what you can do.
-        </p>
+        <p className="text-small text-fg-muted">{t("chooseText")}</p>
         {ended && !error && (
           <p
             role="status"
             className="rounded-control bg-warning-subtle px-3 py-2 text-small text-warning-text"
           >
-            Your Studio session ended. Choose an account to sign in again.
+            {t("ended")}
           </p>
         )}
         <div aria-busy={!!pending} className="border-t border-border">
@@ -197,17 +206,17 @@ function SimulatorLogin({
             >
               <span className="flex-1 wrap-anywhere">{displayName}</span>
               {pending === id ? (
-                <span role="status">Signing in…</span>
+                <span role="status">{t("signingIn")}</span>
               ) : (
                 <span aria-hidden="true">→</span>
               )}
             </button>
           ))}
-          {!identities.length && <p>No test accounts are available.</p>}
+          {!identities.length && <p>{t("none")}</p>}
         </div>
         {error && (
           <p role="alert" className={STATUS_ERROR}>
-            {error}
+            {t(`error.${error}`)}
           </p>
         )}
       </section>
@@ -217,6 +226,7 @@ function SimulatorLogin({
 
 /** All private data is fetched by the enclosed client screens from the protected API. */
 export function StudioGate({ children }: { readonly children: ReactNode }) {
+  const t = useTranslations("studio");
   const path = usePathname();
   const router = useRouter();
   const hadSession = useRef(false);
@@ -227,7 +237,7 @@ export function StudioGate({ children }: { readonly children: ReactNode }) {
     return { ...current, ended: hadSession.current && !current.member };
   });
   const [signingOut, setSigningOut] = useState(false);
-  const [error, setError] = useState("");
+  const [signOutFailed, setSignOutFailed] = useState(false);
   const { refresh } = session;
   useEffect(() => {
     const channel =
@@ -244,7 +254,7 @@ export function StudioGate({ children }: { readonly children: ReactNode }) {
 
   async function signOut() {
     setSigningOut(true);
-    setError("");
+    setSignOutFailed(false);
     try {
       await studioApi.signOut();
       hadSession.current = false;
@@ -253,25 +263,25 @@ export function StudioGate({ children }: { readonly children: ReactNode }) {
       router.replace("/studio");
       notifyOtherTabs();
     } catch {
-      setError("Could not confirm sign-out. Check your connection and try again.");
+      setSignOutFailed(true);
     } finally {
       setSigningOut(false);
     }
   }
 
-  if (session.status === "loading") return <LoadingState label="Checking Studio access…" />;
+  if (session.status === "loading") return <LoadingState of="access" />;
   if (session.status === "error") {
-    return <ServiceError error={session.error} onRetry={refresh} what="Studio access" />;
+    return <ServiceError error={session.error} onRetry={refresh} of="access" />;
   }
   if (session.refreshError && !session.data.member && session.data.mode !== "local") {
-    return <ServiceError error={session.refreshError} onRetry={refresh} what="Studio access" />;
+    return <ServiceError error={session.refreshError} onRetry={refresh} of="access" />;
   }
 
   const { mode, member, identities } = session.data;
   if (mode === "disabled") {
     return (
-      <EmptyState title="Studio is unavailable">
-        <Link href="/catalog">Browse the public catalog</Link>
+      <EmptyState title={t("access.disabled")}>
+        <Link href="/catalog">{t("access.public")}</Link>
       </EmptyState>
     );
   }
@@ -294,28 +304,26 @@ export function StudioGate({ children }: { readonly children: ReactNode }) {
           role="alert"
           className="flex flex-wrap items-center gap-2 rounded-control bg-warning-subtle px-3 py-2 text-small text-warning-text"
         >
-          Could not recheck access. Your current screen is still open.
+          {t("access.recheck")}
           <button type="button" className={buttonClass("secondary", "compact")} onClick={refresh}>
-            Retry
+            {t("access.retry")}
           </button>
         </div>
       )}
       <StudioNav session={session.data} signingOut={signingOut} onSignOut={signOut} />
-      {error && (
+      {signOutFailed && (
         <p role="alert" className={STATUS_ERROR}>
-          {error}
+          {t("access.signOutFailed")}
         </p>
       )}
       <div>
         {canOpen(session.data, path) ? (
           children
         ) : (
-          <EmptyState title="This page needs another role">
-            <p>
-              Choose an available workspace or ask a Studio administrator to update your access.
-            </p>
+          <EmptyState title={t("access.roleTitle")}>
+            <p>{t("access.roleText")}</p>
             <Link href="/studio" className={buttonClass("secondary")}>
-              Studio overview
+              {t("overview")}
             </Link>
           </EmptyState>
         )}

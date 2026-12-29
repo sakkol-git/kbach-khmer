@@ -1,7 +1,8 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import Link from "next/link";
-import { useSyncExternalStore, type ReactNode } from "react";
+import { useSyncExternalStore } from "react";
 import { LEAD, buttonClass } from "../../components/ui";
 import {
   EmptyState,
@@ -9,8 +10,8 @@ import {
   RefreshControl,
   ServiceError,
   WorkRow,
-  formatTime,
 } from "../../components/workflow/parts";
+import { useTime } from "../../components/workflow/text";
 import { useStudio } from "../../components/workflow/StudioGate";
 import { applicationsApi } from "../../lib/api/client";
 import type { ApplicationSummary, Page, WorkflowRole } from "../../lib/workflow/model";
@@ -22,14 +23,17 @@ import { useResource } from "../../lib/workflow/useApi";
 const SHOWN = 5;
 
 interface Group {
-  readonly id: string;
+  /** Its title and action are `studio.home.group.<id>.*`. */
+  readonly id: "changes" | "review" | "cultural-review" | "publish" | "drafts";
   readonly role: WorkflowRole;
-  readonly title: string;
   readonly allHref: string;
   readonly load: (signal: AbortSignal) => Promise<Page<ApplicationSummary>>;
   readonly href: (row: ApplicationSummary) => string;
-  readonly action: string;
-  readonly note: (row: ApplicationSummary) => ReactNode;
+  /** When it last moved: a message `workflow.time.*` and the moment for it. */
+  readonly moved: readonly [
+    "updated" | "submitted" | "approved" | "culturallyApproved",
+    "updatedAt" | "submittedAt" | "decidedAt" | "culturallyApprovedAt",
+  ];
 }
 
 const FIRST = { page: 0, size: SHOWN };
@@ -40,52 +44,47 @@ const GROUPS: readonly Group[] = [
   {
     id: "changes",
     role: "designer",
-    title: "Changes requested",
+
     allHref: "/studio/designer",
     load: (signal) => applicationsApi.list({ ...FIRST, status: "changes-requested" }, signal),
     href: designerHref,
-    action: "Address feedback",
-    note: (row) => <span>Updated {formatTime(row.updatedAt)}</span>,
+    moved: ["updated", "updatedAt"],
   },
   {
     id: "review",
     role: "reviewer",
-    title: "Waiting for review",
+
     allHref: "/studio/review",
     load: (signal) => applicationsApi.reviewQueue(FIRST, signal),
     href: (row) => `/studio/review/${row.id}/${row.revision}`,
-    action: "Review",
-    note: (row) => <span>Submitted {formatTime(row.submittedAt)}</span>,
+    moved: ["submitted", "submittedAt"],
   },
   {
     id: "cultural-review",
     role: "cultural-reviewer",
-    title: "Waiting for cultural review",
+
     allHref: "/studio/cultural-review",
     load: (signal) => applicationsApi.culturalQueue(FIRST, signal),
     href: (row) => `/studio/cultural-review/${row.id}`,
-    action: "Review",
-    note: (row) => <span>Technically approved {formatTime(row.decidedAt)}</span>,
+    moved: ["approved", "decidedAt"],
   },
   {
     id: "publish",
     role: "publisher",
-    title: "Ready to publish",
+
     allHref: "/studio/publish",
     load: (signal) => applicationsApi.publishQueue(FIRST, signal),
     href: (row) => `/studio/publish/${row.id}`,
-    action: "Preview and publish",
-    note: (row) => <span>Culturally approved {formatTime(row.culturallyApprovedAt)}</span>,
+    moved: ["culturallyApproved", "culturallyApprovedAt"],
   },
   {
     id: "drafts",
     role: "designer",
-    title: "Drafts",
+
     allHref: "/studio/designer",
     load: (signal) => applicationsApi.list({ ...FIRST, status: "draft" }, signal),
     href: designerHref,
-    action: "Continue draft",
-    note: (row) => <span>Updated {formatTime(row.updatedAt)}</span>,
+    moved: ["updated", "updatedAt"],
   },
 ];
 
@@ -93,6 +92,9 @@ const noSubscription = () => () => undefined;
 
 /** Opens on the work that needs this person, not on a menu. */
 export function StudioHome() {
+  const t = useTranslations("studio");
+  const moments = useTranslations("workflow.time");
+  const time = useTime();
   const session = useStudio();
   const roles = visibleViews(session).map(({ id }) => id);
   const groups = GROUPS.filter(({ role }) => roles.includes(role));
@@ -107,15 +109,9 @@ export function StudioHome() {
     <div className="grid gap-8">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="grid gap-2">
-          <h1 className="text-heading">
-            {groups.length > 0 ? "What needs you" : "Contributor Studio"}
-          </h1>
+          <h1 className="text-heading">{groups.length > 0 ? t("home.title") : t("name")}</h1>
           {groups.length === 0 ? (
-            <p className={LEAD}>
-              {canManageTeam(session)
-                ? "Manage who can design, review and publish."
-                : "Your account has no workspace yet. Ask a Studio administrator for access."}
-            </p>
+            <p className={LEAD}>{canManageTeam(session) ? t("home.admin") : t("home.noRole")}</p>
           ) : null}
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -128,26 +124,26 @@ export function StudioHome() {
           ) : null}
           {roles.includes("designer") ? (
             <Link href="/studio/designer/new" className={buttonClass("primary")}>
-              Upload artwork
+              {t("upload")}
             </Link>
           ) : null}
           {groups.length === 0 && canManageTeam(session) ? (
             <Link href="/studio/team" className={buttonClass("primary")}>
-              Manage team
+              {t("home.team")}
             </Link>
           ) : null}
         </div>
       </header>
 
       {groups.length === 0 ? null : work.status === "loading" ? (
-        <LoadingState label="Loading your work…" />
+        <LoadingState of="work" />
       ) : work.status === "error" ? (
-        <ServiceError error={work.error} onRetry={work.refresh} what="your work" />
+        <ServiceError error={work.error} onRetry={work.refresh} of="work" />
       ) : waiting.length === 0 ? (
-        <EmptyState title="Nothing needs you right now">
-          <p>New submissions and decisions appear here.</p>
+        <EmptyState title={t("home.emptyTitle")}>
+          <p>{t("home.emptyText")}</p>
           <Link href="/catalog" className={buttonClass("secondary")}>
-            Browse the catalog
+            {t("browse")}
           </Link>
         </EmptyState>
       ) : (
@@ -155,11 +151,12 @@ export function StudioHome() {
           <section key={group.id} className="grid gap-3" aria-labelledby={`work-${group.id}`}>
             <div className="flex flex-wrap items-baseline justify-between gap-3">
               <h2 id={`work-${group.id}`} className="text-subheading">
-                {group.title} <span className="font-normal text-fg-muted">{page.totalItems}</span>
+                {t(`home.group.${group.id}.title`)}{" "}
+                <span className="font-normal text-fg-muted">{page.totalItems}</span>
               </h2>
               {page.totalItems > SHOWN ? (
                 <Link href={group.allHref} className="text-small">
-                  View all
+                  {t("home.all")}
                 </Link>
               ) : null}
             </div>
@@ -170,8 +167,8 @@ export function StudioHome() {
                   heading="h3"
                   row={row}
                   href={group.href(row)}
-                  action={group.action}
-                  note={group.note(row)}
+                  action={t(`home.group.${group.id}.action`)}
+                  note={<span>{moments(group.moved[0], { time: time(row[group.moved[1]]) })}</span>}
                 />
               ))}
             </ul>
@@ -182,13 +179,14 @@ export function StudioHome() {
       {session.mode === "local" && legacy > 0 ? (
         <section className="grid max-w-md gap-2 text-small" aria-labelledby="legacy-title">
           <h2 id="legacy-title" className="text-subheading">
-            Records from the earlier local simulation
+            {t("home.legacy.title")}
           </h2>
           <p className="text-fg-muted">
-            This browser still holds {legacy} {legacy === 1 ? "record" : "records"} from the earlier
-            browser-only simulation (storage key <code>{LEGACY_DEMO_KEY}</code>). They are kept
-            unchanged, are not shown in the studio and are never sent to the API. To use one, import
-            its artwork again as a new submission.
+            {t.rich("home.legacy.text", {
+              count: legacy,
+              key: LEGACY_DEMO_KEY,
+              code: (chunks) => <code>{chunks}</code>,
+            })}
           </p>
         </section>
       ) : null}

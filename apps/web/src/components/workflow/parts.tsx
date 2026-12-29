@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { isHexColor, renderDrawing, type Drawing } from "kbach-khmer";
@@ -8,11 +9,8 @@ import { API_BASE_URL } from "../../lib/api/config";
 import { TILE_EDGE, stageTheme } from "../../lib/artwork";
 import { sha256Hex } from "../../lib/workflow/hash";
 import {
-  EVENT_LABEL,
-  KIND_LABEL,
-  ROLE_LABEL,
-  statusText,
-  nextActor,
+  latestRevision,
+  statusKey,
   type Application,
   type ApplicationSummary,
   type Artwork,
@@ -23,6 +21,9 @@ import {
   type RevisionStatus,
   type SourceFile,
 } from "../../lib/workflow/model";
+import type { Messages } from "../../i18n/messages";
+import { ErrorText } from "../ErrorText";
+import { OriginalText } from "../OriginalText";
 import { MissingTile } from "../StateMessage";
 import {
   CANVAS,
@@ -34,6 +35,7 @@ import {
   buttonClass,
   cx,
 } from "../ui";
+import { useTime } from "./text";
 
 /** A glyph plus text for each status, so status never depends on color alone. */
 const STATUS_STYLE: Record<
@@ -49,6 +51,7 @@ const STATUS_STYLE: Record<
 };
 
 export function WorkflowStatusBadge({ of }: { readonly of: Progress }) {
+  const t = useTranslations("workflow");
   const style =
     of.status === "approved" && !of.culturallyApprovedAt
       ? STATUS_STYLE.submitted
@@ -56,52 +59,26 @@ export function WorkflowStatusBadge({ of }: { readonly of: Progress }) {
   return (
     <span className={badgeClass(style.tone)}>
       <span aria-hidden="true">{style.glyph}</span>
-      {statusText(of)}
+      {t(statusKey(of))}
     </span>
   );
 }
 
 /** Where the artwork came from. Its review state is the status badge's job. */
 export function OriginBadge({ artwork }: { readonly artwork: Artwork | null }) {
-  if (artwork) {
-    return <span className={badgeClass("neutral")}>Imported SVG</span>;
-  }
-  return <span className={badgeClass("neutral")}>No artwork yet</span>;
+  const t = useTranslations("workflow.origin");
+  return <span className={badgeClass("neutral")}>{artwork ? t("imported") : t("none")}</span>;
 }
 
 export function KindBadge({ kind }: { readonly kind: AssetKind }) {
-  return <span className={badgeClass("neutral")}>{KIND_LABEL[kind]}</span>;
+  const t = useTranslations("workflow.kind");
+  return <span className={badgeClass("neutral")}>{t(kind)}</span>;
 }
 
-export function formatTime(iso: string | null | undefined): string {
-  if (!iso) return "";
-  return new Date(iso).toLocaleString("en-GB", {
-    day: "numeric",
-    month: "short",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-}
-
-/** Plain sentence: who acts next on a revision with this status. */
-export function nextStepText(revision: Progress): string {
-  const actor = nextActor(revision);
-  switch (revision.status) {
-    case "draft":
-      return "Next: the designer finishes the draft and submits it for review.";
-    case "submitted":
-      return "Next: a reviewer requests changes or approves this revision.";
-    case "changes-requested":
-      return "Next: the designer addresses the feedback in a new revision.";
-    case "approved":
-      return actor === "publisher"
-        ? "Next: a publisher publishes this revision. Until then it stays private."
-        : "Next: a cultural reviewer records a decision. It cannot be published without one.";
-    case "published":
-      return "Public in the catalog. No action is waiting.";
-    default:
-      return actor ? `Next: ${ROLE_LABEL[actor]}.` : "No action is waiting.";
-  }
+/** The message under `workflow.next`: who acts next on a revision with this status. */
+function nextStepKey({ status, culturallyApprovedAt }: Progress) {
+  if (status !== "approved") return status;
+  return culturallyApprovedAt ? "approved.ready" : "approved.waiting";
 }
 
 const SPECIMEN_SIZES = [16, 24, 32, 48] as const;
@@ -134,7 +111,8 @@ function repeatStyle(drawing: Drawing, color: string, tileWidth: number, tiles: 
   };
 }
 
-function NoArtwork({ reason }: { readonly reason?: string }) {
+function NoArtwork() {
+  const t = useTranslations("workflow.artwork");
   return (
     <div
       className={cx(
@@ -143,7 +121,7 @@ function NoArtwork({ reason }: { readonly reason?: string }) {
       )}
     >
       <MissingTile className="h-8 max-w-sm" />
-      <span>{reason ?? "No artwork yet. Import an SVG file to see the preview."}</span>
+      <span>{t("none")}</span>
     </div>
   );
 }
@@ -206,17 +184,21 @@ export function WorkRow({
   /** One level below the heading above the list. */
   readonly heading?: "h2" | "h3";
 }) {
-  const name = row.nameEn || `Untitled ${KIND_LABEL[row.kind].toLowerCase()}`;
+  const t = useTranslations("workflow");
+  const name = row.nameEn || t(`unnamed.${row.kind}`);
   return (
     <li className={cx(CARD, "flex flex-wrap items-center gap-4 p-4 sm:p-5")}>
       <ArtworkThumb kind={row.kind} drawing={row.drawing} color={row.color} />
       <div className="grid min-w-0 flex-1 gap-1">
         <Heading className="text-subheading">
-          {name} <span className="font-normal text-fg-muted">· revision {row.revision}</span>
+          {name}{" "}
+          <span className="font-normal text-fg-muted">
+            · {t("revision", { number: row.revision })}
+          </span>
         </Heading>
         <div className="flex flex-wrap items-center gap-2 text-caption text-fg-muted">
           <span className="font-mono">{row.id}</span>
-          <span>{KIND_LABEL[row.kind]}</span>
+          <span>{t(`kind.${row.kind}`)}</span>
           <WorkflowStatusBadge of={row} />
           {note}
         </div>
@@ -244,22 +226,26 @@ export function ActualSizes({
   readonly color: string;
   readonly label: string;
 }) {
+  const t = useTranslations("workflow.artwork");
   if (kind === "horizontal-border") {
     return (
-      <div className="grid gap-3" role="img" aria-label={`${label} repeated at actual size`}>
+      <div className="grid gap-3" role="img" aria-label={t("actualBorder", { name: label })}>
         <div style={repeatStyle(drawing, color, 48, null)} />
         <div style={repeatStyle(drawing, color, 24, null)} />
       </div>
     );
   }
   return (
-    <ul className="m-0 flex list-none items-end gap-4 p-0" aria-label={`${label} at actual size`}>
+    <ul
+      className="m-0 flex list-none items-end gap-4 p-0"
+      aria-label={t("actualIcon", { name: label })}
+    >
       {SPECIMEN_SIZES.map((size) => (
         <li key={size} className="grid justify-items-center gap-1">
           <div
             style={drawingStyle(drawing, color, size)}
             role="img"
-            aria-label={`${size} pixels`}
+            aria-label={t("pixels", { size })}
           />
           <span className="font-mono text-caption text-fg-muted" aria-hidden="true">
             {size}
@@ -286,8 +272,10 @@ export function ArtworkSpecimen({
   readonly label: string;
   readonly enlarged?: number;
 }) {
+  const t = useTranslations("workflow.artwork");
   if (!artwork) return <NoArtwork />;
   const { drawing } = artwork;
+  const { width, height } = drawing;
   if (artwork.kind === "icon") {
     return (
       <div
@@ -299,16 +287,14 @@ export function ArtworkSpecimen({
         <div
           className="justify-self-center bg-surface-raised p-3 outline-1 outline-border-subtle"
           role="img"
-          aria-label={`${label}, enlarged`}
+          aria-label={t("enlarged", { name: label })}
         >
           <div style={drawingStyle(drawing, color, enlarged)} className="max-sm:size-28!" />
         </div>
         <div className="grid gap-2">
-          <span className="text-caption font-medium text-fg-muted">Actual size</span>
+          <span className="text-caption font-medium text-fg-muted">{t("actual")}</span>
           <ActualSizes kind="icon" drawing={drawing} color={color} label={label} />
-          <span className={FIELD_HELP}>
-            Drawing area {drawing.width} × {drawing.height}
-          </span>
+          <span className={FIELD_HELP}>{t("area", { width, height })}</span>
         </div>
       </div>
     );
@@ -321,25 +307,25 @@ export function ArtworkSpecimen({
     <div className={cx(CANVAS, "grid min-w-0 gap-5 p-4 sm:p-6")}>
       <figure className="m-0 grid gap-2">
         <figcaption className="text-caption font-medium text-fg-muted">
-          One repeat unit ({drawing.width} × {drawing.height}), edges dashed
+          {t("unit", { width, height })}
         </figcaption>
         <div
           className="w-fit max-w-full overflow-x-auto bg-surface-raised outline-1 outline-offset-0 outline-fg-muted outline-dashed"
           role="img"
-          aria-label={`${label}, one repeat unit enlarged`}
+          aria-label={t("unitLabel", { name: label })}
         >
           <div style={drawingStyle(drawing, color, tile)} />
         </div>
       </figure>
       <figure className="m-0 grid min-w-0 gap-2">
         <figcaption className="text-caption font-medium text-fg-muted">
-          {repeats} units side by side: check that the seams join as intended
+          {t("side", { count: repeats })}
         </figcaption>
         <div className="max-w-full overflow-x-auto">
           <div
             className="bg-surface-raised"
             role="img"
-            aria-label={`${label}, ${repeats} repeat units side by side`}
+            aria-label={t("sideLabel", { name: label, count: repeats })}
             style={repeatStyle(drawing, color, tile, repeats)}
           />
           <div className="flex" aria-hidden="true" style={{ width: tile * repeats }}>
@@ -355,7 +341,7 @@ export function ArtworkSpecimen({
       </figure>
       <figure className="m-0 grid min-w-0 gap-2">
         <figcaption className="text-caption font-medium text-fg-muted">
-          Actual size: 48 px per unit and 24 px per unit
+          {t("actualUnits")}
         </figcaption>
         <div className="bg-surface-raised p-2">
           <ActualSizes kind="horizontal-border" drawing={drawing} color={color} label={label} />
@@ -365,17 +351,15 @@ export function ArtworkSpecimen({
   );
 }
 
-function formatBytes(bytes: number): string {
-  return bytes < 1024 ? `${bytes} bytes` : `${(bytes / 1024).toFixed(1)} KB`;
-}
-
 /**
  * The original file kept by the API as source evidence. It is downloaded
  * from the API, its checksum verified, and offered as a file; it is never
  * shown or inserted as markup.
  */
 export function SourceEvidence({ source }: { readonly source: SourceFile }) {
-  const [status, setStatus] = useState<{ ok: boolean; text: string } | null>(null);
+  const t = useTranslations("workflow.source");
+  const time = useTime();
+  const [status, setStatus] = useState<"done" | "failed" | "mismatch" | ApiError | null>(null);
   const [busy, setBusy] = useState(false);
 
   async function download() {
@@ -385,20 +369,14 @@ export function SourceEvidence({ source }: { readonly source: SourceFile }) {
     try {
       bytes = await sourcesApi.download(source.sha256);
     } catch (error) {
-      setStatus({
-        ok: false,
-        text: isApiError(error) ? error.message : "The original file could not be downloaded.",
-      });
+      setStatus(isApiError(error) ? error : "failed");
       return;
     } finally {
       setBusy(false);
     }
     const actual = await sha256Hex(bytes);
     if (actual !== source.sha256) {
-      setStatus({
-        ok: false,
-        text: "The stored file does not match its checksum, so it was not downloaded.",
-      });
+      setStatus("mismatch");
       return;
     }
     const url = URL.createObjectURL(
@@ -409,32 +387,36 @@ export function SourceEvidence({ source }: { readonly source: SourceFile }) {
     link.download = source.fileName;
     link.click();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    setStatus({ ok: true, text: "✓ Checksum verified. Original file downloaded." });
+    setStatus("done");
   }
 
   return (
     <section className={cx(CARD, "grid gap-3 p-4 sm:p-5")} aria-labelledby="source-title">
       <h2 id="source-title" className="text-subheading">
-        Source file (evidence)
+        {t("title")}
       </h2>
       <dl className="m-0 grid grid-cols-1 gap-x-4 gap-y-1 text-small sm:grid-cols-[minmax(8rem,auto)_1fr] [&_dd]:m-0 [&_dd]:mb-2 sm:[&_dd]:mb-0 [&_dt]:text-fg-muted">
-        <dt>File</dt>
+        <dt>{t("file")}</dt>
         <dd className="break-all">{source.fileName}</dd>
-        <dt>Size</dt>
-        <dd>{formatBytes(source.byteLength)}</dd>
+        <dt>{t("size")}</dt>
+        <dd>
+          {source.byteLength < 1024
+            ? t("bytes", { size: source.byteLength })
+            : t("kilobytes", { size: (source.byteLength / 1024).toFixed(1) })}
+        </dd>
         <dt>SHA-256</dt>
         <dd className="font-mono text-caption break-all">{source.sha256}</dd>
-        <dt>File viewBox</dt>
+        <dt>{t("viewBox")}</dt>
         <dd className="font-mono text-caption">{source.viewBox}</dd>
-        <dt>Converted by</dt>
+        <dt>{t("converter")}</dt>
         <dd className="font-mono text-caption">{source.converter}</dd>
-        <dt>Imported</dt>
-        <dd>{formatTime(source.importedAt)}</dd>
+        <dt>{t("imported")}</dt>
+        <dd>{time(source.importedAt)}</dd>
       </dl>
       {source.notes.length > 0 ? (
         <div className="grid gap-1 text-small">
-          <span className="text-fg-muted">Conversion notes</span>
-          <ul className="m-0 grid gap-1 pl-5">
+          <span className="text-fg-muted">{t("notes")}</span>
+          <ul lang="en" className="m-0 grid gap-1 pl-5">
             {source.notes.map((text) => (
               <li key={text}>{text}</li>
             ))}
@@ -448,15 +430,13 @@ export function SourceEvidence({ source }: { readonly source: SourceFile }) {
           onClick={() => void download()}
           disabled={busy}
         >
-          {busy ? "Downloading…" : "Download original file"}
+          {busy ? t("downloading") : t("download")}
         </button>
-        <span className={FIELD_HELP}>
-          Downloaded, never displayed: the preview is drawn from the converted geometry.
-        </span>
+        <span className={FIELD_HELP}>{t("help")}</span>
       </div>
       {status ? (
-        <p role="status" className={status.ok ? STATUS_SUCCESS : STATUS_ERROR}>
-          {status.text}
+        <p role="status" className={status === "done" ? STATUS_SUCCESS : STATUS_ERROR}>
+          {typeof status === "string" ? t(status) : <ErrorText error={status} />}
         </p>
       ) : null}
     </section>
@@ -470,14 +450,13 @@ export function SourceEvidence({ source }: { readonly source: SourceFile }) {
 export function RevisionSummary({
   asset,
   revision,
-  title,
   children,
 }: {
   readonly asset: Pick<Application, "id" | "kind">;
   readonly revision: Pick<Revision, "number" | "fields"> & Progress;
-  readonly title?: string;
   readonly children?: ReactNode;
 }) {
+  const t = useTranslations("workflow");
   return (
     <header className="grid gap-3">
       <div className="flex flex-wrap items-center gap-2">
@@ -486,11 +465,13 @@ export function RevisionSummary({
         <WorkflowStatusBadge of={revision} />
       </div>
       <h1 className="text-heading">
-        {title ?? (revision.fields.nameEn || `Untitled ${KIND_LABEL[asset.kind].toLowerCase()}`)}{" "}
-        <span className="font-normal text-fg-muted">· revision {revision.number}</span>
+        {revision.fields.nameEn || t(`unnamed.${asset.kind}`)}{" "}
+        <span className="font-normal text-fg-muted">
+          · {t("revision", { number: revision.number })}
+        </span>
       </h1>
       <p className="font-mono text-caption text-fg-muted">{asset.id}</p>
-      <p className="text-small">{nextStepText(revision)}</p>
+      <p className="text-small">{t(`next.${nextStepKey(revision)}`)}</p>
       {children}
     </header>
   );
@@ -505,14 +486,16 @@ export function RevisionHistory({
   /** Link each entry to its revision, e.g. for reviewers. */
   readonly revisionHref?: (revision: number) => string;
 }) {
+  const t = useTranslations("workflow");
+  const time = useTime();
   const visible = [...events].reverse().filter((event) => event.kind !== "saved");
   return (
     <details className={cx(CARD, "p-4 sm:p-5")}>
       <summary className="flex min-h-control cursor-pointer items-center text-subheading font-semibold">
-        Revision history ({visible.length})
+        {t("history.title", { count: visible.length })}
       </summary>
       {visible.length === 0 ? (
-        <p className="text-small text-fg-muted">Nothing recorded yet.</p>
+        <p className="text-small text-fg-muted">{t("history.empty")}</p>
       ) : (
         <ol className="m-0 grid list-none gap-3 p-0">
           {visible.map((event, index) => (
@@ -521,20 +504,24 @@ export function RevisionHistory({
               className="grid gap-1 border-l-2 border-border pl-3 text-small"
             >
               <span>
-                <strong>{EVENT_LABEL[event.kind]}</strong> ·{" "}
+                <strong>{t(`event.${event.kind}`)}</strong> ·{" "}
                 {revisionHref ? (
-                  <Link href={revisionHref(event.revision)}>revision {event.revision}</Link>
+                  <Link href={revisionHref(event.revision)}>
+                    {t("revision", { number: event.revision })}
+                  </Link>
                 ) : (
-                  <>revision {event.revision}</>
+                  t("revision", { number: event.revision })
                 )}
               </span>
               <span className="text-caption text-fg-muted">
-                {ROLE_LABEL[event.by.role]} step · recorded as{" "}
-                <code className="text-caption">{event.by.name}</code> · {formatTime(event.at)}
+                {t.rich(`history.by.${event.by.role}`, {
+                  name: () => <code className="text-caption">{event.by.name}</code>,
+                  time: time(event.at),
+                })}
               </span>
               {event.comment ? (
-                <blockquote className="m-0 rounded-control bg-fill px-3 py-2 whitespace-pre-wrap">
-                  {event.comment}
+                <blockquote className="m-0 rounded-control bg-fill px-3 py-2">
+                  <OriginalText>{event.comment}</OriginalText>
                 </blockquote>
               ) : null}
             </li>
@@ -549,33 +536,46 @@ export function RevisionHistory({
 export function FeedbackCallout({
   event,
   revision,
-  heading = `${ROLE_LABEL[event.by.role]} feedback`,
+  earlier = false,
 }: {
   readonly event: HistoryEvent;
   /** The revision the feedback is about, for the reviewer's notes on its claims. */
   readonly revision?: Revision | undefined;
-  readonly heading?: string;
+  /** The feedback was on the round before, and this revision answers it. */
+  readonly earlier?: boolean;
 }) {
+  const t = useTranslations("workflow.feedback");
+  const time = useTime();
+  const from = event.by.role === "cultural-reviewer" ? "cultural-reviewer" : "reviewer";
   return (
     <section
       className="grid gap-2 rounded-panel border border-warning-border bg-warning-subtle px-5 py-4"
       aria-labelledby="feedback-title"
     >
       <h2 id="feedback-title" className="flex items-center gap-2 text-subheading text-warning-text">
-        <span aria-hidden="true">!</span> {heading} on revision {event.revision}
+        <span aria-hidden="true">!</span>{" "}
+        {t(earlier ? "earlier" : from, { revision: event.revision })}
       </h2>
-      <p className="text-body whitespace-pre-wrap text-fg">{event.comment}</p>
-      {revision?.culturalReview?.claims
-        .filter(({ decision }) => decision !== "accepted")
-        .map(({ claim, decision, note }) => (
-          <p key={claim} className="text-small whitespace-pre-wrap text-fg">
-            <strong>
-              Claim {claim} {decision}
-            </strong>{" "}
-            (“{revision.fields.culturalClaims[claim - 1]?.statement}”): {note}
+      <p className="text-body text-fg">
+        <OriginalText>{event.comment ?? ""}</OriginalText>
+      </p>
+      {revision?.culturalReview?.claims.map(({ claim, decision, note }) =>
+        decision === "accepted" ? null : (
+          <p key={claim} className="text-small text-fg">
+            {t.rich(`claim.${decision}`, {
+              number: claim,
+              strong: (chunks) => <strong>{chunks}</strong>,
+              statement: () => (
+                <OriginalText>
+                  {revision.fields.culturalClaims[claim - 1]?.statement ?? ""}
+                </OriginalText>
+              ),
+              note: () => <OriginalText>{note ?? ""}</OriginalText>,
+            })}
           </p>
-        ))}
-      <p className="text-caption text-fg-muted">{formatTime(event.at)}</p>
+        ),
+      )}
+      <p className="text-caption text-fg-muted">{time(event.at)}</p>
     </section>
   );
 }
@@ -586,42 +586,61 @@ export function StaleNotice({
   onRefresh,
   unsavedWork = false,
 }: {
-  readonly message: string;
+  readonly message: ReactNode;
   readonly onRefresh: () => void;
   /** The screen holds input that loading the current version would replace. */
   readonly unsavedWork?: boolean;
 }) {
+  const t = useTranslations("workflow.stale");
   return (
     <div
       role="alert"
       className="grid gap-2 rounded-panel border border-warning-border bg-warning-subtle px-4 py-3 text-small"
     >
-      <strong className="text-warning-text">This submission changed</strong>
+      <strong className="text-warning-text">{t("title")}</strong>
       <span>{message}</span>
-      {unsavedWork ? (
-        <span>
-          Your edits are still in the form and a copy is kept in this browser. Copy anything you
-          need before loading the current version, which replaces them.
-        </span>
-      ) : null}
+      {unsavedWork ? <span>{t("unsaved")}</span> : null}
       <button
         type="button"
         className={buttonClass("secondary", "compact", "w-fit")}
         onClick={onRefresh}
       >
-        {unsavedWork
-          ? "Load the current version (replaces your edits)"
-          : "Load the current version"}
+        {unsavedWork ? t("loadReplacing") : t("load")}
       </button>
     </div>
   );
 }
 
+/** Someone changed the record after this screen loaded it; `live` is the record now. */
+export function ChangedElsewhere({
+  live,
+  then,
+  ...notice
+}: {
+  readonly live: Application;
+  /** What this screen was about to do. */
+  readonly then: "editing" | "deciding" | "publishing";
+  readonly onRefresh: () => void;
+  readonly unsavedWork?: boolean;
+}) {
+  const t = useTranslations("workflow");
+  const message = t(`stale.${then}`, {
+    version: live.version,
+    revision: live.currentRevision,
+    status: t(statusKey(latestRevision(live))),
+  });
+  return <StaleNotice message={message} {...notice} />;
+}
+
+/** What a screen loads. Each has its own text in `workflow.{loading,failed,unavailable}`. */
+export type Loaded = keyof Messages["workflow"]["loading"];
+
 /** First load of a screen. */
-export function LoadingState({ label = "Loading…" }: { readonly label?: string }) {
+export function LoadingState({ of }: { readonly of: Loaded }) {
+  const t = useTranslations("workflow.loading");
   return (
     <p className="text-fg-muted" role="status" aria-busy="true">
-      {label}
+      {t(of)}
     </p>
   );
 }
@@ -630,32 +649,36 @@ export function LoadingState({ label = "Loading…" }: { readonly label?: string
 export function ServiceError({
   error,
   onRetry,
-  what = "this page",
+  of,
 }: {
   readonly error: ApiError;
   readonly onRetry: () => void;
-  readonly what?: string;
+  readonly of: Loaded;
 }) {
+  const t = useTranslations("workflow");
+  const errors = useTranslations("errors");
   const unreachable = error.code === "UNAVAILABLE";
   return (
     <div role="alert" className="grid justify-items-start gap-6 py-8">
       <MissingTile className="h-12 max-w-sm" />
       <div className="grid max-w-md justify-items-start gap-4">
         <h2 className="text-subheading">
-          {unreachable
-            ? `The API is unavailable, so ${what} cannot be shown`
-            : `Could not load ${what}`}
+          {unreachable ? t(`unavailable.${of}`) : t(`failed.${of}`)}
         </h2>
         <button type="button" className={buttonClass("primary")} onClick={onRetry}>
-          Try again
+          {errors("retry")}
         </button>
         <details className="text-small text-fg-muted">
-          <summary className="cursor-pointer">Technical details</summary>
-          <p className="pt-2">{error.message}</p>
+          <summary className="cursor-pointer">{errors("details")}</summary>
+          <p className="pt-2">
+            <ErrorText error={error} />
+          </p>
           {unreachable ? (
             <p>
-              Expected at <code>{API_BASE_URL}</code>. Start it (see apps/api/README.md), then try
-              again. Nothing is shown from this browser&apos;s storage instead.
+              {t.rich("unavailable.help", {
+                url: API_BASE_URL,
+                code: (chunks) => <code>{chunks}</code>,
+              })}
             </p>
           ) : null}
         </details>
@@ -674,6 +697,7 @@ export function RefreshControl({
   readonly refreshError: ApiError | null;
   readonly onRefresh: () => void;
 }) {
+  const t = useTranslations("workflow.refresh");
   return (
     <div className="flex flex-wrap items-center gap-3 text-small">
       <button
@@ -682,11 +706,11 @@ export function RefreshControl({
         onClick={onRefresh}
         disabled={refreshing}
       >
-        {refreshing ? "Refreshing…" : "Refresh"}
+        {refreshing ? t("running") : t("action")}
       </button>
       {refreshError ? (
         <span role="status" className={STATUS_ERROR}>
-          Could not check for updates: {refreshError.message} Showing what was loaded before.
+          {t.rich("failed", { error: () => <ErrorText error={refreshError} /> })}
         </span>
       ) : null}
     </div>

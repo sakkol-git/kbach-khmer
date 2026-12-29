@@ -1,6 +1,7 @@
+import { studioTitle } from "../../title";
 import { PublishAsset } from "../PublishScreens";
 
-export const metadata = { title: "Publish" };
+export const generateMetadata = studioTitle("publish");
 
 export default async function PublishAssetPage({
   params,

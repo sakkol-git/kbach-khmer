@@ -85,11 +85,25 @@ const SERVER_CODES = new Set<string>([
   "INTERNAL",
 ]);
 
+const FIELD_ERROR_CODES = [
+  "REQUIRED",
+  "TOO_LONG",
+  "TOO_SHORT",
+  "INVALID_FORMAT",
+  "CONTROL_CHARACTERS",
+  "TAKEN",
+  "RESERVED",
+  "ARTWORK_INVALID",
+] as const;
+export type FieldErrorCode = (typeof FIELD_ERROR_CODES)[number];
+
 export class ApiError extends Error {
   readonly code: ApiErrorCode;
   /** HTTP status, or `null` when no response arrived. */
   readonly status: number | null;
   readonly fieldErrors: Readonly<Record<string, string>>;
+  /** What kind of problem each field has, for translation. Older APIs send none. */
+  readonly fieldErrorCodes: Readonly<Partial<Record<string, FieldErrorCode>>>;
   /** The SVG importer's findings when artwork was refused. */
   readonly issues: readonly ImportIssueLike[];
   /**
@@ -104,6 +118,7 @@ export class ApiError extends Error {
     options: {
       status?: number | null;
       fieldErrors?: Record<string, string>;
+      fieldErrorCodes?: Partial<Record<string, FieldErrorCode>>;
       issues?: readonly ImportIssueLike[];
       uncertain?: boolean;
     } = {},
@@ -113,6 +128,7 @@ export class ApiError extends Error {
     this.code = code;
     this.status = options.status ?? null;
     this.fieldErrors = options.fieldErrors ?? {};
+    this.fieldErrorCodes = options.fieldErrorCodes ?? {};
     this.issues = options.issues ?? [];
     this.uncertain = options.uncertain ?? false;
   }
@@ -484,6 +500,13 @@ async function errorFrom(response: Response, method: string): Promise<ApiError> 
         if (typeof text === "string") fieldErrors[key] = text;
       }
     }
+    const fieldErrorCodes: Partial<Record<string, FieldErrorCode>> = {};
+    if (typeof v.fieldErrorCodes === "object" && v.fieldErrorCodes !== null) {
+      for (const [key, value] of Object.entries(v.fieldErrorCodes as Json)) {
+        const known = FIELD_ERROR_CODES.find((code) => code === value);
+        if (known) fieldErrorCodes[key] = known;
+      }
+    }
     let issues: ImportIssueLike[];
     try {
       issues = Array.isArray(v.issues) ? v.issues.map(decodeIssue) : [];
@@ -493,7 +516,7 @@ async function errorFrom(response: Response, method: string): Promise<ApiError> 
     return new ApiError(
       v.code as ApiErrorCode,
       typeof v.message === "string" ? v.message : `Request failed (${response.status}).`,
-      { status: response.status, fieldErrors, issues },
+      { status: response.status, fieldErrors, fieldErrorCodes, issues },
     );
   }
   const code = statusCode(response.status);

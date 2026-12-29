@@ -2,7 +2,8 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import { ApiError, decodeApplication } from "../api/client";
 import type { Application } from "./model";
-import { describeFailure, performWrite, type WriteCheck } from "./write";
+import english from "../../../messages/en/workflow.json";
+import { performWrite, type WriteCheck } from "./write";
 
 const app: Application = decodeApplication(
   JSON.parse(readFileSync(new URL("../api/recorded/published-app.json", import.meta.url), "utf8")),
@@ -82,7 +83,7 @@ describe("performWrite", () => {
       () => Promise.reject(new ApiError("UNAVAILABLE", "Still down.")),
     );
     expect(result.kind).toBe("unknown");
-    if (result.kind !== "done") expect(describeFailure(result)).toMatch(/Do not repeat it yet/);
+    expect(english.write[result.kind as "unknown"]).toMatch(/Do not repeat it yet/);
   });
 
   it("knows a lost create did not happen when the ID does not exist", async () => {

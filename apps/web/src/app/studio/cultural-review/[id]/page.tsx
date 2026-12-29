@@ -1,6 +1,7 @@
+import { studioTitle } from "../../title";
 import { CulturalReviewAsset } from "../CulturalReviewScreens";
 
-export const metadata = { title: "Cultural review" };
+export const generateMetadata = studioTitle("culturalReview");
 
 export default async function CulturalReviewAssetPage({
   params,

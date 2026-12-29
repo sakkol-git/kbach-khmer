@@ -1,6 +1,6 @@
 /**
  * Asset submission, review and publication workflow: the shapes the website
- * receives from the KhmerCanvas API, plus small read-only helpers and labels.
+ * receives from the KhmerCanvas API, plus small read-only helpers.
  *
  * The API (`apps/api`) is the only authority. Every status change, permission
  * check, validation and visibility rule runs on the server; the website sends
@@ -19,6 +19,8 @@
  *   Published workflow assets keep `"not-reviewed"` there.
  */
 import { isHexColor, type Drawing, type IconPurpose } from "kbach-khmer";
+import type { Messages } from "../../i18n/messages";
+import type { ApiError, FieldErrorCode } from "../api/client";
 import { isBlankClaim, type CulturalClaim } from "../claims";
 
 /** The workflow steps, as the API labels them in the history. */
@@ -26,49 +28,27 @@ export type WorkflowRole = "designer" | "reviewer" | "cultural-reviewer" | "publ
 
 export const WORKFLOW_VIEWS: readonly {
   id: WorkflowRole;
-  label: string;
   href: string;
-  description: string;
 }[] = [
   {
     id: "designer",
-    label: "Designer",
     href: "/studio/designer",
-    description: "Import artwork, save drafts and submit revisions.",
   },
   {
     id: "reviewer",
-    label: "Reviewer",
     href: "/studio/review",
-    description: "Request changes on, or approve, submitted revisions.",
   },
   {
     id: "cultural-reviewer",
-    label: "Cultural reviewer",
     href: "/studio/cultural-review",
-    description: "Record the cultural decision that publication requires.",
   },
   {
     id: "publisher",
-    label: "Publisher",
     href: "/studio/publish",
-    description: "Publish culturally approved revisions to the public catalog.",
   },
 ];
 
-export const ROLE_LABEL: Record<WorkflowRole, string> = {
-  designer: "Designer",
-  reviewer: "Reviewer",
-  "cultural-reviewer": "Cultural reviewer",
-  publisher: "Publisher",
-};
-
 export type AssetKind = "icon" | "horizontal-border";
-
-export const KIND_LABEL: Record<AssetKind, string> = {
-  icon: "Icon",
-  "horizontal-border": "Horizontal border",
-};
 
 /**
  * Status of one revision.
@@ -189,13 +169,8 @@ export interface Revision {
   readonly culturalReview: CulturalReview | null;
 }
 
-export type ClaimVerdict = "accepted" | "disputed" | "rejected";
-
-export const CLAIM_VERDICT_LABEL: Record<ClaimVerdict, string> = {
-  accepted: "Accepted",
-  disputed: "Disputed",
-  rejected: "Rejected",
-};
+export const CLAIM_VERDICTS = ["accepted", "disputed", "rejected"] as const;
+export type ClaimVerdict = (typeof CLAIM_VERDICTS)[number];
 
 /** The cultural reviewer's decision on one claim. */
 export interface ClaimDecision {
@@ -290,9 +265,29 @@ export interface Target {
   readonly expectedVersion: number;
 }
 
+/** A problem with one field: found by this website (`workflow.issue.*`), or by the API. */
+export type FieldProblem =
+  | { readonly issue: keyof Messages["workflow"]["issue"] }
+  | {
+      /** `null` when the API gave no code, or one this website does not know. */
+      readonly code: FieldErrorCode | null;
+      /** The API's own English sentence. */
+      readonly detail: string;
+    };
+
+/** The API's problems, by request field. */
+export function problemsOf(error: ApiError): Record<string, FieldProblem> {
+  return Object.fromEntries(
+    Object.entries(error.fieldErrors).map(([field, detail]) => [
+      field,
+      { code: error.fieldErrorCodes[field] ?? null, detail },
+    ]),
+  );
+}
+
 /** Problems keyed by request field (`nameEn`, `artwork`, `id`, `reason`, …). */
 export type FieldErrors = Partial<
-  Record<keyof AssetFields | "id" | "kind" | "reason" | ClaimField, string>
+  Record<keyof AssetFields | "id" | "kind" | "reason" | ClaimField, FieldProblem>
 >;
 
 /** One part of one claim, counted from 1, as the API names it. */
@@ -304,27 +299,26 @@ export type ClaimField = `culturalClaims.${number}.${keyof CulturalClaim}`;
 /** Catch incomplete submissions together before creating a draft. The API still validates all writes. */
 export function submissionIssues(kind: AssetKind, id: string, fields: AssetFields): FieldErrors {
   const issues: FieldErrors = {};
-  if (!fields.artwork) issues.artwork = "Upload an SVG file.";
-  if (!isHexColor(fields.color)) issues.color = "Use a six-digit hex color such as #8B5E34.";
-  if (!fields.nameEn.trim()) issues.nameEn = "Enter an English name.";
+  if (!fields.artwork) issues.artwork = { issue: "artwork" };
+  if (!isHexColor(fields.color)) issues.color = { issue: "color" };
+  if (!fields.nameEn.trim()) issues.nameEn = { issue: "nameEn" };
   if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id) || id.length > 128 || id.startsWith("dev-")) {
-    issues.id =
-      "Use up to 128 lowercase letters, numbers and single hyphens. The dev- prefix is reserved.";
+    issues.id = { issue: "id" };
   }
-  if (kind === "icon" && !fields.purpose) issues.purpose = "Choose functional or decorative.";
-  if (!fields.creator.trim()) issues.creator = "Enter the creator’s name.";
-  if (!fields.source.trim()) issues.source = "Describe the drawing’s source.";
+  if (kind === "icon" && !fields.purpose) issues.purpose = { issue: "purpose" };
+  if (!fields.creator.trim()) issues.creator = { issue: "creator" };
+  if (!fields.source.trim()) issues.source = { issue: "source" };
   fields.culturalClaims.forEach((claim, index) => {
     if (isBlankClaim(claim)) return;
     const key = `culturalClaims.${index + 1}` as const;
-    if (!claim.kind) issues[`${key}.kind`] = "Choose what this claim rests on.";
-    if (!claim.statement.trim()) issues[`${key}.statement`] = "Write the statement.";
-    if (!claim.source.trim()) issues[`${key}.source`] = "Name the source of this statement.";
-    if (!claim.scope.trim()) issues[`${key}.scope`] = "Say where or when it holds.";
+    if (!claim.kind) issues[`${key}.kind`] = { issue: "claimKind" };
+    if (!claim.statement.trim()) issues[`${key}.statement`] = { issue: "claimStatement" };
+    if (!claim.source.trim()) issues[`${key}.source`] = { issue: "claimSource" };
+    if (!claim.scope.trim()) issues[`${key}.scope`] = { issue: "claimScope" };
   });
-  if (!fields.reuseTerms.trim()) issues.reuseTerms = "State the terms or enter “Not decided”.";
+  if (!fields.reuseTerms.trim()) issues.reuseTerms = { issue: "reuseTerms" };
   if (!fields.permissionEvidence.trim()) {
-    issues.permissionEvidence = "Say where the creator’s permission can be checked.";
+    issues.permissionEvidence = { issue: "permissionEvidence" };
   }
   return issues;
 }
@@ -401,32 +395,11 @@ export function suggestId(nameEn: string, kind: AssetKind = "icon"): string {
   return kind === "icon" || id.endsWith("border") ? id : `${id}-border`;
 }
 
-// ---------------------------------------------------------------------------
-// Labels shared by the screens
-
-export const STATUS_LABEL: Record<RevisionStatus, string> = {
-  draft: "Draft",
-  submitted: "Awaiting review",
-  "changes-requested": "Changes requested",
-  approved: "Approved, not published",
-  published: "Published",
-  superseded: "Superseded",
-};
-
-/** The status in words, telling apart the two things an approved revision can wait for. */
-export function statusText({ status, culturallyApprovedAt }: Progress): string {
-  if (status !== "approved") return STATUS_LABEL[status];
-  return culturallyApprovedAt ? "Ready to publish" : "Awaiting cultural review";
+/**
+ * The message under `workflow` for a status, telling apart the two things an
+ * approved revision can wait for.
+ */
+export function statusKey({ status, culturallyApprovedAt }: Progress) {
+  if (status !== "approved") return `status.${status}` as const;
+  return culturallyApprovedAt ? "approved.ready" : "approved.waiting";
 }
-
-export const EVENT_LABEL: Record<HistoryEventKind, string> = {
-  created: "Draft created",
-  saved: "Draft saved",
-  "artwork-replaced": "Artwork replaced",
-  submitted: "Submitted for review",
-  "changes-requested": "Changes requested",
-  approved: "Revision approved",
-  "culturally-approved": "Cultural approval recorded",
-  published: "Published to catalog",
-  "revision-started": "New revision started",
-};

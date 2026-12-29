@@ -79,17 +79,3 @@ export async function performWrite(
     };
   }
 }
-
-/** One sentence for the screen, per outcome. */
-export function describeFailure(result: Exclude<WriteResult, { kind: "done" }>): string {
-  switch (result.kind) {
-    case "not-applied":
-      return "The connection failed before the API recorded this. Nothing changed, so you can try again.";
-    case "unknown":
-      return "The connection failed, and the API cannot be reached to check whether this was recorded. Do not repeat it yet: reload once the API is back to see the current state.";
-    case "stale":
-      return "This record changed after you opened it (for example in another browser). Nothing was overwritten.";
-    case "rejected":
-      return result.error.message;
-  }
-}

@@ -1,6 +1,7 @@
+import { studioTitle } from "../../title";
 import { DesignerAsset } from "../DesignerScreens";
 
-export const metadata = { title: "Submission" };
+export const generateMetadata = studioTitle("submission");
 
 interface Props {
   readonly params: Promise<{ id: string }>;

@@ -5,13 +5,16 @@
  */
 import asset from "../../messages/en/asset.json";
 import catalog from "../../messages/en/catalog.json";
+import designer from "../../messages/en/designer.json";
 import errors from "../../messages/en/errors.json";
 import home from "../../messages/en/home.json";
+import review from "../../messages/en/review.json";
 import shell from "../../messages/en/shell.json";
+import studio from "../../messages/en/studio.json";
 import workflow from "../../messages/en/workflow.json";
 import type { Locale } from "./config";
 
-const english = { asset, catalog, errors, home, shell, workflow };
+const english = { asset, catalog, designer, errors, home, review, shell, studio, workflow };
 
 export type Messages = typeof english;
 

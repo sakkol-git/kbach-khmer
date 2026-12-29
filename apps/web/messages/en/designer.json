@@ -1,0 +1,214 @@
+{
+  "list": {
+    "title": "Submissions",
+    "text": "Icons and borders you can manage, with the most recent changes first.",
+    "search": "Search",
+    "placeholder": "ID, English or Khmer name",
+    "status": "Status",
+    "anyStatus": "Any status",
+    "pages": "Submission pages",
+    "noMatch": "No submissions match",
+    "noMatchText": "Try another name or clear the filters.",
+    "clear": "Clear filters",
+    "empty": "No submissions yet",
+    "emptyText": "Import an SVG icon or border. You can save the draft incomplete and come back later.",
+    "first": "Import your first artwork",
+    "public": "Public: revision {number}"
+  },
+  "action": {
+    "draft": "Continue draft",
+    "submitted": "View submitted revision",
+    "changes-requested": "Address feedback",
+    "approved": "View approved revision",
+    "published": "View or start a new revision",
+    "superseded": "View"
+  },
+  "form": {
+    "steps": "Submission steps",
+    "step": {
+      "artwork": "Artwork",
+      "details": "Details",
+      "review": "Review"
+    },
+    "required": "(required to submit)",
+    "optional": "(optional)",
+    "leave": "Leave without saving your draft?",
+    "preparing": "Preparing the artwork form…",
+    "back": "Back",
+    "continue": "Continue →",
+    "submit": "Submit for review",
+    "submitting": "Submitting…",
+    "save": "Save draft",
+    "saving": "Saving…",
+    "waiting": "Waiting for the API to finish with the file…",
+    "hint": "Save an incomplete draft any time. A name or asset ID is required.",
+    "reviewTitle": "Review revision {number}",
+    "reviewText": "Submitting locks this revision for technical and visual review. Publication is a separate step.",
+    "newArtwork": "New artwork",
+    "replaced": "Artwork replaced (not saved yet).",
+    "restore": "Restore the previous artwork",
+    "stored": "Source file stored by the API as evidence: {file}, SHA-256 <code>{hash}…</code>",
+    "problems": "{count, plural, one {# thing} other {# things}} to fix. Your edits are kept.",
+    "claimPart": {
+      "kind": "Claim {number}, type",
+      "statement": "Claim {number}, statement",
+      "source": "Claim {number}, source",
+      "scope": "Claim {number}, where it applies"
+    }
+  },
+  "recovered": {
+    "title": "Unsaved edits found",
+    "text": "This browser kept a local copy at {time}; its input was kept here (not on the server). Restore it to continue, or discard it.",
+    "restore": "Restore unsaved edits",
+    "discard": "Discard them"
+  },
+  "message": {
+    "saveStale": "Saving did not happen.",
+    "submitStale": "Submitting did not happen.",
+    "saveFailed": "Saving did not complete.",
+    "submitFailed": "Submitting did not complete.",
+    "created": "Draft saved at {time}. Revision 1 is a private draft.",
+    "saved": "Draft saved at {time}. Revision {number} is still a private draft.",
+    "savedAfterDrop": "The connection dropped, but the API had saved it.",
+    "restored": "Unsaved edits restored. Save to keep them."
+  },
+  "fields": {
+    "color": "Default color",
+    "colorPicker": "Default color picker",
+    "colorHelp": "Set from the file's fill color. Developers can choose another color when they use the asset.",
+    "titleIcon": "Names, purpose and credit",
+    "titleBorder": "Names and credit",
+    "nameEn": "Working name (English)",
+    "id": "Asset ID",
+    "idHelp": "Lowercase letters, digits and hyphens. Becomes the public URL once published; fixed after the first save. IDs starting with “dev-” are reserved.",
+    "nameKm": "Khmer name",
+    "nameKmHelp": "Only a name a Khmer speaker has provided or confirmed. Never machine-translate.",
+    "purpose": "Purpose",
+    "functional": "Functional",
+    "functionalHelp": "Labels an action or object, like “Open”. Needs an accessible name where used.",
+    "decorative": "Decorative",
+    "decorativeHelp": "Adds visual character only. Hidden from assistive technology.",
+    "summary": "Short description",
+    "creator": "Creator",
+    "creatorHelp": "Who drew this artwork. Shown as the credit on the public page.",
+    "source": "Source",
+    "sourceHelp": "The drawing or reference it comes from, or “Original drawing”.",
+    "reuseTerms": "Reuse terms",
+    "reuseTermsHelp": "What others may do with it. Write “Not decided” rather than inventing a license.",
+    "permissionEvidence": "Permission evidence",
+    "permissionEvidenceHelp": "Where the creator’s permission can be checked: a signed form, a message and its date, or “My own drawing”. Never shown publicly."
+  },
+  "claims": {
+    "title": "Cultural claims",
+    "help": "One statement each about a name, meaning or use. A cultural reviewer decides on each. Accepted claims are shown publicly with their source. Add none rather than guess.",
+    "number": "Claim {number}",
+    "kind": "Rests on",
+    "choose": "Choose…",
+    "kindDefault": "A recorded source, an expert’s advice or a choice.",
+    "kindHelp": {
+      "documented": "A name, meaning or use recorded in a source.",
+      "advice": "Guidance from an artist or expert.",
+      "project-choice": "An adaptation or limit this project chose. Name who chose it, and why, as the source."
+    },
+    "statement": "Statement",
+    "source": "Source of this statement",
+    "sourceHelp": "A book and page, a museum object, or the person who said it and when.",
+    "scope": "Applies to",
+    "scopeHelp": "The place, period or object the source describes, not all Khmer art.",
+    "remove": "Remove claim {number}",
+    "add": "Add a claim"
+  },
+  "record": {
+    "notProvided": "Not provided",
+    "notChosen": "Not chosen",
+    "none": "None",
+    "permissionEvidence": "Permission evidence (private)",
+    "notRecorded": "Not recorded",
+    "label": "Metadata and provenance"
+  },
+  "page": {
+    "first": "Rev. 1",
+    "notFoundText": "The submission is unavailable in your workspace.",
+    "stillPublic": "Visitors still see revision {number} until this one is approved and published. <link>View public page</link>",
+    "submitted": "<strong>✓ Revision {number} submitted.</strong> Status: awaiting review. Next: a reviewer requests changes or approves it. This revision is now read-only.",
+    "saved": "✓ Draft saved. It stays private until you submit it.",
+    "starting": "Starting…",
+    "address": "Address feedback in revision {number}",
+    "start": "Start revision {number}",
+    "copyPublished": "Copies revision {number} into a new draft. Revision {number} stays public until the new one is published.",
+    "copyChanges": "Copies revision {number} into a new draft. Revision {number} and the reviewer's comment are kept.",
+    "locked": {
+      "status": {
+        "submitted": "Revision {number} is read-only while it is awaiting review.",
+        "superseded": "Revision {number} is read-only because a newer one replaced it."
+      },
+      "approved": {
+        "ready": "Revision {number} is read-only while it is waiting for publication.",
+        "waiting": "Revision {number} is read-only while it is awaiting cultural review."
+      }
+    }
+  },
+  "import": {
+    "kind": "Asset type",
+    "kindHelp": "An icon is a single square drawing, while a border file contains one horizontal repeat unit.",
+    "icon": "Square artboard, one drawing.",
+    "horizontal-border": "The artboard is one repeat unit; copies are placed edge to edge.",
+    "fixed": "The type is fixed after the first save.",
+    "file": "SVG file",
+    "another": "(choose another file to replace the artwork)",
+    "help": "Or drop a file here. Up to {limit} KB. Filled shapes in one color; see the <link>export settings</link>. The original file is uploaded to the API and kept as evidence.",
+    "phase": {
+      "checking": "Checking the file…",
+      "uploading": "Uploading the original file to the API…",
+      "converting": "The API is converting the file…"
+    },
+    "failure": {
+      "checksum": "The API stored different bytes than this browser read (checksum mismatch), so the file was not used. Choose the file again.",
+      "upload": "The upload failed. Your draft is unchanged.",
+      "unreachable": "The file was checked in this browser but not uploaded; your draft is unchanged.",
+      "converter": "The API could not convert the file right now. Your draft is unchanged."
+    },
+    "converted": "✓ Converted {file}",
+    "refused": "! {file} could not be converted ({count, plural, one {# problem} other {# problems}})",
+    "unused": "! {file} was not used",
+    "notFound": "Not found",
+    "foreground": "Foreground",
+    "noColor": "None found",
+    "shapes": "Shapes",
+    "shape": {
+      "rect": "{count, plural, one {# rectangle} other {# rectangles}}",
+      "circle": "{count, plural, one {# circle} other {# circles}}",
+      "polygon": "{count, plural, one {# polygon} other {# polygons}}",
+      "outline": "{count, plural, one {# curved or cut-out shape} other {# curved or cut-out shapes}}"
+    },
+    "api": {
+      "converted": "Stored (SHA-256 {hash}…) and converted by the API.",
+      "refused": "Stored, but the API's conversion refused it.",
+      "unconfirmed": "Not confirmed by the API.",
+      "local": "Not uploaded: the browser check found problems."
+    },
+    "disagree": {
+      "title": "Preview and API disagree:",
+      "refused": "The API refused a file that the preview accepted. Its findings are listed below; the API's result is the one that counts.",
+      "accepted": "The API accepted a file that the preview refused. The API's conversion is used.",
+      "kind": "The API converted the file as a different asset type than the preview.",
+      "shapes": "The API's converted shapes differ from the preview. The preview now shows the API's shapes, which are the ones saved.",
+      "color": "The API found the color {server}, the preview {local}. The API's color is used."
+    },
+    "success": "The preview below is drawn from the API's converted shapes. Your other details are unchanged. Save the draft to keep the new artwork.",
+    "keptPrevious": "Nothing was changed: your previous artwork and all details are kept.",
+    "keptNothing": "Nothing was added to the draft. Correct the file and choose it again.",
+    "retry": "Try the upload again",
+    "dismiss": "Dismiss",
+    "line": "line {line}",
+    "fix": "Fix:"
+  },
+  "guide": {
+    "title": "Preparing the SVG",
+    "artboard": "<strong>Artboard = drawing area.</strong> Icons: a square artboard, for example 24 × 24. Borders: exactly one repeat unit; keep any space at the edges, it sets the gap between repeats.",
+    "filled": "<strong>Filled shapes in one color.</strong> Outline strokes and convert text to outlines before exporting. No gradients, transparency, masks, clipping or effects.",
+    "curves": "<strong>Curves, holes and rounded corners.</strong> Curves are kept exactly as you drew them, and holes stay open. Arcs, ellipses and rounded corners become very close curves; a note tells you when. Outlines must not cross themselves or each other: unite or subtract them first.",
+    "export": "<strong>Export settings.</strong> Illustrator: File › Export › Export As › SVG, Styling: Presentation Attributes, Object IDs: Minimal, Responsive on. Inkscape: Save As › Plain SVG. Figma: Export › SVG (outline text).",
+    "samples": "Working samples: <icon>sample icon</icon> · <border>sample border</border> · <curves>sample with curves</curves>. Plain test shapes, not Khmer artwork."
+  }
+}

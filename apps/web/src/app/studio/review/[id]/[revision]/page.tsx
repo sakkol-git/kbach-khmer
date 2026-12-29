@@ -1,6 +1,7 @@
+import { studioTitle } from "../../../title";
 import { ReviewAsset } from "../../ReviewScreens";
 
-export const metadata = { title: "Review revision" };
+export const generateMetadata = studioTitle("reviewRevision");
 
 export default async function ReviewRevisionPage({
   params,

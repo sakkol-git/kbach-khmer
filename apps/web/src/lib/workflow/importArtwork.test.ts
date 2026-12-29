@@ -33,9 +33,9 @@ describe("conversionDisagreement", () => {
       issues: [{ code: "x", message: "Refused." }],
       notes: [],
     };
-    expect(conversionDisagreement(importSvg(bytes, { kind: "icon" }), refused)).toMatch(
-      /API refused/,
-    );
+    expect(conversionDisagreement(importSvg(bytes, { kind: "icon" }), refused)).toEqual({
+      key: "refused",
+    });
   });
 
   it("reports different shapes, with the API's result counting", () => {
@@ -47,7 +47,7 @@ describe("conversionDisagreement", () => {
         drawing: { ...serverArtwork.drawing, shapes: serverArtwork.drawing.shapes.slice(1) },
       },
     };
-    expect(conversionDisagreement(local, moved)).toMatch(/shapes differ/);
+    expect(conversionDisagreement(local, moved)).toEqual({ key: "shapes" });
   });
 });
 

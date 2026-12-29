@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useId, useRef, useState } from "react";
 import {
@@ -11,38 +12,45 @@ import {
   buttonClass,
   cx,
 } from "../../../components/ui";
+import { OriginalText } from "../../../components/OriginalText";
 import {
+  ChangedElsewhere,
   EmptyState,
   LoadingState,
   RefreshControl,
   ServiceError,
   StaleNotice,
   WorkRow,
-  formatTime,
 } from "../../../components/workflow/parts";
+import { FailureText, ProblemText, useTime, type Failure } from "../../../components/workflow/text";
 import { Pagination } from "../../../components/Pagination";
 import { ClaimText } from "../../../components/ClaimText";
 import { useStudio } from "../../../components/workflow/StudioGate";
 import { applicationsApi } from "../../../lib/api/client";
 import { isCompleteClaim, type CulturalClaim } from "../../../lib/claims";
 import {
-  CLAIM_VERDICT_LABEL,
+  CLAIM_VERDICTS,
   approvalOf,
   getRevision,
   latestRevision,
-  statusText,
+  problemsOf,
   targetOf,
   type AssetKind,
   type ClaimVerdict,
   type CulturalReviewInput,
+  type FieldProblem,
 } from "../../../lib/workflow/model";
 import { useApplication, useResource } from "../../../lib/workflow/useApi";
-import { describeFailure, performWrite } from "../../../lib/workflow/write";
+import { performWrite } from "../../../lib/workflow/write";
 import { KindFilter, Outcome, ReviewWorkspace } from "../review/ReviewScreens";
 
 const PAGE_SIZE = 20;
 
 export function CulturalQueue() {
+  const t = useTranslations("review.queue");
+  const studio = useTranslations("studio");
+  const moments = useTranslations("workflow.time");
+  const time = useTime();
   const [kind, setKind] = useState<AssetKind | "">("");
   const [page, setPage] = useState(0);
   const queue = useResource(JSON.stringify({ kind, page }), (signal) =>
@@ -52,10 +60,8 @@ export function CulturalQueue() {
   return (
     <div className="grid gap-6">
       <header className="grid gap-2">
-        <h1 className="text-heading">Cultural review queue</h1>
-        <p className="text-fg-muted">
-          Technically approved revisions waiting for a cultural decision, oldest first.
-        </p>
+        <h1 className="text-heading">{studio("title.culturalQueue")}</h1>
+        <p className="text-fg-muted">{t("culturalText")}</p>
       </header>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <KindFilter
@@ -74,24 +80,20 @@ export function CulturalQueue() {
         ) : null}
       </div>
       {queue.status === "loading" ? (
-        <LoadingState label="Loading the cultural review queue…" />
+        <LoadingState of="culturalQueue" />
       ) : queue.status === "error" ? (
-        <ServiceError
-          error={queue.error}
-          onRetry={queue.refresh}
-          what="the cultural review queue"
-        />
+        <ServiceError error={queue.error} onRetry={queue.refresh} of="culturalQueue" />
       ) : queue.data.items.length === 0 ? (
-        <EmptyState title={kind ? "Nothing of this type to review" : "Nothing to review"}>
-          <p>Revisions appear here after a reviewer approves the drawing and its record.</p>
+        <EmptyState title={kind ? t("emptyKind") : t("empty")}>
+          <p>{t("emptyCulturalText")}</p>
           <Link href="/studio" className={buttonClass("secondary")}>
-            Studio overview
+            {studio("overview")}
           </Link>
         </EmptyState>
       ) : (
         <>
           <Pagination
-            label="Queue pages"
+            label={studio("queuePages")}
             page={queue.data.page}
             size={queue.data.size}
             totalPages={queue.data.totalPages}
@@ -105,8 +107,8 @@ export function CulturalQueue() {
                 key={row.id}
                 row={row}
                 href={`/studio/cultural-review/${row.id}`}
-                action={`Review revision ${row.revision}`}
-                note={<span>Technically approved {formatTime(row.decidedAt)}</span>}
+                action={t("action", { number: row.revision })}
+                note={<span>{moments("approved", { time: time(row.decidedAt) })}</span>}
               />
             ))}
           </ul>
@@ -123,7 +125,7 @@ function today(): string {
 }
 
 type Decision = CulturalReviewInput["decision"];
-type Problems = Partial<Record<string, string>>;
+type Problems = Partial<Record<string, FieldProblem>>;
 
 /** The reviewer's choice for one claim, while the form is open. */
 interface ClaimChoice {
@@ -140,22 +142,28 @@ function problemsIn(input: CulturalReviewInput, claimCount: number): Problems {
     const decided = input.claims.find((choice) => choice.claim === claim);
     if (!decided) {
       if (input.decision === "approved")
-        problems[`claims.${claim}.decision`] = "Decide on this claim before approving.";
+        problems[`claims.${claim}.decision`] = { issue: "claimUndecided" };
     } else if (decided.decision !== "accepted" && decided.note.trim().length < 10) {
-      problems[`claims.${claim}.note`] = "Write why (at least 10 characters).";
+      problems[`claims.${claim}.note`] = { issue: "claimReason" };
     }
   }
-  if (!input.reviewerName.trim())
-    problems.reviewerName = "Enter the name of the person who made the decision.";
-  if (!input.reviewedOn) problems.reviewedOn = "Enter the date of the decision.";
-  if (input.decision === "approved" && !input.evidence.trim())
-    problems.evidence = "Say where this decision can be checked, such as meeting notes.";
-  if (input.decision === "changes-requested" && input.note.trim().length < 10)
-    problems.note = "Write what the designer should change (at least 10 characters).";
+  if (!input.reviewerName.trim()) problems.reviewerName = { issue: "reviewerName" };
+  if (!input.reviewedOn) problems.reviewedOn = { issue: "reviewedOn" };
+  if (input.decision === "approved" && !input.evidence.trim()) {
+    problems.evidence = { issue: "evidence" };
+  }
+  if (input.decision === "changes-requested" && input.note.trim().length < 10) {
+    problems.note = { issue: "changes" };
+  }
   return problems;
 }
 
 export function CulturalReviewAsset({ id }: { readonly id: string }) {
+  const t = useTranslations("review.cultural");
+  const shared = useTranslations("review.decide");
+  const studio = useTranslations("studio");
+  const moments = useTranslations("workflow.time");
+  const time = useTime();
   const ids = useId();
   const { member } = useStudio();
   const record = useApplication(id);
@@ -168,23 +176,23 @@ export function CulturalReviewAsset({ id }: { readonly id: string }) {
   });
   const [choices, setChoices] = useState<Readonly<Record<number, ClaimChoice>>>({});
   const [problems, setProblems] = useState<Problems>({});
-  const [error, setError] = useState<{ stale: boolean; text: string } | null>(null);
+  const [error, setError] = useState<Failure | null>(null);
   const [done, setDone] = useState<Decision | null>(null);
   const [pending, setPending] = useState<Decision | null>(null);
   // Blocks a second click before React re-renders the disabled buttons.
   const busy = useRef(false);
   const section = useRef<HTMLElement>(null);
 
-  if (record.status === "loading") return <LoadingState label="Loading the revision…" />;
+  if (record.status === "loading") return <LoadingState of="revision" />;
   if (record.status === "error") {
-    return <ServiceError error={record.error} onRetry={record.refresh} what="this revision" />;
+    return <ServiceError error={record.error} onRetry={record.refresh} of="revision" />;
   }
   if (record.status === "not-found") {
     return (
-      <EmptyState title="Nothing to review here">
-        <p>This submission does not exist, or it is not waiting for a cultural decision.</p>
+      <EmptyState title={t("notHere")}>
+        <p>{t("notHereText")}</p>
         <Link href="/studio/cultural-review" className={buttonClass("primary")}>
-          Cultural review queue
+          {studio("title.culturalQueue")}
         </Link>
       </EmptyState>
     );
@@ -257,10 +265,11 @@ export function CulturalReviewAsset({ id }: { readonly id: string }) {
         return;
       }
       if (result.kind === "rejected") {
-        setProblems(result.error.fieldErrors);
-        focusFirst(result.error.fieldErrors);
+        const refused = problemsOf(result.error);
+        setProblems(refused);
+        focusFirst(refused);
       }
-      setError({ stale: result.kind === "stale", text: describeFailure(result) });
+      setError(result);
     } finally {
       busy.current = false;
       setPending(null);
@@ -274,17 +283,20 @@ export function CulturalReviewAsset({ id }: { readonly id: string }) {
     "aria-invalid": problems[name] ? true : undefined,
     "aria-describedby": `${ids}-${name}-help`,
   });
-  const help = (name: keyof typeof form, text: string) => (
-    <span id={`${ids}-${name}-help`} className={problems[name] ? STATUS_ERROR : FIELD_HELP}>
-      {problems[name] ?? text}
-    </span>
-  );
+  const help = (name: keyof typeof form) => {
+    const problem = problems[name];
+    return (
+      <span id={`${ids}-${name}-help`} className={problem ? STATUS_ERROR : FIELD_HELP}>
+        {problem ? <ProblemText of={problem} /> : t(`${name}Help`)}
+      </span>
+    );
+  };
 
   return (
     <ReviewWorkspace
       app={app}
       revision={revision}
-      queue={<Link href="/studio/cultural-review">Cultural review queue</Link>}
+      queue={<Link href="/studio/cultural-review">{studio("title.culturalQueue")}</Link>}
       refresh={
         <RefreshControl
           refreshing={record.refreshing}
@@ -296,27 +308,28 @@ export function CulturalReviewAsset({ id }: { readonly id: string }) {
         <>
           {approval ? (
             <p className="text-small text-fg-muted">
-              Technically approved {formatTime(approval.at)}
-              {approval.comment ? `: “${approval.comment}”` : ""}
+              {approval.comment
+                ? t.rich("technical", {
+                    time: time(approval.at),
+                    note: () => <OriginalText>{approval.comment ?? ""}</OriginalText>,
+                  })
+                : moments("approved", { time: time(approval.at) })}
             </p>
           ) : null}
-          {ownWork ? (
-            <p className="text-small">Another member must review your own submission.</p>
-          ) : null}
+          {ownWork ? <p className="text-small">{t("own")}</p> : null}
         </>
       }
     >
       {done ? (
-        <Outcome href="/studio/cultural-review" back="Back to the cultural review queue">
-          {done === "approved"
-            ? `Cultural approval recorded for revision ${revision.number}. It moves to the publisher and stays private until published.`
-            : `Changes requested on revision ${revision.number}. The designer will see your comment.`}
+        <Outcome href="/studio/cultural-review" back={t("back")}>
+          {t(done === "approved" ? "approved" : "changes", { number: revision.number })}
         </Outcome>
       ) : null}
 
-      {record.stale && !error?.stale ? (
-        <StaleNotice
-          message={`Someone acted on this submission elsewhere (now revision ${record.live.currentRevision}: ${statusText(latestRevision(record.live)).toLowerCase()}). This page still shows what you opened, and a decision from it will be refused.`}
+      {record.stale && error?.kind !== "stale" ? (
+        <ChangedElsewhere
+          live={record.live}
+          then="deciding"
           onRefresh={() => void record.reload()}
         />
       ) : null}
@@ -330,11 +343,9 @@ export function CulturalReviewAsset({ id }: { readonly id: string }) {
         >
           <div className="grid gap-1">
             <h2 id={`${ids}-decide`} className="text-body font-semibold">
-              Cultural decision on revision {revision.number}
+              {t("title", { number: revision.number })}
             </h2>
-            <p className="text-small text-fg-muted">
-              Check both names, the source and credit, the drawing, and every cultural claim.
-            </p>
+            <p className="text-small text-fg-muted">{t("text")}</p>
           </div>
           {revision.fields.culturalClaims.map((claim, index) => {
             const number = index + 1;
@@ -351,7 +362,7 @@ export function CulturalReviewAsset({ id }: { readonly id: string }) {
           })}
           <div className={FIELD}>
             <label className={FIELD_LABEL} htmlFor={`${ids}-reviewerName`}>
-              Cultural reviewer
+              {t("reviewerName")}
             </label>
             <input
               {...control("reviewerName")}
@@ -360,11 +371,11 @@ export function CulturalReviewAsset({ id }: { readonly id: string }) {
               autoComplete="off"
               onChange={(event) => edit("reviewerName", event.target.value)}
             />
-            {help("reviewerName", "Who decided, even if you are recording it for them.")}
+            {help("reviewerName")}
           </div>
           <div className={FIELD}>
             <label className={FIELD_LABEL} htmlFor={`${ids}-reviewedOn`}>
-              Decision date
+              {t("reviewedOn")}
             </label>
             <input
               {...control("reviewedOn")}
@@ -373,11 +384,11 @@ export function CulturalReviewAsset({ id }: { readonly id: string }) {
               max={today()}
               onChange={(event) => edit("reviewedOn", event.target.value)}
             />
-            {help("reviewedOn", "The public page shows this date.")}
+            {help("reviewedOn")}
           </div>
           <div className={FIELD}>
             <label className={FIELD_LABEL} htmlFor={`${ids}-evidence`}>
-              Evidence <span className="font-normal text-fg-muted">(required to approve)</span>
+              {t("evidence")} <span className="font-normal text-fg-muted">{t("evidenceNeed")}</span>
             </label>
             <input
               {...control("evidence")}
@@ -385,12 +396,11 @@ export function CulturalReviewAsset({ id }: { readonly id: string }) {
               maxLength={500}
               onChange={(event) => edit("evidence", event.target.value)}
             />
-            {help("evidence", "Where to check it: meeting notes, a message, a signed form.")}
+            {help("evidence")}
           </div>
           <div className={FIELD}>
             <label className={FIELD_LABEL} htmlFor={`${ids}-note`}>
-              Comment{" "}
-              <span className="font-normal text-fg-muted">(required to request changes)</span>
+              {t("note")} <span className="font-normal text-fg-muted">{t("noteNeed")}</span>
             </label>
             <textarea
               {...control("note")}
@@ -398,12 +408,9 @@ export function CulturalReviewAsset({ id }: { readonly id: string }) {
               maxLength={2000}
               onChange={(event) => edit("note", event.target.value)}
             />
-            {help("note", "Name the correction and the reference it comes from.")}
+            {help("note")}
           </div>
-          <p className={FIELD_HELP}>
-            The name, evidence and comments stay inside Studio. Visitors see only that the artwork
-            was culturally reviewed, the date, and the claims you accept with their sources.
-          </p>
+          <p className={FIELD_HELP}>{t("privacy")}</p>
           <div className="review-actions">
             <button
               type="button"
@@ -411,7 +418,7 @@ export function CulturalReviewAsset({ id }: { readonly id: string }) {
               onClick={() => void decide("changes-requested")}
               disabled={pending !== null}
             >
-              {pending === "changes-requested" ? "Sending…" : "Request changes"}
+              {pending === "changes-requested" ? shared("sending") : shared("request")}
             </button>
             <button
               type="button"
@@ -419,12 +426,12 @@ export function CulturalReviewAsset({ id }: { readonly id: string }) {
               onClick={() => void decide("approved")}
               disabled={pending !== null}
             >
-              {pending === "approved" ? "Recording…" : "Record approval"}
+              {pending === "approved" ? t("recording") : t("record")}
             </button>
           </div>
-          {error?.stale ? (
+          {error?.kind === "stale" ? (
             <StaleNotice
-              message={error.text}
+              message={<FailureText of={error} />}
               onRefresh={() => {
                 setError(null);
                 void record.reload();
@@ -432,7 +439,7 @@ export function CulturalReviewAsset({ id }: { readonly id: string }) {
             />
           ) : error ? (
             <p role="alert" className={STATUS_ERROR}>
-              {error.text}
+              <FailureText of={error} />
             </p>
           ) : null}
         </section>
@@ -455,6 +462,8 @@ function ClaimDecisionField({
   readonly problems: Problems;
   readonly onChange: (patch: Partial<ClaimChoice>) => void;
 }) {
+  const t = useTranslations("review.cultural");
+  const verdicts = useTranslations("workflow.claimVerdict");
   const id = useId();
   const name = `claims.${number}`;
   const problem = problems[`${name}.decision`];
@@ -465,10 +474,10 @@ function ClaimDecisionField({
       className="m-0 grid min-w-0 gap-3 rounded-control border border-border-subtle p-3 text-small"
       aria-describedby={problem || !complete ? `${id}-help` : undefined}
     >
-      <legend className={FIELD_LABEL}>Claim {number}</legend>
+      <legend className={FIELD_LABEL}>{t("claim", { number })}</legend>
       <ClaimText claim={claim} />
       <div className="flex flex-wrap gap-x-4">
-        {(Object.keys(CLAIM_VERDICT_LABEL) as ClaimVerdict[]).map((verdict) => (
+        {CLAIM_VERDICTS.map((verdict) => (
           <label key={verdict} className="flex min-h-control items-center gap-2">
             <input
               type="radio"
@@ -478,19 +487,19 @@ function ClaimDecisionField({
               disabled={verdict === "accepted" && !complete}
               onChange={() => onChange({ decision: verdict })}
             />
-            {CLAIM_VERDICT_LABEL[verdict]}
+            {verdicts(verdict)}
           </label>
         ))}
       </div>
       {problem || !complete ? (
         <span id={`${id}-help`} className={problem ? STATUS_ERROR : FIELD_HELP}>
-          {problem ?? "It has no type, source or scope, so it cannot be accepted."}
+          {problem ? <ProblemText of={problem} /> : t("incomplete")}
         </span>
       ) : null}
       {choice.decision && choice.decision !== "accepted" ? (
         <div className={FIELD}>
           <label className={FIELD_LABEL} htmlFor={`${id}-note`}>
-            Why claim {number} is {choice.decision}
+            {t(`why.${choice.decision}`, { number })}
           </label>
           <textarea
             id={`${id}-note`}
@@ -503,7 +512,7 @@ function ClaimDecisionField({
             onChange={(event) => onChange({ note: event.target.value })}
           />
           <span id={`${id}-note-help`} className={noteProblem ? STATUS_ERROR : FIELD_HELP}>
-            {noteProblem ?? "Name any source that says otherwise. The claim stays private."}
+            {noteProblem ? <ProblemText of={noteProblem} /> : t("whyHelp")}
           </span>
         </div>
       ) : null}

@@ -1,14 +1,6 @@
 import { hasTestAccounts, type StudioRole, type StudioSession } from "../api/client";
 import { WORKFLOW_VIEWS, type WorkflowRole } from "./model";
 
-export const ROLE_NAMES: Record<StudioRole, string> = {
-  DESIGNER: "Designer",
-  REVIEWER: "Reviewer",
-  CULTURAL_REVIEWER: "Cultural reviewer",
-  PUBLISHER: "Publisher",
-  ADMIN: "Administrator",
-};
-
 const WORKFLOW_ROLES: Record<WorkflowRole, StudioRole> = {
   designer: "DESIGNER",
   reviewer: "REVIEWER",

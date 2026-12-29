@@ -5,13 +5,22 @@
   "catalog": {
     "status": "draft"
   },
+  "designer": {
+    "status": "draft"
+  },
   "errors": {
     "status": "draft"
   },
   "home": {
     "status": "draft"
   },
+  "review": {
+    "status": "draft"
+  },
   "shell": {
+    "status": "draft"
+  },
+  "studio": {
     "status": "draft"
   },
   "workflow": {

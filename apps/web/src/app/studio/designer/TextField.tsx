@@ -1,6 +1,8 @@
+import { useTranslations } from "next-intl";
 import type { ReactNode } from "react";
 import { FIELD, FIELD_HELP, FIELD_LABEL, INPUT, STATUS_ERROR, cx } from "../../../components/ui";
-import type { FieldErrors } from "../../../lib/workflow/model";
+import { ProblemText } from "../../../components/workflow/text";
+import type { FieldErrors, FieldProblem } from "../../../lib/workflow/model";
 
 /** A labelled text input of the draft form. Its element ID is `field-<name>`. */
 export function TextField({
@@ -18,12 +20,13 @@ export function TextField({
   readonly label: string;
   readonly value: string;
   readonly onChange: (value: string) => void;
-  readonly error: string | undefined;
+  readonly error: FieldProblem | undefined;
   readonly help?: ReactNode;
   readonly required?: boolean;
   readonly multiline?: boolean;
   readonly lang?: string | undefined;
 }) {
+  const t = useTranslations("designer.form");
   const id = `field-${name}`;
   const describedBy = [help ? `${id}-help` : null, error ? `${id}-error` : null]
     .filter(Boolean)
@@ -41,7 +44,7 @@ export function TextField({
       <label className={FIELD_LABEL} htmlFor={id}>
         {label}{" "}
         <span className="font-normal text-fg-muted">
-          {required ? "(required to submit)" : "(optional)"}
+          {required ? t("required") : t("optional")}
         </span>
       </label>
       {multiline ? (
@@ -62,7 +65,7 @@ export function TextField({
       {error ? (
         <span id={`${id}-error`} className={STATUS_ERROR}>
           <span aria-hidden="true">! </span>
-          {error}
+          <ProblemText of={error} />
         </span>
       ) : null}
     </div>

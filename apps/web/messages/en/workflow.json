@@ -38,5 +38,182 @@
     "accepted": "Accepted",
     "disputed": "Disputed",
     "rejected": "Rejected"
+  },
+  "approved": {
+    "ready": "Ready to publish",
+    "waiting": "Awaiting cultural review"
+  },
+  "field": {
+    "artwork": "Artwork",
+    "color": "Default color",
+    "nameEn": "Working name",
+    "id": "Asset ID",
+    "kind": "Asset type",
+    "nameKm": "Khmer name",
+    "purpose": "Purpose",
+    "summary": "Description",
+    "culturalClaims": "Cultural claims",
+    "creator": "Creator",
+    "source": "Source",
+    "reuseTerms": "Reuse terms",
+    "permissionEvidence": "Permission evidence",
+    "reason": "Reason"
+  },
+  "next": {
+    "draft": "Next: the designer finishes the draft and submits it for review.",
+    "submitted": "Next: a reviewer requests changes or approves this revision.",
+    "changes-requested": "Next: the designer addresses the feedback in a new revision.",
+    "approved": {
+      "ready": "Next: a publisher publishes this revision. Until then it stays private.",
+      "waiting": "Next: a cultural reviewer records a decision. It cannot be published without one."
+    },
+    "published": "Public in the catalog. No action is waiting.",
+    "superseded": "No action is waiting."
+  },
+  "unnamed": {
+    "icon": "Untitled icon",
+    "horizontal-border": "Untitled horizontal border"
+  },
+  "revision": "revision {number}",
+  "time": {
+    "updated": "Updated {time}",
+    "submitted": "Submitted {time}",
+    "approved": "Technically approved {time}",
+    "culturallyApproved": "Culturally approved {time}"
+  },
+  "origin": {
+    "imported": "Imported SVG",
+    "none": "No artwork yet"
+  },
+  "filter": {
+    "label": "Type",
+    "all": "All types",
+    "icon": "Icons",
+    "horizontal-border": "Horizontal borders"
+  },
+  "artwork": {
+    "none": "No artwork yet. Import an SVG file to see the preview.",
+    "actualBorder": "{name} repeated at actual size",
+    "actualIcon": "{name} at actual size",
+    "pixels": "{size} pixels",
+    "enlarged": "{name}, enlarged",
+    "actual": "Actual size",
+    "area": "Drawing area {width} × {height}",
+    "unit": "One repeat unit ({width} × {height}), edges dashed",
+    "unitLabel": "{name}, one repeat unit enlarged",
+    "side": "{count} units side by side: check that the seams join as intended",
+    "sideLabel": "{name}, {count} repeat units side by side",
+    "actualUnits": "Actual size: 48 px per unit and 24 px per unit"
+  },
+  "source": {
+    "title": "Source file (evidence)",
+    "file": "File",
+    "size": "Size",
+    "bytes": "{size} bytes",
+    "kilobytes": "{size} KB",
+    "viewBox": "File viewBox",
+    "converter": "Converted by",
+    "imported": "Imported",
+    "notes": "Conversion notes",
+    "download": "Download original file",
+    "downloading": "Downloading…",
+    "help": "Downloaded, never displayed: the preview is drawn from the converted geometry.",
+    "failed": "The original file could not be downloaded.",
+    "mismatch": "The stored file does not match its checksum, so it was not downloaded.",
+    "done": "✓ Checksum verified. Original file downloaded."
+  },
+  "history": {
+    "title": "Revision history ({count})",
+    "empty": "Nothing recorded yet.",
+    "by": {
+      "designer": "Designer step · recorded as <name></name> · {time}",
+      "reviewer": "Reviewer step · recorded as <name></name> · {time}",
+      "cultural-reviewer": "Cultural reviewer step · recorded as <name></name> · {time}",
+      "publisher": "Publisher step · recorded as <name></name> · {time}"
+    }
+  },
+  "feedback": {
+    "reviewer": "Reviewer feedback on revision {revision}",
+    "cultural-reviewer": "Cultural reviewer feedback on revision {revision}",
+    "earlier": "Earlier feedback on revision {revision}",
+    "claim": {
+      "disputed": "<strong>Claim {number} disputed</strong> (“<statement></statement>”): <note></note>",
+      "rejected": "<strong>Claim {number} rejected</strong> (“<statement></statement>”): <note></note>"
+    }
+  },
+  "stale": {
+    "title": "This submission changed",
+    "editing": "Someone acted on this submission elsewhere (now version {version}, revision {revision}, “{status}”). This page still shows what you opened.",
+    "deciding": "Someone acted on this submission elsewhere (now revision {revision}, “{status}”). This page still shows what you opened, and a decision from it will be refused.",
+    "publishing": "Someone acted on this submission elsewhere (now revision {revision}, “{status}”). This page still shows what you opened, and publishing from it will be refused.",
+    "unsaved": "Your edits are still in the form and a copy is kept in this browser. Copy anything you need before loading the current version, which replaces them.",
+    "load": "Load the current version",
+    "loadReplacing": "Load the current version (replaces your edits)"
+  },
+  "loading": {
+    "access": "Checking Studio access…",
+    "work": "Loading your work…",
+    "submissions": "Loading submissions…",
+    "submission": "Loading the submission…",
+    "revision": "Loading the revision…",
+    "reviewQueue": "Loading the review queue…",
+    "culturalQueue": "Loading the cultural review queue…",
+    "publishQueue": "Loading the publish queue…",
+    "team": "Loading memberships…"
+  },
+  "failed": {
+    "access": "Could not load Studio access",
+    "work": "Could not load your work",
+    "submissions": "Could not load the submissions",
+    "submission": "Could not load this submission",
+    "revision": "Could not load this revision",
+    "reviewQueue": "Could not load the review queue",
+    "culturalQueue": "Could not load the cultural review queue",
+    "publishQueue": "Could not load the publish queue",
+    "team": "Could not load the team"
+  },
+  "unavailable": {
+    "access": "The API is unavailable, so Studio access cannot be shown",
+    "work": "The API is unavailable, so your work cannot be shown",
+    "submissions": "The API is unavailable, so the submissions cannot be shown",
+    "submission": "The API is unavailable, so this submission cannot be shown",
+    "revision": "The API is unavailable, so this revision cannot be shown",
+    "reviewQueue": "The API is unavailable, so the review queue cannot be shown",
+    "culturalQueue": "The API is unavailable, so the cultural review queue cannot be shown",
+    "publishQueue": "The API is unavailable, so the publish queue cannot be shown",
+    "team": "The API is unavailable, so the team cannot be shown",
+    "help": "Expected at <code>{url}</code>. Start it (see apps/api/README.md), then try again. Nothing is shown from this browser's storage instead."
+  },
+  "refresh": {
+    "action": "Refresh",
+    "running": "Refreshing…",
+    "failed": "Could not check for updates: <error></error> Showing what was loaded before."
+  },
+  "write": {
+    "not-applied": "The connection failed before the API recorded this. Nothing changed, so you can try again.",
+    "unknown": "The connection failed, and the API cannot be reached to check whether this was recorded. Do not repeat it yet: reload once the API is back to see the current state.",
+    "stale": "This record changed after you opened it (for example in another browser). Nothing was overwritten."
+  },
+  "issue": {
+    "artwork": "Upload an SVG file.",
+    "color": "Use a six-digit hex color such as #8B5E34.",
+    "nameEn": "Enter an English name.",
+    "id": "Use up to 128 lowercase letters, numbers and single hyphens. The dev- prefix is reserved.",
+    "idEmpty": "Add a name or asset ID to save a draft.",
+    "purpose": "Choose functional or decorative.",
+    "creator": "Enter the creator’s name.",
+    "source": "Describe the drawing’s source.",
+    "reuseTerms": "State the terms or enter “Not decided”.",
+    "permissionEvidence": "Say where the creator’s permission can be checked.",
+    "claimKind": "Choose what this claim rests on.",
+    "claimStatement": "Write the statement.",
+    "claimSource": "Name the source of this statement.",
+    "claimScope": "Say where or when it holds.",
+    "changes": "Write what the designer should change (at least 10 characters).",
+    "claimUndecided": "Decide on this claim before approving.",
+    "claimReason": "Write why (at least 10 characters).",
+    "reviewerName": "Enter the name of the person who made the decision.",
+    "reviewedOn": "Enter the date of the decision.",
+    "evidence": "Say where this decision can be checked, such as meeting notes."
   }
 }

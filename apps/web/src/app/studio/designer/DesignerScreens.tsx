@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
@@ -20,6 +21,7 @@ import {
 } from "../../../components/ui";
 import {
   ArtworkSpecimen,
+  ChangedElsewhere,
   EmptyState,
   FeedbackCallout,
   LoadingState,
@@ -28,28 +30,27 @@ import {
   RevisionSummary,
   ServiceError,
   SourceEvidence,
-  StaleNotice,
   WorkRow,
-  formatTime,
 } from "../../../components/workflow/parts";
+import { ErrorText } from "../../../components/ErrorText";
+import { OriginalText } from "../../../components/OriginalText";
+import { FailureText, ProblemText, useTime, type Failure } from "../../../components/workflow/text";
 import { Pagination } from "../../../components/Pagination";
 import { ClaimText } from "../../../components/ClaimText";
 import { useStudio } from "../../../components/workflow/StudioGate";
-import { applicationsApi } from "../../../lib/api/client";
+import { applicationsApi, type ApiError } from "../../../lib/api/client";
 import { isBlankClaim, type CulturalClaim } from "../../../lib/claims";
 import { useHydrated } from "../../../lib/useHydrated";
 import { withServerArtwork } from "../../../lib/workflow/importArtwork";
 import {
-  CLAIM_VERDICT_LABEL,
   EMPTY_FIELDS,
   getRevision,
   submissionIssues,
-  KIND_LABEL,
   REVISION_STATUSES,
-  STATUS_LABEL,
   latestChangeRequest,
-  statusText,
+  statusKey,
   latestRevision,
+  problemsOf,
   suggestId,
   targetOf,
   type Application,
@@ -64,7 +65,7 @@ import {
 } from "../../../lib/workflow/model";
 import { clearUnsaved, keepUnsaved, readUnsaved } from "../../../lib/workflow/recovery";
 import { useApplication, useResource } from "../../../lib/workflow/useApi";
-import { describeFailure, performWrite, type WriteResult } from "../../../lib/workflow/write";
+import { performWrite } from "../../../lib/workflow/write";
 import { ArtworkImport } from "./ArtworkImport";
 import { ClaimsEditor } from "./ClaimsEditor";
 import { SvgGuide } from "./SvgGuide";
@@ -73,18 +74,16 @@ import { TextField } from "./TextField";
 // ---------------------------------------------------------------------------
 // Submissions list
 
-const NEXT_ACTION: Record<RevisionStatus, { label: string; primary: boolean }> = {
-  draft: { label: "Continue draft", primary: true },
-  submitted: { label: "View submitted revision", primary: false },
-  "changes-requested": { label: "Address feedback", primary: true },
-  approved: { label: "View approved revision", primary: false },
-  published: { label: "View or start a new revision", primary: false },
-  superseded: { label: "View", primary: false },
-};
+/** The designer acts next on these; the others are only viewed. */
+const DESIGNER_ACTS: readonly RevisionStatus[] = ["draft", "changes-requested"];
 
 const PAGE_SIZE = 20;
 
 export function MySubmissions() {
+  const t = useTranslations("designer");
+  const studio = useTranslations("studio");
+  const workflow = useTranslations("workflow");
+  const time = useTime();
   const ids = useId();
   const [query, setQuery] = useState("");
   const [search, setSearch] = useState("");
@@ -110,13 +109,11 @@ export function MySubmissions() {
     <div className="grid gap-6">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="grid gap-2">
-          <h1 className="text-heading">Submissions</h1>
-          <p className="text-fg-muted">
-            Icons and borders you can manage, with the most recent changes first.
-          </p>
+          <h1 className="text-heading">{t("list.title")}</h1>
+          <p className="text-fg-muted">{t("list.text")}</p>
         </div>
         <Link href="/studio/designer/new" className={buttonClass("primary")}>
-          Upload artwork
+          {studio("upload")}
         </Link>
       </header>
 
@@ -131,7 +128,7 @@ export function MySubmissions() {
       >
         <div className={FIELD}>
           <label className={FIELD_LABEL} htmlFor={`${ids}-q`}>
-            Search
+            {t("list.search")}
           </label>
           <input
             id={`${ids}-q`}
@@ -140,12 +137,12 @@ export function MySubmissions() {
             value={query}
             maxLength={100}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="ID, English or Khmer name"
+            placeholder={t("list.placeholder")}
           />
         </div>
         <div className={FIELD}>
           <label className={FIELD_LABEL} htmlFor={`${ids}-kind`}>
-            Type
+            {workflow("filter.label")}
           </label>
           <select
             id={`${ids}-kind`}
@@ -156,14 +153,14 @@ export function MySubmissions() {
               setPage(0);
             }}
           >
-            <option value="">All types</option>
-            <option value="icon">Icons</option>
-            <option value="horizontal-border">Horizontal borders</option>
+            <option value="">{workflow("filter.all")}</option>
+            <option value="icon">{workflow("filter.icon")}</option>
+            <option value="horizontal-border">{workflow("filter.horizontal-border")}</option>
           </select>
         </div>
         <div className={FIELD}>
           <label className={FIELD_LABEL} htmlFor={`${ids}-status`}>
-            Status
+            {t("list.status")}
           </label>
           <select
             id={`${ids}-status`}
@@ -174,28 +171,28 @@ export function MySubmissions() {
               setPage(0);
             }}
           >
-            <option value="">Any status</option>
+            <option value="">{t("list.anyStatus")}</option>
             {REVISION_STATUSES.map((value) => (
               <option key={value} value={value}>
-                {STATUS_LABEL[value]}
+                {workflow(`status.${value}`)}
               </option>
             ))}
           </select>
         </div>
         <button type="submit" className={buttonClass("secondary")}>
-          Search
+          {t("list.search")}
         </button>
       </form>
 
       {list.status === "loading" ? (
-        <LoadingState label="Loading submissions…" />
+        <LoadingState of="submissions" />
       ) : list.status === "error" ? (
-        <ServiceError error={list.error} onRetry={list.refresh} what="the submissions" />
+        <ServiceError error={list.error} onRetry={list.refresh} of="submissions" />
       ) : (
         <>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <Pagination
-              label="Submission pages"
+              label={t("list.pages")}
               className="flex-1"
               page={list.data.page}
               size={list.data.size}
@@ -212,8 +209,8 @@ export function MySubmissions() {
           </div>
           {list.data.items.length === 0 ? (
             filtered ? (
-              <EmptyState title="No submissions match">
-                <p>Try another name or clear the filters.</p>
+              <EmptyState title={t("list.noMatch")}>
+                <p>{t("list.noMatchText")}</p>
                 <button
                   type="button"
                   className={buttonClass("secondary")}
@@ -225,43 +222,36 @@ export function MySubmissions() {
                     setPage(0);
                   }}
                 >
-                  Clear filters
+                  {t("list.clear")}
                 </button>
               </EmptyState>
             ) : (
-              <EmptyState title="No submissions yet">
-                <p>
-                  Import an SVG icon or border. You can save the draft incomplete and come back
-                  later.
-                </p>
+              <EmptyState title={t("list.empty")}>
+                <p>{t("list.emptyText")}</p>
                 <Link href="/studio/designer/new" className={buttonClass("primary")}>
-                  Import your first artwork
+                  {t("list.first")}
                 </Link>
               </EmptyState>
             )
           ) : (
             <ul className="m-0 grid list-none gap-3 p-0">
-              {list.data.items.map((row) => {
-                const action = NEXT_ACTION[row.status];
-                return (
-                  <WorkRow
-                    key={row.id}
-                    row={row}
-                    href={`/studio/designer/${row.id}`}
-                    action={action.label}
-                    primary={action.primary}
-                    note={
-                      <>
-                        <span>Updated {formatTime(row.updatedAt)}</span>
-                        {row.publishedRevision !== null &&
-                        row.publishedRevision !== row.revision ? (
-                          <span>· Public: revision {row.publishedRevision}</span>
-                        ) : null}
-                      </>
-                    }
-                  />
-                );
-              })}
+              {list.data.items.map((row) => (
+                <WorkRow
+                  key={row.id}
+                  row={row}
+                  href={`/studio/designer/${row.id}`}
+                  action={t(`action.${row.status}`)}
+                  primary={DESIGNER_ACTS.includes(row.status)}
+                  note={
+                    <>
+                      <span>{workflow("time.updated", { time: time(row.updatedAt) })}</span>
+                      {row.publishedRevision !== null && row.publishedRevision !== row.revision ? (
+                        <span>· {t("list.public", { number: row.publishedRevision })}</span>
+                      ) : null}
+                    </>
+                  }
+                />
+              ))}
             </ul>
           )}
         </>
@@ -291,48 +281,72 @@ const FIELD_ORDER: FormField[] = [
   "permissionEvidence",
 ];
 
-const FIELD_NAMES: Record<FormField, string> = {
-  artwork: "Artwork",
-  color: "Default color",
-  nameEn: "Working name",
-  id: "Asset ID",
-  kind: "Asset type",
-  nameKm: "Khmer name",
-  purpose: "Purpose",
-  summary: "Description",
-  culturalClaims: "Cultural claims",
-  creator: "Creator",
-  source: "Source",
-  reuseTerms: "Reuse terms",
-  permissionEvidence: "Permission evidence",
-  reason: "Reason",
-};
+const CLAIM_PARTS: readonly string[] = [
+  "kind",
+  "statement",
+  "source",
+  "scope",
+] satisfies (keyof CulturalClaim)[];
 
-const CLAIM_PARTS: Record<string, string> = {
-  kind: "type",
-  statement: "statement",
-  source: "source",
-  scope: "where it applies",
-};
+/** A problem and what names it: a form field, or one part of one claim. */
+type ListedError =
+  | { readonly key: FormField }
+  | {
+      readonly key: ClaimField;
+      readonly claim: { readonly number: string; readonly part: keyof CulturalClaim };
+    };
 
-/** Every problem in the order of the form, with a name for its link. */
-function listedErrors(errors: FieldErrors): { key: keyof FieldErrors; label: string }[] {
+/** Every problem in the order of the form. */
+function listedErrors(errors: FieldErrors): ListedError[] {
   return FIELD_ORDER.flatMap((field) => [
-    ...(errors[field] ? [{ key: field, label: FIELD_NAMES[field] }] : []),
+    ...(errors[field] ? [{ key: field }] : []),
     ...(field === "culturalClaims" ? claimErrors(errors) : []),
   ]);
 }
 
 function claimErrors(errors: FieldErrors) {
-  return (Object.keys(errors) as (keyof FieldErrors)[]).flatMap((key) => {
+  return (Object.keys(errors) as ClaimField[]).flatMap((key) => {
     const [field, number, part] = key.split(".");
-    return field === "culturalClaims" && number && part && errors[key]
-      ? [{ key, label: `Claim ${number}, ${CLAIM_PARTS[part] ?? part}` }]
+    return field === "culturalClaims" && number && part && CLAIM_PARTS.includes(part) && errors[key]
+      ? [{ key, claim: { number, part: part as keyof CulturalClaim } }]
       : [];
   });
 }
 
-type Message = { kind: "success" | "error"; text: string } | null;
+type Message =
+  | { readonly kind: "created"; readonly at: string }
+  /** `afterDrop`: the connection failed, but the record shows the save. */
+  | { readonly kind: "saved"; readonly at: string; readonly afterDrop: boolean }
+  | { readonly kind: "restored" }
+  | { readonly kind: "refused"; readonly error: ApiError }
+  | { readonly kind: "failed"; readonly action: "save" | "submit"; readonly failure: Failure };
+
+function DraftMessage({ of, revision }: { readonly of: Message; readonly revision: number }) {
+  const t = useTranslations("designer.message");
+  const time = useTime();
+  switch (of.kind) {
+    case "created":
+      return t("created", { time: time(of.at) });
+    case "saved":
+      return (
+        <>
+          {of.afterDrop ? `${t("savedAfterDrop")} ` : null}
+          {t("saved", { time: time(of.at), number: revision })}
+        </>
+      );
+    case "restored":
+      return t("restored");
+    case "refused":
+      return <ErrorText error={of.error} />;
+    case "failed":
+      return (
+        <>
+          {t(`${of.action}${of.failure.kind === "stale" ? "Stale" : "Failed"}`)}{" "}
+          <FailureText of={of.failure} />
+        </>
+      );
+  }
+}
 
 /** Browser-only recovery copy of this form's input. */
 function recoveryScope(app: Application | undefined, revision: number, memberId?: string): string {
@@ -359,6 +373,9 @@ function DraftForm({
   /** The record changed elsewhere; the parent offers to load it. */
   readonly onStale: (app: Application | null) => void;
 }) {
+  const t = useTranslations("designer");
+  const workflow = useTranslations("workflow");
+  const time = useTime();
   const ids = useId();
   const isNew = app === undefined;
   const number = revision?.number ?? 1;
@@ -389,7 +406,7 @@ function DraftForm({
     requestAnimationFrame(() => stepsRef.current?.focus());
   }
   const [errors, setErrors] = useState<FieldErrors>({});
-  const [message, setMessage] = useState<Message>(null);
+  const [message, setMessage] = useState<Message | null>(null);
   const [pending, setPending] = useState<"save" | "submit" | null>(null);
   const [importing, setImporting] = useState(false);
   // Blocks a second click before React re-renders the disabled buttons.
@@ -403,6 +420,7 @@ function DraftForm({
     JSON.stringify({ ...fields, culturalClaims }) !==
       JSON.stringify(revision?.fields ?? EMPTY_FIELDS) ||
     (isNew && (idEdited || kind !== "icon"));
+  const leaveText = t("form.leave");
   useEffect(() => {
     if (!dirty && !importing) return;
     function warn(event: BeforeUnloadEvent) {
@@ -426,7 +444,7 @@ function DraftForm({
         link.pathname === location.pathname
       )
         return;
-      if (!window.confirm("Leave without saving your draft?")) event.preventDefault();
+      if (!window.confirm(leaveText)) event.preventDefault();
     }
     window.addEventListener("beforeunload", warn);
     document.addEventListener("click", confirmLeave, true);
@@ -434,7 +452,7 @@ function DraftForm({
       window.removeEventListener("beforeunload", warn);
       document.removeEventListener("click", confirmLeave, true);
     };
-  }, [dirty, importing]);
+  }, [dirty, importing, leaveText]);
 
   useEffect(() => {
     // The server can revoke a membership or expire a session while the designer edits.
@@ -495,25 +513,19 @@ function DraftForm({
   }
 
   /** Report a failed write without losing anything typed. */
-  function fail(result: Exclude<WriteResult, { kind: "done" }>, action: string) {
+  function fail(failure: Failure, action: "save" | "submit") {
     keepCopy();
-    if (result.kind === "stale") {
-      onStale(result.current);
-      setMessage({ kind: "error", text: `${action} did not happen. ${describeFailure(result)}` });
-      return;
-    }
-    if (result.kind === "rejected" && result.error.code === "VALIDATION") {
-      const fieldErrors = result.error.fieldErrors as FieldErrors;
+    if (failure.kind === "stale") onStale(failure.current);
+    if (failure.kind === "rejected" && failure.error.code === "VALIDATION") {
+      const fieldErrors: FieldErrors = problemsOf(failure.error);
       setErrors(fieldErrors);
-      const listed = listedErrors(fieldErrors).length > 0;
-      setMessage({
-        kind: "error",
-        text: listed ? result.error.message : `${result.error.message}`,
-      });
-      if (listed) requestAnimationFrame(() => summaryRef.current?.focus());
+      setMessage({ kind: "refused", error: failure.error });
+      if (listedErrors(fieldErrors).length > 0) {
+        requestAnimationFrame(() => summaryRef.current?.focus());
+      }
       return;
     }
-    setMessage({ kind: "error", text: `${action} did not complete. ${describeFailure(result)}` });
+    setMessage({ kind: "failed", action, failure });
   }
 
   async function createFirst(): Promise<Application | null> {
@@ -523,7 +535,7 @@ function DraftForm({
       applied: (found) => found.kind === kind && found.currentRevision === 1,
     });
     if (result.kind !== "done") {
-      fail(result, "Saving");
+      fail(result, "save");
       return null;
     }
     clearUnsaved(recoveryScope(undefined, number, memberId));
@@ -534,7 +546,7 @@ function DraftForm({
   async function save() {
     if (busy.current || importing) return;
     if (isNew && !assetId) {
-      setErrors({ id: "Add a name or asset ID to save a draft." });
+      setErrors({ id: { issue: "idEmpty" } });
       setStep(1);
       requestAnimationFrame(() => document.getElementById("field-nameEn")?.focus());
       return;
@@ -547,10 +559,7 @@ function DraftForm({
         const created = await createFirst();
         if (created) {
           setErrors({});
-          setMessage({
-            kind: "success",
-            text: `Draft saved at ${formatTime(created.updatedAt)}. Revision 1 is a private draft.`,
-          });
+          setMessage({ kind: "created", at: created.updatedAt });
         }
         return;
       }
@@ -566,15 +575,16 @@ function DraftForm({
         },
       );
       if (result.kind !== "done") {
-        fail(result, "Saving");
+        fail(result, "save");
         return;
       }
       clearUnsaved(scope);
       setErrors({});
       onSaved(result.app);
       setMessage({
-        kind: "success",
-        text: `${result.confirmedAfterError ? "The connection dropped, but the API had saved it. " : ""}Draft saved at ${formatTime(result.app.updatedAt)}. Revision ${number} is still a private draft.`,
+        kind: "saved",
+        at: result.app.updatedAt,
+        afterDrop: result.confirmedAfterError,
       });
     } finally {
       busy.current = false;
@@ -612,7 +622,7 @@ function DraftForm({
         },
       );
       if (result.kind !== "done") {
-        fail(result, "Submitting");
+        fail(result, "submit");
         return;
       }
       clearUnsaved(scope);
@@ -641,12 +651,12 @@ function DraftForm({
       }}
     >
       <nav
-        aria-label="Submission steps"
+        aria-label={t("form.steps")}
         ref={stepsRef}
         tabIndex={-1}
         className="grid grid-cols-3 border-b border-border"
       >
-        {["Artwork", "Details", "Review"].map((title, index) => (
+        {(["artwork", "details", "review"] as const).map((title, index) => (
           <button
             type="button"
             key={title}
@@ -655,7 +665,7 @@ function DraftForm({
             aria-current={step === index ? "step" : undefined}
             onClick={() => moveTo(index)}
           >
-            {index + 1}. {title}
+            {index + 1}. {t(`form.step.${title}`)}
           </button>
         ))}
       </nav>
@@ -664,11 +674,8 @@ function DraftForm({
           role="note"
           className="grid gap-2 rounded-panel border border-warning-border bg-warning-subtle px-4 py-3 text-small"
         >
-          <strong className="text-warning-text">Unsaved edits found</strong>
-          <span>
-            This browser kept a local copy at {formatTime(recovered.savedAt)}; its input was kept
-            here (not on the server). Restore it to continue, or discard it.
-          </span>
+          <strong className="text-warning-text">{t("recovered.title")}</strong>
+          <span>{t("recovered.text", { time: time(recovered.savedAt) })}</span>
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
@@ -683,10 +690,10 @@ function DraftForm({
                   }
                 }
                 setRecovered(null);
-                setMessage({ kind: "success", text: "Unsaved edits restored. Save to keep them." });
+                setMessage({ kind: "restored" });
               }}
             >
-              Restore unsaved edits
+              {t("recovered.restore")}
             </button>
             <button
               type="button"
@@ -696,7 +703,7 @@ function DraftForm({
                 setRecovered(null);
               }}
             >
-              Discard them
+              {t("recovered.discard")}
             </button>
           </div>
         </div>
@@ -711,11 +718,10 @@ function DraftForm({
         >
           <strong className="text-danger-text">
             <span aria-hidden="true">! </span>
-            {errorList.length === 1 ? "1 thing" : `${errorList.length} things`} to fix. Your edits
-            are kept.
+            {t("form.problems", { count: errorList.length })}
           </strong>
           <ul className="m-0 grid gap-1 pl-5 text-small">
-            {errorList.map(({ key, label }) => (
+            {errorList.map(({ key, ...listed }) => (
               <li key={key}>
                 <a
                   href={`#field-${key}`}
@@ -729,9 +735,11 @@ function DraftForm({
                     );
                   }}
                 >
-                  {label}
+                  {"claim" in listed
+                    ? t(`form.claimPart.${listed.claim.part}`, { number: listed.claim.number })
+                    : workflow(`field.${key as FormField}`)}
                 </a>
-                : {errors[key]}
+                : {errors[key] ? <ProblemText of={errors[key]} /> : null}
               </li>
             ))}
           </ul>
@@ -744,7 +752,7 @@ function DraftForm({
         aria-labelledby={`${ids}-art`}
       >
         <h2 id={`${ids}-art`} className="sr-only">
-          Artwork
+          {t("form.step.artwork")}
         </h2>
         <ArtworkImport
           kind={kind}
@@ -761,11 +769,11 @@ function DraftForm({
         <ArtworkSpecimen
           artwork={fields.artwork}
           color={fields.color}
-          label={fields.nameEn || `Untitled ${KIND_LABEL[kind].toLowerCase()}`}
+          label={fields.nameEn || workflow(`unnamed.${kind}`)}
         />
         {previous ? (
           <div className="flex flex-wrap items-center gap-3 text-small">
-            <span>Artwork replaced (not saved yet).</span>
+            <span>{t("form.replaced")}</span>
             <button
               type="button"
               className={buttonClass("secondary", "compact")}
@@ -776,19 +784,22 @@ function DraftForm({
                 }));
               }}
             >
-              Restore the previous artwork
+              {t("form.restore")}
             </button>
           </div>
         ) : null}
         {fields.artwork ? (
           <p className={FIELD_HELP}>
-            Source file stored by the API as evidence: {fields.artwork.origin.source.fileName},
-            SHA-256 <code>{fields.artwork.origin.source.sha256.slice(0, 16)}…</code>
+            {t.rich("form.stored", {
+              file: fields.artwork.origin.source.fileName,
+              hash: fields.artwork.origin.source.sha256.slice(0, 16),
+              code: (chunks) => <code>{chunks}</code>,
+            })}
           </p>
         ) : null}
         <div className={FIELD}>
           <label className={FIELD_LABEL} htmlFor="field-color">
-            Default color
+            {t("fields.color")}
           </label>
           <div className="flex items-center gap-2">
             <input
@@ -796,7 +807,7 @@ function DraftForm({
               className={COLOR_INPUT}
               value={isHexColor(fields.color) ? fields.color.toLowerCase() : "#000000"}
               onChange={(event) => update({ color: event.target.value })}
-              aria-label="Default color picker"
+              aria-label={t("fields.colorPicker")}
             />
             <input
               id="field-color"
@@ -809,12 +820,11 @@ function DraftForm({
             />
           </div>
           <span id="field-color-help" className={FIELD_HELP}>
-            Set from the file&apos;s fill color. Developers can choose another color when they use
-            the asset.
+            {t("fields.colorHelp")}
           </span>
           {errors.color ? (
             <span id="field-color-error" className={STATUS_ERROR}>
-              {errors.color}
+              <ProblemText of={errors.color} />
             </span>
           ) : null}
         </div>
@@ -825,11 +835,11 @@ function DraftForm({
         aria-labelledby={`${ids}-meta`}
       >
         <h2 id={`${ids}-meta`} className="text-subheading">
-          {kind === "icon" ? "Names, purpose and credit" : "Names and credit"}
+          {kind === "icon" ? t("fields.titleIcon") : t("fields.titleBorder")}
         </h2>
         <TextField
           name="nameEn"
-          label="Working name (English)"
+          label={t("fields.nameEn")}
           required
           value={fields.nameEn}
           onChange={(nameEn) => update({ nameEn })}
@@ -838,7 +848,7 @@ function DraftForm({
         {isNew ? (
           <TextField
             name="id"
-            label="Asset ID"
+            label={t("fields.id")}
             required
             value={assetId}
             onChange={(value) => {
@@ -851,17 +861,17 @@ function DraftForm({
               setIdText(value.trim().toLowerCase());
             }}
             error={errors.id}
-            help="Lowercase letters, digits and hyphens. Becomes the public URL once published; fixed after the first save. IDs starting with “dev-” are reserved."
+            help={t("fields.idHelp")}
           />
         ) : null}
         <TextField
           name="nameKm"
-          label="Khmer name"
+          label={t("fields.nameKm")}
           lang="km"
           value={fields.nameKm}
           onChange={(nameKm) => update({ nameKm })}
           error={errors.nameKm}
-          help="Only a name a Khmer speaker has provided or confirmed. Never machine-translate."
+          help={t("fields.nameKmHelp")}
         />
         {kind === "icon" ? (
           <fieldset
@@ -869,22 +879,10 @@ function DraftForm({
             aria-describedby={errors.purpose ? "field-purpose-error" : undefined}
           >
             <legend id="field-purpose" tabIndex={-1} className={cx(FIELD_LABEL, "mb-2 p-0")}>
-              Purpose <span className="font-normal text-fg-muted">(required to submit)</span>
+              {t("fields.purpose")}{" "}
+              <span className="font-normal text-fg-muted">{t("form.required")}</span>
             </legend>
-            {(
-              [
-                [
-                  "functional",
-                  "Functional",
-                  "Labels an action or object, like “Open”. Needs an accessible name where used.",
-                ],
-                [
-                  "decorative",
-                  "Decorative",
-                  "Adds visual character only. Hidden from assistive technology.",
-                ],
-              ] as const
-            ).map(([value, label, help]) => (
+            {(["functional", "decorative"] as const).map((value) => (
               <label
                 key={value}
                 className="flex cursor-pointer items-start gap-3 rounded-control border border-border-subtle p-3 text-small has-checked:border-fg"
@@ -898,22 +896,22 @@ function DraftForm({
                   onChange={() => update({ purpose: value })}
                 />
                 <span className="grid gap-0.5">
-                  <strong>{label}</strong>
-                  <span className="text-fg-muted">{help}</span>
+                  <strong>{t(`fields.${value}`)}</strong>
+                  <span className="text-fg-muted">{t(`fields.${value}Help`)}</span>
                 </span>
               </label>
             ))}
             {errors.purpose ? (
               <span id="field-purpose-error" className={STATUS_ERROR}>
                 <span aria-hidden="true">! </span>
-                {errors.purpose}
+                <ProblemText of={errors.purpose} />
               </span>
             ) : null}
           </fieldset>
         ) : null}
         <TextField
           name="summary"
-          label="Short description"
+          label={t("fields.summary")}
           multiline
           value={fields.summary}
           onChange={(summary) => update({ summary })}
@@ -926,57 +924,54 @@ function DraftForm({
         />
         <TextField
           name="creator"
-          label="Creator"
+          label={t("fields.creator")}
           required
           value={fields.creator}
           onChange={(creator) => update({ creator })}
           error={errors.creator}
-          help="Who drew this artwork. Shown as the credit on the public page."
+          help={t("fields.creatorHelp")}
         />
         <TextField
           name="source"
-          label="Source"
+          label={t("fields.source")}
           required
           multiline
           value={fields.source}
           onChange={(source) => update({ source })}
           error={errors.source}
-          help="The drawing or reference it comes from, or “Original drawing”."
+          help={t("fields.sourceHelp")}
         />
         <TextField
           name="reuseTerms"
-          label="Reuse terms"
+          label={t("fields.reuseTerms")}
           required
           multiline
           value={fields.reuseTerms}
           onChange={(reuseTerms) => update({ reuseTerms })}
           error={errors.reuseTerms}
-          help="What others may do with it. Write “Not decided” rather than inventing a license."
+          help={t("fields.reuseTermsHelp")}
         />
         <TextField
           name="permissionEvidence"
-          label="Permission evidence"
+          label={t("fields.permissionEvidence")}
           required
           value={fields.permissionEvidence}
           onChange={(permissionEvidence) => update({ permissionEvidence })}
           error={errors.permissionEvidence}
-          help="Where the creator’s permission can be checked: a signed form, a message and its date, or “My own drawing”. Never shown publicly."
+          help={t("fields.permissionEvidenceHelp")}
         />
       </section>
 
       {step === 2 && (
         <section className={cx(CARD, "grid min-w-0 gap-4 p-4 sm:p-6")}>
-          <h2 className="text-subheading">Review revision {number}</h2>
+          <h2 className="text-subheading">{t("form.reviewTitle", { number })}</h2>
           <ArtworkSpecimen
             artwork={fields.artwork}
             color={fields.color}
-            label={fields.nameEn || "New artwork"}
+            label={fields.nameEn || t("form.newArtwork")}
           />
           <FieldList kind={kind} fields={fields} />
-          <p className="text-small text-fg-muted">
-            Submitting locks this revision for technical and visual review. Publication is a
-            separate step.
-          </p>
+          <p className="text-small text-fg-muted">{t("form.reviewText")}</p>
         </section>
       )}
 
@@ -990,7 +985,7 @@ function DraftForm({
               className={buttonClass("ghost")}
               onClick={() => moveTo(step - 1)}
             >
-              Back
+              {t("form.back")}
             </button>
           )}
           <button
@@ -998,7 +993,11 @@ function DraftForm({
             className={buttonClass("primary", "standard", "max-sm:flex-1")}
             disabled={disabled}
           >
-            {step < 2 ? "Continue →" : pending === "submit" ? "Submitting…" : "Submit for review"}
+            {step < 2
+              ? t("form.continue")
+              : pending === "submit"
+                ? t("form.submitting")
+                : t("form.submit")}
           </button>
           <button
             type="button"
@@ -1006,14 +1005,14 @@ function DraftForm({
             onClick={() => void save()}
             disabled={disabled}
           >
-            {pending === "save" ? "Saving…" : "Save draft"}
+            {pending === "save" ? t("form.saving") : t("form.save")}
           </button>
         </div>
         <p
           role="status"
           aria-live="polite"
           className={
-            message?.kind === "error"
+            message?.kind === "failed" || message?.kind === "refused"
               ? STATUS_ERROR
               : message
                 ? STATUS_SUCCESS
@@ -1022,11 +1021,13 @@ function DraftForm({
                   : "hidden text-caption text-fg-muted sm:block"
           }
         >
-          {message
-            ? message.text
-            : importing
-              ? "Waiting for the API to finish with the file…"
-              : "Save an incomplete draft any time. A name or asset ID is required."}
+          {message ? (
+            <DraftMessage of={message} revision={number} />
+          ) : importing ? (
+            t("form.waiting")
+          ) : (
+            t("form.hint")
+          )}
         </p>
       </div>
     </form>
@@ -1044,6 +1045,7 @@ function ClaimList({
   readonly claims: readonly CulturalClaim[];
   readonly review: CulturalReview | null;
 }) {
+  const verdicts = useTranslations("workflow.claimVerdict");
   return (
     <ol className="m-0 grid list-decimal gap-4 pl-5">
       {claims.map((claim, index) => {
@@ -1053,8 +1055,12 @@ function ClaimList({
             <ClaimText claim={claim}>
               {decided ? (
                 <p className="text-caption">
-                  <strong>{CLAIM_VERDICT_LABEL[decided.decision]}</strong>
-                  {decided.note ? `: ${decided.note}` : ""}
+                  <strong>{verdicts(decided.decision)}</strong>
+                  {decided.note ? (
+                    <>
+                      : <OriginalText>{decided.note}</OriginalText>
+                    </>
+                  ) : null}
                 </p>
               ) : null}
             </ClaimText>
@@ -1074,36 +1080,40 @@ export function FieldList({
   readonly fields: AssetFields;
   readonly review?: CulturalReview | null;
 }) {
+  const t = useTranslations("designer");
+  const names = useTranslations("workflow.field");
+  const kinds = useTranslations("workflow.kind");
+  const original = (text: string, missing = "") =>
+    text ? <OriginalText>{text}</OriginalText> : missing;
   const rows: [string, ReactNode][] = [
-    ["Asset type", KIND_LABEL[kind]],
-    ["Working name", fields.nameEn],
-    ["Khmer name", fields.nameKm ? <span lang="km">{fields.nameKm}</span> : "Not provided"],
+    [names("kind"), kinds(kind)],
+    [names("nameEn"), original(fields.nameEn)],
+    [
+      names("nameKm"),
+      fields.nameKm ? <span lang="km">{fields.nameKm}</span> : t("record.notProvided"),
+    ],
     ...(kind === "icon"
       ? ([
           [
-            "Purpose",
-            fields.purpose === ""
-              ? "Not chosen"
-              : fields.purpose === "functional"
-                ? "Functional"
-                : "Decorative",
+            names("purpose"),
+            fields.purpose === "" ? t("record.notChosen") : t(`fields.${fields.purpose}`),
           ],
         ] as [string, ReactNode][])
       : []),
-    ["Description", fields.summary || "None"],
+    [names("summary"), original(fields.summary, t("record.none"))],
     [
-      "Cultural claims",
+      names("culturalClaims"),
       fields.culturalClaims.length > 0 ? (
         <ClaimList claims={fields.culturalClaims} review={review} />
       ) : (
-        "None"
+        t("record.none")
       ),
     ],
-    ["Creator", fields.creator],
-    ["Source", fields.source],
-    ["Reuse terms", fields.reuseTerms],
-    ["Permission evidence (private)", fields.permissionEvidence || "Not recorded"],
-    ["Default color", <code key="c">{fields.color}</code>],
+    [names("creator"), original(fields.creator)],
+    [names("source"), original(fields.source)],
+    [names("reuseTerms"), original(fields.reuseTerms)],
+    [t("record.permissionEvidence"), original(fields.permissionEvidence, t("record.notRecorded"))],
+    [names("color"), <code key="c">{fields.color}</code>],
   ];
   return (
     <dl className="m-0 grid grid-cols-1 gap-x-4 gap-y-1 text-small sm:grid-cols-[minmax(8rem,auto)_1fr] sm:gap-y-3 [&_dd]:m-0 [&_dd]:mb-2 [&_dd]:whitespace-pre-wrap sm:[&_dd]:mb-0 [&_dt]:text-fg-muted">
@@ -1124,6 +1134,7 @@ export function RevisionDetails({
   readonly asset: Pick<Application, "id" | "kind">;
   readonly revision: Revision;
 }) {
+  const t = useTranslations("designer.record");
   const { artwork } = revision.fields;
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
@@ -1135,7 +1146,7 @@ export function RevisionDetails({
         />
         {artwork ? <SourceEvidence source={artwork.origin.source} /> : null}
       </div>
-      <section className={cx(CARD, "grid gap-4 p-4 sm:p-6")} aria-label="Metadata and provenance">
+      <section className={cx(CARD, "grid gap-4 p-4 sm:p-6")} aria-label={t("label")}>
         <FieldList kind={asset.kind} fields={revision.fields} review={revision.culturalReview} />
       </section>
     </div>
@@ -1143,19 +1154,21 @@ export function RevisionDetails({
 }
 
 export function NewAsset() {
+  const t = useTranslations("designer");
+  const studio = useTranslations("studio");
   const router = useRouter();
   const hydrated = useHydrated();
   const [created, setCreated] = useState<Application | null>(null);
 
   return (
     <div className="grid gap-6">
-      <nav aria-label="Breadcrumb" className="text-small">
-        <Link href="/studio/designer">Submissions</Link>
+      <nav aria-label={studio("breadcrumb")} className="text-small">
+        <Link href="/studio/designer">{t("list.title")}</Link>
       </nav>
       <header className="mx-auto w-full max-w-form">
         <h1 className="text-heading">
-          {created ? created.id : "Upload artwork"}{" "}
-          <span className="text-small font-medium text-fg-muted">· Rev. 1</span>
+          {created ? created.id : studio("upload")}{" "}
+          <span className="text-small font-medium text-fg-muted">· {t("page.first")}</span>
         </h1>
       </header>
       {hydrated ? (
@@ -1178,7 +1191,7 @@ export function NewAsset() {
           role="status"
           className="mx-auto grid min-h-[80svh] w-full max-w-form content-start gap-5"
         >
-          <span className="sr-only">Preparing the artwork form…</span>
+          <span className="sr-only">{t("form.preparing")}</span>
           <div className="h-control animate-pulse rounded-panel bg-fill" />
           <div className="h-20 animate-pulse rounded-panel bg-fill" />
           <div className="h-44 animate-pulse rounded-panel border border-dashed border-border bg-surface" />
@@ -1190,6 +1203,14 @@ export function NewAsset() {
   );
 }
 
+/** The text under `designer.page.locked` for a revision that nobody can edit now. */
+function lockedKey(revision: Revision) {
+  const key = statusKey(revision);
+  return key === "status.submitted" || key === "approved.ready" || key === "approved.waiting"
+    ? key
+    : "status.superseded";
+}
+
 export function DesignerAsset({
   id,
   flash,
@@ -1197,10 +1218,13 @@ export function DesignerAsset({
   readonly id: string;
   readonly flash: "saved" | "submitted" | null;
 }) {
+  const t = useTranslations("designer.page");
+  const list = useTranslations("designer.list");
+  const studio = useTranslations("studio");
   const { member } = useStudio();
   const record = useApplication(id);
   const [submitted, setSubmitted] = useState<number | null>(null);
-  const [actionError, setActionError] = useState<string | null>(null);
+  const [actionError, setActionError] = useState<Failure | null>(null);
   const [starting, setStarting] = useState(false);
   const [staleFromWrite, setStaleFromWrite] = useState(false);
   // Changes only when the designer loads the current version, so the draft
@@ -1208,16 +1232,16 @@ export function DesignerAsset({
   const [formEpoch, setFormEpoch] = useState(0);
   const busy = useRef(false);
 
-  if (record.status === "loading") return <LoadingState label="Loading the submission…" />;
+  if (record.status === "loading") return <LoadingState of="submission" />;
   if (record.status === "error") {
-    return <ServiceError error={record.error} onRetry={record.refresh} what="this submission" />;
+    return <ServiceError error={record.error} onRetry={record.refresh} of="submission" />;
   }
   if (record.status === "not-found" || (member && record.app.createdBy !== member.id)) {
     return (
-      <EmptyState title="Submission not found">
-        <p>The submission is unavailable in your workspace.</p>
+      <EmptyState title={studio("notFound")}>
+        <p>{t("notFoundText")}</p>
         <Link href="/studio/designer" className={buttonClass("primary")}>
-          Submissions
+          {list("title")}
         </Link>
       </EmptyState>
     );
@@ -1256,7 +1280,7 @@ export function DesignerAsset({
       if (result.kind === "done") record.adopt(result.app);
       else {
         if (result.kind === "stale") setStaleFromWrite(true);
-        setActionError(describeFailure(result));
+        setActionError(result);
       }
     } finally {
       busy.current = false;
@@ -1271,10 +1295,10 @@ export function DesignerAsset({
   return (
     <div className="grid gap-6">
       <nav
-        aria-label="Breadcrumb"
+        aria-label={studio("breadcrumb")}
         className="flex flex-wrap items-center justify-between gap-3 text-small"
       >
-        <Link href="/studio/designer">Submissions</Link>
+        <Link href="/studio/designer">{list("title")}</Link>
         <RefreshControl
           refreshing={record.refreshing}
           refreshError={record.refreshError}
@@ -1284,15 +1308,18 @@ export function DesignerAsset({
       <RevisionSummary asset={app} revision={revision}>
         {app.publishedRevision !== null && app.publishedRevision !== revision.number ? (
           <p className="text-small text-fg-muted">
-            Visitors still see revision {app.publishedRevision} until this one is approved and
-            published. <Link href={`/assets/${app.id}`}>View public page</Link>
+            {t.rich("stillPublic", {
+              number: app.publishedRevision,
+              link: (chunks) => <Link href={`/assets/${app.id}`}>{chunks}</Link>,
+            })}
           </p>
         ) : null}
       </RevisionSummary>
 
       {record.stale || staleFromWrite ? (
-        <StaleNotice
-          message={`Someone acted on this submission elsewhere (now version ${record.live.version}, revision ${record.live.currentRevision}: ${statusText(latestRevision(record.live)).toLowerCase()}). This page still shows what you opened.`}
+        <ChangedElsewhere
+          live={record.live}
+          then="editing"
           unsavedWork={editing}
           onRefresh={() => void loadCurrent()}
         />
@@ -1303,15 +1330,17 @@ export function DesignerAsset({
           role="status"
           className="rounded-panel border border-success-text bg-success-subtle px-4 py-3 text-small"
         >
-          <strong>✓ Revision {justSubmitted} submitted.</strong> Status: awaiting review. Next: a
-          reviewer requests changes or approves it. This revision is now read-only.
+          {t.rich("submitted", {
+            number: justSubmitted,
+            strong: (chunks) => <strong>{chunks}</strong>,
+          })}
         </p>
       ) : flash === "saved" && revision.status === "draft" ? (
         <p
           role="status"
           className="rounded-panel border border-success-text bg-success-subtle px-4 py-3 text-small"
         >
-          ✓ Draft saved. It stays private until you submit it.
+          {t("saved")}
         </p>
       ) : null}
 
@@ -1347,34 +1376,26 @@ export function DesignerAsset({
                 disabled={starting}
               >
                 {starting
-                  ? "Starting…"
+                  ? t("starting")
                   : revision.status === "changes-requested"
-                    ? `Address feedback in revision ${revision.number + 1}`
-                    : `Start revision ${revision.number + 1}`}
+                    ? t("address", { number: revision.number + 1 })
+                    : t("start", { number: revision.number + 1 })}
               </button>
               <p className={FIELD_HELP}>
-                Copies revision {revision.number} into a new draft. Revision {revision.number}
-                {revision.status === "published"
-                  ? " stays public until the new one is published."
-                  : " and the reviewer's comment are kept."}
+                {t(revision.status === "published" ? "copyPublished" : "copyChanges", {
+                  number: revision.number,
+                })}
               </p>
               {actionError ? (
                 <p role="alert" className={STATUS_ERROR}>
-                  {actionError}
+                  <FailureText of={actionError} />
                 </p>
               ) : null}
             </div>
           ) : (
             <p className="text-small text-fg-muted">
-              <span aria-hidden="true">🔒 </span>Revision {revision.number} is read-only while it is{" "}
-              {revision.status === "submitted"
-                ? "awaiting review"
-                : revision.status === "approved"
-                  ? revision.culturallyApprovedAt
-                    ? "waiting for publication"
-                    : "awaiting cultural review"
-                  : "superseded"}
-              .
+              <span aria-hidden="true">🔒 </span>
+              {t(`locked.${lockedKey(revision)}`, { number: revision.number })}
             </p>
           )}
           <RevisionDetails asset={app} revision={revision} />

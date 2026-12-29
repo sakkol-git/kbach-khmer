@@ -1,0 +1,118 @@
+{
+  "queue": {
+    "text": "Submitted revisions waiting for a decision, oldest first.",
+    "culturalText": "Technically approved revisions waiting for a cultural decision, oldest first.",
+    "publishText": "Technically and culturally approved revisions that are not public yet.",
+    "emptyKind": "Nothing of this type to review",
+    "empty": "Nothing to review",
+    "emptyText": "When a designer submits a revision, it appears here. Approved revisions move to cultural review.",
+    "emptyCulturalText": "Revisions appear here after a reviewer approves the drawing and its record.",
+    "emptyPublishKind": "Nothing of this type to publish",
+    "emptyPublish": "Nothing ready to publish",
+    "emptyPublishText": "Revisions appear here after both the technical and the cultural approval.",
+    "action": "Review revision {number}",
+    "publishAction": "Preview and publish",
+    "resubmission": "resubmission",
+    "public": "public: revision {number}",
+    "replaces": "replaces public revision {number}"
+  },
+  "changes": {
+    "title": "Changes since revision {number}",
+    "artwork": "<strong>Artwork replaced:</strong> {before} → {after}. The earlier review does not cover the new drawing; review it in full.",
+    "noArtwork": "no artwork",
+    "sameArtwork": "Artwork unchanged (same file checksum).",
+    "noFields": "No other fields changed.",
+    "fields": "Changed: {fields}."
+  },
+  "stage": {
+    "label": "Artwork",
+    "view": "Artwork view",
+    "finished": "Finished",
+    "drawing": "Drawing",
+    "compare": "Compare <more>with revision {number}</more>",
+    "amount": "How much of revision {number} is shown",
+    "revision": "Revision {number}",
+    "enlarged": "{name}, enlarged",
+    "actualIcon": "Actual size",
+    "actualBorder": "Actual size, 48 and 24 px per unit"
+  },
+  "page": {
+    "aside": "Revision and decision",
+    "submitted": {
+      "icon": "Revision {number}, icon, submitted {time}",
+      "horizontal-border": "Revision {number}, horizontal border, submitted {time}"
+    },
+    "record": "Name, credit and terms",
+    "exact": "This is exactly revision {number} of <code>{id}</code>, as loaded at version {version}. It is read-only.",
+    "private": "Revision {number} is a private draft",
+    "missing": "This revision does not exist",
+    "notYet": "Reviewers see a revision once the designer submits it.",
+    "newer": "The designer has since started revision {latest} (“{status}”). This page still shows revision {number}.",
+    "own": "Another reviewer must review your own submission."
+  },
+  "decide": {
+    "back": "Back to the review queue",
+    "approved": "Revision {number} approved. It moves to cultural review and stays private until published.",
+    "changes": "Changes requested on revision {number}. The designer will see your reason.",
+    "title": "Decision on revision {number}",
+    "checklist": "Review checklist, for your reference",
+    "check": {
+      "look": "Shape, color and actual size look right.",
+      "source": "It matches its source and any earlier feedback.",
+      "record": "Name, credit, reuse terms and permission evidence are correct."
+    },
+    "comment": "Comment for the designer",
+    "commentHelp": "Required to request changes: name the shape and the size.",
+    "request": "Request changes",
+    "sending": "Sending…",
+    "approve": "Approve",
+    "approving": "Approving…",
+    "help": "Approval is a visual and technical decision. A cultural reviewer must also approve this revision before it can be published."
+  },
+  "cultural": {
+    "notHere": "Nothing to review here",
+    "notHereText": "This submission does not exist, or it is not waiting for a cultural decision.",
+    "technical": "Technically approved {time}: “<note></note>”",
+    "own": "Another member must review your own submission.",
+    "back": "Back to the cultural review queue",
+    "approved": "Cultural approval recorded for revision {number}. It moves to the publisher and stays private until published.",
+    "changes": "Changes requested on revision {number}. The designer will see your comment.",
+    "title": "Cultural decision on revision {number}",
+    "text": "Check both names, the source and credit, the drawing, and every cultural claim.",
+    "reviewerName": "Cultural reviewer",
+    "reviewerNameHelp": "Who decided, even if you are recording it for them.",
+    "reviewedOn": "Decision date",
+    "reviewedOnHelp": "The public page shows this date.",
+    "evidence": "Evidence",
+    "evidenceNeed": "(required to approve)",
+    "evidenceHelp": "Where to check it: meeting notes, a message, a signed form.",
+    "note": "Comment",
+    "noteNeed": "(required to request changes)",
+    "noteHelp": "Name the correction and the reference it comes from.",
+    "privacy": "The name, evidence and comments stay inside Studio. Visitors see only that the artwork was culturally reviewed, the date, and the claims you accept with their sources.",
+    "record": "Record approval",
+    "recording": "Recording…",
+    "claim": "Claim {number}",
+    "incomplete": "It has no type, source or scope, so it cannot be accepted.",
+    "why": {
+      "disputed": "Why claim {number} is disputed",
+      "rejected": "Why claim {number} is rejected"
+    },
+    "whyHelp": "Name any source that says otherwise. The claim stays private."
+  },
+  "publish": {
+    "approval": "<strong>Approved revision: {number}</strong>, recorded as <name></name> on {time}.",
+    "note": "Note: “<note></note>”",
+    "cultural": "<strong>Cultural approval:</strong> <name></name>, {date}. Evidence: <evidence></evidence>",
+    "replaces": "Visitors currently see revision {number}. Publishing replaces it.",
+    "newer": "The designer has started revision {latest} (“{status}”); it is not part of this publication.",
+    "done": "✓ Revision {number} is published in the catalog.",
+    "back": "Back to the publish queue",
+    "current": "<link>View the public page</link> (revision {number}).",
+    "action": "Publish revision {number} to the catalog",
+    "publishing": "Publishing…",
+    "help": "Publishes exactly revision {number} as shown above. Visitors can then find it without signing in and see that it was culturally reviewed, with the accepted claims. Publishing does not add the asset to the npm package.",
+    "nothing": "Nothing to publish",
+    "nothingText": "Revision {number} has the status “{status}”. Only a technically and culturally approved revision can be published."
+  }
+}

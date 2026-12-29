@@ -11,7 +11,7 @@ import {
   latestChangeRequest,
   latestRevision,
   nextActor,
-  statusText,
+  statusKey,
   suggestId,
   targetOf,
   type Application,
@@ -54,9 +54,9 @@ describe("workflow helpers on a recorded API record", () => {
     const approved = { status: "approved", culturallyApprovedAt: null } as const;
     const cleared = { status: "approved", culturallyApprovedAt: "2026-12-29T10:00:00Z" } as const;
     expect(nextActor(approved)).toBe("cultural-reviewer");
-    expect(statusText(approved)).toBe("Awaiting cultural review");
+    expect(statusKey(approved)).toBe("approved.waiting");
     expect(nextActor(cleared)).toBe("publisher");
-    expect(statusText(cleared)).toBe("Ready to publish");
+    expect(statusKey(cleared)).toBe("approved.ready");
     expect(nextActor({ status: "published" })).toBeNull();
   });
 });

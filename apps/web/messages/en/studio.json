@@ -1,0 +1,145 @@
+{
+  "title": {
+    "overview": "Studio",
+    "submissions": "My submissions",
+    "submission": "Submission",
+    "new": "Import artwork",
+    "reviewQueue": "Review queue",
+    "review": "Review",
+    "reviewRevision": "Review revision",
+    "culturalQueue": "Cultural review queue",
+    "culturalReview": "Cultural review",
+    "publishQueue": "Publish queue",
+    "publish": "Publish",
+    "team": "Team access"
+  },
+  "name": "Contributor Studio",
+  "breadcrumb": "Breadcrumb",
+  "overview": "Studio overview",
+  "browse": "Browse the catalog",
+  "queuePages": "Queue pages",
+  "notFound": "Submission not found",
+  "viewPublic": "View public page",
+  "upload": "Upload artwork",
+  "nav": {
+    "label": "Workflow views",
+    "overview": "Overview",
+    "designer": "Design",
+    "reviewer": "Review",
+    "cultural-reviewer": "Cultural review",
+    "publisher": "Publish",
+    "team": "Team",
+    "demo": "Demo",
+    "simulator": "Simulator",
+    "access": "Assigned access · {roles}",
+    "signOut": "Sign out",
+    "signingOut": "Signing out…",
+    "local": "Local only · No sign-in. Anyone can edit, review and publish. Changes use <code>local-dev</code>."
+  },
+  "access": {
+    "signOutFailed": "Could not confirm sign-out. Check your connection and try again.",
+    "disabled": "Studio is unavailable",
+    "public": "Browse the public catalog",
+    "recheck": "Could not recheck access. Your current screen is still open.",
+    "retry": "Retry",
+    "roleTitle": "This page needs another role",
+    "roleText": "Choose an available workspace or ask a Studio administrator to update your access."
+  },
+  "login": {
+    "demoServer": "Demo and test server",
+    "simulator": "Local MEAKEA simulator",
+    "text": "Use a test account to design, review or publish artwork.",
+    "shared": "Everyone with the code shares these accounts, so use test data only.",
+    "local": "All sign-ins stay on this machine.",
+    "browse": "Browse without signing in",
+    "choose": "Choose a test account",
+    "chooseText": "Each name describes a demo identity. Your assigned roles determine what you can do.",
+    "ended": "Your Studio session ended. Choose an account to sign in again.",
+    "signingIn": "Signing in…",
+    "none": "No test accounts are available.",
+    "error": {
+      "noAccess": "This account has no active Studio access. Ask an administrator to check its membership.",
+      "expired": "The launch expired. Choose an account again.",
+      "demo": "Could not confirm sign-in. Try again.",
+      "local": "Could not confirm sign-in. Check the local API and try again."
+    }
+  },
+  "code": {
+    "label": "Access code",
+    "help": "Ask the project team for the code.",
+    "empty": "Enter the access code.",
+    "wrong": "This code is not valid.",
+    "failed": "Could not check the code. Try again.",
+    "submit": "Continue",
+    "checking": "Checking…"
+  },
+  "home": {
+    "title": "What needs you",
+    "admin": "Manage who can design, review and publish.",
+    "noRole": "Your account has no workspace yet. Ask a Studio administrator for access.",
+    "team": "Manage team",
+    "emptyTitle": "Nothing needs you right now",
+    "emptyText": "New submissions and decisions appear here.",
+    "all": "View all",
+    "group": {
+      "changes": {
+        "title": "Changes requested",
+        "action": "Address feedback"
+      },
+      "review": {
+        "title": "Waiting for review",
+        "action": "Review"
+      },
+      "cultural-review": {
+        "title": "Waiting for cultural review",
+        "action": "Review"
+      },
+      "publish": {
+        "title": "Ready to publish",
+        "action": "Preview and publish"
+      },
+      "drafts": {
+        "title": "Drafts",
+        "action": "Continue draft"
+      }
+    },
+    "legacy": {
+      "title": "Records from the earlier local simulation",
+      "text": "This browser still holds {count, plural, one {# record} other {# records}} from the earlier browser-only simulation (storage key <code>{key}</code>). They are kept unchanged, are not shown in the studio and are never sent to the API. To use one, import its artwork again as a new submission."
+    }
+  },
+  "team": {
+    "text": "Manage who can use Studio. The public catalog stays open to everyone.",
+    "add": "Add member",
+    "edit": "Edit",
+    "editMember": "Edit member",
+    "editNamed": "Edit {name}",
+    "saved": "Membership saved for {name}.",
+    "active": "Active",
+    "disabled": "Disabled",
+    "you": "You",
+    "identity": "Simulator identity",
+    "manual": "Enter a UUID manually",
+    "id": "MEAKEA user ID",
+    "idHelp": "Use a test UUID. Sign-in is limited to the simulator’s listed accounts.",
+    "name": "Display name",
+    "roles": "Assigned roles · choose at least one",
+    "help": {
+      "DESIGNER": "Create and submit their own artwork.",
+      "REVIEWER": "Review other designers’ submissions.",
+      "CULTURAL_REVIEWER": "Record cultural decisions on other designers’ artwork.",
+      "PUBLISHER": "Release culturally approved revisions to the catalog.",
+      "ADMIN": "Add members, change roles and disable access."
+    },
+    "membership": "Active membership",
+    "blocks": "Saving will block this person’s Studio access while preserving their history.",
+    "save": "Save changes",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "error": {
+      "exists": "This identity already has a membership. Edit it in the team list.",
+      "incomplete": "Enter a display name and choose at least one role.",
+      "failed": "Could not update membership."
+    }
+  }
+}

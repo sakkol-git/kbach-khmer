@@ -12,3 +12,14 @@ export function formatUtc(iso: string, locale: Locale): string {
   });
   return `${text} UTC`;
 }
+
+/** A moment in the reader's own time zone, such as "30 Dec, 13:05". */
+export function formatLocal(iso: string, locale: Locale): string {
+  return new Date(iso).toLocaleString(locale === "en" ? "en-GB" : locale, {
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23",
+  });
+}

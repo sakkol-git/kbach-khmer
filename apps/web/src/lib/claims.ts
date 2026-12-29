@@ -4,17 +4,10 @@
  * see only the claims a cultural reviewer accepted.
  */
 
-export const CLAIM_KINDS = [
-  { id: "documented", label: "Documented", help: "A name, meaning or use recorded in a source." },
-  { id: "advice", label: "Advice", help: "Guidance from an artist or expert." },
-  {
-    id: "project-choice",
-    label: "Project choice",
-    help: "An adaptation or limit this project chose. Name who chose it, and why, as the source.",
-  },
-] as const;
+/** Their names and explanations are messages, `workflow.claimKind.*` and `designer.claims.kindHelp.*`. */
+export const CLAIM_KINDS = ["documented", "advice", "project-choice"] as const;
 
-export type ClaimKind = (typeof CLAIM_KINDS)[number]["id"];
+export type ClaimKind = (typeof CLAIM_KINDS)[number];
 
 export interface CulturalClaim {
   /** What the claim rests on; "" while the designer has not chosen. */
@@ -31,7 +24,7 @@ export const MAX_CLAIMS = 20;
 export const EMPTY_CLAIM: CulturalClaim = { kind: "", statement: "", source: "", scope: "" };
 
 export function claimKindOf(value: unknown): ClaimKind | undefined {
-  return CLAIM_KINDS.find((kind) => kind.id === value)?.id;
+  return CLAIM_KINDS.find((kind) => kind === value);
 }
 
 /** The API drops a claim without any text. */
