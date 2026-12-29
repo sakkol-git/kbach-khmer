@@ -1,6 +1,7 @@
 import { Label } from "../../components/LanguagePreview";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Pagination } from "../../components/Pagination";
 import { PublicApiError } from "../../components/PublicApiError";
 import { StateMessage } from "../../components/StateMessage";
 import { buttonClass } from "../../components/ui";
@@ -151,21 +152,16 @@ export default async function CatalogPage({
         </Wall>
       )}
       {published.ok && totalPages > 1 && !outsidePage && (
-        <nav
-          className="container-page flex flex-wrap items-center gap-2 pt-8"
-          aria-label="Published asset pages"
-        >
-          {filters.page > 0 ? (
-            <Link className={buttonClass("secondary")} href={pageHref(filters.page - 1)}>
-              Previous page
-            </Link>
-          ) : null}
-          {filters.page + 1 < totalPages ? (
-            <Link className={buttonClass("secondary")} href={pageHref(filters.page + 1)}>
-              Next page
-            </Link>
-          ) : null}
-        </nav>
+        <Pagination
+          page={filters.page}
+          size={PAGE_SIZE}
+          totalItems={total}
+          totalPages={totalPages}
+          noun={["result", "results"]}
+          label="Catalog pages"
+          href={pageHref}
+          className="container-page pt-8"
+        />
       )}
     </div>
   );

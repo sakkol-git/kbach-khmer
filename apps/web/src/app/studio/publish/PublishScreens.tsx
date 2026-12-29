@@ -6,7 +6,6 @@ import { CARD, FIELD_HELP, STATUS_ERROR, buttonClass, cx } from "../../../compon
 import {
   EmptyState,
   LoadingState,
-  Pager,
   RefreshControl,
   RevisionHistory,
   RevisionSummary,
@@ -15,6 +14,7 @@ import {
   WorkRow,
   formatTime,
 } from "../../../components/workflow/parts";
+import { Pagination } from "../../../components/Pagination";
 import { applicationsApi } from "../../../lib/api/client";
 import {
   approvalOf,
@@ -75,8 +75,10 @@ export function PublishQueue() {
         </EmptyState>
       ) : (
         <>
-          <Pager
+          <Pagination
+            label="Queue pages"
             page={queue.data.page}
+            size={queue.data.size}
             totalPages={queue.data.totalPages}
             totalItems={queue.data.totalItems}
             noun={["approved revision", "approved revisions"]}

@@ -14,13 +14,13 @@ import {
 import {
   EmptyState,
   LoadingState,
-  Pager,
   RefreshControl,
   ServiceError,
   StaleNotice,
   WorkRow,
   formatTime,
 } from "../../../components/workflow/parts";
+import { Pagination } from "../../../components/Pagination";
 import { ClaimText } from "../../../components/ClaimText";
 import { useStudio } from "../../../components/workflow/StudioGate";
 import { applicationsApi } from "../../../lib/api/client";
@@ -90,8 +90,10 @@ export function CulturalQueue() {
         </EmptyState>
       ) : (
         <>
-          <Pager
+          <Pagination
+            label="Queue pages"
             page={queue.data.page}
+            size={queue.data.size}
             totalPages={queue.data.totalPages}
             totalItems={queue.data.totalItems}
             noun={["revision awaiting cultural review", "revisions awaiting cultural review"]}

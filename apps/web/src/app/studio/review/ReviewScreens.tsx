@@ -24,7 +24,6 @@ import {
   EmptyState,
   FeedbackCallout,
   LoadingState,
-  Pager,
   RefreshControl,
   RevisionHistory,
   ServiceError,
@@ -34,6 +33,7 @@ import {
   WorkflowStatusBadge,
   formatTime,
 } from "../../../components/workflow/parts";
+import { Pagination } from "../../../components/Pagination";
 import { useStudio } from "../../../components/workflow/StudioGate";
 import { applicationsApi } from "../../../lib/api/client";
 import { drawingFill, stageTheme } from "../../../lib/artwork";
@@ -129,8 +129,10 @@ export function ReviewQueue() {
         </EmptyState>
       ) : (
         <>
-          <Pager
+          <Pagination
+            label="Queue pages"
             page={queue.data.page}
+            size={queue.data.size}
             totalPages={queue.data.totalPages}
             totalItems={queue.data.totalItems}
             noun={["revision awaiting review", "revisions awaiting review"]}

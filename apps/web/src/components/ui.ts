@@ -21,12 +21,16 @@ const BUTTON_VARIANTS = {
   secondary: "border-border bg-surface-raised text-fg hover:border-border-control",
   ghost: "border-transparent bg-transparent text-fg hover:bg-fill",
   quiet: "border-transparent bg-fill text-fg hover:bg-fill-hover",
+  /** The page or item already open. */
+  current: "border-transparent bg-fill-active text-fg",
 } as const;
 
 const BUTTON_SIZES = {
   standard: "min-h-control px-4",
   /** 36px tall for dense rows, with a 44px touch area. */
   compact: "touch-area min-h-control-compact px-3",
+  /** As wide as it is tall, for one or two characters. */
+  square: "min-h-control min-w-control px-2",
 } as const;
 
 export type ButtonVariant = keyof typeof BUTTON_VARIANTS;

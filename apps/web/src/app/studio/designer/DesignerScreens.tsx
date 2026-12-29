@@ -23,7 +23,6 @@ import {
   EmptyState,
   FeedbackCallout,
   LoadingState,
-  Pager,
   RefreshControl,
   RevisionHistory,
   RevisionSummary,
@@ -33,6 +32,7 @@ import {
   WorkRow,
   formatTime,
 } from "../../../components/workflow/parts";
+import { Pagination } from "../../../components/Pagination";
 import { ClaimText } from "../../../components/ClaimText";
 import { useStudio } from "../../../components/workflow/StudioGate";
 import { applicationsApi } from "../../../lib/api/client";
@@ -194,8 +194,11 @@ export function MySubmissions() {
       ) : (
         <>
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <Pager
+            <Pagination
+              label="Submission pages"
+              className="flex-1"
               page={list.data.page}
+              size={list.data.size}
               totalPages={list.data.totalPages}
               totalItems={list.data.totalItems}
               noun={["submission", "submissions"]}

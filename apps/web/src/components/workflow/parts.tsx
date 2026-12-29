@@ -693,50 +693,6 @@ export function RefreshControl({
   );
 }
 
-/** Previous/next paging for server-paginated lists. `page` counts from 0. */
-export function Pager({
-  page,
-  totalPages,
-  totalItems,
-  noun,
-  onPage,
-}: {
-  readonly page: number;
-  readonly totalPages: number;
-  readonly totalItems: number;
-  readonly noun: [string, string];
-  readonly onPage: (page: number) => void;
-}) {
-  return (
-    <nav className="flex flex-wrap items-center gap-3 text-small" aria-label="Pages">
-      <span className="text-fg-muted">
-        {totalItems} {totalItems === 1 ? noun[0] : noun[1]}
-        {totalPages > 1 ? ` · page ${page + 1} of ${totalPages}` : ""}
-      </span>
-      {totalPages > 1 ? (
-        <span className="flex gap-2">
-          <button
-            type="button"
-            className={buttonClass("secondary", "compact")}
-            disabled={page <= 0}
-            onClick={() => onPage(page - 1)}
-          >
-            Previous page
-          </button>
-          <button
-            type="button"
-            className={buttonClass("secondary", "compact")}
-            disabled={page + 1 >= totalPages}
-            onClick={() => onPage(page + 1)}
-          >
-            Next page
-          </button>
-        </span>
-      ) : null}
-    </nav>
-  );
-}
-
 /** Empty queue message with a next step. */
 export function EmptyState({
   title,
