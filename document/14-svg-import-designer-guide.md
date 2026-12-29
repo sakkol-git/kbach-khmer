@@ -11,7 +11,7 @@ Converting a file only checks its geometry. It says nothing about whether the ar
 1. **Choose the asset type.** An icon is a single square drawing, while a border file contains one horizontal repeat unit.
 2. **Choose or drop the SVG file** (up to 256 KB). The result card shows the file name, the viewBox found, the foreground color and the shape counts, or a list of problems.
 3. **Check the preview.** Icons: enlarged, then at 16, 24, 32 and 48 px. Borders: one tile with dashed edges, four tiles side by side with marks at each seam, and the border at actual size.
-4. **Fill in the details:** working name, creator, source, reuse terms, and purpose for icons. Khmer name and Khmer terminology or cultural notes are optional; enter only what a Khmer speaker or expert has given you, and leave them empty rather than guess.
+4. **Fill in the details:** working name, creator, source, reuse terms, where the creator's permission can be checked, and purpose for icons. The Khmer name and cultural claims are optional. Add one claim for each statement about a name, meaning or use, with its source and where it applies. Enter only what a source, a Khmer speaker or an expert has given you, and add nothing rather than guess. Accepted claims are shown publicly.
 5. **Save draft** whenever you like; incomplete drafts are fine. **Submit** when everything is filled in; the revision then becomes read-only.
 
 If a file fails, nothing changes: the details you typed and the previous artwork stay as they were. Correct the file and choose it again. Choosing a new file after a review starts that review over for the new artwork.

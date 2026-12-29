@@ -15,6 +15,7 @@
  * No business rule lives here: the server decides, this file transports.
  */
 import { validateDrawing, type Drawing } from "kbach-khmer";
+import { claimKindOf, type CulturalClaim } from "../claims";
 import { API_BASE_URL } from "./config";
 import type {
   Application,
@@ -22,6 +23,7 @@ import type {
   Artwork,
   AssetFields,
   AssetKind,
+  ClaimDecision,
   CulturalReview,
   CulturalReviewInput,
   HistoryEvent,
@@ -215,6 +217,31 @@ export function decodeArtwork(value: unknown): Artwork | null {
   };
 }
 
+/** `kind` may still be "" in a draft. */
+export function decodeClaim(value: unknown): CulturalClaim {
+  const v = obj(value, "cultural claim");
+  const kind = v.kind === "" ? "" : claimKindOf(v.kind);
+  if (kind === undefined) bad("cultural claim type");
+  return {
+    kind,
+    statement: str(v.statement, "cultural claim"),
+    source: str(v.source, "cultural claim source"),
+    scope: str(v.scope, "cultural claim scope"),
+  };
+}
+
+function decodeClaimDecision(value: unknown): ClaimDecision {
+  const v = obj(value, "claim decision");
+  if (v.decision !== "accepted" && v.decision !== "disputed" && v.decision !== "rejected") {
+    bad("claim decision");
+  }
+  return {
+    claim: int(v.claim, "claim number"),
+    decision: v.decision,
+    note: optStr(v.note, "claim note"),
+  };
+}
+
 function decodeFields(value: unknown): AssetFields {
   const v = obj(value, "fields");
   const text = (key: string) => (v[key] === null || v[key] === undefined ? "" : str(v[key], key));
@@ -225,10 +252,11 @@ function decodeFields(value: unknown): AssetFields {
     nameKm: text("nameKm"),
     purpose,
     summary: text("summary"),
-    culturalNotes: text("culturalNotes"),
+    culturalClaims: arr(v.culturalClaims, "cultural claims").map(decodeClaim),
     creator: text("creator"),
     source: text("source"),
     reuseTerms: text("reuseTerms"),
+    permissionEvidence: text("permissionEvidence"),
     color: text("color"),
     artwork: decodeArtwork(v.artwork),
   };
@@ -244,6 +272,7 @@ function decodeCulturalReview(value: unknown): CulturalReview | null {
     reviewedOn: str(v.reviewedOn, "cultural review date"),
     evidence: str(v.evidence, "cultural review evidence"),
     note: optStr(v.note, "cultural review note"),
+    claims: arr(v.claims, "claim decisions").map(decodeClaimDecision),
     recordedBy: str(v.recordedBy, "audit identity"),
     recordedAt: str(v.recordedAt, "time"),
   };

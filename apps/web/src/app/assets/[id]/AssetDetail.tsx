@@ -1,3 +1,4 @@
+import { ClaimText } from "../../../components/ClaimText";
 import { Label } from "../../../components/LanguagePreview";
 import Link from "next/link";
 import type { ReactNode } from "react";
@@ -158,6 +159,17 @@ export function AssetRecord({ entry }: { readonly entry: CatalogEntry }) {
           </span>
         </Row>
         <Row term={<Label id="Cultural review" />}>{reviewText(entry)}</Row>
+        {entry.culturalClaims.length > 0 ? (
+          <Row term="Cultural context">
+            <ul className="m-0 grid list-none gap-4 p-0">
+              {entry.culturalClaims.map((claim, index) => (
+                <li key={index}>
+                  <ClaimText claim={claim} />
+                </li>
+              ))}
+            </ul>
+          </Row>
+        ) : null}
         {publication ? (
           <Row term="Workflow">
             Revision {publication.revision} passed visual and technical review on{" "}
@@ -191,17 +203,12 @@ export function AssetRecord({ entry }: { readonly entry: CatalogEntry }) {
               {PURPOSE_LABEL[entry.asset.purpose]}. {entry.intendedUse}
             </Row>
           ) : null}
-          <Row term="Cultural context">
-            {entry.culturalNotes.length > 0 ? (
-              <ul className="m-0 pl-5">
-                {entry.culturalNotes.map((note) => (
-                  <li key={note}>{note}</li>
-                ))}
-              </ul>
-            ) : (
-              "None. Cultural notes are published only for reviewed artwork, with their sources."
-            )}
-          </Row>
+          {entry.culturalClaims.length === 0 ? (
+            <Row term="Cultural context">
+              None. A statement appears here only after a cultural reviewer accepts it, with its
+              source.
+            </Row>
+          ) : null}
           <Row term="Provenance">{asset.provenance.note}</Row>
           {publication ? (
             <>

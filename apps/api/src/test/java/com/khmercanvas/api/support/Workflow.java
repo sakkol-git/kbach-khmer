@@ -7,6 +7,7 @@ import tools.jackson.databind.JsonNode;
 import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
 
 /** Synthetic artwork and the steps of the workflow, for tests. */
@@ -61,13 +62,25 @@ public final class Workflow {
     fields.put("nameKm", "ទ្វារ");
     fields.put("purpose", kind.equals("icon") ? "functional" : "");
     fields.put("summary", "Synthetic test artwork.");
-    fields.put("culturalNotes", "Synthetic data, private notes.");
+    fields.put("culturalClaims", List.of(claim("Synthetic claim, public once accepted.")));
     fields.put("creator", "Test suite");
     fields.put("source", "Original synthetic drawing.");
     fields.put("reuseTerms", "Not yet decided (synthetic test data).");
+    fields.put("permissionEvidence", "Private permission record.");
     fields.put("color", conversion == null ? "#8b5e34" : conversion.get("color").asString());
     fields.put("artwork", conversion == null ? null : conversion.get("artwork"));
     return fields;
+  }
+
+  /** A complete claim with this statement. */
+  public static Map<String, Object> claim(String statement) {
+    return Map.of(
+        "kind", "documented", "statement", statement, "source", "Synthetic source, p. 1", "scope", "Tests only");
+  }
+
+  /** The decision on claim {@code number}, counted from 1. */
+  public static Map<String, Object> verdict(int number, String decision, String note) {
+    return Map.of("claim", number, "decision", decision, "note", note);
   }
 
   public static Map<String, Object> with(Map<String, Object> fields, String key, Object value) {
@@ -95,7 +108,7 @@ public final class Workflow {
     return ok(http.post(path(id, n) + "/approve", Map.of("expectedVersion", version, "note", "Private approval note.")));
   }
 
-  /** A complete cultural approval, as the request body. */
+  /** A complete cultural approval of a revision with the claim in {@link #fields}. */
   public static Map<String, Object> culturalDecision(long version) {
     return Map.of(
         "expectedVersion", version,
@@ -103,7 +116,8 @@ public final class Workflow {
         "reviewerName", "Test cultural reviewer",
         "reviewedOn", "2026-12-01",
         "evidence", "Private meeting notes.",
-        "note", "Private cultural note.");
+        "note", "Private cultural note.",
+        "claims", List.of(verdict(1, "accepted", "")));
   }
 
   public JsonNode approveCulturally(String id, int n, long version) {

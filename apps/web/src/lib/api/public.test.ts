@@ -28,7 +28,6 @@ describe("publicEntry", () => {
       importPath: null,
       exportName: null,
       isDevelopmentFixture: false,
-      culturalNotes: [],
       publication: { revision: "r1", record: "contract-gate/r1" },
     });
     expect(entry.asset.revision).toBe("r1");
@@ -73,6 +72,19 @@ describe("publicEntry", () => {
       approved: 1,
       "not-reviewed": 1,
     });
+  });
+
+  it("shows accepted claims only, and none from an older API", () => {
+    expect(publicEntry(recorded).culturalClaims).toEqual([
+      {
+        kind: "documented",
+        statement: "Contract claim, accepted.",
+        source: "Test source, p. 1",
+        scope: "Contract tests",
+      },
+    ]);
+    expect(JSON.stringify(recorded)).not.toMatch(/disputed|permission/i);
+    expect(publicEntry({ ...recorded, culturalClaims: undefined }).culturalClaims).toEqual([]);
   });
 
   it("carries no workflow records to visitors", () => {

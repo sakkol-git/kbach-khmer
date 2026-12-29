@@ -19,6 +19,7 @@
  *   Published workflow assets keep `"not-reviewed"` there.
  */
 import { isHexColor, type Drawing, type IconPurpose } from "kbach-khmer";
+import { isBlankClaim, type CulturalClaim } from "../claims";
 
 /** The workflow steps, as the API labels them in the history. */
 export type WorkflowRole = "designer" | "reviewer" | "cultural-reviewer" | "publisher";
@@ -124,11 +125,13 @@ export interface AssetFields {
   /** Icons only; always "" for borders. */
   readonly purpose: IconPurpose | "";
   readonly summary: string;
-  /** Khmer terminology and cultural notes, kept for human review. Optional. */
-  readonly culturalNotes: string;
+  /** Optional. Each is reviewed on its own; accepted claims become public. */
+  readonly culturalClaims: readonly CulturalClaim[];
   readonly creator: string;
   readonly source: string;
   readonly reuseTerms: string;
+  /** Where the creator's permission can be checked. Never public. */
+  readonly permissionEvidence: string;
   /** Default color, `#rrggbb`. Set from the imported file. */
   readonly color: string;
   readonly artwork: Artwork | null;
@@ -139,10 +142,11 @@ export const EMPTY_FIELDS: AssetFields = {
   nameKm: "",
   purpose: "",
   summary: "",
-  culturalNotes: "",
+  culturalClaims: [],
   creator: "",
   source: "",
   reuseTerms: "",
+  permissionEvidence: "",
   color: "#8b5e34",
   artwork: null,
 };
@@ -185,6 +189,23 @@ export interface Revision {
   readonly culturalReview: CulturalReview | null;
 }
 
+export type ClaimVerdict = "accepted" | "disputed" | "rejected";
+
+export const CLAIM_VERDICT_LABEL: Record<ClaimVerdict, string> = {
+  accepted: "Accepted",
+  disputed: "Disputed",
+  rejected: "Rejected",
+};
+
+/** The cultural reviewer's decision on one claim. */
+export interface ClaimDecision {
+  /** Counted from 1 in the revision's `culturalClaims`. */
+  readonly claim: number;
+  readonly decision: ClaimVerdict;
+  /** Required unless accepted. Private. */
+  readonly note: string | null;
+}
+
 /** The recorded cultural decision on one revision. Never shown to visitors in full. */
 export interface CulturalReview {
   readonly decision: "approved" | "changes-requested";
@@ -194,6 +215,8 @@ export interface CulturalReview {
   readonly reviewedOn: string;
   readonly evidence: string;
   readonly note: string | null;
+  /** An approval decides every claim; a change request may leave some out. */
+  readonly claims: readonly ClaimDecision[];
   readonly recordedBy: string;
   readonly recordedAt: string;
 }
@@ -205,6 +228,7 @@ export interface CulturalReviewInput {
   readonly reviewedOn: string;
   readonly evidence: string;
   readonly note: string;
+  readonly claims: readonly { claim: number; decision: ClaimVerdict; note: string }[];
 }
 
 /** The part of a revision or list row that says how far it has come. */
@@ -267,7 +291,12 @@ export interface Target {
 }
 
 /** Problems keyed by request field (`nameEn`, `artwork`, `id`, `reason`, …). */
-export type FieldErrors = Partial<Record<keyof AssetFields | "id" | "kind" | "reason", string>>;
+export type FieldErrors = Partial<
+  Record<keyof AssetFields | "id" | "kind" | "reason" | ClaimField, string>
+>;
+
+/** One part of one claim, counted from 1, as the API names it. */
+export type ClaimField = `culturalClaims.${number}.${keyof CulturalClaim}`;
 
 // ---------------------------------------------------------------------------
 // Read-only helpers
@@ -285,7 +314,18 @@ export function submissionIssues(kind: AssetKind, id: string, fields: AssetField
   if (kind === "icon" && !fields.purpose) issues.purpose = "Choose functional or decorative.";
   if (!fields.creator.trim()) issues.creator = "Enter the creator’s name.";
   if (!fields.source.trim()) issues.source = "Describe the drawing’s source.";
+  fields.culturalClaims.forEach((claim, index) => {
+    if (isBlankClaim(claim)) return;
+    const key = `culturalClaims.${index + 1}` as const;
+    if (!claim.kind) issues[`${key}.kind`] = "Choose what this claim rests on.";
+    if (!claim.statement.trim()) issues[`${key}.statement`] = "Write the statement.";
+    if (!claim.source.trim()) issues[`${key}.source`] = "Name the source of this statement.";
+    if (!claim.scope.trim()) issues[`${key}.scope`] = "Say where or when it holds.";
+  });
   if (!fields.reuseTerms.trim()) issues.reuseTerms = "State the terms or enter “Not decided”.";
+  if (!fields.permissionEvidence.trim()) {
+    issues.permissionEvidence = "Say where the creator’s permission can be checked.";
+  }
   return issues;
 }
 

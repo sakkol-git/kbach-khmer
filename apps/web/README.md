@@ -153,7 +153,7 @@ generated files are not committed.
 - **Studio.** At http://localhost:3000/studio, designers upload SVGs, save drafts and submit
   revisions under `/studio/designer`. Reviewers inspect other people's submissions at
   `/studio/review/{id}/{revision}` and request changes or approve. Cultural reviewers
-  record a decision at `/studio/cultural-review`. Publishers release revisions with both approvals
+  record a decision, also on each cultural claim, at `/studio/cultural-review`. Publishers release revisions with both approvals
   at `/studio/publish`. An administrator uses `/studio/team` to add
   a member by UUID and change other members' roles or status. The simulator account labels
   are examples. The roles shown under **Assigned access** determine which views are available.

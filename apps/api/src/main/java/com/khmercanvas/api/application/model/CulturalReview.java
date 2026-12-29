@@ -1,7 +1,10 @@
 package com.khmercanvas.api.application.model;
 
+import com.khmercanvas.api.application.enums.ClaimVerdict;
 import com.khmercanvas.api.application.enums.CulturalDecision;
+import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -11,15 +14,20 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OrderBy;
 import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.BatchSize;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 
 /**
  * The cultural decision on one exact revision and its artwork. Written once and never changed: a
@@ -27,6 +35,7 @@ import java.time.LocalDate;
  */
 @Entity
 @Table(name = "cultural_review")
+@BatchSize(size = 100)
 @Getter
 @Builder
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
@@ -67,10 +76,32 @@ public class CulturalReview {
   @Column(updatable = false, length = 2000)
   private String note;
 
+  /** One per claim for an approval; a change request may leave claims undecided. */
+  @Builder.Default
+  @ElementCollection
+  @CollectionTable(
+      name = "cultural_claim_decision",
+      joinColumns = @JoinColumn(name = "cultural_review_id"))
+  @OrderBy("number")
+  @BatchSize(size = 100)
+  private List<ClaimDecision> claims = new ArrayList<>();
+
   /** The audit identity of the member who recorded the decision. */
   @Column(name = "recorded_by", nullable = false, updatable = false, length = 100)
   private String recordedBy;
 
   @Column(name = "recorded_at", nullable = false, updatable = false)
   private Instant recordedAt;
+
+  public List<ClaimDecision> getClaims() {
+    return Collections.unmodifiableList(claims);
+  }
+
+  /** The claims visitors may see: accepted ones, in order. */
+  public List<CulturalClaim> acceptedClaims(ApplicationRevision revision) {
+    return claims.stream()
+        .filter(claim -> claim.decision() == ClaimVerdict.ACCEPTED)
+        .map(claim -> revision.getCulturalClaims().get(claim.number() - 1))
+        .toList();
+  }
 }

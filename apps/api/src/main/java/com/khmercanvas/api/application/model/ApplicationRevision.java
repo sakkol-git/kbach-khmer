@@ -3,7 +3,9 @@ package com.khmercanvas.api.application.model;
 import com.khmercanvas.api.application.enums.ApplicationStatus;
 import com.khmercanvas.api.application.enums.IconPurpose;
 import com.khmercanvas.api.base.model.BaseAudit;
+import jakarta.persistence.CollectionTable;
 import jakarta.persistence.Column;
+import jakarta.persistence.ElementCollection;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
 import jakarta.persistence.Enumerated;
@@ -13,16 +15,22 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.OrderColumn;
 import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.hibernate.annotations.BatchSize;
 import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.annotations.ListIndexBase;
 import org.hibernate.type.SqlTypes;
 
 import java.time.Instant;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -71,9 +79,14 @@ public class ApplicationRevision extends BaseAudit {
   @Column(nullable = false, length = 500)
   private String summary = "";
 
+  /** In the designer's order; numbered from 1 in the API and the database. */
   @Builder.Default
-  @Column(name = "cultural_notes", nullable = false, length = 2000)
-  private String culturalNotes = "";
+  @ElementCollection
+  @CollectionTable(name = "cultural_claim", joinColumns = @JoinColumn(name = "revision_id"))
+  @OrderColumn(name = "number")
+  @ListIndexBase(1)
+  @BatchSize(size = 100)
+  private List<CulturalClaim> culturalClaims = new ArrayList<>();
 
   @Builder.Default
   @Column(nullable = false, length = 500)
@@ -86,6 +99,11 @@ public class ApplicationRevision extends BaseAudit {
   @Builder.Default
   @Column(name = "reuse_terms", nullable = false, length = 500)
   private String reuseTerms = "";
+
+  /** Where the creator's permission can be checked. Private: never in public responses. */
+  @Builder.Default
+  @Column(name = "permission_evidence", nullable = false, length = 500)
+  private String permissionEvidence = "";
 
   /** Lowercase #rrggbb. */
   @Builder.Default
@@ -122,10 +140,12 @@ public class ApplicationRevision extends BaseAudit {
     this.nameKm = content.nameKm();
     this.purpose = content.purpose();
     this.summary = content.summary();
-    this.culturalNotes = content.culturalNotes();
+    this.culturalClaims.clear();
+    this.culturalClaims.addAll(content.culturalClaims());
     this.creator = content.creator();
     this.source = content.source();
     this.reuseTerms = content.reuseTerms();
+    this.permissionEvidence = content.permissionEvidence();
     this.color = content.color();
     this.artwork = content.artwork();
     this.sourceSha256 = content.sourceSha256();
@@ -134,8 +154,12 @@ public class ApplicationRevision extends BaseAudit {
   /** The editable content, for copying into the next revision. */
   public RevisionContent content() {
     return new RevisionContent(
-        nameEn, nameKm, purpose, summary, culturalNotes, creator, source, reuseTerms, color,
-        artwork, sourceSha256);
+        nameEn, nameKm, purpose, summary, List.copyOf(culturalClaims), creator, source, reuseTerms,
+        permissionEvidence, color, artwork, sourceSha256);
+  }
+
+  public List<CulturalClaim> getCulturalClaims() {
+    return Collections.unmodifiableList(culturalClaims);
   }
 
   /** Identifies the exact artwork: {@code sha256:<hex>} of its source file, or "none". */

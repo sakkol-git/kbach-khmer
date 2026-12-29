@@ -168,10 +168,11 @@ const FIELD_NAMES: Record<TextField, string> = {
   nameKm: "Khmer name",
   purpose: "Purpose",
   summary: "Description",
-  culturalNotes: "Cultural notes",
+  culturalClaims: "Cultural claims",
   creator: "Creator",
   source: "Source",
   reuseTerms: "Reuse terms",
+  permissionEvidence: "Permission evidence",
   color: "Default color",
 };
 
@@ -191,7 +192,8 @@ function ChangesSince({
 }) {
   const artworkChanged = artworkKey(previous.fields.artwork) !== artworkKey(current.fields.artwork);
   const changed = (Object.keys(FIELD_NAMES) as TextField[]).filter(
-    (key) => previous.fields[key] !== current.fields[key],
+    // Claims are a list; the rest is text.
+    (key) => JSON.stringify(previous.fields[key]) !== JSON.stringify(current.fields[key]),
   );
   return (
     <section className={cx(CARD, "grid gap-3 p-4 sm:p-5")} aria-labelledby="changes-title">
@@ -411,14 +413,18 @@ export function ReviewWorkspace({
         </aside>
         <div className="grid min-w-0 content-start gap-6">
           {earlierFeedback ? (
-            <FeedbackCallout event={earlierFeedback} heading="Earlier feedback" />
+            <FeedbackCallout
+              event={earlierFeedback}
+              revision={previous}
+              heading="Earlier feedback"
+            />
           ) : null}
           {previous ? <ChangesSince previous={previous} current={revision} /> : null}
           <section className={cx(CARD, "grid gap-4 p-4 sm:p-6")} aria-labelledby="record-title">
             <h2 id="record-title" className="text-subheading">
               Name, credit and terms
             </h2>
-            <FieldList kind={app.kind} fields={revision.fields} />
+            <FieldList kind={app.kind} fields={revision.fields} review={revision.culturalReview} />
             <p className={FIELD_HELP}>
               This is exactly revision {revision.number} of <code>{app.id}</code>, as loaded at
               version {app.version}. It is read-only.
@@ -596,7 +602,7 @@ export function ReviewAsset({
             {[
               "Shape, color and actual size look right.",
               "It matches its source and any earlier feedback.",
-              "Name, credit and reuse terms are correct.",
+              "Name, credit, reuse terms and permission evidence are correct.",
             ].map((task) => (
               <label key={task} className="flex items-start gap-3">
                 <input type="checkbox" className="mt-0.5 size-4 shrink-0 accent-action" />

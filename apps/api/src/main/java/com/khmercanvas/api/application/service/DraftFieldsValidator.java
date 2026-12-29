@@ -2,7 +2,9 @@ package com.khmercanvas.api.application.service;
 
 import com.khmercanvas.api.application.dto.DraftFields;
 import com.khmercanvas.api.application.enums.AssetType;
+import com.khmercanvas.api.application.enums.ClaimKind;
 import com.khmercanvas.api.application.enums.IconPurpose;
+import com.khmercanvas.api.application.model.CulturalClaim;
 import com.khmercanvas.api.application.model.RevisionContent;
 import com.khmercanvas.api.base.error.ApiException;
 import com.khmercanvas.api.base.error.ErrorCode;
@@ -34,6 +36,7 @@ public class DraftFieldsValidator {
   public static final String DEFAULT_COLOR = "#8b5e34";
   static final int MAX_TEXT = 500;
   static final int MAX_NOTES = 2000;
+  static final int MAX_CLAIMS = 20;
 
   private static final Pattern COLOR = Pattern.compile("#[0-9a-fA-F]{6}");
   /** C0 and C1 controls other than tab, line feed and carriage return, which PostgreSQL or screens mishandle. */
@@ -54,10 +57,11 @@ public class DraftFieldsValidator {
     String nameEn = text(fields.nameEn(), "nameEn", MAX_TEXT, errors);
     String nameKm = text(fields.nameKm(), "nameKm", MAX_TEXT, errors);
     String summary = text(fields.summary(), "summary", MAX_TEXT, errors);
-    String culturalNotes = text(fields.culturalNotes(), "culturalNotes", MAX_NOTES, errors);
+    List<CulturalClaim> claims = claims(fields.culturalClaims(), forSubmission, errors);
     String creator = text(fields.creator(), "creator", MAX_TEXT, errors);
     String source = text(fields.source(), "source", MAX_TEXT, errors);
     String reuseTerms = text(fields.reuseTerms(), "reuseTerms", MAX_TEXT, errors);
+    String permission = text(fields.permissionEvidence(), "permissionEvidence", MAX_TEXT, errors);
     IconPurpose purpose = purpose(kind, fields.purpose(), errors);
     String color = color(fields.color(), errors);
 
@@ -66,6 +70,11 @@ public class DraftFieldsValidator {
       require(creator, "creator", "Enter who drew the artwork.", errors);
       require(source, "source", "Describe the source drawing, or state that it is original.", errors);
       require(reuseTerms, "reuseTerms", "State the reuse terms, or that they are not yet decided.", errors);
+      require(
+          permission,
+          "permissionEvidence",
+          "Say where the creator's permission can be checked.",
+          errors);
       if (kind == AssetType.ICON && purpose == null && !errors.containsKey("purpose")) {
         errors.put("purpose", "Choose functional or decorative.");
       }
@@ -93,10 +102,11 @@ public class DraftFieldsValidator {
         nameKm,
         purpose,
         summary,
-        culturalNotes,
+        claims,
         creator,
         source,
         reuseTerms,
+        permission,
         color,
         artwork == null ? null : artwork.artwork(),
         artwork == null ? null : artwork.sourceSha256());
@@ -120,6 +130,43 @@ public class DraftFieldsValidator {
       errors.put(field, "Use at most " + max + " characters.");
     }
     return text;
+  }
+
+  /** Errors are keyed {@code culturalClaims.<number>.<part>}, counting the claims as sent, from 1. */
+  private static List<CulturalClaim> claims(
+      List<DraftFields.Claim> sent, boolean forSubmission, Map<String, String> errors) {
+    if (sent == null) return List.of();
+    if (sent.size() > MAX_CLAIMS) {
+      errors.put("culturalClaims", "Use at most " + MAX_CLAIMS + " claims.");
+      return List.of();
+    }
+    List<CulturalClaim> claims = new ArrayList<>();
+    for (int i = 0; i < sent.size(); i++) {
+      DraftFields.Claim claim = sent.get(i);
+      if (claim == null) continue;
+      String key = "culturalClaims." + (i + 1) + ".";
+      String statement = text(claim.statement(), key + "statement", MAX_NOTES, errors);
+      String source = text(claim.source(), key + "source", MAX_TEXT, errors);
+      String scope = text(claim.scope(), key + "scope", MAX_TEXT, errors);
+      if (statement.isEmpty() && source.isEmpty() && scope.isEmpty()) continue;
+      ClaimKind kind = null;
+      try {
+        if (claim.kind() != null && !claim.kind().isBlank()) {
+          kind = ClaimKind.fromApiValue(claim.kind().strip());
+        } else if (forSubmission) {
+          errors.put(key + "kind", "Choose what this claim rests on.");
+        }
+      } catch (IllegalArgumentException e) {
+        errors.put(key + "kind", "Choose documented, advice or project-choice.");
+      }
+      if (forSubmission) {
+        require(statement, key + "statement", "Write the statement, or remove this claim.", errors);
+        require(source, key + "source", "Name the source of this statement.", errors);
+        require(scope, key + "scope", "Say where or when this statement holds.", errors);
+      }
+      claims.add(new CulturalClaim(kind, statement, source, scope));
+    }
+    return claims;
   }
 
   private static IconPurpose purpose(AssetType kind, String value, Map<String, String> errors) {

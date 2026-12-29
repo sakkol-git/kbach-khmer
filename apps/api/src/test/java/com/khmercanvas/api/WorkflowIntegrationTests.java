@@ -79,7 +79,8 @@ class WorkflowIntegrationTests extends IntegrationTest {
         http.post(path(id, 1) + "/submit", Map.of("expectedVersion", v, "fields", Map.of("nameEn", "Gate")));
     assertThat(incomplete.status()).isEqualTo(422);
     assertThat(names(incomplete.body().get("fieldErrors")))
-        .containsExactlyInAnyOrder("creator", "source", "reuseTerms", "purpose", "artwork");
+        .containsExactlyInAnyOrder(
+            "creator", "source", "reuseTerms", "permissionEvidence", "purpose", "artwork");
 
     // Nothing changed.
     JsonNode unchanged = flow.ok(http.get("/api/applications/" + id));
@@ -230,10 +231,10 @@ class WorkflowIntegrationTests extends IntegrationTest {
     assertThat(entry.at("/asset/provenance/publication").asString()).isEqualTo(icon + "/r1");
     assertThat(entry.at("/asset/review/status").asString()).isEqualTo("not-reviewed");
     assertThat(entry.at("/publication/culturalReview").asString()).isEqualTo("approved");
-    assertThat(entry.has("culturalNotes")).isFalse();
+    assertThat(entry.has("permissionEvidence")).isFalse();
     assertThat(entry.has("history")).isFalse();
     assertThat(entry.has("revisions")).isFalse();
-    assertThat(entry.toString()).doesNotContain("/api/sources", "Private approval note", "private notes");
+    assertThat(entry.toString()).doesNotContain("/api/sources", "Private approval note", "Private permission record");
 
     JsonNode borderEntry = flow.ok(http.get("/api/public/assets/" + border));
     assertThat(borderEntry.at("/asset/repeatUnit/width").asInt()).isEqualTo(48);

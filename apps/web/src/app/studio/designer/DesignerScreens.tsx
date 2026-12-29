@@ -33,12 +33,16 @@ import {
   WorkRow,
   formatTime,
 } from "../../../components/workflow/parts";
+import { ClaimText } from "../../../components/ClaimText";
 import { useStudio } from "../../../components/workflow/StudioGate";
 import { applicationsApi } from "../../../lib/api/client";
+import { isBlankClaim, type CulturalClaim } from "../../../lib/claims";
 import { useHydrated } from "../../../lib/useHydrated";
 import { withServerArtwork } from "../../../lib/workflow/importArtwork";
 import {
+  CLAIM_VERDICT_LABEL,
   EMPTY_FIELDS,
+  getRevision,
   submissionIssues,
   KIND_LABEL,
   REVISION_STATUSES,
@@ -52,6 +56,8 @@ import {
   type Artwork,
   type AssetFields,
   type AssetKind,
+  type ClaimField,
+  type CulturalReview,
   type FieldErrors,
   type Revision,
   type RevisionStatus,
@@ -60,7 +66,9 @@ import { clearUnsaved, keepUnsaved, readUnsaved } from "../../../lib/workflow/re
 import { useApplication, useResource } from "../../../lib/workflow/useApi";
 import { describeFailure, performWrite, type WriteResult } from "../../../lib/workflow/write";
 import { ArtworkImport } from "./ArtworkImport";
+import { ClaimsEditor } from "./ClaimsEditor";
 import { SvgGuide } from "./SvgGuide";
+import { TextField } from "./TextField";
 
 // ---------------------------------------------------------------------------
 // Submissions list
@@ -262,7 +270,9 @@ export function MySubmissions() {
 // ---------------------------------------------------------------------------
 // Draft form (new asset or working draft)
 
-const FIELD_ORDER: (keyof FieldErrors)[] = [
+type FormField = Exclude<keyof FieldErrors, ClaimField>;
+
+const FIELD_ORDER: FormField[] = [
   "artwork",
   "color",
   "nameEn",
@@ -271,13 +281,14 @@ const FIELD_ORDER: (keyof FieldErrors)[] = [
   "nameKm",
   "purpose",
   "summary",
-  "culturalNotes",
+  "culturalClaims",
   "creator",
   "source",
   "reuseTerms",
+  "permissionEvidence",
 ];
 
-const FIELD_NAMES: Record<keyof FieldErrors, string> = {
+const FIELD_NAMES: Record<FormField, string> = {
   artwork: "Artwork",
   color: "Default color",
   nameEn: "Working name",
@@ -286,80 +297,39 @@ const FIELD_NAMES: Record<keyof FieldErrors, string> = {
   nameKm: "Khmer name",
   purpose: "Purpose",
   summary: "Description",
-  culturalNotes: "Cultural notes",
+  culturalClaims: "Cultural claims",
   creator: "Creator",
   source: "Source",
   reuseTerms: "Reuse terms",
+  permissionEvidence: "Permission evidence",
   reason: "Reason",
 };
 
-type Message = { kind: "success" | "error"; text: string } | null;
+const CLAIM_PARTS: Record<string, string> = {
+  kind: "type",
+  statement: "statement",
+  source: "source",
+  scope: "where it applies",
+};
 
-function TextField({
-  name,
-  label,
-  value,
-  onChange,
-  error,
-  help,
-  required = false,
-  multiline = false,
-  lang,
-}: {
-  readonly name: keyof AssetFields | "id";
-  readonly label: string;
-  readonly value: string;
-  readonly onChange: (value: string) => void;
-  readonly error: string | undefined;
-  readonly help?: ReactNode;
-  readonly required?: boolean;
-  readonly multiline?: boolean;
-  readonly lang?: string;
-}) {
-  const id = `field-${name}`;
-  const describedBy = [help ? `${id}-help` : null, error ? `${id}-error` : null]
-    .filter(Boolean)
-    .join(" ");
-  const common = {
-    id,
-    value,
-    lang,
-    "aria-invalid": error ? true : undefined,
-    "aria-describedby": describedBy || undefined,
-    "aria-required": required || undefined,
-  } as const;
-  return (
-    <div className={FIELD}>
-      <label className={FIELD_LABEL} htmlFor={id}>
-        {label}{" "}
-        <span className="font-normal text-fg-muted">
-          {required ? "(required to submit)" : "(optional)"}
-        </span>
-      </label>
-      {multiline ? (
-        <textarea
-          {...common}
-          className={cx(INPUT, "min-h-20 py-2")}
-          onChange={(event) => onChange(event.target.value)}
-          rows={3}
-        />
-      ) : (
-        <input {...common} className={INPUT} onChange={(event) => onChange(event.target.value)} />
-      )}
-      {help ? (
-        <span id={`${id}-help`} className={FIELD_HELP}>
-          {help}
-        </span>
-      ) : null}
-      {error ? (
-        <span id={`${id}-error`} className={STATUS_ERROR}>
-          <span aria-hidden="true">! </span>
-          {error}
-        </span>
-      ) : null}
-    </div>
-  );
+/** Every problem in the order of the form, with a name for its link. */
+function listedErrors(errors: FieldErrors): { key: keyof FieldErrors; label: string }[] {
+  return FIELD_ORDER.flatMap((field) => [
+    ...(errors[field] ? [{ key: field, label: FIELD_NAMES[field] }] : []),
+    ...(field === "culturalClaims" ? claimErrors(errors) : []),
+  ]);
 }
+
+function claimErrors(errors: FieldErrors) {
+  return (Object.keys(errors) as (keyof FieldErrors)[]).flatMap((key) => {
+    const [field, number, part] = key.split(".");
+    return field === "culturalClaims" && number && part && errors[key]
+      ? [{ key, label: `Claim ${number}, ${CLAIM_PARTS[part] ?? part}` }]
+      : [];
+  });
+}
+
+type Message = { kind: "success" | "error"; text: string } | null;
 
 /** Browser-only recovery copy of this form's input. */
 function recoveryScope(app: Application | undefined, revision: number, memberId?: string): string {
@@ -424,8 +394,11 @@ function DraftForm({
   const summaryRef = useRef<HTMLDivElement>(null);
   const assetId = app?.id ?? (idEdited ? idText : suggestId(fields.nameEn, kind));
 
+  // The API drops claims without any text, so they are not unsaved work.
+  const culturalClaims = fields.culturalClaims.filter((claim) => !isBlankClaim(claim));
   const dirty =
-    JSON.stringify(fields) !== JSON.stringify(revision?.fields ?? EMPTY_FIELDS) ||
+    JSON.stringify({ ...fields, culturalClaims }) !==
+      JSON.stringify(revision?.fields ?? EMPTY_FIELDS) ||
     (isNew && (idEdited || kind !== "icon"));
   useEffect(() => {
     if (!dirty && !importing) return;
@@ -481,6 +454,15 @@ function DraftForm({
     setErrors((current) => {
       const remaining = { ...current };
       for (const key of Object.keys(patch) as (keyof AssetFields)[]) delete remaining[key];
+      if (patch.culturalClaims) {
+        // Keep the problems of the parts that did not change.
+        for (const { key } of claimErrors(current)) {
+          const [, number, part] = key.split(".");
+          const at = (claims: readonly CulturalClaim[]) =>
+            claims[Number(number) - 1]?.[part as keyof CulturalClaim];
+          if (at(patch.culturalClaims) !== at(fields.culturalClaims)) delete remaining[key];
+        }
+      }
       if (patch.nameEn && !idEdited) delete remaining.id;
       return remaining;
     });
@@ -520,7 +502,7 @@ function DraftForm({
     if (result.kind === "rejected" && result.error.code === "VALIDATION") {
       const fieldErrors = result.error.fieldErrors as FieldErrors;
       setErrors(fieldErrors);
-      const listed = FIELD_ORDER.some((key) => fieldErrors[key]);
+      const listed = listedErrors(fieldErrors).length > 0;
       setMessage({
         kind: "error",
         text: listed ? result.error.message : `${result.error.message}`,
@@ -640,7 +622,7 @@ function DraftForm({
     }
   }
 
-  const errorList = FIELD_ORDER.filter((key) => errors[key]);
+  const errorList = listedErrors(errors);
   const disabled = pending !== null || importing;
 
   return (
@@ -730,7 +712,7 @@ function DraftForm({
             are kept.
           </strong>
           <ul className="m-0 grid gap-1 pl-5 text-small">
-            {errorList.map((key) => (
+            {errorList.map(({ key, label }) => (
               <li key={key}>
                 <a
                   href={`#field-${key}`}
@@ -744,7 +726,7 @@ function DraftForm({
                     );
                   }}
                 >
-                  {FIELD_NAMES[key]}
+                  {label}
                 </a>
                 : {errors[key]}
               </li>
@@ -934,15 +916,10 @@ function DraftForm({
           onChange={(summary) => update({ summary })}
           error={errors.summary}
         />
-        <TextField
-          name="culturalNotes"
-          label="Khmer terminology and cultural notes"
-          multiline
-          lang="km"
-          value={fields.culturalNotes}
-          onChange={(culturalNotes) => update({ culturalNotes })}
-          error={errors.culturalNotes}
-          help="For human review: names, meanings or sources a Khmer speaker or expert has given. Leave empty rather than guess. Never shown publicly."
+        <ClaimsEditor
+          claims={fields.culturalClaims}
+          onChange={(culturalClaims) => update({ culturalClaims })}
+          errors={errors}
         />
         <TextField
           name="creator"
@@ -972,6 +949,15 @@ function DraftForm({
           onChange={(reuseTerms) => update({ reuseTerms })}
           error={errors.reuseTerms}
           help="What others may do with it. Write “Not decided” rather than inventing a license."
+        />
+        <TextField
+          name="permissionEvidence"
+          label="Permission evidence"
+          required
+          value={fields.permissionEvidence}
+          onChange={(permissionEvidence) => update({ permissionEvidence })}
+          error={errors.permissionEvidence}
+          help="Where the creator’s permission can be checked: a signed form, a message and its date, or “My own drawing”. Never shown publicly."
         />
       </section>
 
@@ -1047,12 +1033,43 @@ function DraftForm({
 // ---------------------------------------------------------------------------
 // One asset as the designer sees it
 
+/** Every claim, with the reviewer's decision once there is one. */
+function ClaimList({
+  claims,
+  review,
+}: {
+  readonly claims: readonly CulturalClaim[];
+  readonly review: CulturalReview | null;
+}) {
+  return (
+    <ol className="m-0 grid list-decimal gap-4 pl-5">
+      {claims.map((claim, index) => {
+        const decided = review?.claims.find((decision) => decision.claim === index + 1);
+        return (
+          <li key={index}>
+            <ClaimText claim={claim}>
+              {decided ? (
+                <p className="text-caption">
+                  <strong>{CLAIM_VERDICT_LABEL[decided.decision]}</strong>
+                  {decided.note ? `: ${decided.note}` : ""}
+                </p>
+              ) : null}
+            </ClaimText>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
 export function FieldList({
   kind,
   fields,
+  review = null,
 }: {
   readonly kind: AssetKind;
   readonly fields: AssetFields;
+  readonly review?: CulturalReview | null;
 }) {
   const rows: [string, ReactNode][] = [
     ["Asset type", KIND_LABEL[kind]],
@@ -1072,12 +1089,17 @@ export function FieldList({
       : []),
     ["Description", fields.summary || "None"],
     [
-      "Cultural notes",
-      fields.culturalNotes ? <span lang="km">{fields.culturalNotes}</span> : "None given",
+      "Cultural claims",
+      fields.culturalClaims.length > 0 ? (
+        <ClaimList claims={fields.culturalClaims} review={review} />
+      ) : (
+        "None"
+      ),
     ],
     ["Creator", fields.creator],
     ["Source", fields.source],
     ["Reuse terms", fields.reuseTerms],
+    ["Permission evidence (private)", fields.permissionEvidence || "Not recorded"],
     ["Default color", <code key="c">{fields.color}</code>],
   ];
   return (
@@ -1111,7 +1133,7 @@ export function RevisionDetails({
         {artwork ? <SourceEvidence source={artwork.origin.source} /> : null}
       </div>
       <section className={cx(CARD, "grid gap-4 p-4 sm:p-6")} aria-label="Metadata and provenance">
-        <FieldList kind={asset.kind} fields={revision.fields} />
+        <FieldList kind={asset.kind} fields={revision.fields} review={revision.culturalReview} />
       </section>
     </div>
   );
@@ -1290,7 +1312,9 @@ export function DesignerAsset({
         </p>
       ) : null}
 
-      {showFeedback && feedback ? <FeedbackCallout event={feedback} /> : null}
+      {showFeedback && feedback ? (
+        <FeedbackCallout event={feedback} revision={getRevision(app, feedback.revision)} />
+      ) : null}
 
       {editing ? (
         <>

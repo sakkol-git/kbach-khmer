@@ -2,6 +2,7 @@ package com.khmercanvas.api.application.model;
 
 import com.khmercanvas.api.application.enums.IconPurpose;
 
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -13,10 +14,11 @@ public record RevisionContent(
     String nameKm,
     IconPurpose purpose,
     String summary,
-    String culturalNotes,
+    List<CulturalClaim> culturalClaims,
     String creator,
     String source,
     String reuseTerms,
+    String permissionEvidence,
     String color,
     Map<String, Object> artwork,
     String sourceSha256) {

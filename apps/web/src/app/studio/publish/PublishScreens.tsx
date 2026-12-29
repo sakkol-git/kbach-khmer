@@ -256,8 +256,8 @@ export function PublishAsset({ id }: { readonly id: string }) {
           </button>
           <p className={FIELD_HELP}>
             Publishes exactly revision {revision.number} as shown above. Visitors can then find it
-            without signing in and see that it was culturally reviewed. Publishing does not add the
-            asset to the npm package.
+            without signing in and see that it was culturally reviewed, with the accepted claims.
+            Publishing does not add the asset to the npm package.
           </p>
           {error?.stale ? (
             <StaleNotice

@@ -10,7 +10,15 @@
   "source": "Drawn for testing.",
   "reuseTerms": "Test only.",
   "color": "#8b5e34",
-  "publishedAt": "2026-12-29T10:18:03.333697Z",
+  "culturalClaims": [
+    {
+      "kind": "documented",
+      "statement": "Contract claim, accepted.",
+      "source": "Test source, p. 1",
+      "scope": "Contract tests"
+    }
+  ],
+  "publishedAt": "2026-12-29T12:11:17.146961Z",
   "importPath": null,
   "asset": {
     "id": "contract-gate",
@@ -69,9 +77,9 @@
     "revision": "r1",
     "provenance": {
       "kind": "catalog-publication",
-      "note": "Converted from the stored SVG source file by kbach-khmer-svg-import/1 and published by the catalog API. The catalog records the cultural review separately; reuse terms as stated by the submitter.",
+      "note": "Converted from the stored SVG source file by kbach-khmer-svg-import/2 and published by the catalog API. The catalog records the cultural review separately; reuse terms as stated by the submitter.",
       "publication": "contract-gate/r1",
-      "publishedAt": "2026-12-29T10:18:03.333697Z",
+      "publishedAt": "2026-12-29T12:11:17.146961Z",
       "sourceSha256": "f3aac616b9e178a04ba74f64ad8111475d7c99ca53d255904fa1c1ef7024fd28"
     },
     "schemaVersion": 1
@@ -79,9 +87,9 @@
   "publication": {
     "record": "contract-gate/r1",
     "sourceSha256": "f3aac616b9e178a04ba74f64ad8111475d7c99ca53d255904fa1c1ef7024fd28",
-    "converter": "kbach-khmer-svg-import/1",
+    "converter": "kbach-khmer-svg-import/2",
     "workflowReview": {
-      "approvedAt": "2026-12-29T10:18:03.287206Z",
+      "approvedAt": "2026-12-29T12:11:17.113587Z",
       "scope": "Visual and technical review of the submission. The cultural review is recorded separately."
     },
     "culturalReview": "approved",

@@ -6,7 +6,7 @@
  * catalog, and the site always says which one an entry comes from:
  * - the library's development fixtures, a static list in this file. None of
  *   them is Khmer artwork, so their Khmer name, source, reuse terms and
- *   cultural notes are deliberately empty.
+ *   cultural claims are deliberately empty.
  * - assets published through the submission workflow, read from the API's
  *   public endpoints (`lib/api/public.ts`). Their workflow approval is a
  *   visual and technical check, not a cultural review.
@@ -20,6 +20,7 @@
  * with `renderIcon`. Code that needs the asset geometry checks `kind` first.
  */
 import type { HorizontalBorderAsset, IconAsset, IconPurpose } from "kbach-khmer";
+import type { CulturalClaim } from "./claims";
 import { devBook } from "kbach-khmer/fixtures/dev-book";
 import { devDoorway } from "kbach-khmer/fixtures/dev-doorway";
 import { devCurvedBorder } from "kbach-khmer/fixtures/dev-curved-border";
@@ -67,8 +68,8 @@ interface EntryBase {
   readonly source: string | null;
   /** Reuse terms, or `null` when no terms have been decided. */
   readonly reuseTerms: string | null;
-  /** Sourced and reviewed cultural statements. */
-  readonly culturalNotes: readonly string[];
+  /** Sourced cultural statements that a cultural reviewer accepted. */
+  readonly culturalClaims: readonly CulturalClaim[];
   /**
    * Package subpath and export name a developer imports, or `null` when the
    * package does not contain this exact revision.
@@ -183,7 +184,7 @@ function fixtureRecord(asset: HorizontalBorderAsset | IconAsset, text: FixtureTe
     creator: asset.provenance.kind === "development-fixture" ? asset.provenance.author : "",
     source: null,
     reuseTerms: null,
-    culturalNotes: [],
+    culturalClaims: [],
     importPath: `kbach-khmer/fixtures/${asset.id}`,
     exportName: text.exportName,
     isDevelopmentFixture: true,

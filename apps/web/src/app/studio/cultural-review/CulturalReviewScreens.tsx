@@ -21,15 +21,19 @@ import {
   WorkRow,
   formatTime,
 } from "../../../components/workflow/parts";
+import { ClaimText } from "../../../components/ClaimText";
 import { useStudio } from "../../../components/workflow/StudioGate";
 import { applicationsApi } from "../../../lib/api/client";
+import { isCompleteClaim, type CulturalClaim } from "../../../lib/claims";
 import {
+  CLAIM_VERDICT_LABEL,
   approvalOf,
   getRevision,
   latestRevision,
   statusText,
   targetOf,
   type AssetKind,
+  type ClaimVerdict,
   type CulturalReviewInput,
 } from "../../../lib/workflow/model";
 import { useApplication, useResource } from "../../../lib/workflow/useApi";
@@ -119,9 +123,26 @@ function today(): string {
 type Decision = CulturalReviewInput["decision"];
 type Problems = Partial<Record<string, string>>;
 
+/** The reviewer's choice for one claim, while the form is open. */
+interface ClaimChoice {
+  readonly decision?: ClaimVerdict;
+  readonly note: string;
+}
+
+const NO_CHOICE: ClaimChoice = { note: "" };
+
 /** The API checks the same rules; this only saves a round trip. */
-function problemsIn(input: CulturalReviewInput): Problems {
+function problemsIn(input: CulturalReviewInput, claimCount: number): Problems {
   const problems: Problems = {};
+  for (let claim = 1; claim <= claimCount; claim++) {
+    const decided = input.claims.find((choice) => choice.claim === claim);
+    if (!decided) {
+      if (input.decision === "approved")
+        problems[`claims.${claim}.decision`] = "Decide on this claim before approving.";
+    } else if (decided.decision !== "accepted" && decided.note.trim().length < 10) {
+      problems[`claims.${claim}.note`] = "Write why (at least 10 characters).";
+    }
+  }
   if (!input.reviewerName.trim())
     problems.reviewerName = "Enter the name of the person who made the decision.";
   if (!input.reviewedOn) problems.reviewedOn = "Enter the date of the decision.";
@@ -143,6 +164,7 @@ export function CulturalReviewAsset({ id }: { readonly id: string }) {
     evidence: "",
     note: "",
   });
+  const [choices, setChoices] = useState<Readonly<Record<number, ClaimChoice>>>({});
   const [problems, setProblems] = useState<Problems>({});
   const [error, setError] = useState<{ stale: boolean; text: string } | null>(null);
   const [done, setDone] = useState<Decision | null>(null);
@@ -178,16 +200,35 @@ export function CulturalReviewAsset({ id }: { readonly id: string }) {
     setProblems((current) => ({ ...current, [field]: undefined }));
   }
 
+  function choose(claim: number, patch: Partial<ClaimChoice>) {
+    setChoices((current) => ({
+      ...current,
+      [claim]: { ...(current[claim] ?? NO_CHOICE), ...patch },
+    }));
+    setProblems((current) => ({
+      ...current,
+      [`claims.${claim}.decision`]: undefined,
+      [`claims.${claim}.note`]: undefined,
+    }));
+  }
+
+  /** The first control on the page with a problem. */
   function focusFirst(found: Problems) {
-    const first = ["reviewerName", "reviewedOn", "evidence", "note"].find((name) => found[name]);
-    if (first) section.current?.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
+    const controls = section.current?.querySelectorAll<HTMLInputElement>("[name]:enabled") ?? [];
+    [...controls].find((control) => found[control.name])?.focus();
   }
 
   async function decide(decision: Decision) {
     if (busy.current) return;
     setError(null);
-    const input: CulturalReviewInput = { ...form, decision };
-    const found = problemsIn(input);
+    const claims = revision.fields.culturalClaims.flatMap((_, index) => {
+      const choice = choices[index + 1];
+      return choice?.decision
+        ? [{ claim: index + 1, decision: choice.decision, note: choice.note }]
+        : [];
+    });
+    const input: CulturalReviewInput = { ...form, decision, claims };
+    const found = problemsIn(input, revision.fields.culturalClaims.length);
     setProblems(found);
     if (Object.keys(found).length > 0) {
       focusFirst(found);
@@ -290,9 +331,22 @@ export function CulturalReviewAsset({ id }: { readonly id: string }) {
               Cultural decision on revision {revision.number}
             </h2>
             <p className="text-small text-fg-muted">
-              Check both names, the source and credit, the drawing, and every cultural statement.
+              Check both names, the source and credit, the drawing, and every cultural claim.
             </p>
           </div>
+          {revision.fields.culturalClaims.map((claim, index) => {
+            const number = index + 1;
+            return (
+              <ClaimDecisionField
+                key={number}
+                number={number}
+                claim={claim}
+                choice={choices[number] ?? NO_CHOICE}
+                problems={problems}
+                onChange={(patch) => choose(number, patch)}
+              />
+            );
+          })}
           <div className={FIELD}>
             <label className={FIELD_LABEL} htmlFor={`${ids}-reviewerName`}>
               Cultural reviewer
@@ -345,8 +399,8 @@ export function CulturalReviewAsset({ id }: { readonly id: string }) {
             {help("note", "Name the correction and the reference it comes from.")}
           </div>
           <p className={FIELD_HELP}>
-            The name, evidence and comment stay inside Studio. Visitors see only that the artwork
-            was culturally reviewed, and the date.
+            The name, evidence and comments stay inside Studio. Visitors see only that the artwork
+            was culturally reviewed, the date, and the claims you accept with their sources.
           </p>
           <div className="review-actions">
             <button
@@ -382,5 +436,75 @@ export function CulturalReviewAsset({ id }: { readonly id: string }) {
         </section>
       ) : null}
     </ReviewWorkspace>
+  );
+}
+
+/** One claim and the decision on it. */
+function ClaimDecisionField({
+  number,
+  claim,
+  choice,
+  problems,
+  onChange,
+}: {
+  readonly number: number;
+  readonly claim: CulturalClaim;
+  readonly choice: ClaimChoice;
+  readonly problems: Problems;
+  readonly onChange: (patch: Partial<ClaimChoice>) => void;
+}) {
+  const id = useId();
+  const name = `claims.${number}`;
+  const problem = problems[`${name}.decision`];
+  const noteProblem = problems[`${name}.note`];
+  const complete = isCompleteClaim(claim);
+  return (
+    <fieldset
+      className="m-0 grid min-w-0 gap-3 rounded-control border border-border-subtle p-3 text-small"
+      aria-describedby={problem || !complete ? `${id}-help` : undefined}
+    >
+      <legend className={FIELD_LABEL}>Claim {number}</legend>
+      <ClaimText claim={claim} />
+      <div className="flex flex-wrap gap-x-4">
+        {(Object.keys(CLAIM_VERDICT_LABEL) as ClaimVerdict[]).map((verdict) => (
+          <label key={verdict} className="flex min-h-control items-center gap-2">
+            <input
+              type="radio"
+              name={`${name}.decision`}
+              className="size-4 accent-action"
+              checked={choice.decision === verdict}
+              disabled={verdict === "accepted" && !complete}
+              onChange={() => onChange({ decision: verdict })}
+            />
+            {CLAIM_VERDICT_LABEL[verdict]}
+          </label>
+        ))}
+      </div>
+      {problem || !complete ? (
+        <span id={`${id}-help`} className={problem ? STATUS_ERROR : FIELD_HELP}>
+          {problem ?? "It has no type, source or scope, so it cannot be accepted."}
+        </span>
+      ) : null}
+      {choice.decision && choice.decision !== "accepted" ? (
+        <div className={FIELD}>
+          <label className={FIELD_LABEL} htmlFor={`${id}-note`}>
+            Why claim {number} is {choice.decision}
+          </label>
+          <textarea
+            id={`${id}-note`}
+            name={`${name}.note`}
+            className={cx(INPUT, "min-h-20 py-2")}
+            maxLength={2000}
+            value={choice.note}
+            aria-invalid={noteProblem ? true : undefined}
+            aria-describedby={`${id}-note-help`}
+            onChange={(event) => onChange({ note: event.target.value })}
+          />
+          <span id={`${id}-note-help`} className={noteProblem ? STATUS_ERROR : FIELD_HELP}>
+            {noteProblem ?? "Name any source that says otherwise. The claim stays private."}
+          </span>
+        </div>
+      ) : null}
+    </fieldset>
   );
 }

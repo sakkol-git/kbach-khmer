@@ -98,7 +98,7 @@ SPRING_PROFILES_ACTIVE=local KHMERCANVAS_STUDIO_MODE=simulator ./mvnw spring-boo
 ```
 
 Use `pnpm dev:web` in a second terminal at the project root. Visit http://localhost:3000/studio.
-Flyway applies V1–V6 on start. The API listens on loopback at `API_PORT` (default 8085).
+Flyway applies V1–V7 on start. The API listens on loopback at `API_PORT` (default 8085).
 Press `Ctrl+C` to stop it. Keep the same hostname (`localhost`) for both browser origins.
 
 | Mode                 | Behavior                                                                                                     |
@@ -130,6 +130,7 @@ GitHub Actions runs the same command on pull requests and on pushes to `main`.
 | --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `WorkflowIntegrationTests`              | Drafts, invalid vs incomplete fields, tampered artwork, the full request-changes → new revision → approve → publish sequence, public visibility, lists, errors, CORS                                                                               |
 | `CulturalReviewIntegrationTests`        | No publication without a matching cultural approval, change requests, incomplete and repeated decisions, the database constraint                                                                                                                   |
+| `CulturalClaimIntegrationTests`         | Unfinished and incomplete claims, a decision on every claim, private disputed and rejected claims, new revisions, the upgrade from V6                                                                                                              |
 | `SourceIntegrationTests`                | Server checksums, duplicate and concurrent uploads, size limits, downloads, conversion issues for crossing outlines, scripts and DOCTYPE; curves and holes from upload to publication; artwork saved by converter version 1; previews in list rows |
 | `ConcurrencyIntegrationTests`           | Simultaneous saves, publishes, reviews and creates on one version: exactly one succeeds                                                                                                                                                            |
 | `PublicationRollbackIntegrationTests`   | A failure inside the publication transaction, and a library rejection, change nothing                                                                                                                                                              |
@@ -358,10 +359,11 @@ The response is the full record (`ApplicationResponse`):
         "nameKm": "",
         "purpose": "",
         "summary": "",
-        "culturalNotes": "",
+        "culturalClaims": [],
         "creator": "",
         "source": "",
         "reuseTerms": "",
+        "permissionEvidence": "",
         "color": "#8b5e34",
         "artwork": null
       },
@@ -391,8 +393,11 @@ Every later action names the version and revision it acted on:
 ```http
 POST /api/applications/gate-icon/revisions/1/submit
 { "expectedVersion": 0, "fields": { "nameEn": "Gate", "nameKm": "ទ្វារ", "purpose": "functional",
-  "summary": "", "culturalNotes": "", "creator": "A. Designer", "source": "Original drawing",
-  "reuseTerms": "Not decided", "color": "#8b5e34", "artwork": { … } } }
+  "summary": "", "creator": "A. Designer", "source": "Original drawing",
+  "reuseTerms": "Not decided", "permissionEvidence": "Signed form, 27 December",
+  "culturalClaims": [ { "kind": "documented", "statement": "…", "source": "Book, p. 12",
+    "scope": "The gate the book describes" } ],
+  "color": "#8b5e34", "artwork": { … } } }
 
 POST /api/applications/gate-icon/revisions/1/request-changes
 { "expectedVersion": 1, "reason": "Make the roof steeper." }
@@ -408,7 +413,8 @@ POST /api/applications/gate-icon/revisions/2/approve
 
 POST /api/applications/gate-icon/revisions/2/cultural-review
 { "expectedVersion": 5, "decision": "approved", "reviewerName": "A. Reviewer",
-  "reviewedOn": "2026-12-28", "evidence": "Meeting notes, 28 December", "note": "" }
+  "reviewedOn": "2026-12-28", "evidence": "Meeting notes, 28 December", "note": "",
+  "claims": [ { "claim": 1, "decision": "accepted" } ] }
 
 POST /api/applications/gate-icon/revisions/2/publish
 { "expectedVersion": 6 }
@@ -421,6 +427,8 @@ A public entry (`GET /api/public/assets/gate-icon`):
   "id": "gate-icon", "kind": "icon", "revision": "r2",
   "nameEn": "Gate", "nameKm": "ទ្វារ", "summary": "", "purpose": "functional",
   "creator": "A. Designer", "source": "Original drawing", "reuseTerms": "Not decided",
+  "culturalClaims": [ { "kind": "documented", "statement": "…", "source": "Book, p. 12",
+    "scope": "The gate the book describes" } ],
   "color": "#8b5e34", "publishedAt": "…", "importPath": null,
   "asset": {
     "schemaVersion": 1, "kind": "icon", "id": "gate-icon", "revision": "r2", "label": "Gate",
@@ -475,9 +483,9 @@ returned.
   never take a fixture's URL on the website.
 - Save accepts an incomplete draft but refuses invalid values (too long, malformed color, unknown
   purpose, control characters, artwork that does not match its source). Submit also requires
-  `nameEn`, `creator`, `source`, `reuseTerms`, `color`, `artwork`, and `purpose` for icons, and
-  saves nothing if anything is missing. Text is trimmed and normalized to Unicode NFC; lengths
-  count code points (500, or 2000 for `culturalNotes` and reasons).
+  `nameEn`, `creator`, `source`, `reuseTerms`, `permissionEvidence`, `color`, `artwork`, every part
+  of each cultural claim, and `purpose` for icons. It saves nothing if anything is missing. Text is trimmed and normalized to Unicode NFC; lengths
+  count code points (500, or 2000 for claim statements and reasons).
 - A new revision can start from a `changes-requested` or `published` working revision. A published
   application can therefore have one newer revision in progress (enforced by a partial unique
   index); visitors keep seeing the published one until the newer one is itself published.
@@ -504,6 +512,20 @@ Every publication needs a recorded cultural approval as well as the technical on
 - Each revision gets one decision. It cannot be edited or withdrawn. A new revision needs both
   reviews again.
 - Assets published before V6 stay public and are reported as `not-reviewed`.
+
+**Cultural claims.** A revision has up to 20 claims in `culturalClaims`, numbered from 1. Each has
+a `statement`, a `source`, a `scope` (where or when it holds) and a `kind`: `documented`, `advice`
+or `project-choice`.
+
+- A draft may hold unfinished claims. A claim without any text is dropped.
+- The reviewer decides on each claim: `accepted`, `disputed` or `rejected`. The last two need a
+  `note` of at least 10 characters. An incomplete claim cannot be accepted.
+- An approval must decide every claim. It may dispute or reject some of them. A change request may
+  leave claims undecided.
+- Visitors get the accepted claims only. Other claims and all notes stay private.
+- A new revision copies the claims without their decisions.
+- V7 turned each old notes text into one unfinished claim, so it is not public.
+- `permissionEvidence` says where the creator's permission can be checked. It is never public.
 
 ### Publication
 
@@ -537,9 +559,8 @@ own text.
 ### Public visibility
 
 Public endpoints read only the revision named by `publishedRevision`. They never return other
-revisions, history, cultural notes, reviewer names, evidence, notes or comments, or links to source
-files. An
-unknown ID and an unpublished one give the same 404.
+revisions, history, permission evidence, claims that were not accepted, reviewer names, evidence,
+notes or comments, or links to source files. An unknown ID and an unpublished one give the same 404.
 
 ### Source files
 
@@ -597,11 +618,11 @@ a database, do not edit it; add the next one. Hibernate is set to `validate`.
 | V4        | Studio memberships, role assignments and administrative history                              |
 | V5        | Per-uploader source access and metadata, backfilled from stored source ownership             |
 | V6        | Cultural reviewer role, `cultural_review` records, and the approval required for publication |
+| V7        | Cultural claims with a decision on each, in place of the notes text, and permission evidence |
 
 ## Remaining work
 
 - Confirm the real MEAKEA launch, revocation and gateway contract before any live connection.
-- Separate cultural claims, each with its own source, scope and decision, instead of one notes field.
 - Object storage for source files if they outgrow the database.
 - Deployment configuration (the API is for local development only).
 
