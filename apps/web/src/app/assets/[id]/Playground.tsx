@@ -18,6 +18,7 @@ import {
   buttonClass,
   cx,
 } from "../../../components/ui";
+import { DEFAULT_COLOR } from "../../../lib/artwork";
 import { hasPackageExport, type BorderEntry } from "../../../lib/catalog";
 import {
   cssSnippet,
@@ -57,8 +58,8 @@ function formatPx(value: number): string {
 interface PlaygroundProps {
   readonly entry: BorderEntry;
   readonly slots: AssetSlots;
-  /** Starting color (lowercase `#rrggbb`), e.g. from a homepage link. Defaults to the asset's. */
   readonly initialSize?: number;
+  /** Starting color (lowercase `#rrggbb`), e.g. from a homepage link. */
   readonly initialColor?: string | null;
 }
 
@@ -70,9 +71,7 @@ export function Playground({ entry, slots, initialSize, initialColor }: Playgrou
   const { asset } = entry;
   const ids = useId();
   const startColor =
-    initialColor && isHexColor(initialColor)
-      ? initialColor.toLowerCase()
-      : asset.color.default.toLowerCase();
+    initialColor && isHexColor(initialColor) ? initialColor.toLowerCase() : DEFAULT_COLOR;
 
   // Field text is kept separately from the last valid value, so the preview
   // stays on screen while someone is part-way through typing.
@@ -88,8 +87,7 @@ export function Playground({ entry, slots, initialSize, initialColor }: Playgrou
   const sizeError = motifError(motifText, asset.motifSize.min, asset.motifSize.max);
   const invalid = colorError !== null || sizeError !== null;
   const isDefault =
-    colorText.toLowerCase() === asset.color.default.toLowerCase() &&
-    motifText === String(asset.motifSize.default);
+    colorText.toLowerCase() === DEFAULT_COLOR && motifText === String(asset.motifSize.default);
 
   const render = useMemo(
     () => renderBorder(asset, { color, motifSize }),
@@ -163,8 +161,8 @@ export function Playground({ entry, slots, initialSize, initialColor }: Playgrou
   }
 
   function reset() {
-    setColorText(asset.color.default.toLowerCase());
-    setColor(asset.color.default.toLowerCase());
+    setColorText(DEFAULT_COLOR);
+    setColor(DEFAULT_COLOR);
     setMotifText(String(asset.motifSize.default));
     setMotifSize(asset.motifSize.default);
   }
@@ -236,7 +234,7 @@ export function Playground({ entry, slots, initialSize, initialColor }: Playgrou
               color={color}
               text={colorText}
               error={colorError}
-              help={`Default ${asset.color.default.toLowerCase()}.`}
+              help={`Without a color, the package uses ${asset.color.default.toLowerCase()}.`}
               onText={onColorText}
             />
             <div className="grid min-w-0 gap-2">

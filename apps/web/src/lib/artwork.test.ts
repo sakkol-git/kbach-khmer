@@ -1,5 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { artworkImage, borderFill, inkMask, inkOn, luminance, stageTheme } from "./artwork";
+import {
+  DEFAULT_COLOR,
+  artworkImage,
+  borderFill,
+  inkMask,
+  inkOn,
+  luminance,
+  stageTheme,
+} from "./artwork";
 import { BORDERS, CATALOG, ICONS } from "./catalog";
 
 const contrast = (a: string, b: string) => {
@@ -26,6 +34,7 @@ describe("stageTheme", () => {
   it("lets mid tones follow the page", () => {
     expect(stageTheme("#8b5e34")).toBeUndefined();
     expect(stageTheme("#b7862b")).toBeUndefined();
+    expect(stageTheme(DEFAULT_COLOR)).toBeUndefined();
   });
 
   it("keeps every color distinguishable from the canvas it lands on", () => {

@@ -9,6 +9,7 @@ import { useId, useMemo, useState, type CSSProperties } from "react";
 import { isHexColor, renderIcon, type IconRender } from "kbach-khmer";
 import { CodeTabs, type CodeTab } from "../../../components/CodeTabs";
 import { FIELD_HELP, FIELD_LABEL, STATUS_ERROR, buttonClass } from "../../../components/ui";
+import { DEFAULT_COLOR } from "../../../lib/artwork";
 import { hasPackageExport, type IconEntry } from "../../../lib/catalog";
 import {
   iconAccessibilitySnippet,
@@ -46,9 +47,8 @@ interface IconPlaygroundProps {
 export function IconPlayground({ entry, slots, initialSize, initialColor }: IconPlaygroundProps) {
   const { asset } = entry;
   const ids = useId();
-  const defaultColor = asset.color.default.toLowerCase();
   const startColor =
-    initialColor && isHexColor(initialColor) ? initialColor.toLowerCase() : defaultColor;
+    initialColor && isHexColor(initialColor) ? initialColor.toLowerCase() : DEFAULT_COLOR;
   const presets = useMemo(
     () => ICON_SIZE_PRESETS.filter((s) => s >= asset.size.min && s <= asset.size.max),
     [asset],
@@ -64,7 +64,7 @@ export function IconPlayground({ entry, slots, initialSize, initialColor }: Icon
     ? null
     : "Use a hex color in #RRGGBB format, e.g. #8B5E34.";
   const invalid = colorError !== null;
-  const isDefault = colorText.toLowerCase() === defaultColor && size === asset.size.default;
+  const isDefault = colorText.toLowerCase() === DEFAULT_COLOR && size === asset.size.default;
 
   // One render per size; every preview, copy and download uses these.
   const renders = useMemo(
@@ -107,8 +107,8 @@ export function IconPlayground({ entry, slots, initialSize, initialColor }: Icon
   }
 
   function reset() {
-    setColorText(defaultColor);
-    setColor(defaultColor);
+    setColorText(DEFAULT_COLOR);
+    setColor(DEFAULT_COLOR);
     setSize(asset.size.default);
   }
 
@@ -178,7 +178,7 @@ export function IconPlayground({ entry, slots, initialSize, initialColor }: Icon
               color={color}
               text={colorText}
               error={colorError}
-              help={`One color for the whole icon. Default ${defaultColor}.`}
+              help={`One color for the whole icon. Without a color, the package uses ${asset.color.default.toLowerCase()}.`}
               onText={onColorText}
             />
             <div className="grid min-w-0 gap-2">

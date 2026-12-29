@@ -1,3 +1,4 @@
+import { DEFAULT_COLOR } from "../lib/artwork";
 import { SHARE_SIZE, shareImage } from "../lib/share-image";
 import { homeBorder } from "../lib/study-entries";
 
@@ -11,6 +12,6 @@ export default function Image() {
     title: "Khmer design\nfor the web",
     note: "Pre-release, unreviewed studies",
     entry,
-    color: entry.asset.color.default,
+    color: DEFAULT_COLOR,
   });
 }

@@ -2,14 +2,14 @@
 
 import Link from "next/link";
 import { createContext, useContext, useState, type CSSProperties, type ReactNode } from "react";
-import { stageTheme } from "../lib/artwork";
+import { DEFAULT_COLOR, stageTheme } from "../lib/artwork";
 import { assetHref } from "../lib/playground-link";
 import { ColorPresets } from "./ColorPresets";
 import { Label } from "./LanguagePreview";
 import { COLOR_INPUT, SEGMENT_ITEM, SEGMENT_TRACK, buttonClass } from "./ui";
 
-/** The color chosen for the whole wall, or `null` for the page's own ink. */
-const WallColor = createContext<string | null>(null);
+/** The color chosen for the whole wall. */
+const WallColor = createContext(DEFAULT_COLOR);
 
 /**
  * Loads the lines of the piece that holds `target`, then lets globals.css show
@@ -39,7 +39,7 @@ export function WallSurface({
   drawings = false,
   children,
 }: {
-  readonly color: string | null;
+  readonly color: string;
   /** Show every piece as a drawing, not only the one pointed at. */
   readonly drawings?: boolean;
   readonly children: ReactNode;
@@ -48,13 +48,13 @@ export function WallSurface({
     <WallColor.Provider value={color}>
       <div
         className="art-theme wall"
-        data-theme={color ? stageTheme(color) : undefined}
+        data-theme={stageTheme(color)}
         data-drawings={drawings || undefined}
         onPointerOver={(event) => {
           if (event.pointerType !== "touch") loadLines(event.target);
         }}
         onFocus={(event) => loadLines(event.target)}
-        style={color ? ({ "--art-ink": color } as CSSProperties) : undefined}
+        style={{ "--art-ink": color } as CSSProperties}
       >
         {children}
       </div>
@@ -70,7 +70,7 @@ export function Wall({
   readonly summary: ReactNode;
   readonly children: ReactNode;
 }) {
-  const [color, setColor] = useState<string | null>(null);
+  const [color, setColor] = useState(DEFAULT_COLOR);
   const [drawings, setDrawings] = useState(false);
   return (
     <>
@@ -91,23 +91,19 @@ export function Wall({
             ))}
           </div>
           <div className="flex items-center gap-2 max-sm:w-full">
-            <ColorPresets
-              color={color ?? ""}
-              onPick={setColor}
-              className="flex-1 sm:w-72 sm:flex-none"
-            />
+            <ColorPresets color={color} onPick={setColor} className="flex-1 sm:w-72 sm:flex-none" />
             <input
               type="color"
               className={COLOR_INPUT}
-              value={color ?? "#262626"}
+              value={color}
               onChange={(event) => setColor(event.target.value)}
               aria-label="Color for every piece"
             />
             <button
               type="button"
               className={buttonClass("ghost", "standard", "px-2!")}
-              disabled={color === null}
-              onClick={() => setColor(null)}
+              disabled={color === DEFAULT_COLOR}
+              onClick={() => setColor(DEFAULT_COLOR)}
             >
               <Label id="Reset" />
             </button>
@@ -135,7 +131,10 @@ export function WallLink({
 }) {
   const color = useContext(WallColor);
   return (
-    <Link href={assetHref(id, search, color)} className={className}>
+    <Link
+      href={assetHref(id, search, color === DEFAULT_COLOR ? null : color)}
+      className={className}
+    >
       {children}
     </Link>
   );

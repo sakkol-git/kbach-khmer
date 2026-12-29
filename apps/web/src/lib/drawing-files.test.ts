@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { pieceFile, wallImages } from "./artwork";
+import { DEFAULT_COLOR, pieceFile, wallImages } from "./artwork";
 import { findEntry, type CatalogEntry } from "./catalog";
 import { DRAWING_FILES, drawingFile } from "./drawing-files";
 import { studyEntry } from "./study-entries";
@@ -21,6 +21,12 @@ describe("drawing files", () => {
   it("previews a border as a strip", () => {
     const strip = drawingFile(entry(studyEntry("phni-tes-border")), "preview.svg");
     expect(strip).toContain('width="600"');
+  });
+
+  it("previews every piece in the website's default color", () => {
+    for (const piece of [entry(findEntry("dev-curved-border")), entry(findEntry("dev-book"))]) {
+      expect(drawingFile(piece, "preview.svg")).toContain(DEFAULT_COLOR);
+    }
   });
 
   it("puts the revision in a published piece's address, so a new one is never mistaken", () => {

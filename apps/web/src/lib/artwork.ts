@@ -16,6 +16,12 @@ export function luminance(hex: string): number {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
+/**
+ * Green: the color artwork starts in on every page where a visitor can change
+ * it. Each asset keeps its own default in the package.
+ */
+export const DEFAULT_COLOR = "#326453";
+
 /** Black or white, whichever reads better on `ground` (always at least 4.5:1). */
 export function inkOn(ground: string): "#000000" | "#ffffff" {
   return luminance(ground) > 0.179 ? "#000000" : "#ffffff";

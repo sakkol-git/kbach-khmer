@@ -2,7 +2,14 @@
 
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
-import { borderFill, entryDrawing, floodStyle, inkOn, lineMask } from "../lib/artwork";
+import {
+  DEFAULT_COLOR,
+  borderFill,
+  entryDrawing,
+  floodStyle,
+  inkOn,
+  lineMask,
+} from "../lib/artwork";
 import type { BorderEntry, Exported } from "../lib/catalog";
 import { playgroundHref } from "../lib/playground-link";
 import { INSTALL_COMMAND, javascriptSnippet } from "../lib/snippets";
@@ -33,7 +40,7 @@ export function HomeStory({
   /** The catalog entries, drawn in the same color. */
   readonly collection: ReactNode;
 }) {
-  const [color, setColor] = useState(entry.asset.color.default.toLowerCase());
+  const [color, setColor] = useState(DEFAULT_COLOR);
   const code = javascriptSnippet(entry, { color, motifSize: entry.asset.motifSize.default });
   return (
     <>

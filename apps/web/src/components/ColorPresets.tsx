@@ -1,3 +1,4 @@
+import { DEFAULT_COLOR } from "../lib/artwork";
 import { cx } from "./ui";
 
 /** Starting points for trying a color. Plain names: they carry no cultural meaning. */
@@ -6,7 +7,7 @@ const PRESETS = [
   ["Red", "#a3312a"],
   ["Gold", "#b7862b"],
   ["Blue", "#2f4b7c"],
-  ["Green", "#326453"],
+  ["Green", DEFAULT_COLOR],
   ["Black", "#262626"],
 ] as const;
 

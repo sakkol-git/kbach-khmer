@@ -9,17 +9,20 @@ import {
   renderIcon,
   type HorizontalBorderAsset,
 } from "kbach-khmer";
-import { WALL_HEIGHT, entryDrawing } from "./artwork";
+import { DEFAULT_COLOR, WALL_HEIGHT, entryDrawing } from "./artwork";
 import type { CatalogEntry } from "./catalog";
 import { lineDrawingSvg } from "./drawing-view";
 
 /** A 600 px strip, or one repeat when the motif is too detailed for that. */
 function previewStrip(asset: HorizontalBorderAsset): string {
   try {
-    return exportBorderSvg(asset, { width: 600 }).svg;
+    return exportBorderSvg(asset, { color: DEFAULT_COLOR, width: 600 }).svg;
   } catch (error) {
     if (!(error instanceof KbachKhmerError && error.code === "EXPORT_TOO_LARGE")) throw error;
-    return exportBorderSvg(asset, { width: Math.ceil(asset.motifSize.default) }).svg;
+    return exportBorderSvg(asset, {
+      color: DEFAULT_COLOR,
+      width: Math.ceil(asset.motifSize.default),
+    }).svg;
   }
 }
 
@@ -32,7 +35,9 @@ const FILES = {
     lineDrawingSvg(entryDrawing(entry), { repeats: entry.kind === "border", height: WALL_HEIGHT }),
   /** What the quick preview shows and copies. */
   "preview.svg": (entry: CatalogEntry) =>
-    entry.kind === "icon" ? renderIcon(entry.asset).svg : previewStrip(entry.asset),
+    entry.kind === "icon"
+      ? renderIcon(entry.asset, { color: DEFAULT_COLOR }).svg
+      : previewStrip(entry.asset),
 } as const;
 
 export const DRAWING_FILES = Object.keys(FILES) as (keyof typeof FILES)[];
