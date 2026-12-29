@@ -136,13 +136,14 @@ Anyone with access to the simulator can select its administrator. No live MEAKEA
 
 ## Status and open decisions
 
-- **Artwork and cultural review.** No original or approved Khmer artwork exists in the repository
-  yet. The pilot motif, names, sources, permissions and reviewers are pending (documents 06
-  and 10).
+- **Artwork and cultural review.** No approved Khmer artwork exists in the repository yet.
+  [`artwork/studies`](artwork/studies/README.md) holds 128 AI-drawn studies of named Khmer ornaments
+  and heritage. No Khmer artist or specialist has reviewed them. The pilot motif, permissions and
+  reviewers are pending (documents 06 and 10).
 - **Future work.** Live provider approval and connection, object storage, deployment, a Khmer
   interface locale and a package release with reviewed artwork.
 - **Licensing.** The library in `packages/kbach-khmer` uses the
   [MIT License](packages/kbach-khmer/LICENSE). The rest of the repository and all artwork have no
   license yet, so do not assume any reuse terms for them.
-- **Package.** Version 0.1.1 of [`kbach-khmer`](https://www.npmjs.com/package/kbach-khmer) is on
-  npm, with test samples only.
+- **Package.** Version 0.2.0 of [`kbach-khmer`](https://www.npmjs.com/package/kbach-khmer) is on
+  npm, with test samples and the 128 unreviewed studies.
