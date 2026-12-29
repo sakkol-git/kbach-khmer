@@ -44,7 +44,7 @@ function Section({ id, children }: { readonly id: SectionId; readonly children: 
   const title = SECTIONS.find((section) => section.id === id)?.title ?? id;
   return (
     <section id={id} className="docs-section" aria-labelledby={`${id}-title`}>
-      <h2 id={`${id}-title`} className="docs-title">
+      <h2 id={`${id}-title`} className="text-heading">
         <a href={`#${id}`} className="text-inherit no-underline hover:underline">
           {title}
         </a>
@@ -54,22 +54,12 @@ function Section({ id, children }: { readonly id: SectionId; readonly children: 
   );
 }
 
-const TYPE_COLORS = {
-  string: "bg-success-subtle text-success-text",
-  number: "bg-accent-subtle text-accent-text",
-  array: "bg-warning-subtle text-warning-text",
-  object: "bg-fill text-fg-muted",
-} as const;
+type TypeName = "string" | "number" | "array" | "object";
 
 /** The JavaScript type of an option or field. */
-function Type({ name }: { readonly name: keyof typeof TYPE_COLORS }) {
+function Type({ name }: { readonly name: TypeName }) {
   return (
-    <span
-      className={cx(
-        "inline-block rounded-sm px-1.5 py-0.5 font-mono text-xs font-medium",
-        TYPE_COLORS[name],
-      )}
-    >
+    <span className="inline-block rounded-control bg-fill px-2 py-0.5 font-mono text-caption text-fg">
       {name}
     </span>
   );
@@ -144,14 +134,14 @@ export default function DocsPage() {
   const settings = { color: first.asset.color.default, motifSize: first.asset.motifSize.default };
 
   return (
-    <div className="gallery docs container-page">
+    <div className="docs container-page">
       <header className="docs-header">
-        <h1 className="gallery-title">Documentation</h1>
+        <h1 className="text-title">Documentation</h1>
         <p className={cx(LEAD, "mt-4 max-w-[56ch]")}>
           How to install and use the library during pre-release. Everything here describes version{" "}
           {LIBRARY_VERSION}.
         </p>
-        <dl className="mt-7 flex flex-wrap gap-x-8 gap-y-3 text-sm">
+        <dl className="mt-6 flex flex-wrap gap-x-8 gap-y-3 text-small">
           {FACTS.map(([term, value]) => (
             <div key={term}>
               <dt className="text-fg-muted">{term}</dt>
@@ -162,14 +152,14 @@ export default function DocsPage() {
       </header>
 
       <div className="docs-nav">
-        <details className="rounded-lg border border-border px-4 lg:hidden">
-          <summary className="cursor-pointer py-3 text-sm font-medium">On this page</summary>
+        <details className="rounded-panel border border-border px-4 lg:hidden">
+          <summary className="cursor-pointer py-3 text-small font-medium">On this page</summary>
           <nav aria-label="Sections" className="pt-1 pb-4">
             <Contents entries={SECTIONS} />
           </nav>
         </details>
         <nav className="hidden lg:block" aria-labelledby="toc-title">
-          <h2 id="toc-title" className="mb-3 text-sm font-medium tracking-normal">
+          <h2 id="toc-title" className="mb-3 text-small">
             On this page
           </h2>
           <Contents entries={SECTIONS} />

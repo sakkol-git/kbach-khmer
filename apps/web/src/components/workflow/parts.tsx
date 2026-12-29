@@ -20,6 +20,7 @@ import {
   type RevisionStatus,
   type SourceFile,
 } from "../../lib/workflow/model";
+import { MissingTile } from "../StateMessage";
 import {
   CANVAS,
   CARD,
@@ -37,9 +38,9 @@ const STATUS_STYLE: Record<
   { tone: Parameters<typeof badgeClass>[0]; glyph: string }
 > = {
   draft: { tone: "neutral", glyph: "✎" },
-  submitted: { tone: "accent", glyph: "◷" },
+  submitted: { tone: "strong", glyph: "◷" },
   "changes-requested": { tone: "warning", glyph: "!" },
-  approved: { tone: "accent", glyph: "✓" },
+  approved: { tone: "strong", glyph: "✓" },
   published: { tone: "success", glyph: "●" },
   superseded: { tone: "neutral", glyph: "○" },
 };
@@ -129,12 +130,10 @@ function NoArtwork({ reason }: { readonly reason?: string }) {
     <div
       className={cx(
         CANVAS,
-        "grid min-h-44 place-items-center gap-2 p-6 text-center text-sm text-fg-muted",
+        "grid min-h-44 place-items-center gap-2 p-6 text-center text-small text-fg-muted",
       )}
     >
-      <span aria-hidden="true" className="text-2xl">
-        ◇
-      </span>
+      <MissingTile className="h-8 max-w-sm" />
       <span>{reason ?? "No artwork yet. Import an SVG file to see the preview."}</span>
     </div>
   );
@@ -167,14 +166,14 @@ export function ArtworkSpecimen({
         )}
       >
         <div
-          className="justify-self-center rounded-md bg-surface-raised p-3 outline-1 outline-border-subtle"
+          className="justify-self-center bg-surface-raised p-3 outline-1 outline-border-subtle"
           role="img"
           aria-label={`${label}, enlarged`}
         >
           <div style={drawingStyle(drawing, color, enlarged)} className="max-sm:size-28!" />
         </div>
         <div className="grid gap-2">
-          <span className="text-xs font-semibold text-fg-muted">Actual size</span>
+          <span className="text-caption font-medium text-fg-muted">Actual size</span>
           <ul
             className="m-0 flex list-none items-end gap-4 p-0"
             aria-label={`${label} at actual size`}
@@ -186,7 +185,7 @@ export function ArtworkSpecimen({
                   role="img"
                   aria-label={`${size} pixels`}
                 />
-                <span className="font-mono text-xs text-fg-muted" aria-hidden="true">
+                <span className="font-mono text-caption text-fg-muted" aria-hidden="true">
                   {size}
                 </span>
               </li>
@@ -206,7 +205,7 @@ export function ArtworkSpecimen({
   return (
     <div className={cx(CANVAS, "grid min-w-0 gap-5 p-4 sm:p-6")}>
       <figure className="m-0 grid gap-2">
-        <figcaption className="text-xs font-semibold text-fg-muted">
+        <figcaption className="text-caption font-medium text-fg-muted">
           One repeat unit ({drawing.width} × {drawing.height}), edges dashed
         </figcaption>
         <div
@@ -218,7 +217,7 @@ export function ArtworkSpecimen({
         </div>
       </figure>
       <figure className="m-0 grid min-w-0 gap-2">
-        <figcaption className="text-xs font-semibold text-fg-muted">
+        <figcaption className="text-caption font-medium text-fg-muted">
           {repeats} units side by side: check that the seams join as intended
         </figcaption>
         <div className="max-w-full overflow-x-auto">
@@ -240,7 +239,7 @@ export function ArtworkSpecimen({
         </div>
       </figure>
       <figure className="m-0 grid min-w-0 gap-2">
-        <figcaption className="text-xs font-semibold text-fg-muted">
+        <figcaption className="text-caption font-medium text-fg-muted">
           Actual size: 48 px per unit and 24 px per unit
         </figcaption>
         <div
@@ -261,7 +260,7 @@ export function ArtworkThumb({ revision }: { readonly revision: Revision }) {
   const { artwork, color } = revision.fields;
   return (
     <div
-      className={cx(CANVAS, "grid size-14 flex-none place-items-center overflow-hidden rounded-md")}
+      className={cx(CANVAS, "grid size-16 flex-none place-items-center overflow-hidden")}
       aria-hidden="true"
     >
       {artwork ? (
@@ -326,25 +325,25 @@ export function SourceEvidence({ source }: { readonly source: SourceFile }) {
 
   return (
     <section className={cx(CARD, "grid gap-3 p-4 sm:p-5")} aria-labelledby="source-title">
-      <h2 id="source-title" className="text-lg">
+      <h2 id="source-title" className="text-subheading">
         Source file (evidence)
       </h2>
-      <dl className="m-0 grid grid-cols-1 gap-x-4 gap-y-1 text-sm sm:grid-cols-[minmax(8rem,auto)_1fr] [&_dd]:m-0 [&_dd]:mb-2 sm:[&_dd]:mb-0 [&_dt]:text-fg-muted">
+      <dl className="m-0 grid grid-cols-1 gap-x-4 gap-y-1 text-small sm:grid-cols-[minmax(8rem,auto)_1fr] [&_dd]:m-0 [&_dd]:mb-2 sm:[&_dd]:mb-0 [&_dt]:text-fg-muted">
         <dt>File</dt>
         <dd className="break-all">{source.fileName}</dd>
         <dt>Size</dt>
         <dd>{formatBytes(source.byteLength)}</dd>
         <dt>SHA-256</dt>
-        <dd className="font-mono text-xs break-all">{source.sha256}</dd>
+        <dd className="font-mono text-caption break-all">{source.sha256}</dd>
         <dt>File viewBox</dt>
-        <dd className="font-mono text-xs">{source.viewBox}</dd>
+        <dd className="font-mono text-caption">{source.viewBox}</dd>
         <dt>Converted by</dt>
-        <dd className="font-mono text-xs">{source.converter}</dd>
+        <dd className="font-mono text-caption">{source.converter}</dd>
         <dt>Imported</dt>
         <dd>{formatTime(source.importedAt)}</dd>
       </dl>
       {source.notes.length > 0 ? (
-        <div className="grid gap-1 text-sm">
+        <div className="grid gap-1 text-small">
           <span className="text-fg-muted">Conversion notes</span>
           <ul className="m-0 grid gap-1 pl-5">
             {source.notes.map((text) => (
@@ -356,7 +355,7 @@ export function SourceEvidence({ source }: { readonly source: SourceFile }) {
       <div className="flex flex-wrap items-center gap-3">
         <button
           type="button"
-          className={buttonClass("secondary", "sm")}
+          className={buttonClass("secondary", "compact")}
           onClick={() => void download()}
           disabled={busy}
         >
@@ -397,12 +396,12 @@ export function RevisionSummary({
         <OriginBadge artwork={revision.fields.artwork} />
         <WorkflowStatusBadge status={revision.status} />
       </div>
-      <h1 className="text-3xl">
+      <h1 className="text-heading">
         {title ?? (revision.fields.nameEn || `Untitled ${KIND_LABEL[asset.kind].toLowerCase()}`)}{" "}
         <span className="font-normal text-fg-muted">· revision {revision.number}</span>
       </h1>
-      <p className="font-mono text-xs text-fg-muted">{asset.id}</p>
-      <p className="text-sm">{nextStepText(revision.status)}</p>
+      <p className="font-mono text-caption text-fg-muted">{asset.id}</p>
+      <p className="text-small">{nextStepText(revision.status)}</p>
       {children}
     </header>
   );
@@ -420,17 +419,17 @@ export function RevisionHistory({
   const visible = [...events].reverse().filter((event) => event.kind !== "saved");
   return (
     <details className={cx(CARD, "p-4 sm:p-5")}>
-      <summary className="cursor-pointer text-lg font-semibold">
+      <summary className="cursor-pointer text-subheading font-semibold">
         Revision history ({visible.length})
       </summary>
       {visible.length === 0 ? (
-        <p className="text-sm text-fg-muted">Nothing recorded yet.</p>
+        <p className="text-small text-fg-muted">Nothing recorded yet.</p>
       ) : (
         <ol className="m-0 grid list-none gap-3 p-0">
           {visible.map((event, index) => (
             <li
               key={`${event.id}-${index}`}
-              className="grid gap-1 border-l-2 border-border pl-3 text-sm"
+              className="grid gap-1 border-l-2 border-border pl-3 text-small"
             >
               <span>
                 <strong>{EVENT_LABEL[event.kind]}</strong> ·{" "}
@@ -440,12 +439,12 @@ export function RevisionHistory({
                   <>revision {event.revision}</>
                 )}
               </span>
-              <span className="text-xs text-fg-muted">
+              <span className="text-caption text-fg-muted">
                 {ROLE_LABEL[event.by.role]} step · recorded as{" "}
-                <code className="text-xs">{event.by.name}</code> · {formatTime(event.at)}
+                <code className="text-caption">{event.by.name}</code> · {formatTime(event.at)}
               </span>
               {event.comment ? (
-                <blockquote className="m-0 rounded-md bg-fill px-3 py-2 whitespace-pre-wrap">
+                <blockquote className="m-0 rounded-control bg-fill px-3 py-2 whitespace-pre-wrap">
                   {event.comment}
                 </blockquote>
               ) : null}
@@ -467,14 +466,14 @@ export function FeedbackCallout({
 }) {
   return (
     <section
-      className="grid gap-2 rounded-lg border-2 border-warning-border bg-warning-subtle px-5 py-4"
+      className="grid gap-2 rounded-panel border border-warning-border bg-warning-subtle px-5 py-4"
       aria-labelledby="feedback-title"
     >
-      <h2 id="feedback-title" className="flex items-center gap-2 text-lg text-warning-text">
+      <h2 id="feedback-title" className="flex items-center gap-2 text-subheading text-warning-text">
         <span aria-hidden="true">!</span> {heading} on revision {event.revision}
       </h2>
-      <p className="text-base whitespace-pre-wrap text-fg">{event.comment}</p>
-      <p className="text-xs text-fg-muted">{formatTime(event.at)}</p>
+      <p className="text-body whitespace-pre-wrap text-fg">{event.comment}</p>
+      <p className="text-caption text-fg-muted">{formatTime(event.at)}</p>
     </section>
   );
 }
@@ -493,7 +492,7 @@ export function StaleNotice({
   return (
     <div
       role="alert"
-      className="grid gap-2 rounded-lg border border-warning-border bg-warning-subtle px-4 py-3 text-sm"
+      className="grid gap-2 rounded-panel border border-warning-border bg-warning-subtle px-4 py-3 text-small"
     >
       <strong className="text-warning-text">This submission changed</strong>
       <span>{message}</span>
@@ -503,7 +502,11 @@ export function StaleNotice({
           need before loading the current version, which replaces them.
         </span>
       ) : null}
-      <button type="button" className={buttonClass("secondary", "sm", "w-fit")} onClick={onRefresh}>
+      <button
+        type="button"
+        className={buttonClass("secondary", "compact", "w-fit")}
+        onClick={onRefresh}
+      >
         {unsavedWork
           ? "Load the current version (replaces your edits)"
           : "Load the current version"}
@@ -533,29 +536,28 @@ export function ServiceError({
 }) {
   const unreachable = error.code === "UNAVAILABLE";
   return (
-    <div
-      role="alert"
-      className="max-w-2xl grid gap-2 rounded-lg border-2 border-danger bg-surface-raised px-5 py-4"
-    >
-      <strong className="text-danger-text">
-        <span aria-hidden="true">! </span>
-        {unreachable
-          ? `The API is unavailable, so ${what} cannot be shown`
-          : `Could not load ${what}`}
-      </strong>
-      <details className="text-sm">
-        <summary>Technical details</summary>
-        <p>{error.message}</p>
-        {unreachable ? (
-          <span className="text-sm text-fg-muted">
-            Expected at <code>{API_BASE_URL}</code>. Start it (see apps/api/README.md), then try
-            again. Nothing is shown from this browser&apos;s storage instead.
-          </span>
-        ) : null}
-      </details>
-      <button type="button" className={buttonClass("secondary", "sm", "w-fit")} onClick={onRetry}>
-        Try again
-      </button>
+    <div role="alert" className="grid justify-items-start gap-6 py-8">
+      <MissingTile className="h-12 max-w-sm" />
+      <div className="grid max-w-md justify-items-start gap-4">
+        <h2 className="text-subheading">
+          {unreachable
+            ? `The API is unavailable, so ${what} cannot be shown`
+            : `Could not load ${what}`}
+        </h2>
+        <button type="button" className={buttonClass("primary")} onClick={onRetry}>
+          Try again
+        </button>
+        <details className="text-small text-fg-muted">
+          <summary className="cursor-pointer">Technical details</summary>
+          <p className="pt-2">{error.message}</p>
+          {unreachable ? (
+            <p>
+              Expected at <code>{API_BASE_URL}</code>. Start it (see apps/api/README.md), then try
+              again. Nothing is shown from this browser&apos;s storage instead.
+            </p>
+          ) : null}
+        </details>
+      </div>
     </div>
   );
 }
@@ -571,10 +573,10 @@ export function RefreshControl({
   readonly onRefresh: () => void;
 }) {
   return (
-    <div className="flex flex-wrap items-center gap-3 text-sm">
+    <div className="flex flex-wrap items-center gap-3 text-small">
       <button
         type="button"
-        className={buttonClass("ghost", "sm")}
+        className={buttonClass("ghost", "compact")}
         onClick={onRefresh}
         disabled={refreshing}
       >
@@ -604,7 +606,7 @@ export function Pager({
   readonly onPage: (page: number) => void;
 }) {
   return (
-    <nav className="flex flex-wrap items-center gap-3 text-sm" aria-label="Pages">
+    <nav className="flex flex-wrap items-center gap-3 text-small" aria-label="Pages">
       <span className="text-fg-muted">
         {totalItems} {totalItems === 1 ? noun[0] : noun[1]}
         {totalPages > 1 ? ` · page ${page + 1} of ${totalPages}` : ""}
@@ -613,7 +615,7 @@ export function Pager({
         <span className="flex gap-2">
           <button
             type="button"
-            className={buttonClass("secondary", "sm")}
+            className={buttonClass("secondary", "compact")}
             disabled={page <= 0}
             onClick={() => onPage(page - 1)}
           >
@@ -621,7 +623,7 @@ export function Pager({
           </button>
           <button
             type="button"
-            className={buttonClass("secondary", "sm")}
+            className={buttonClass("secondary", "compact")}
             disabled={page + 1 >= totalPages}
             onClick={() => onPage(page + 1)}
           >
@@ -642,12 +644,12 @@ export function EmptyState({
   readonly children: ReactNode;
 }) {
   return (
-    <div className={cx(CARD, "grid justify-items-center gap-3 px-6 py-14 text-center")}>
-      <span aria-hidden="true" className="text-2xl text-fg-muted">
-        ◇
-      </span>
-      <h2 className="text-xl">{title}</h2>
-      <div className="grid max-w-md justify-items-center gap-3 text-fg-muted">{children}</div>
+    <div className="grid justify-items-start gap-6 py-8">
+      <MissingTile className="h-12 max-w-sm" />
+      <div className="grid max-w-sm justify-items-start gap-4 text-fg-muted">
+        <h2 className="text-subheading text-fg">{title}</h2>
+        {children}
+      </div>
     </div>
   );
 }

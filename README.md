@@ -93,7 +93,8 @@ pnpm install --frozen-lockfile
 | `pnpm format`          | Prettier (write)                                                                                                 |
 | `pnpm format:check`    | Prettier (check only)                                                                                            |
 | `pnpm test`            | Library and website unit tests (Vitest, Node.js environment)                                                     |
-| `pnpm design:contrast` | Checks WCAG contrast of the draft design tokens in both themes                                                   |
+| `pnpm design:contrast` | Checks WCAG contrast of the design tokens in both themes                                                         |
+| `pnpm design:values`   | Fails when the website uses a size, corner, spacing or color that is not a design token                          |
 | `pnpm verify:package`  | Packs the library, inspects the tarball, installs it outside the workspace and checks runtime, exports and types |
 | `pnpm check`           | All of the above checks in CI order                                                                              |
 

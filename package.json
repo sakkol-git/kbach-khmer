@@ -18,7 +18,8 @@
     "test": "pnpm --filter kbach-khmer --filter kbach-khmer-svg-import --filter web test",
     "verify:package": "node scripts/verify-package.mjs",
     "design:contrast": "node design/check-contrast.mjs",
-    "check": "pnpm format:check && pnpm lint && pnpm design:contrast && pnpm typecheck && pnpm test && pnpm build && pnpm verify:package",
+    "design:values": "node design/check-values.mjs",
+    "check": "pnpm format:check && pnpm lint && pnpm design:contrast && pnpm design:values && pnpm typecheck && pnpm test && pnpm build && pnpm verify:package",
     "dev:web": "pnpm build:packages && pnpm --filter web dev",
     "build:packages": "pnpm --filter kbach-khmer build && pnpm --filter kbach-khmer-svg-import build"
   },

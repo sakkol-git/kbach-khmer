@@ -80,7 +80,7 @@ export function ExportPanel({ entry, color, size, tileHeight, invalid, copyText 
     >
       <div className="export-dock">
         <div className="flex items-center justify-between gap-2 lg:order-last">
-          <p className="min-w-0 text-xs text-fg-muted lg:text-sm">
+          <p className="min-w-0 text-caption text-fg-muted lg:text-small">
             <a href="#credits">
               <Label id="Reuse terms" />
             </a>
@@ -90,18 +90,14 @@ export function ExportPanel({ entry, color, size, tileHeight, invalid, copyText 
             <button
               type="button"
               onClick={showOptions}
-              className="min-h-6 shrink-0 cursor-pointer text-xs font-semibold text-link lg:hidden"
+              className="touch-area -my-1 min-h-control-compact shrink-0 cursor-pointer text-caption font-medium text-link underline lg:hidden"
             >
               <Label id="Export settings" />
             </button>
           )}
         </div>
         <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] gap-2 lg:grid-cols-1">
-          <div
-            role="group"
-            aria-label="Download format"
-            className="grid grid-cols-2 gap-1.5 lg:gap-2"
-          >
+          <div role="group" aria-label="Download format" className="grid grid-cols-2 gap-2">
             {FORMATS.map((option) => (
               <button
                 key={option}
@@ -120,7 +116,7 @@ export function ExportPanel({ entry, color, size, tileHeight, invalid, copyText 
           </div>
           <button
             type="button"
-            className={buttonClass("primary", "lg", "px-2! lg:min-h-12!")}
+            className={buttonClass("primary", "standard", "px-2!")}
             disabled={!!issue || busy}
             onClick={() => void download()}
             aria-label={`${label("Download")} ${format.toUpperCase()}`}
@@ -136,7 +132,6 @@ export function ExportPanel({ entry, color, size, tileHeight, invalid, copyText 
             text={copyText}
             label={icon ? "SVG" : "CSS"}
             variant="quiet"
-            size="lg"
             className="px-3!"
           >
             {label(icon ? "Copy SVG" : "Copy CSS")}
@@ -155,7 +150,7 @@ export function ExportPanel({ entry, color, size, tileHeight, invalid, copyText 
       {(!icon || png) && (
         <details
           ref={options}
-          className="rounded-md border border-border-subtle text-sm"
+          className="rounded-panel border border-border text-small"
           onChange={() => {
             if (!busy) setStatus(null);
           }}
@@ -233,7 +228,7 @@ export function ExportPanel({ entry, color, size, tileHeight, invalid, copyText 
           </div>
         </details>
       )}
-      <p className="text-sm text-fg-muted">
+      <p className="text-small text-fg-muted">
         By {entry.creator || "unknown creator"}. <a href="#credits">View credits</a>
       </p>
     </section>

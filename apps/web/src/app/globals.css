@@ -4,11 +4,12 @@
  * /design/tokens.css (imported in layout.tsx) stays the single source of truth
  * for color, type, spacing, radius, shadow and motion. The @theme block below
  * only EXPOSES those tokens to Tailwind as utilities (bg-surface, text-fg,
- * rounded-lg, ...). It never redefines a value, so a change in tokens.css
+ * rounded-panel, ...). It never redefines a value, so a change in tokens.css
  * flows through, and light and dark themes need no `dark:` variants.
  *
  * `inline` makes each utility point straight at the token's own variable.
- * Do not hard-code colors or sizes that a token already covers.
+ * Hand-typed sizes, corners, spacing, durations and colors fail
+ * `pnpm design:values` (design/check-values.mjs).
  */
 @import "tailwindcss";
 
@@ -31,11 +32,9 @@
   --color-fg: var(--color-text);
   --color-fg-muted: var(--color-text-muted);
   --color-link: var(--color-text-link);
-  --color-accent: var(--color-accent);
-  --color-accent-hover: var(--color-accent-hover);
-  --color-accent-subtle: var(--color-accent-subtle);
-  --color-accent-text: var(--color-accent-text);
-  --color-on-accent: var(--color-on-accent);
+  --color-action: var(--color-action);
+  --color-action-hover: var(--color-action-hover);
+  --color-on-action: var(--color-on-action);
   --color-danger: var(--color-danger);
   --color-danger-text: var(--color-danger-text);
   --color-danger-subtle: var(--color-danger-subtle);
@@ -43,52 +42,59 @@
   --color-success-subtle: var(--color-success-subtle);
   --color-warning-text: var(--color-warning-text);
   --color-warning-subtle: var(--color-warning-subtle);
-  --color-warning-border: var(--warning-6);
+  --color-warning-border: var(--color-warning-border);
+  --color-backdrop: var(--color-backdrop);
 
   --font-*: initial;
   --font-sans: var(--font-sans);
   --font-khmer: var(--font-khmer);
   --font-mono: var(--font-mono);
 
-  /* Sizes carry no line height: leading comes from the page, or from the
-     Khmer rule in tokens.css, so Khmer text keeps its taller line spacing. */
+  /* Title roles bring their line height and letter spacing. Text roles do not:
+     leading comes from the page, or from the Khmer rule in tokens.css, so Khmer
+     text keeps its taller line spacing. */
   --text-*: initial;
-  --text-xs: var(--text-xs);
-  --text-sm: var(--text-sm);
-  --text-base: var(--text-base);
-  --text-lg: var(--text-lg);
-  --text-xl: var(--text-xl);
-  --text-2xl: var(--text-2xl);
-  --text-3xl: var(--text-3xl);
-  --text-4xl: var(--text-4xl);
-  --text-5xl: var(--text-5xl);
-  --text-6xl: var(--text-6xl);
+  --text-display: var(--text-display);
+  --text-display--line-height: var(--leading-display);
+  --text-display--letter-spacing: var(--tracking-display);
+  --text-title: var(--text-title);
+  --text-title--line-height: var(--leading-title);
+  --text-title--letter-spacing: var(--tracking-display);
+  --text-heading: var(--text-heading);
+  --text-heading--line-height: var(--leading-heading);
+  --text-heading--letter-spacing: var(--tracking-heading);
+  --text-subheading: var(--text-subheading);
+  --text-subheading--line-height: var(--leading-subheading);
+  --text-body: var(--text-body);
+  --text-small: var(--text-small);
+  --text-caption: var(--text-caption);
 
+  --font-weight-*: initial;
+  --font-weight-normal: var(--weight-regular);
+  --font-weight-medium: var(--weight-medium);
+  --font-weight-semibold: var(--weight-semibold);
+
+  /* No leading or tracking utilities: both belong to the text roles. */
   --leading-*: initial;
-  --leading-tight: var(--leading-tight);
-  --leading-snug: var(--leading-snug);
-  --leading-normal: var(--leading-normal);
-  --leading-khmer-snug: var(--leading-khmer-snug);
-  --leading-khmer-normal: var(--leading-khmer-normal);
-
   --tracking-*: initial;
-  --tracking-tight: var(--tracking-tight);
-  --tracking-normal: var(--tracking-normal);
+
+  /* min-h-control, size-control-compact, top-header, ... */
+  --spacing-control: var(--control);
+  --spacing-control-compact: var(--control-compact);
+  --spacing-header: var(--header);
+  --spacing-gutter: var(--gutter);
 
   --radius-*: initial;
-  --radius-sm: var(--radius-sm);
-  --radius-md: var(--radius-md);
-  --radius-lg: var(--radius-lg);
-  --radius-xl: var(--radius-xl);
+  --radius-control: var(--radius-control);
+  --radius-panel: var(--radius-panel);
 
   --shadow-*: initial;
-  --shadow-sm: var(--shadow-sm);
-  --shadow-md: var(--shadow-md);
-  --shadow-lg: var(--shadow-lg);
+  --shadow-float: var(--shadow-float);
 
   --container-*: initial;
   --container-sm: var(--container-sm);
   --container-md: var(--container-md);
+  --container-form: var(--container-form);
   --container-lg: var(--container-lg);
   --container-xl: var(--container-xl);
 
@@ -98,23 +104,27 @@
 }
 
 /* Breakpoints are Tailwind's defaults, which match the tokens README:
-   sm 640, md 768, lg 1024, xl 1280. Test at 360 and 1280 px. */
+   sm 640, md 768, lg 1024, xl 1280. Test at 360, 768 and 1440 px. */
 
 /* ------------------------------------------------------------- Base */
 @layer base {
   html {
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
-    scroll-padding-top: 88px;
+    scroll-padding-top: calc(var(--header) + var(--space-6));
   }
 
+  /* A column as tall as the window, so the footer reaches the bottom of short pages. */
   body {
+    display: flex;
+    flex-direction: column;
     min-width: 320px;
+    min-height: 100dvh;
     background: var(--color-bg);
     color: var(--color-text);
     font-family: var(--font-sans);
-    font-size: var(--text-base);
-    line-height: var(--leading-normal);
+    font-size: var(--text-body);
+    line-height: var(--leading-body);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
     overflow-x: clip;
@@ -124,53 +134,62 @@
   h2,
   h3,
   h4 {
-    font-weight: 600;
-    line-height: var(--leading-snug);
+    font-weight: var(--weight-semibold);
     text-wrap: balance;
   }
 
   h1 {
-    font-size: clamp(var(--text-3xl), 5vw, var(--text-5xl));
-    font-weight: 700;
-    line-height: var(--leading-tight);
-    letter-spacing: var(--tracking-tight);
+    font-size: var(--text-title);
+    line-height: var(--leading-title);
+    letter-spacing: var(--tracking-display);
   }
 
   h2 {
-    font-size: var(--text-2xl);
-    letter-spacing: -0.01em;
+    font-size: var(--text-heading);
+    line-height: var(--leading-heading);
+    letter-spacing: var(--tracking-heading);
   }
 
-  h3 {
-    font-size: var(--text-xl);
+  h3,
+  h4 {
+    font-size: var(--text-subheading);
+    line-height: var(--leading-subheading);
   }
 
+  strong {
+    font-weight: var(--weight-semibold);
+  }
+
+  /* Links share the text's ink, so the underline is what marks them. */
   a {
     color: var(--color-text-link);
-    text-underline-offset: 0.2em;
+    text-decoration-line: underline;
     text-decoration-thickness: 1px;
+    text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+    text-underline-offset: 0.2em;
   }
 
   a:hover {
-    text-decoration-thickness: 2px;
+    text-decoration-color: currentColor;
   }
 
   code,
   kbd,
   pre {
     font-family: var(--font-mono);
-    font-size: 0.9em;
+    font-size: max(0.93em, var(--text-caption));
   }
 
   :not(pre) > code {
     padding: 0.1em 0.35em;
     background: var(--color-fill);
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-control);
     overflow-wrap: anywhere;
   }
 
   ::selection {
-    background: var(--accent-5);
+    background: var(--color-text);
+    color: var(--color-bg);
   }
 
   /*
@@ -178,11 +197,18 @@
    * any shadow on the same element instead of being replaced by it.
    */
   :focus-visible {
-    @apply ring-accent ring-offset-bg ring-2 ring-offset-2 outline-none;
+    @apply ring-action ring-offset-bg ring-2 ring-offset-2 outline-none;
   }
 
   a:focus-visible {
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-control);
+  }
+
+  /* Set by the theme switch, so the whole page changes in one step. */
+  [data-theme-switching] *,
+  [data-theme-switching] *::before,
+  [data-theme-switching] *::after {
+    transition: none !important;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -194,14 +220,6 @@
       animation: none !important;
     }
   }
-}
-
-/* Khmer headings keep Khmer's taller line spacing. Unlayered on purpose: it
-   must beat the heading rules above and any `leading-*` utility. */
-h1:lang(km),
-h2:lang(km),
-h3:lang(km) {
-  line-height: var(--leading-khmer-snug);
 }
 
 /* ------------------------------------------------------------ Utilities */
@@ -228,6 +246,16 @@ h3:lang(km) {
   padding-inline: var(--gutter);
 }
 
+/* Adds 4px above and below a compact control, so its touch area is 44px tall. */
+@utility touch-area {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    inset: calc((var(--control-compact) - var(--control)) / 2) 0;
+  }
+}
+
 /* Chevron for native <select>, drawn with the current text color. */
 @utility select-arrow {
   appearance: none;
@@ -242,55 +270,22 @@ h3:lang(km) {
 }
 
 /* --------------------------------- Homepage, catalog, asset and docs pages */
-/* The gallery look: full-bleed artwork, hairlines, no shadows, square artwork
-   and tighter control corners. Only the radius and shadow tokens change, and
-   only inside .gallery; tokens.css keeps the site-wide values. */
-.gallery {
-  --radius-md: 6px;
-  --radius-lg: 8px;
-  --radius-xl: 12px;
-  --shadow-sm: 0 0 #0000;
-}
+/* Full-bleed artwork, hairlines and square artwork stages. */
 @layer components {
-  .home-title {
-    font-size: clamp(2.625rem, 8.2vw, 7rem);
-    font-weight: 600;
-    line-height: 0.96;
-    letter-spacing: -0.055em;
-  }
-  .section-title {
-    font-size: clamp(1.75rem, 3.2vw, 2.75rem);
-    font-weight: 600;
-    line-height: 1.08;
-    letter-spacing: -0.035em;
-  }
-  .gallery-title {
-    font-size: clamp(2.5rem, 5vw, 4rem);
-    font-weight: 600;
-    line-height: 1.05;
-    letter-spacing: -0.045em;
-  }
-  .asset-title,
-  .docs-title {
-    font-size: clamp(1.75rem, 2.4vw, 2rem);
-    font-weight: 600;
-    line-height: 1.1;
-    letter-spacing: -0.03em;
-  }
   .tab-line {
-    min-height: 3.5rem;
+    min-height: var(--control);
     margin-bottom: -1px;
     border-bottom: 2px solid transparent;
     color: var(--color-text-muted);
-    font-size: 0.9375rem;
-    font-weight: 500;
+    font-size: var(--text-body);
+    font-weight: var(--weight-medium);
     cursor: pointer;
-    transition: color var(--duration-fast);
+    transition: color var(--duration-press);
   }
-  .tab-line:is(:hover, [aria-pressed="true"]) {
+  .tab-line:is(:hover, [aria-pressed="true"], [aria-current="step"]) {
     color: var(--color-text);
   }
-  .tab-line[aria-pressed="true"] {
+  .tab-line:is([aria-pressed="true"], [aria-current="step"]) {
     border-color: currentColor;
   }
 
@@ -306,12 +301,12 @@ h3:lang(km) {
   }
   .border-row {
     position: relative;
-    padding-block: 2rem 1.25rem;
+    padding-block: var(--space-8) var(--space-5);
     border-bottom: 1px solid var(--color-border-subtle);
   }
   .border-row-art {
     height: 4rem;
-    margin-bottom: 1.25rem;
+    margin-bottom: var(--space-5);
   }
   .icon-tiles {
     display: grid;
@@ -324,7 +319,7 @@ h3:lang(km) {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     align-content: space-between;
-    padding: 2.5rem var(--gutter) 1.25rem;
+    padding: var(--space-10) var(--gutter) var(--space-5);
     box-shadow:
       1px 0 0 var(--color-border-subtle),
       0 1px 0 var(--color-border-subtle);
@@ -332,7 +327,7 @@ h3:lang(km) {
   .icon-tile-art {
     width: clamp(7.5rem, 13vw, 11rem);
     aspect-ratio: 1;
-    margin: 0 auto 2rem;
+    margin: 0 auto var(--space-8);
   }
   /* Browsers sample a scaled tile as if it also repeated vertically, which can
      draw its lower edge as a faint line above it. Trimmed on large previews only. */
@@ -342,7 +337,7 @@ h3:lang(km) {
   }
   .border-row-art,
   .icon-tile-art {
-    transition: opacity var(--duration-fast);
+    transition: opacity var(--duration-press);
   }
   :is(.border-row, .icon-tile):hover :is(.border-row-art, .icon-tile-art) {
     opacity: 0.82;
@@ -366,7 +361,9 @@ h3:lang(km) {
     --color-border-control: var(--neutral-9);
     --color-text: var(--neutral-12);
     --color-text-muted: var(--neutral-11);
-    --color-text-link: var(--accent-11);
+    --color-text-link: var(--neutral-12);
+    --color-action: var(--neutral-12);
+    --color-on-action: var(--neutral-1);
     color: var(--color-text);
   }
   .art-stage {
@@ -379,7 +376,7 @@ h3:lang(km) {
     color-scheme: light;
   }
   .art-stage[data-background="light"] {
-    --color-canvas: #fff;
+    --color-canvas: #fff; /* design-ok: the White preview background */
   }
   .art-stage > :not(.art-stage-main, dialog) {
     padding-inline: var(--gutter);
@@ -388,7 +385,7 @@ h3:lang(km) {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     align-content: center;
-    padding-block: 2rem;
+    padding-block: var(--space-8);
   }
   .art-border {
     height: clamp(7rem, 17vw, 16rem);
@@ -401,19 +398,20 @@ h3:lang(km) {
   .asset-panel {
     display: grid;
     align-content: start;
-    gap: 1.5rem;
+    gap: var(--space-6);
     min-width: 0;
-    padding: 2rem var(--gutter);
+    padding: var(--space-8) var(--gutter);
   }
   .choice {
     min-width: 0;
-    min-height: 2.75rem;
-    padding-inline: 0.625rem;
+    min-height: var(--control);
+    padding-inline: var(--space-2);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
-    font-size: var(--text-sm);
-    font-weight: 500;
+    border-radius: var(--radius-control);
+    font-size: var(--text-small);
+    font-weight: var(--weight-medium);
     cursor: pointer;
+    transition: border-color var(--duration-press);
   }
   .choice:hover {
     border-color: var(--color-border-control);
@@ -424,9 +422,9 @@ h3:lang(km) {
     outline-offset: -2px;
   }
   .color-preset {
-    height: 2.75rem;
-    border: 1px solid rgb(128 128 128 / 0.4);
-    border-radius: var(--radius-md);
+    height: var(--control);
+    border: 1px solid color-mix(in srgb, var(--color-text) 25%, transparent);
+    border-radius: var(--radius-control);
     cursor: pointer;
   }
   .color-preset[aria-pressed="true"] {
@@ -438,14 +436,14 @@ h3:lang(km) {
      sit in their own column beside one continuous rule. Text keeps a reading
      width, while code and tables use the full column. */
   .docs-header {
-    padding-top: 3rem;
+    padding-top: var(--space-12);
   }
   .docs-nav {
-    padding-block: 2rem 2.5rem;
+    padding-block: var(--space-8) var(--space-10);
   }
   .docs-content {
     min-width: 0;
-    padding-bottom: 5rem;
+    padding-bottom: var(--space-20);
   }
 
   /* The contents rail is drawn per item, so it can step sideways with the
@@ -458,7 +456,7 @@ h3:lang(km) {
     margin: 0;
     padding: 0;
     list-style: none;
-    font-size: var(--text-sm);
+    font-size: var(--text-small);
   }
   .docs-toc li {
     --rail: var(--outer);
@@ -473,12 +471,12 @@ h3:lang(km) {
   }
   .docs-toc a {
     display: block;
-    padding: 0.375rem 0 0.375rem 1.25rem;
+    padding: var(--space-2) 0 var(--space-2) var(--space-5);
     color: var(--color-text-muted);
     text-decoration: none;
   }
   .docs-toc .nested a {
-    padding-left: 2rem;
+    padding-left: var(--space-8);
   }
   .docs-toc a:hover {
     color: var(--color-text);
@@ -534,11 +532,11 @@ h3:lang(km) {
   .docs-section {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 1.25rem;
-    padding-block: 3.5rem;
+    gap: var(--space-5);
+    padding-block: var(--space-12);
     border-top: 1px solid var(--color-border-subtle);
     /* The rule and its space sit above the heading, so links land on the heading. */
-    scroll-margin-top: -2.5rem;
+    scroll-margin-top: calc(-1 * var(--space-6));
   }
   .docs-section:last-child {
     padding-bottom: 0;
@@ -547,20 +545,17 @@ h3:lang(km) {
     max-width: 44rem;
   }
   .docs-section > h3 {
-    margin-top: 1.5rem;
-    font-size: var(--text-lg);
-    letter-spacing: -0.015em;
+    margin-top: var(--space-6);
   }
   .docs-section > h3 code {
     padding: 0;
     background: none;
-    letter-spacing: 0;
   }
   .docs-section > ul:not(.docs-fixtures) {
     display: grid;
-    gap: 0.625rem;
+    gap: var(--space-2);
     margin: 0;
-    padding-left: 1.25rem;
+    padding-left: var(--space-5);
     list-style: disc;
   }
   .docs-section li::marker {
@@ -577,8 +572,8 @@ h3:lang(km) {
     display: grid;
     grid-template-columns: 6rem minmax(0, 1fr);
     align-items: center;
-    gap: 0.25rem 1.25rem;
-    padding-block: 1rem;
+    gap: var(--space-1) var(--space-5);
+    padding-block: var(--space-4);
   }
   .docs-fixtures > li + li {
     border-top: 1px solid var(--color-border-subtle);
@@ -589,22 +584,15 @@ h3:lang(km) {
     padding: 0;
     background: none;
     color: var(--color-text-muted);
-    font-size: var(--text-sm);
+    font-size: var(--text-small);
   }
 
   /* Layout examples. Printed pieces stay white paper in either theme. */
   .example-paper {
-    background: #fff;
-    color: #171717;
+    background: #fff; /* design-ok: paper */
+    color: #171717; /* design-ok: printed ink */
     color-scheme: light;
   }
-  .example-display {
-    font-size: clamp(2.5rem, 7vw, 6rem);
-    font-weight: 600;
-    line-height: 0.98;
-    letter-spacing: -0.05em;
-  }
-
   @media (min-width: 48rem) {
     .docs-fixtures > li {
       grid-template-columns: 6rem minmax(0, 1fr) auto;
@@ -613,7 +601,7 @@ h3:lang(km) {
       grid-column: 3;
     }
     .border-row {
-      padding-top: 3rem;
+      padding-top: var(--space-12);
     }
     .border-row-art {
       height: 6rem;
@@ -622,7 +610,7 @@ h3:lang(km) {
   @media (min-width: 64rem) {
     .border-row-art {
       height: 8rem;
-      margin-bottom: 1.75rem;
+      margin-bottom: var(--space-6);
     }
     .border-rows[data-dense] {
       display: grid;
@@ -630,14 +618,14 @@ h3:lang(km) {
     }
     .border-rows[data-dense] .border-row {
       min-width: 0;
-      padding-top: 2.25rem;
+      padding-top: var(--space-10);
     }
     .border-rows[data-dense] .border-row:nth-child(odd) {
       border-right: 1px solid var(--color-border-subtle);
     }
     .border-rows[data-dense] .border-row-art {
       height: 5rem;
-      margin-bottom: 1.25rem;
+      margin-bottom: var(--space-5);
     }
     .docs {
       display: grid;
@@ -645,25 +633,28 @@ h3:lang(km) {
     }
     .docs-header,
     .docs-content {
-      padding-left: 3rem;
+      padding-left: var(--space-12);
       border-left: 1px solid var(--color-border-subtle);
     }
     .docs-header {
       grid-area: header;
-      padding-block: 4rem 3rem;
+      padding-block: var(--space-16) var(--space-12);
     }
     .docs-content {
       grid-area: content;
-      padding-bottom: 7rem;
+      padding-bottom: var(--space-24);
     }
     .docs-nav {
       grid-area: nav;
       position: sticky;
-      top: 4rem;
+      top: var(--header);
       align-self: start;
-      max-height: calc(100dvh - 4rem);
-      padding-block: 4rem 2rem;
+      max-height: calc(100dvh - var(--header));
+      padding-block: var(--space-16) var(--space-8);
       overflow-y: auto;
+    }
+    .docs-toc a {
+      padding-block: var(--space-1);
     }
     .asset-top {
       --page-inset: max(var(--gutter), calc((100% - var(--container-xl)) / 2 + var(--gutter)));
@@ -675,9 +666,9 @@ h3:lang(km) {
       grid-template-columns: subgrid;
       /* Fills the window below the header and stays there while the controls scroll. */
       position: sticky;
-      top: 4rem;
+      top: var(--header);
       min-height: 34rem;
-      max-height: calc(100dvh - 4rem);
+      max-height: calc(100dvh - var(--header));
     }
     .art-stage > :not(.art-stage-main, dialog) {
       grid-column: 2;
@@ -688,20 +679,14 @@ h3:lang(km) {
     }
     .asset-panel {
       grid-column: 3;
-      padding-inline: 2rem 0;
+      padding-inline: var(--space-8) 0;
     }
   }
 }
-/* Khmer text never takes the tight Latin tracking or line height. */
-:is(.section-title, .gallery-title, .asset-title) :lang(km) {
-  letter-spacing: 0;
-  line-height: var(--leading-khmer-snug);
-}
-
 .export-dock {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: 0.5rem;
+  gap: var(--space-2);
   min-width: 0;
   overflow-wrap: anywhere;
 }
@@ -710,10 +695,9 @@ h3:lang(km) {
     position: fixed;
     z-index: 9;
     inset: auto 0 0;
-    padding: 10px var(--gutter) calc(10px + env(safe-area-inset-bottom));
+    padding: var(--space-2) var(--gutter) calc(var(--space-2) + env(safe-area-inset-bottom));
     background: var(--color-bg);
     border-top: 1px solid var(--color-border);
-    box-shadow: 0 -6px 24px #0000000a;
   }
   .export-dock p:first-child {
     white-space: nowrap;
@@ -725,10 +709,12 @@ h3:lang(km) {
     overflow: auto;
   }
   html:has(.export-dock) {
-    scroll-padding-bottom: 10rem;
+    scroll-padding-bottom: 10rem; /* design-ok: height of the fixed export bar */
   }
   body:has(.export-dock) {
-    padding-bottom: calc(9rem + env(safe-area-inset-bottom));
+    padding-bottom: calc(
+      9rem + env(safe-area-inset-bottom)
+    ); /* design-ok: height of the fixed export bar */
   }
 }
 body:has(dialog[open]) {
@@ -742,21 +728,18 @@ main :where(p, h1, h2, h3, dd) {
   margin: auto auto 0;
   background: var(--color-bg);
   color: var(--color-text);
-  padding: 1.5rem var(--gutter) calc(1.5rem + env(safe-area-inset-bottom));
+  padding: var(--space-6) var(--gutter) calc(var(--space-6) + env(safe-area-inset-bottom));
   width: 100%;
   max-width: 36rem;
-  border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  border-radius: var(--radius-panel) var(--radius-panel) 0 0;
 }
 dialog::backdrop {
-  background: #10132373;
+  background: var(--color-backdrop);
 }
 @media (max-height: 42rem) {
   .export-dock {
-    gap: 4px;
-    padding-block: 6px;
-  }
-  .export-dock p:first-child {
-    font-size: var(--text-xs);
+    gap: var(--space-1);
+    padding-block: var(--space-1);
   }
 }
 
@@ -768,21 +751,21 @@ dialog::backdrop {
     display: none;
   }
   body:has(.docs) {
-    background: #fff;
+    background: #fff; /* design-ok: print */
   }
   .docs,
   .docs * {
-    color: #000 !important;
+    color: #000 !important; /* design-ok: print */
   }
   .docs {
     display: block;
   }
   .docs :is(.docs-header, .docs-content) {
-    padding: 0 0 1.5rem;
+    padding: 0 0 var(--space-6);
     border: 0;
   }
   .docs-section {
-    padding-block: 1.5rem;
+    padding-block: var(--space-6);
   }
   .docs pre {
     max-height: none;

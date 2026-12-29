@@ -80,9 +80,9 @@ function MembershipForm({
   }
 
   return (
-    <form onSubmit={save} className={cx(CARD, "max-w-sm p-5 sm:p-7")}>
+    <form onSubmit={save} className={cx(CARD, "max-w-sm p-5 sm:p-6")}>
       <fieldset className="grid min-w-0 gap-5" disabled={pending}>
-        <legend className="pb-5 text-xl font-semibold">
+        <legend className="pb-5 text-subheading font-semibold">
           {existing ? "Edit member" : "Add member"}
         </legend>
         {!existing && available.length > 0 && (
@@ -139,11 +139,11 @@ function MembershipForm({
           {STUDIO_ROLES.map((role) => (
             <label
               key={role}
-              className="flex cursor-pointer items-start gap-3 rounded-md border border-border p-3 has-checked:border-accent has-checked:bg-accent-subtle"
+              className="flex cursor-pointer items-start gap-3 rounded-control border border-border p-3 has-checked:border-action has-checked:bg-fill"
             >
               <input
                 type="checkbox"
-                className="mt-0.5 size-4 shrink-0 accent-accent"
+                className="mt-0.5 size-4 shrink-0 accent-action"
                 checked={roles.includes(role)}
                 onChange={(event) =>
                   setRoles(
@@ -151,24 +151,24 @@ function MembershipForm({
                   )
                 }
               />
-              <span className="grid gap-1 text-sm">
+              <span className="grid gap-1 text-small">
                 <strong>{ROLE_NAMES[role]}</strong>
                 <span className={FIELD_HELP}>{ROLE_HELP[role]}</span>
               </span>
             </label>
           ))}
         </fieldset>
-        <label className="flex cursor-pointer items-center gap-3 text-sm">
+        <label className="flex cursor-pointer items-center gap-3 text-small">
           <input
             type="checkbox"
-            className="size-4 accent-accent"
+            className="size-4 accent-action"
             checked={active}
             onChange={(e) => setActive(e.target.checked)}
           />
           <strong>Active membership</strong>
         </label>
         {!active && (
-          <p className="text-sm text-warning-text">
+          <p className="text-small text-warning-text">
             Saving will block this person’s Studio access while preserving their history.
           </p>
         )}
@@ -210,7 +210,7 @@ export function TeamMembers() {
     <div className="grid gap-5">
       <header className="flex flex-wrap items-center justify-between gap-4">
         <div className="grid gap-2">
-          <h1>Team access</h1>
+          <h1 className="text-heading">Team access</h1>
           <p className="text-fg-muted">
             Manage who can use Studio. The public catalog stays open to everyone.
           </p>
@@ -257,21 +257,23 @@ export function TeamMembers() {
                       {person.active ? "Active" : "Disabled"}
                     </span>
                   </div>
-                  <span className="font-mono text-xs wrap-anywhere text-fg-muted">{person.id}</span>
+                  <span className="font-mono text-caption wrap-anywhere text-fg-muted">
+                    {person.id}
+                  </span>
                 </div>
                 <div className="flex flex-wrap gap-1">
                   {person.roles.map((role) => (
-                    <span key={role} className={badgeClass("accent")}>
+                    <span key={role} className={badgeClass()}>
                       {ROLE_NAMES[role]}
                     </span>
                   ))}
                 </div>
                 {member?.id === person.id ? (
-                  <span className="text-sm text-fg-muted">You</span>
+                  <span className="text-small text-fg-muted">You</span>
                 ) : (
                   <button
                     type="button"
-                    className={buttonClass("secondary", "sm", "w-fit")}
+                    className={buttonClass("secondary", "compact", "w-fit")}
                     onClick={() => edit(person)}
                     aria-label={`Edit ${person.displayName}`}
                   >

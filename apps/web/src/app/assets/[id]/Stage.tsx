@@ -83,17 +83,11 @@ export function Stage({
             setScale(1);
             dialog.current?.showModal();
           }}
-          className={buttonClass("ghost", "lg", "px-2! font-medium!")}
+          className={buttonClass("ghost", "standard", "px-2!")}
         >
           <Label id="Expand" />
         </button>
-        <CopyButton
-          disabled={!href || invalid}
-          text={href}
-          label="Link"
-          size="lg"
-          className="px-2! font-medium!"
-        >
+        <CopyButton disabled={!href || invalid} text={href} label="Link" className="px-2!">
           {label("Copy link")}
         </CopyButton>
       </div>
@@ -104,7 +98,7 @@ export function Stage({
       >
         <div className="flex h-full flex-col">
           <div className="flex flex-wrap items-center justify-between gap-3 p-4">
-            <label className="text-sm">
+            <label className="text-small">
               Zoom{" "}
               <select
                 className={SELECT_QUIET}
@@ -120,7 +114,7 @@ export function Stage({
             </label>
             <button
               type="button"
-              className={buttonClass("secondary", "lg")}
+              className={buttonClass("secondary")}
               onClick={() => dialog.current?.close()}
             >
               <Label id="Close" />

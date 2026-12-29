@@ -60,7 +60,7 @@ export function CatalogControls({
     filters.review !== DEFAULT_FILTERS.review;
 
   const reviewControl = (select: string) => (
-    <label className="flex min-w-0 items-center gap-2 text-sm text-fg-muted">
+    <label className="flex min-w-0 items-center gap-2 text-small text-fg-muted">
       <Label id="Cultural review" />
       <select
         className={select}
@@ -97,7 +97,7 @@ export function CatalogControls({
             Search
           </label>
           <svg
-            className="pointer-events-none absolute top-4.5 left-0 text-fg"
+            className="pointer-events-none absolute top-3 left-0 text-fg"
             aria-hidden="true"
             width="20"
             height="20"
@@ -111,7 +111,7 @@ export function CatalogControls({
           </svg>
           <input
             id="catalog-search"
-            className="h-14 w-full bg-transparent pr-2 pl-8 text-lg tracking-[-0.01em] text-fg placeholder:text-fg-muted"
+            className="h-control w-full bg-transparent pr-2 pl-8 text-subheading text-fg placeholder:text-fg-muted"
             type="search"
             value={query}
             maxLength={100}
@@ -148,14 +148,14 @@ export function CatalogControls({
         <div className="-mr-2 hidden lg:block">{reviewControl(SELECT_QUIET)}</div>
         <button
           type="button"
-          className={buttonClass("ghost", "lg", "-mr-4 lg:hidden")}
+          className={buttonClass("ghost", "standard", "-mr-4 lg:hidden")}
           onClick={() => sheet.current?.showModal()}
         >
           <Label id="Filters" />
           {filters.review !== "all" ? " (1)" : ""}
         </button>
         <dialog ref={sheet} aria-label="Filters" className="filter-sheet">
-          <h2 className="text-lg">
+          <h2 className="text-subheading">
             <Label id="Filters" />
           </h2>
           <div className="my-5">{reviewControl(SELECT)}</div>
@@ -182,7 +182,7 @@ export function CatalogControls({
       </form>
       <div
         className={
-          pending || isFiltered ? "flex items-center justify-between pt-3 text-sm" : "sr-only"
+          pending || isFiltered ? "flex items-center justify-between pt-3 text-small" : "sr-only"
         }
       >
         <p className="text-fg-muted" aria-live="polite">
@@ -197,7 +197,7 @@ export function CatalogControls({
         {isFiltered ? (
           <button
             type="button"
-            className={buttonClass("ghost", "sm")}
+            className={buttonClass("ghost", "compact")}
             onClick={() => {
               setQuery("");
               go(DEFAULT_FILTERS);

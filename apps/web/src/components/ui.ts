@@ -14,19 +14,19 @@ export function cx(...parts: ClassPart[]): string {
 // Variants and sizes below never set the same CSS property as the base or as
 // each other: Tailwind does not let a later class override an earlier one.
 const BUTTON_BASE =
-  "inline-flex cursor-pointer items-center justify-center gap-2 rounded-md border leading-none font-semibold whitespace-nowrap no-underline transition-[background,color,scale] duration-(--duration-fast) ease-out active:scale-[.98] hover:no-underline disabled:cursor-not-allowed disabled:opacity-55";
+  "inline-flex cursor-pointer items-center justify-center gap-2 rounded-control border text-small leading-none font-medium whitespace-nowrap no-underline transition-[background,border-color,color,scale] duration-(--duration-press) ease-out active:scale-[.98] hover:no-underline disabled:cursor-not-allowed disabled:opacity-55";
 
 const BUTTON_VARIANTS = {
-  primary: "border-transparent bg-accent text-on-accent hover:bg-accent-hover",
-  secondary: "border-border bg-surface-raised text-fg shadow-sm hover:bg-fill-hover",
+  primary: "border-transparent bg-action text-on-action hover:bg-action-hover",
+  secondary: "border-border bg-surface-raised text-fg hover:border-border-control",
   ghost: "border-transparent bg-transparent text-fg hover:bg-fill",
   quiet: "border-transparent bg-fill text-fg hover:bg-fill-hover",
 } as const;
 
 const BUTTON_SIZES = {
-  lg: "min-h-11 px-4 text-sm",
-  md: "min-h-10 px-4 text-sm",
-  sm: "min-h-8 px-3 text-xs",
+  standard: "min-h-control px-4",
+  /** 36px tall for dense rows, with a 44px touch area. */
+  compact: "touch-area min-h-control-compact px-3",
 } as const;
 
 export type ButtonVariant = keyof typeof BUTTON_VARIANTS;
@@ -34,20 +34,21 @@ export type ButtonSize = keyof typeof BUTTON_SIZES;
 
 export function buttonClass(
   variant: ButtonVariant = "secondary",
-  size: ButtonSize = "md",
+  size: ButtonSize = "standard",
   extra?: string,
 ): string {
   return cx(BUTTON_BASE, BUTTON_VARIANTS[variant], BUTTON_SIZES[size], extra);
 }
 
 const BADGE_BASE =
-  "inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs leading-[1.6] font-medium whitespace-nowrap";
+  "inline-flex items-center gap-1 rounded-control px-2 py-0.5 text-caption font-medium whitespace-nowrap";
 
 const BADGE_TONES = {
   neutral: "bg-fill text-fg-muted",
   warning: "bg-warning-subtle text-warning-text",
   success: "bg-success-subtle text-success-text",
-  accent: "bg-accent-subtle text-accent-text",
+  /** Outlined, so a state that waits for someone never looks like a button. */
+  strong: "text-fg inset-ring inset-ring-border-control",
 } as const;
 
 export type BadgeTone = keyof typeof BADGE_TONES;
@@ -56,49 +57,48 @@ export function badgeClass(tone: BadgeTone = "neutral"): string {
   return cx(BADGE_BASE, BADGE_TONES[tone]);
 }
 
-export const CARD = "rounded-lg border border-border bg-surface-raised shadow-sm";
+export const CARD = "rounded-panel border border-border bg-surface-raised";
 
 /** Neutral stage behind artwork, so the artwork carries the color. */
-export const CANVAS = "rounded-xl border border-border-subtle bg-canvas";
+export const CANVAS = "border border-border-subtle bg-canvas";
 
 export const NOTICE =
-  "grid gap-1 rounded-lg border border-border px-5 py-4 text-fg [&_strong]:text-warning-text";
+  "grid gap-1 rounded-panel border border-border px-5 py-4 text-fg [&_strong]:text-warning-text";
 
 export const FIELD = "grid min-w-0 gap-2";
-export const FIELD_LABEL = "text-sm font-semibold";
-export const FIELD_HELP = "text-xs text-fg-muted";
+export const FIELD_LABEL = "text-small font-medium";
+export const FIELD_HELP = "text-caption text-fg-muted";
 
 const INPUT_BASE =
-  "min-h-10 w-full rounded-md border border-border-control bg-bg text-fg aria-invalid:border-danger aria-invalid:shadow-[0_0_0_1px_var(--color-danger)]";
-export const INPUT = cx(INPUT_BASE, "px-3 text-base");
-export const INPUT_MONO = cx(INPUT_BASE, "px-3 font-mono text-sm");
-export const SELECT = cx(INPUT_BASE, "select-arrow py-0 pr-8 pl-3 text-base");
+  "min-h-control w-full rounded-control border border-border-control bg-bg text-fg aria-invalid:border-danger aria-invalid:inset-ring aria-invalid:inset-ring-danger";
+export const INPUT = cx(INPUT_BASE, "px-3 text-body");
+export const INPUT_MONO = cx(INPUT_BASE, "px-3 font-mono text-body");
+export const SELECT = cx(INPUT_BASE, "select-arrow py-0 pr-8 pl-3 text-body");
 
 /** Borderless select for toolbars. */
 export const SELECT_QUIET =
-  "select-arrow min-h-11 cursor-pointer rounded-md bg-transparent pr-7 pl-2 text-sm font-medium text-fg hover:bg-fill";
+  "select-arrow field-sizing-content min-h-control cursor-pointer rounded-control bg-transparent pr-8 pl-2 text-small font-medium text-fg hover:bg-fill";
 
-export const STATUS = "min-h-[1.5em] text-sm text-fg-muted";
-export const STATUS_ERROR = "min-h-[1.5em] text-sm font-medium text-danger-text";
-export const STATUS_SUCCESS = "min-h-[1.5em] text-sm text-success-text";
+export const STATUS = "min-h-lh text-small text-fg-muted";
+export const STATUS_ERROR = "min-h-lh text-small font-medium text-danger-text";
+export const STATUS_SUCCESS = "min-h-lh text-small text-success-text";
 
-/** Segmented control and tab list track. */
-export const SEGMENT_TRACK = "flex w-fit max-w-full gap-1 overflow-x-auto rounded-md bg-fill p-1";
+/** Segmented control and tab list. Items are compact and carry their own touch area. */
+export const SEGMENT_TRACK = "-my-1 flex w-fit max-w-full gap-1 overflow-x-auto py-1";
 export const SEGMENT_ITEM =
-  "min-h-8 cursor-pointer rounded-sm border-0 bg-transparent px-3 text-sm font-medium whitespace-nowrap text-fg-muted aria-pressed:bg-control-selected aria-pressed:text-fg aria-pressed:shadow-sm aria-selected:bg-control-selected aria-selected:text-fg aria-selected:shadow-sm";
+  "touch-area min-h-control-compact cursor-pointer rounded-control border-0 bg-transparent px-3 text-small font-medium whitespace-nowrap text-fg-muted transition-colors duration-(--duration-control) hover:text-fg aria-pressed:bg-fill-active aria-pressed:text-fg aria-selected:bg-fill-active aria-selected:text-fg";
 
 /** Compact framed tables. */
-export const TABLE_WRAP = "overflow-x-auto rounded-lg border border-border";
+export const TABLE_WRAP = "overflow-x-auto rounded-panel border border-border";
 export const TABLE =
-  "w-full border-collapse text-sm sm:[&_:is(td,th):first-child]:w-56 [&_tbody_tr:last-child_:is(td,th)]:border-b-0";
+  "w-full border-collapse text-small sm:[&_:is(td,th):first-child]:w-56 [&_tbody_tr:last-child_:is(td,th)]:border-b-0";
 export const TH =
-  "border-b border-border-subtle bg-surface px-4 py-2.5 text-left align-top text-xs leading-[1.75] font-medium whitespace-nowrap text-fg-muted";
+  "border-b border-border-subtle bg-surface px-4 py-3 text-left align-top text-caption font-medium whitespace-nowrap text-fg-muted";
 // Code in a cell keeps its words whole so narrow columns do not split names.
 export const TD =
-  "border-b border-border-subtle px-4 py-2.5 text-left align-top [&_code]:break-normal";
+  "border-b border-border-subtle px-4 py-3 text-left align-top [&_code]:break-normal";
 
-export const EYEBROW = "text-sm font-semibold text-accent-text";
-export const LEAD = "text-lg text-fg-muted";
+export const LEAD = "text-subheading text-fg-muted";
 
 export const COLOR_INPUT =
-  "size-10 flex-none cursor-pointer rounded-md border border-border-control bg-bg p-[3px]";
+  "size-control flex-none cursor-pointer rounded-control border border-border-control bg-bg p-1";

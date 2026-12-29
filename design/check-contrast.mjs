@@ -48,11 +48,11 @@ const PAIRS = [
   ["neutral-11", "neutral-1", 4.5, "muted text on page"],
   ["neutral-11", "neutral-2", 4.5, "muted text on surface"],
   ["neutral-11", "neutral-3", 4.5, "muted text on fill"],
-  ["accent-11", "neutral-1", 4.5, "link text on page"],
-  ["accent-11", "neutral-2", 4.5, "link text on surface"],
-  ["accent-11", "accent-3", 4.5, "accent text on accent-subtle"],
-  ["#ffffff", "accent-9", 4.5, "button text on accent"],
-  ["#ffffff", "accent-10", 4.5, "button text on accent hover"],
+  ["neutral-11", "neutral-5", 4.5, "muted text on fill (dark)"],
+  ["neutral-12", "neutral-7", 4.5, "text on pressed control (dark)"],
+  ["neutral-1", "neutral-12", 4.5, "button text on ink"],
+  // The hover ink is mixed between steps 12 and 1 and stays darker than step 11.
+  ["neutral-1", "neutral-11", 4.5, "button text on ink hover, at least"],
   ["#ffffff", "danger-9", 4.5, "button text on danger"],
   ["danger-11", "neutral-1", 4.5, "error text on page"],
   ["danger-11", "danger-3", 4.5, "error text on danger-subtle"],
@@ -60,8 +60,8 @@ const PAIRS = [
   ["warning-11", "warning-3", 4.5, "warning text on warning-subtle"],
   ["neutral-9", "neutral-1", 3, "input border on page"],
   ["neutral-9", "neutral-2", 3, "input border on surface"],
-  ["accent-9", "neutral-1", 3, "focus ring on page"],
-  ["accent-9", "neutral-2", 3, "focus ring on surface"],
+  ["neutral-12", "neutral-1", 3, "focus ring on page"],
+  ["neutral-12", "neutral-2", 3, "focus ring on surface"],
 ];
 
 let failures = 0;

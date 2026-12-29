@@ -22,7 +22,7 @@ export function ColorPresets({
 }) {
   return (
     <div
-      className={cx("grid grid-cols-6 gap-1.5", className)}
+      className={cx("grid grid-cols-6 gap-2", className)}
       role="group"
       aria-label="Color presets"
     >

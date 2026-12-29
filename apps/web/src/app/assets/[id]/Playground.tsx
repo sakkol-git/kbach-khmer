@@ -149,7 +149,7 @@ export function Playground({ entry, slots, initialSize, initialColor }: Playgrou
   }
 
   return (
-    <div className="gallery">
+    <div>
       <div className="asset-top">
         <Stage
           breadcrumb={slots.breadcrumb}
@@ -159,7 +159,7 @@ export function Playground({ entry, slots, initialSize, initialColor }: Playgrou
           tools={
             <button
               type="button"
-              className={buttonClass("ghost", "lg", "px-2! font-medium! aria-pressed:bg-fill")}
+              className={buttonClass("ghost", "standard", "px-2! aria-pressed:bg-fill")}
               aria-pressed={tileView}
               onClick={() => setTileView(!tileView)}
             >
@@ -168,7 +168,7 @@ export function Playground({ entry, slots, initialSize, initialColor }: Playgrou
           }
           actual={
             <>
-              <div className="flex min-h-11 items-center justify-between gap-3 text-sm text-fg-muted">
+              <div className="flex min-h-control items-center justify-between gap-3 text-small text-fg-muted">
                 <span>
                   Actual size, {formatPx(render.tileWidth)} × {formatPx(render.tileHeight)} px tile
                 </span>
@@ -212,7 +212,7 @@ export function Playground({ entry, slots, initialSize, initialColor }: Playgrou
                   backgroundImage: render.backgroundImage,
                 }}
               />
-              <span className="text-sm text-fg-muted">One repeat tile, shown {zoom}×</span>
+              <span className="text-small text-fg-muted">One repeat tile, shown {zoom}×</span>
             </div>
           ) : (
             <div
@@ -228,12 +228,12 @@ export function Playground({ entry, slots, initialSize, initialColor }: Playgrou
           {slots.title}
           <section className="grid gap-6" aria-labelledby={`${ids}-adjust`}>
             <div className="-my-2 flex items-center justify-between">
-              <h2 id={`${ids}-adjust`} className="text-base tracking-normal">
+              <h2 id={`${ids}-adjust`} className="text-body">
                 <Label id="Customize" />
               </h2>
               <button
                 type="button"
-                className={buttonClass("ghost", "lg", "-mr-2 px-2! font-medium!")}
+                className={buttonClass("ghost", "standard", "-mr-2 px-2!")}
                 onClick={reset}
                 disabled={isDefault}
               >
@@ -254,7 +254,7 @@ export function Playground({ entry, slots, initialSize, initialColor }: Playgrou
                 </label>
                 <input
                   id={`${ids}-size`}
-                  className={cx(INPUT_MONO, "min-h-11! w-24! flex-none")}
+                  className={cx(INPUT_MONO, "w-24! flex-none")}
                   type="number"
                   inputMode="decimal"
                   min={asset.motifSize.min}
@@ -268,7 +268,7 @@ export function Playground({ entry, slots, initialSize, initialColor }: Playgrou
               </div>
               <input
                 type="range"
-                className="h-8 w-full accent-fg"
+                className="h-control w-full accent-action"
                 min={asset.motifSize.min}
                 max={asset.motifSize.max}
                 step={0.1}
@@ -297,12 +297,12 @@ export function Playground({ entry, slots, initialSize, initialColor }: Playgrou
       <BorderInUse entry={entry} color={color} />
 
       <div className="border-t border-border-subtle">
-        <div className="container-page grid gap-x-16 gap-y-14 py-12 lg:grid-cols-2 lg:py-18">
+        <div className="container-page grid gap-x-16 gap-y-12 py-12 lg:grid-cols-2 lg:py-16">
           <section className="grid min-w-0 content-start gap-4" aria-labelledby={`${ids}-code`}>
             <h2 id={`${ids}-code`}>
               <Label id="Code" />
             </h2>
-            <p className="text-sm text-fg-muted">
+            <p className="text-small text-fg-muted">
               {hasPackageExport(entry)
                 ? "Uses the settings above, so the copied code draws the border shown at actual size."
                 : "This border has no package export, so there is no import example. Use the CSS or the downloads."}

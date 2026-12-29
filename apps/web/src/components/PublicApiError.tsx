@@ -20,13 +20,13 @@ export function PublicApiError({
   return (
     <div
       role="alert"
-      className="mb-4 flex flex-wrap items-center gap-3 rounded-lg border border-border bg-surface-raised px-4 py-2 text-sm"
+      className="mb-4 flex flex-wrap items-center gap-3 rounded-panel border border-border bg-surface-raised px-4 py-3 text-small"
     >
       <strong className="text-danger-text">{what} could not be loaded</strong>
       <button
         type="button"
         disabled={pending}
-        className={buttonClass("secondary", "sm")}
+        className={buttonClass("secondary", "compact")}
         onClick={() => start(() => router.refresh())}
       >
         {pending ? "Retrying…" : "Try again"}

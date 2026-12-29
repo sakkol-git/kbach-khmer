@@ -102,7 +102,7 @@ export function IconPlayground({ entry, slots, initialSize, initialColor }: Icon
   }
 
   return (
-    <div className="gallery">
+    <div>
       <div className="asset-top">
         <Stage
           breadcrumb={slots.breadcrumb}
@@ -111,7 +111,7 @@ export function IconPlayground({ entry, slots, initialSize, initialColor }: Icon
           invalid={invalid}
           actual={
             <div className="grid gap-2">
-              <span className="text-sm text-fg-muted">
+              <span className="text-small text-fg-muted">
                 Actual size, {size} × {size} px selected
               </span>
               <ul
@@ -128,7 +128,7 @@ export function IconPlayground({ entry, slots, initialSize, initialColor }: Icon
                         aria-pressed={s === size}
                         aria-label={`Choose ${s} px`}
                         onClick={() => setSize(s)}
-                        className="grid h-20 min-w-16 cursor-pointer content-between justify-items-center rounded-md px-2 pt-2 pb-1 text-sm text-fg-muted hover:bg-fill aria-pressed:text-fg aria-pressed:outline-2 aria-pressed:outline-current"
+                        className="grid h-20 min-w-16 cursor-pointer content-between justify-items-center rounded-control px-2 pt-2 pb-1 text-small text-fg-muted hover:bg-fill aria-pressed:text-fg aria-pressed:outline-2 aria-pressed:outline-current"
                       >
                         <span className="grid h-12 place-items-center">
                           <span style={iconBox(sample, s)} />
@@ -154,12 +154,12 @@ export function IconPlayground({ entry, slots, initialSize, initialColor }: Icon
           {slots.title}
           <section className="grid gap-6" aria-labelledby={`${ids}-adjust`}>
             <div className="-my-2 flex items-center justify-between">
-              <h2 id={`${ids}-adjust`} className="text-base tracking-normal">
+              <h2 id={`${ids}-adjust`} className="text-body">
                 <Label id="Customize" />
               </h2>
               <button
                 type="button"
-                className={buttonClass("ghost", "lg", "-mr-2 px-2! font-medium!")}
+                className={buttonClass("ghost", "standard", "-mr-2 px-2!")}
                 onClick={reset}
                 disabled={isDefault}
               >
@@ -173,15 +173,11 @@ export function IconPlayground({ entry, slots, initialSize, initialColor }: Icon
               help={`One color for the whole icon. Default ${defaultColor}.`}
               onText={onColorText}
             />
-            <div className="grid min-w-0 gap-2.5">
+            <div className="grid min-w-0 gap-2">
               <span id={`${ids}-size`} className={FIELD_LABEL}>
                 <Label id="Size" />
               </span>
-              <div
-                className="grid grid-cols-4 gap-1.5"
-                role="group"
-                aria-labelledby={`${ids}-size`}
-              >
+              <div className="grid grid-cols-4 gap-2" role="group" aria-labelledby={`${ids}-size`}>
                 {presets.map((s) => (
                   <button
                     key={s}
@@ -212,18 +208,18 @@ export function IconPlayground({ entry, slots, initialSize, initialColor }: Icon
       <IconInUse entry={entry} color={color} />
 
       <div className="border-t border-border-subtle">
-        <div className="container-page grid gap-x-16 gap-y-14 py-12 lg:grid-cols-2 lg:py-18">
+        <div className="container-page grid gap-x-16 gap-y-12 py-12 lg:grid-cols-2 lg:py-16">
           <section className="grid min-w-0 content-start gap-4" aria-labelledby={`${ids}-code`}>
             <h2 id={`${ids}-code`}>
               <Label id="Code" />
             </h2>
             {hasPackageExport(entry) ? null : (
-              <p className="text-sm text-fg-muted">
+              <p className="text-small text-fg-muted">
                 This icon has no package export, so there is no import example. Use the SVG markup
                 or the downloads.
               </p>
             )}
-            <p className="text-sm text-fg-muted">
+            <p className="text-small text-fg-muted">
               Uses the size and color above. The HTML example shows the icon hidden from assistive
               technology next to visible text, and alone in a button that carries the accessible
               name.

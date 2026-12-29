@@ -1,24 +1,24 @@
 /*
- * KhmerCanvas design tokens: DRAFT for design lead review.
+ * KhmerCanvas design tokens. Direction approved 2026-12-29: "Show how it is drawn".
  *
  * Plain CSS custom properties with no build step. Layers:
  *   1. Primitive scales: 12 steps per color, generated in OKLCH (see README).
  *   2. Semantic tokens: what components use. Change these, not the scales.
  *
- * The accent hue is a provisional, culturally neutral placeholder. It is not
- * a traditional Khmer color. Any accent with claimed cultural meaning must be
- * confirmed by the documentation lead first (document 06).
+ * The interface is ink on white (white on ink in the dark theme). Only the
+ * artwork carries color; danger, success and warning colors mean status and
+ * nothing else. No interface color claims a cultural meaning (document 06).
  *
- * The kbach-khmer library ships no CSS. These tokens are for the future
- * website (apps/web) and the examples only.
+ * `pnpm design:values` fails when the website uses a size, corner, spacing,
+ * duration or color that is not listed here. The kbach-khmer library ships no
+ * CSS and does not use these tokens.
  */
 
 /* ---------------------------------------------------------------- Fonts */
 /*
- * Font files are not bundled yet. Production must self-host the OFL font
- * files and their license text; do not load them from a third-party CDN.
+ * The "Variable" names and Moul are the self-hosted Fontsource packages used by
+ * apps/web, all under the SIL Open Font License. Do not load them from a CDN.
  * Latin glyphs come from Geist; Khmer glyphs fall through to Kantumruy Pro.
- * The "Variable" names are the self-hosted Fontsource packages used by apps/web.
  */
 :root {
   --font-sans:
@@ -26,39 +26,41 @@
     "Segoe UI", sans-serif;
   --font-khmer:
     "Kantumruy Pro Variable", "Kantumruy Pro", "Geist Variable", "Geist", system-ui, sans-serif;
+  /* Khmer titles only: a heavy display face with a single weight. */
+  --font-khmer-title: "Moul", "Kantumruy Pro Variable", "Kantumruy Pro", system-ui, sans-serif;
   --font-mono:
     "Geist Mono Variable", "Geist Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 
-  /* Type scale (rem; 1rem = 16px). Ratio ~1.2, rounded to whole pixels. */
-  --text-xs: 0.75rem; /* 12 */
-  --text-sm: 0.875rem; /* 14 */
-  --text-base: 1rem; /* 16 */
-  --text-lg: 1.125rem; /* 18 */
-  --text-xl: 1.25rem; /* 20 */
-  --text-2xl: 1.5rem; /* 24 */
-  --text-3xl: 1.875rem; /* 30 */
-  --text-4xl: 2.25rem; /* 36 */
-  --text-5xl: 3rem; /* 48 */
-  --text-6xl: 3.75rem; /* 60 */
+  /* ------------------------------------------------------- Text roles */
+  /* Seven roles; nothing on screen uses another size. 1rem = 16px. */
+  --text-display: clamp(2.75rem, 8.2vw, 7rem); /* 44-112: one per page at most */
+  --text-title: clamp(2.25rem, 4.4vw, 3.5rem); /* 36-56: page and homepage section titles */
+  --text-heading: clamp(1.625rem, 2.4vw, 2rem); /* 26-32: sections; titles of working pages */
+  --text-subheading: 1.25rem; /* 20: cards, asset names, lead paragraphs */
+  --text-body: 1rem; /* 16 */
+  --text-small: 0.875rem; /* 14: controls, tables, secondary text */
+  --text-caption: 0.8125rem; /* 13: help text and labels; the smallest size */
 
   --weight-regular: 400;
-  --weight-medium: 500;
-  --weight-semibold: 600;
-  --weight-bold: 700;
+  --weight-medium: 500; /* controls, names */
+  --weight-semibold: 600; /* titles */
 
   /* Latin line heights */
-  --leading-tight: 1.15; /* display headings */
-  --leading-snug: 1.3; /* headings */
-  --leading-normal: 1.55; /* body */
+  --leading-display: 0.98;
+  --leading-title: 1.08;
+  --leading-heading: 1.2;
+  --leading-subheading: 1.4;
+  --leading-body: 1.55;
   /* Khmer needs more room for stacked subscripts and vowel signs above and below. */
-  --leading-khmer-snug: 1.5;
-  --leading-khmer-normal: 1.8;
+  --leading-khmer-title: 1.6;
+  --leading-khmer-body: 1.8;
 
-  --tracking-tight: -0.02em; /* Latin display sizes only; never on Khmer */
-  --tracking-normal: 0;
+  /* Latin titles only. Khmer always uses 0: spacing splits its letter clusters. */
+  --tracking-display: -0.04em; /* display and title */
+  --tracking-heading: -0.015em; /* heading */
 
   /* ---------------------------------------------------------- Spacing */
-  /* 4px base grid */
+  /* 4px grid. Padding, margins and gaps use these steps only. */
   --space-0: 0;
   --space-px: 1px;
   --space-0-5: 0.125rem; /* 2 */
@@ -75,26 +77,33 @@
   --space-20: 5rem; /* 80 */
   --space-24: 6rem; /* 96 */
 
-  /* ----------------------------------------------------------- Radius */
-  --radius-sm: 4px; /* tags, small controls */
-  --radius-md: 9px; /* buttons, inputs */
-  --radius-lg: 14px; /* cards, panels */
-  --radius-xl: 16px; /* large previews, dialogs */
-  --radius-full: 9999px;
+  /* --------------------------------------------------------- Controls */
+  /* Buttons, fields, tabs and selects have one of two heights. */
+  --control: 2.75rem; /* 44 */
+  --control-compact: 2.25rem; /* 36, with a touch area of 44 */
+
+  /* ---------------------------------------------------------- Corners */
+  /* Artwork and its stage are always square. */
+  --radius-control: 6px; /* buttons, fields, badges, inline code */
+  --radius-panel: 12px; /* cards, code, notices, dialogs */
 
   /* ----------------------------------------------------------- Layout */
   --container-sm: 40rem; /* 640: reading width */
   --container-md: 48rem; /* 768 */
-  --container-lg: 64rem; /* 1024: docs */
-  --container-xl: 80rem; /* 1280: catalog */
+  --container-form: 52rem; /* 832: Studio forms */
+  --container-lg: 64rem; /* 1024 */
+  --container-xl: 80rem; /* 1280: page */
   --gutter: clamp(1rem, 4vw, 2rem);
+  --header: 4rem; /* sticky header height */
   /* Breakpoints (for reference; custom properties cannot be used in media queries):
-     sm 640px, md 768px, lg 1024px, xl 1280px. Test at 360px and 1280px (document 07). */
+     sm 640px, md 768px, lg 1024px, xl 1280px. Test at 360, 768 and 1440px. */
 
   /* ----------------------------------------------------------- Motion */
-  --duration-fast: 120ms; /* hover, press */
-  --duration-base: 200ms; /* menus, tabs */
-  --duration-slow: 320ms; /* panels, page transitions */
+  --duration-press: 120ms; /* press and hover */
+  --duration-control: 200ms; /* tabs, selected states */
+  --duration-panel: 320ms; /* menus, dialogs */
+  --duration-page: 400ms; /* page changes */
+  --duration-draw: 1200ms; /* artwork being drawn; the longest motion */
   --ease-out: cubic-bezier(0.2, 0, 0, 1);
   --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
 
@@ -126,19 +135,6 @@
   --neutral-10: #6d6861;
   --neutral-11: #5f5a54;
   --neutral-12: #201e1b;
-  /* accent */
-  --accent-1: #fcfdfe;
-  --accent-2: #f5f8fe;
-  --accent-3: #eeeffe;
-  --accent-4: #e0ebfe;
-  --accent-5: #d5e4fe;
-  --accent-6: #c8dbfe;
-  --accent-7: #b5cffe;
-  --accent-8: #93b9ff;
-  --accent-9: #414eb5;
-  --accent-10: #33409d;
-  --accent-11: #3946a6;
-  --accent-12: #061b44;
   /* danger */
   --danger-1: #fefcfc;
   --danger-2: #fef5f4;
@@ -195,19 +191,6 @@
   --neutral-10: #6c6760;
   --neutral-11: #c2bdb6;
   --neutral-12: #f1eeea;
-  /* accent */
-  --accent-1: #0a0d13;
-  --accent-2: #0e141e;
-  --accent-3: #1d2343;
-  --accent-4: #14213b;
-  --accent-5: #16284a;
-  --accent-6: #182f5a;
-  --accent-7: #1f3b70;
-  --accent-8: #2c4f94;
-  --accent-9: #5969cf;
-  --accent-10: #5260bf;
-  --accent-11: #b1baff;
-  --accent-12: #e6effe;
   /* danger */
   --danger-1: #130b0a;
   --danger-2: #1e0f0e;
@@ -265,19 +248,6 @@
     --neutral-10: #6c6760;
     --neutral-11: #c2bdb6;
     --neutral-12: #f1eeea;
-    /* accent */
-    --accent-1: #0a0d13;
-    --accent-2: #0e141e;
-    --accent-3: #1d2343;
-    --accent-4: #14213b;
-    --accent-5: #16284a;
-    --accent-6: #182f5a;
-    --accent-7: #1f3b70;
-    --accent-8: #2c4f94;
-    --accent-9: #5969cf;
-    --accent-10: #5260bf;
-    --accent-11: #b1baff;
-    --accent-12: #e6effe;
     /* danger */
     --danger-1: #130b0a;
     --danger-2: #1e0f0e;
@@ -325,11 +295,11 @@
   /* Surfaces */
   --color-bg: var(--neutral-1);
   --color-surface: var(--neutral-2); /* panels, sidebars */
-  --color-surface-raised: var(--neutral-1); /* cards above the page (with shadow) */
+  --color-surface-raised: var(--neutral-1); /* cards, secondary buttons */
   --color-fill: var(--neutral-3); /* subtle control fill */
   --color-fill-hover: var(--neutral-4);
   --color-fill-active: var(--neutral-5);
-  /* Selected item inside a segmented control or tab list (track = fill) */
+  /* Selected item inside a segmented control or tab list */
   --color-control-selected: var(--neutral-1);
   /* Neutral stage behind ornament previews, so the artwork carries the color. */
   --color-canvas: var(--neutral-2);
@@ -343,14 +313,12 @@
   /* Text */
   --color-text: var(--neutral-12);
   --color-text-muted: var(--neutral-11);
-  --color-text-link: var(--accent-11);
+  --color-text-link: var(--neutral-12); /* links are ink with an underline */
 
-  /* Accent (provisional) */
-  --color-accent: var(--accent-9);
-  --color-accent-hover: var(--accent-10);
-  --color-accent-subtle: var(--accent-3);
-  --color-accent-text: var(--accent-11);
-  --color-on-accent: #ffffff;
+  /* Main action: ink, which turns light in the dark theme */
+  --color-action: var(--neutral-12);
+  --color-action-hover: color-mix(in oklab, var(--neutral-12) 84%, var(--neutral-1));
+  --color-on-action: var(--neutral-1);
 
   /* Status */
   --color-danger: var(--danger-9);
@@ -360,46 +328,61 @@
   --color-success-subtle: var(--success-3);
   --color-warning-text: var(--warning-11);
   --color-warning-subtle: var(--warning-3);
+  --color-warning-border: var(--warning-6);
 
   /* Focus: always visible, >= 3:1 against bg in both themes */
-  --focus-ring: 0 0 0 2px var(--color-bg), 0 0 0 4px var(--accent-9);
+  --focus-ring: 0 0 0 2px var(--color-bg), 0 0 0 4px var(--color-action);
 
-  /* Elevation: soft and layered. Dark theme relies more on surface steps. */
-  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.06);
-  --shadow-md: 0 1px 2px rgb(0 0 0 / 0.05), 0 4px 12px rgb(0 0 0 / 0.06);
-  --shadow-lg: 0 2px 4px rgb(0 0 0 / 0.05), 0 12px 32px rgb(0 0 0 / 0.1);
+  /* The page is flat. Only things that float over it (menus, dialogs) cast a shadow. */
+  --shadow-float: 0 2px 4px rgb(0 0 0 / 0.05), 0 12px 32px rgb(0 0 0 / 0.1);
+  --color-backdrop: rgb(0 0 0 / 0.5);
 }
 
 [data-theme="dark"] {
   --color-surface-raised: var(--neutral-3);
+  /* Two steps above a raised card, so a badge or chip on it stays visible. */
+  --color-fill: var(--neutral-5);
+  --color-fill-hover: var(--neutral-6);
+  --color-fill-active: var(--neutral-7);
   --color-control-selected: var(--neutral-6);
-  --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
-  --shadow-md: 0 1px 2px rgb(0 0 0 / 0.4), 0 4px 12px rgb(0 0 0 / 0.35);
-  --shadow-lg: 0 2px 4px rgb(0 0 0 / 0.4), 0 12px 32px rgb(0 0 0 / 0.5);
+  --shadow-float: 0 2px 4px rgb(0 0 0 / 0.4), 0 12px 32px rgb(0 0 0 / 0.5);
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --color-surface-raised: var(--neutral-3);
+    /* Two steps above a raised card, so a badge or chip on it stays visible. */
+    --color-fill: var(--neutral-5);
+    --color-fill-hover: var(--neutral-6);
+    --color-fill-active: var(--neutral-7);
     --color-control-selected: var(--neutral-6);
-    --shadow-sm: 0 1px 2px rgb(0 0 0 / 0.4);
-    --shadow-md: 0 1px 2px rgb(0 0 0 / 0.4), 0 4px 12px rgb(0 0 0 / 0.35);
-    --shadow-lg: 0 2px 4px rgb(0 0 0 / 0.4), 0 12px 32px rgb(0 0 0 / 0.5);
+    --shadow-float: 0 2px 4px rgb(0 0 0 / 0.4), 0 12px 32px rgb(0 0 0 / 0.5);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   :root {
-    --duration-fast: 0ms;
-    --duration-base: 0ms;
-    --duration-slow: 0ms;
+    --duration-press: 0ms;
+    --duration-control: 0ms;
+    --duration-panel: 0ms;
+    --duration-page: 0ms;
+    --duration-draw: 0ms;
   }
 }
 
 /* ------------------------------------------------------ Khmer text rules */
-/* Apply lang="km" to Khmer content so line height and font adjust. */
+/* Apply lang="km" to Khmer content so font, line height and spacing adjust. */
 :lang(km) {
   font-family: var(--font-khmer);
-  line-height: var(--leading-khmer-normal);
+  line-height: var(--leading-khmer-body);
   letter-spacing: 0;
+}
+
+/* Titles use Moul. It has one weight, so browsers must not fake a bold. */
+:is(h1, h2, .khmer-title):lang(km),
+:is(h1, h2) :lang(km) {
+  font-family: var(--font-khmer-title);
+  font-weight: var(--weight-regular);
+  font-synthesis: none;
+  line-height: var(--leading-khmer-title);
 }

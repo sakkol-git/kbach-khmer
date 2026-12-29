@@ -11,10 +11,10 @@ interface CodeBlockProps {
   readonly wrap?: boolean;
 }
 
-export const CODE_FRAME = "border-border bg-surface min-w-0 overflow-hidden rounded-lg border";
+export const CODE_FRAME = "border-border bg-surface min-w-0 overflow-hidden rounded-panel border";
 export const CODE_BAR =
-  "border-border-subtle text-fg-muted flex items-center justify-between gap-3 border-b py-1 pr-1 pl-4 text-xs";
-export const CODE_PRE = "m-0 max-h-112 overflow-auto p-4 text-sm leading-[1.6] [tab-size:2]";
+  "border-border-subtle text-fg-muted flex items-center justify-between gap-3 border-b py-1 pr-1 pl-4 text-caption";
+export const CODE_PRE = "m-0 max-h-112 overflow-auto p-4 text-small [tab-size:2]";
 
 export function CodeBlock({ code, title, label, wrap = false }: CodeBlockProps) {
   return (

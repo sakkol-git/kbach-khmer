@@ -59,7 +59,7 @@ export function LanguageSwitch() {
   return (
     <button
       type="button"
-      className={buttonClass("secondary", "sm", "w-fit")}
+      className={buttonClass("secondary", "compact", "w-fit")}
       onClick={toggle}
       aria-pressed={khmer}
     >

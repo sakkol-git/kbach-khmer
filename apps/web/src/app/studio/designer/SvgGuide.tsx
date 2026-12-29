@@ -3,9 +3,9 @@ import { CARD, cx } from "../../../components/ui";
 /** Short export guide shown beside the importer. The full guide is document 14. */
 export function SvgGuide() {
   return (
-    <section id="svg-guide" className={cx(CARD, "grid scroll-mt-24 gap-3 p-4 text-sm sm:p-5")}>
-      <h2 className="text-lg">Preparing the SVG</h2>
-      <ul className="m-0 grid gap-1.5 pl-5">
+    <section id="svg-guide" className={cx(CARD, "grid scroll-mt-24 gap-3 p-4 text-small sm:p-5")}>
+      <h2 className="text-subheading">Preparing the SVG</h2>
+      <ul className="m-0 grid gap-2 pl-5">
         <li>
           <strong>Artboard = drawing area.</strong> Icons: a square artboard, for example 24 × 24.
           Borders: exactly one repeat unit; keep any space at the edges, it sets the gap between

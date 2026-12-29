@@ -1,20 +1,20 @@
 import { highlight, type TokenKind } from "../lib/highlight";
 
-const COLORS: Record<TokenKind, string> = {
+const TONES: Record<TokenKind, string> = {
   comment: "text-fg-muted",
-  string: "text-success-text",
-  keyword: "text-accent-text",
-  number: "text-warning-text",
-  tag: "text-accent-text",
+  string: "",
+  keyword: "font-semibold",
+  number: "",
+  tag: "font-semibold",
 };
 
-/** Code text with syntax colors. The text itself is unchanged. */
+/** Code text with weight and tone, not color: only artwork is colored. The text is unchanged. */
 export function Code({ children }: { readonly children: string }) {
   return (
     <code>
       {highlight(children).map((token, index) =>
-        token.kind ? (
-          <span key={index} className={COLORS[token.kind]}>
+        token.kind && TONES[token.kind] ? (
+          <span key={index} className={TONES[token.kind]}>
             {token.text}
           </span>
         ) : (

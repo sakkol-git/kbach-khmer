@@ -101,7 +101,7 @@ export function MySubmissions() {
     <div className="grid gap-6">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="grid gap-2">
-          <h1>Submissions</h1>
+          <h1 className="text-heading">Submissions</h1>
           <p className="text-fg-muted">
             Icons and borders you can manage, with the most recent changes first.
           </p>
@@ -237,11 +237,11 @@ export function MySubmissions() {
                     className={cx(CARD, "flex flex-wrap items-center gap-4 p-4 sm:p-5")}
                   >
                     <div className="grid min-w-0 flex-1 gap-1">
-                      <h2 className="text-lg">
+                      <h2 className="text-subheading">
                         {row.nameEn || `Untitled ${KIND_LABEL[row.kind].toLowerCase()}`}{" "}
                         <span className="font-normal text-fg-muted">· revision {row.revision}</span>
                       </h2>
-                      <div className="flex flex-wrap items-center gap-2 text-xs text-fg-muted">
+                      <div className="flex flex-wrap items-center gap-2 text-caption text-fg-muted">
                         <span className="font-mono">{row.id}</span>
                         <span>{KIND_LABEL[row.kind]}</span>
                         <WorkflowStatusBadge status={row.status} />
@@ -256,7 +256,7 @@ export function MySubmissions() {
                       href={`/studio/designer/${row.id}`}
                       className={buttonClass(
                         action.primary ? "primary" : "secondary",
-                        "md",
+                        "standard",
                         "max-sm:w-full",
                       )}
                     >
@@ -660,7 +660,7 @@ function DraftForm({
 
   return (
     <form
-      className="mx-auto grid w-full max-w-[52rem] grid-cols-[minmax(0,1fr)] items-start gap-5"
+      className="mx-auto grid w-full max-w-form grid-cols-[minmax(0,1fr)] items-start gap-5"
       noValidate
       aria-busy={pending !== null}
       onSubmit={(event) => {
@@ -674,14 +674,14 @@ function DraftForm({
         aria-label="Submission steps"
         ref={stepsRef}
         tabIndex={-1}
-        className="grid grid-cols-3 rounded-xl bg-fill p-1"
+        className="grid grid-cols-3 border-b border-border"
       >
         {["Artwork", "Details", "Review"].map((title, index) => (
           <button
             type="button"
             key={title}
             disabled={disabled}
-            className="min-h-11 cursor-pointer rounded-lg px-1 text-sm font-medium text-fg-muted aria-[current=step]:bg-surface-raised aria-[current=step]:text-accent-text aria-[current=step]:shadow-sm"
+            className="tab-line px-1"
             aria-current={step === index ? "step" : undefined}
             onClick={() => moveTo(index)}
           >
@@ -692,7 +692,7 @@ function DraftForm({
       {recovered ? (
         <div
           role="note"
-          className="grid gap-2 rounded-lg border border-warning-border bg-warning-subtle px-4 py-3 text-sm"
+          className="grid gap-2 rounded-panel border border-warning-border bg-warning-subtle px-4 py-3 text-small"
         >
           <strong className="text-warning-text">Unsaved edits found</strong>
           <span>
@@ -702,7 +702,7 @@ function DraftForm({
           <div className="flex flex-wrap gap-2">
             <button
               type="button"
-              className={buttonClass("primary", "sm")}
+              className={buttonClass("primary", "compact")}
               onClick={() => {
                 setDraft({ fields: recovered.fields, previous: null });
                 if (isNew) {
@@ -720,7 +720,7 @@ function DraftForm({
             </button>
             <button
               type="button"
-              className={buttonClass("ghost", "sm")}
+              className={buttonClass("ghost", "compact")}
               onClick={() => {
                 clearUnsaved(scope);
                 setRecovered(null);
@@ -737,14 +737,14 @@ function DraftForm({
           ref={summaryRef}
           tabIndex={-1}
           role="alert"
-          className="grid gap-2 rounded-lg border-2 border-danger bg-surface-raised px-5 py-4"
+          className="grid gap-2 rounded-panel border border-danger bg-surface-raised px-5 py-4"
         >
           <strong className="text-danger-text">
             <span aria-hidden="true">! </span>
             {errorList.length === 1 ? "1 thing" : `${errorList.length} things`} to fix. Your edits
             are kept.
           </strong>
-          <ul className="m-0 grid gap-1 pl-5 text-sm">
+          <ul className="m-0 grid gap-1 pl-5 text-small">
             {errorList.map((key) => (
               <li key={key}>
                 <a
@@ -794,11 +794,11 @@ function DraftForm({
           label={fields.nameEn || `Untitled ${KIND_LABEL[kind].toLowerCase()}`}
         />
         {previous ? (
-          <div className="flex flex-wrap items-center gap-3 text-sm">
+          <div className="flex flex-wrap items-center gap-3 text-small">
             <span>Artwork replaced (not saved yet).</span>
             <button
               type="button"
-              className={buttonClass("secondary", "sm")}
+              className={buttonClass("secondary", "compact")}
               onClick={() => {
                 setDraft((current) => ({
                   fields: { ...current.fields, artwork: previous.artwork, color: previous.color },
@@ -854,7 +854,7 @@ function DraftForm({
         className={step === 1 ? cx(CARD, "grid min-w-0 gap-5 p-4 sm:p-6") : "hidden"}
         aria-labelledby={`${ids}-meta`}
       >
-        <h2 id={`${ids}-meta`} className="text-lg">
+        <h2 id={`${ids}-meta`} className="text-subheading">
           {kind === "icon" ? "Names, purpose and credit" : "Names and credit"}
         </h2>
         <TextField
@@ -917,12 +917,12 @@ function DraftForm({
             ).map(([value, label, help]) => (
               <label
                 key={value}
-                className="flex cursor-pointer items-start gap-3 rounded-md border border-border-subtle p-3 text-sm has-checked:border-fg"
+                className="flex cursor-pointer items-start gap-3 rounded-control border border-border-subtle p-3 text-small has-checked:border-fg"
               >
                 <input
                   type="radio"
                   name="purpose"
-                  className="mt-0.5 size-4.5 accent-accent"
+                  className="mt-0.5 size-4.5 accent-action"
                   value={value}
                   checked={fields.purpose === value}
                   onChange={() => update({ purpose: value })}
@@ -992,14 +992,14 @@ function DraftForm({
 
       {step === 2 && (
         <section className={cx(CARD, "grid min-w-0 gap-4 p-4 sm:p-6")}>
-          <h2 className="text-xl">Review revision {number}</h2>
+          <h2 className="text-subheading">Review revision {number}</h2>
           <ArtworkSpecimen
             artwork={fields.artwork}
             color={fields.color}
             label={fields.nameEn || "New artwork"}
           />
           <FieldList kind={kind} fields={fields} />
-          <p className="text-sm text-fg-muted">
+          <p className="text-small text-fg-muted">
             Submitting locks this revision for technical and visual review. Publication is a
             separate step.
           </p>
@@ -1007,7 +1007,7 @@ function DraftForm({
       )}
 
       {/* Actions stay in reach on small screens. */}
-      <div className="sticky bottom-0 z-5 -mx-4 grid gap-2 border-t border-border-subtle bg-bg/95 px-4 py-3 backdrop-blur-sm lg:mx-0 lg:rounded-lg lg:border lg:px-5">
+      <div className="sticky bottom-0 z-5 -mx-4 grid gap-2 border-t border-border-subtle bg-bg/95 px-4 py-3 backdrop-blur-sm lg:mx-0 lg:rounded-panel lg:border lg:px-5">
         <div className="flex flex-wrap items-center gap-2">
           {step > 0 && (
             <button
@@ -1021,14 +1021,14 @@ function DraftForm({
           )}
           <button
             type="submit"
-            className={buttonClass("primary", "md", "max-sm:flex-1")}
+            className={buttonClass("primary", "standard", "max-sm:flex-1")}
             disabled={disabled}
           >
             {step < 2 ? "Continue →" : pending === "submit" ? "Submitting…" : "Submit for review"}
           </button>
           <button
             type="button"
-            className={buttonClass("secondary", "md", "max-sm:flex-1")}
+            className={buttonClass("secondary", "standard", "max-sm:flex-1")}
             onClick={() => void save()}
             disabled={disabled}
           >
@@ -1044,8 +1044,8 @@ function DraftForm({
               : message
                 ? STATUS_SUCCESS
                 : importing
-                  ? "text-xs text-fg-muted"
-                  : "hidden text-xs text-fg-muted sm:block"
+                  ? "text-caption text-fg-muted"
+                  : "hidden text-caption text-fg-muted sm:block"
           }
         >
           {message
@@ -1090,7 +1090,7 @@ function FieldList({ kind, fields }: { readonly kind: AssetKind; readonly fields
     ["Default color", <code key="c">{fields.color}</code>],
   ];
   return (
-    <dl className="m-0 grid grid-cols-1 gap-x-4 gap-y-1 text-sm sm:grid-cols-[minmax(8rem,auto)_1fr] sm:gap-y-3 [&_dd]:m-0 [&_dd]:mb-2 [&_dd]:whitespace-pre-wrap sm:[&_dd]:mb-0 [&_dt]:text-fg-muted">
+    <dl className="m-0 grid grid-cols-1 gap-x-4 gap-y-1 text-small sm:grid-cols-[minmax(8rem,auto)_1fr] sm:gap-y-3 [&_dd]:m-0 [&_dd]:mb-2 [&_dd]:whitespace-pre-wrap sm:[&_dd]:mb-0 [&_dt]:text-fg-muted">
       {rows.map(([term, value]) => (
         <div key={term} className="contents">
           <dt>{term}</dt>
@@ -1133,13 +1133,13 @@ export function NewAsset() {
 
   return (
     <div className="grid gap-6">
-      <nav aria-label="Breadcrumb" className="text-sm">
+      <nav aria-label="Breadcrumb" className="text-small">
         <Link href="/studio/designer">Submissions</Link>
       </nav>
-      <header className="mx-auto w-full max-w-[52rem]">
-        <h1 className="text-3xl">
+      <header className="mx-auto w-full max-w-form">
+        <h1 className="text-heading">
           {created ? created.id : "Upload artwork"}{" "}
-          <span className="text-sm font-medium text-fg-muted">· Rev. 1</span>
+          <span className="text-small font-medium text-fg-muted">· Rev. 1</span>
         </h1>
       </header>
       {hydrated ? (
@@ -1160,13 +1160,13 @@ export function NewAsset() {
       ) : (
         <div
           role="status"
-          className="mx-auto grid min-h-[80svh] w-full max-w-[52rem] content-start gap-5"
+          className="mx-auto grid min-h-[80svh] w-full max-w-form content-start gap-5"
         >
           <span className="sr-only">Preparing the artwork form…</span>
-          <div className="h-13 animate-pulse rounded-xl bg-fill" />
-          <div className="h-20 animate-pulse rounded-lg bg-fill" />
-          <div className="h-44 animate-pulse rounded-lg border border-dashed border-border bg-surface" />
-          <div className="h-44 animate-pulse rounded-lg bg-fill" />
+          <div className="h-control animate-pulse rounded-panel bg-fill" />
+          <div className="h-20 animate-pulse rounded-panel bg-fill" />
+          <div className="h-44 animate-pulse rounded-panel border border-dashed border-border bg-surface" />
+          <div className="h-44 animate-pulse rounded-panel bg-fill" />
         </div>
       )}
       <SvgGuide />
@@ -1256,7 +1256,7 @@ export function DesignerAsset({
     <div className="grid gap-6">
       <nav
         aria-label="Breadcrumb"
-        className="flex flex-wrap items-center justify-between gap-3 text-sm"
+        className="flex flex-wrap items-center justify-between gap-3 text-small"
       >
         <Link href="/studio/designer">Submissions</Link>
         <RefreshControl
@@ -1267,7 +1267,7 @@ export function DesignerAsset({
       </nav>
       <RevisionSummary asset={app} revision={revision}>
         {app.publishedRevision !== null && app.publishedRevision !== revision.number ? (
-          <p className="text-sm text-fg-muted">
+          <p className="text-small text-fg-muted">
             Visitors still see revision {app.publishedRevision} until this one is approved and
             published. <Link href={`/assets/${app.id}`}>View public page</Link>
           </p>
@@ -1285,7 +1285,7 @@ export function DesignerAsset({
       {justSubmitted !== null ? (
         <p
           role="status"
-          className="rounded-lg border border-success-text bg-success-subtle px-4 py-3 text-sm"
+          className="rounded-panel border border-success-text bg-success-subtle px-4 py-3 text-small"
         >
           <strong>✓ Revision {justSubmitted} submitted.</strong> Status: awaiting review. Next: a
           reviewer requests changes or approves it. This revision is now read-only.
@@ -1293,7 +1293,7 @@ export function DesignerAsset({
       ) : flash === "saved" && revision.status === "draft" ? (
         <p
           role="status"
-          className="rounded-lg border border-success-text bg-success-subtle px-4 py-3 text-sm"
+          className="rounded-panel border border-success-text bg-success-subtle px-4 py-3 text-small"
         >
           ✓ Draft saved. It stays private until you submit it.
         </p>
@@ -1324,7 +1324,7 @@ export function DesignerAsset({
             <div className={cx(CARD, "grid gap-2 p-4 sm:p-5")}>
               <button
                 type="button"
-                className={buttonClass("primary", "md", "w-fit")}
+                className={buttonClass("primary", "standard", "w-fit")}
                 onClick={() => void startNext()}
                 disabled={starting}
               >
@@ -1347,7 +1347,7 @@ export function DesignerAsset({
               ) : null}
             </div>
           ) : (
-            <p className="text-sm text-fg-muted">
+            <p className="text-small text-fg-muted">
               <span aria-hidden="true">🔒 </span>Revision {revision.number} is read-only while it is{" "}
               {revision.status === "submitted"
                 ? "awaiting review"

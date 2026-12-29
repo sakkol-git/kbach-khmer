@@ -53,8 +53,8 @@ export function StudioHome() {
 
   return (
     <div className="grid gap-8">
-      <header className="max-w-2xl grid gap-3">
-        <h1>Contributor Studio</h1>
+      <header className="grid max-w-md gap-3">
+        <h1 className="text-heading">Contributor Studio</h1>
         <p className={LEAD}>
           {session.member
             ? "Choose a workspace to get started."
@@ -65,37 +65,42 @@ export function StudioHome() {
       {views.length === 0 ? null : counts.status === "error" ? (
         <ServiceError error={counts.error} onRetry={counts.refresh} what="the workflow totals" />
       ) : counts.status === "ready" ? (
-        <RefreshControl
-          refreshing={counts.refreshing}
-          refreshError={counts.refreshError}
-          onRefresh={counts.refresh}
-        />
+        <div className="-ml-3">
+          <RefreshControl
+            refreshing={counts.refreshing}
+            refreshError={counts.refreshError}
+            onRefresh={counts.refresh}
+          />
+        </div>
       ) : (
-        <div aria-hidden="true" className="h-8 w-24 animate-pulse rounded-md bg-fill" />
+        <div
+          aria-hidden="true"
+          className="h-control-compact w-24 animate-pulse rounded-control bg-fill"
+        />
       )}
 
-      <ul className="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(min(100%,240px),1fr))] gap-4 p-0">
+      <ul className="m-0 grid list-none gap-4 p-0 sm:grid-cols-2 lg:grid-cols-3">
         {views.map((view) => (
           <li key={view.id} className={cx(CARD, "grid content-start gap-3 p-5")}>
-            <h2 className="text-lg">{view.label}</h2>
-            <p className="text-sm text-fg-muted">{view.description}</p>
-            <p className="text-sm" aria-live="polite">
+            <h2 className="text-subheading">{view.label}</h2>
+            <p className="text-small text-fg-muted">{view.description}</p>
+            <p className="text-small" aria-live="polite">
               {counts.status === "ready"
                 ? counts.data[view.id]
                 : counts.status === "loading"
                   ? "Loading…"
                   : "Unavailable"}
             </p>
-            <Link href={view.href} className={buttonClass("primary", "md", "w-fit")}>
+            <Link href={view.href} className={buttonClass("primary", "standard", "w-fit")}>
               {ACTION[view.id]}
             </Link>
           </li>
         ))}
         {canManageTeam(session) && (
           <li className={cx(CARD, "grid content-start gap-3 p-5")}>
-            <h2 className="text-lg">Team access</h2>
-            <p className="text-sm text-fg-muted">Manage Studio memberships, roles and access.</p>
-            <Link href="/studio/team" className={buttonClass("primary", "md", "w-fit")}>
+            <h2 className="text-subheading">Team access</h2>
+            <p className="text-small text-fg-muted">Manage Studio memberships, roles and access.</p>
+            <Link href="/studio/team" className={buttonClass("primary", "standard", "w-fit")}>
               Manage team
             </Link>
           </li>
@@ -103,8 +108,8 @@ export function StudioHome() {
       </ul>
 
       {session.mode === "local" && legacy > 0 ? (
-        <section className="max-w-2xl grid gap-2 text-sm" aria-labelledby="legacy-title">
-          <h2 id="legacy-title" className="text-lg">
+        <section className="grid max-w-md gap-2 text-small" aria-labelledby="legacy-title">
+          <h2 id="legacy-title" className="text-subheading">
             Records from the earlier local simulation
           </h2>
           <p className="text-fg-muted">

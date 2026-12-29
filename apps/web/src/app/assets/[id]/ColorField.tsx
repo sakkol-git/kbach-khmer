@@ -9,7 +9,6 @@ import {
   FIELD_LABEL,
   INPUT_MONO,
   STATUS_ERROR,
-  cx,
 } from "../../../components/ui";
 
 /** Color presets, a picker and a hex field for the same value. */
@@ -30,7 +29,7 @@ export function ColorField({
 }) {
   const id = useId();
   return (
-    <div className="grid min-w-0 gap-2.5">
+    <div className="grid min-w-0 gap-2">
       <label className={FIELD_LABEL} htmlFor={id}>
         <Label id="Color" />
       </label>
@@ -38,14 +37,14 @@ export function ColorField({
       <div className="flex items-center gap-2">
         <input
           type="color"
-          className={cx(COLOR_INPUT, "size-11!")}
+          className={COLOR_INPUT}
           value={color}
           onChange={(event) => onText(event.target.value)}
           aria-label="Color picker"
         />
         <input
           id={id}
-          className={cx(INPUT_MONO, "min-h-11!")}
+          className={INPUT_MONO}
           value={text}
           onChange={(event) => onText(event.target.value.trim())}
           aria-invalid={error ? true : undefined}

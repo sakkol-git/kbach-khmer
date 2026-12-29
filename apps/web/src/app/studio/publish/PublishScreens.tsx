@@ -42,7 +42,7 @@ export function PublishQueue() {
   return (
     <div className="grid gap-6">
       <header className="grid gap-2">
-        <h1>Publish queue</h1>
+        <h1 className="text-heading">Publish queue</h1>
         <p className="text-fg-muted">Approved revisions that are not public yet.</p>
       </header>
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -85,11 +85,11 @@ export function PublishQueue() {
             {queue.data.items.map((row) => (
               <li key={row.id} className={cx(CARD, "flex flex-wrap items-center gap-4 p-4 sm:p-5")}>
                 <div className="grid min-w-0 flex-1 gap-1">
-                  <h2 className="text-lg">
+                  <h2 className="text-subheading">
                     {row.nameEn || row.id}{" "}
                     <span className="font-normal text-fg-muted">· revision {row.revision}</span>
                   </h2>
-                  <div className="flex flex-wrap items-center gap-2 text-xs text-fg-muted">
+                  <div className="flex flex-wrap items-center gap-2 text-caption text-fg-muted">
                     <span className="font-mono">{row.id}</span>
                     <span>{KIND_LABEL[row.kind]}</span>
                     <WorkflowStatusBadge status={row.status} />
@@ -101,7 +101,7 @@ export function PublishQueue() {
                 </div>
                 <Link
                   href={`/studio/publish/${row.id}`}
-                  className={buttonClass("primary", "md", "max-sm:w-full")}
+                  className={buttonClass("primary", "standard", "max-sm:w-full")}
                 >
                   Preview and publish
                   <span className="sr-only">: {row.nameEn || row.id}</span>
@@ -180,7 +180,7 @@ export function PublishAsset({ id }: { readonly id: string }) {
     <div className="grid gap-6">
       <nav
         aria-label="Breadcrumb"
-        className="flex flex-wrap items-center justify-between gap-3 text-sm"
+        className="flex flex-wrap items-center justify-between gap-3 text-small"
       >
         <Link href="/studio/publish">Publish queue</Link>
         <RefreshControl
@@ -191,19 +191,19 @@ export function PublishAsset({ id }: { readonly id: string }) {
       </nav>
       <RevisionSummary asset={app} revision={revision}>
         {approval ? (
-          <p className="text-sm">
+          <p className="text-small">
             <strong>Approved revision: {revision.number}</strong>, recorded as{" "}
-            <code className="text-xs">{approval.by.name}</code> on {formatTime(approval.at)}.
+            <code className="text-caption">{approval.by.name}</code> on {formatTime(approval.at)}.
             {approval.comment ? ` Note: “${approval.comment}”` : ""}
           </p>
         ) : null}
         {app.publishedRevision !== null && app.publishedRevision !== revision.number ? (
-          <p className="text-sm text-fg-muted">
+          <p className="text-small text-fg-muted">
             Visitors currently see revision {app.publishedRevision}. Publishing replaces it.
           </p>
         ) : null}
         {latest.number !== revision.number ? (
-          <p className="text-sm text-fg-muted">
+          <p className="text-small text-fg-muted">
             The designer has started revision {latest.number} (
             {latest.status === "draft"
               ? "a private draft"
@@ -216,20 +216,23 @@ export function PublishAsset({ id }: { readonly id: string }) {
       {published !== null ? (
         <div
           role="status"
-          className="grid gap-2 rounded-lg border border-success-text bg-success-subtle px-4 py-3"
+          className="grid gap-2 rounded-panel border border-success-text bg-success-subtle px-4 py-3"
         >
           <strong>✓ Revision {published} is published in the catalog.</strong>
           <div className="flex flex-wrap gap-3">
-            <Link href={`/assets/${app.id}`} className={buttonClass("primary", "md", "w-fit")}>
+            <Link
+              href={`/assets/${app.id}`}
+              className={buttonClass("primary", "standard", "w-fit")}
+            >
               View public page
             </Link>
-            <Link href="/studio/publish" className={buttonClass("secondary", "md", "w-fit")}>
+            <Link href="/studio/publish" className={buttonClass("secondary", "standard", "w-fit")}>
               Back to the publish queue
             </Link>
           </div>
         </div>
       ) : app.publishedRevision !== null ? (
-        <p className="text-sm">
+        <p className="text-small">
           <Link href={`/assets/${app.id}`}>View the public page</Link> (revision{" "}
           {app.publishedRevision}).
         </p>
@@ -247,7 +250,7 @@ export function PublishAsset({ id }: { readonly id: string }) {
         <section className={cx(CARD, "grid gap-2 p-4 sm:p-5")} aria-busy={pending}>
           <button
             type="button"
-            className={buttonClass("primary", "md", "w-full sm:w-fit")}
+            className={buttonClass("primary", "standard", "w-full sm:w-fit")}
             onClick={() => void publish()}
             disabled={pending}
           >
@@ -274,8 +277,8 @@ export function PublishAsset({ id }: { readonly id: string }) {
         </section>
       ) : published === null ? (
         <section className={cx(CARD, "grid gap-2 p-4 sm:p-5")}>
-          <h2 className="text-lg">Nothing to publish</h2>
-          <p className="text-sm">
+          <h2 className="text-subheading">Nothing to publish</h2>
+          <p className="text-small">
             Revision {revision.number} is {STATUS_LABEL[revision.status].toLowerCase()}. Only an
             approved revision can be published.
           </p>

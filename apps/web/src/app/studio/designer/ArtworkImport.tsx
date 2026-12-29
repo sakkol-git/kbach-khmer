@@ -75,12 +75,14 @@ function IssueItem({ issue }: { readonly issue: ImportIssue | ImportIssueLike })
     <li className="grid gap-0.5">
       <span>
         {issue.element ? (
-          <code className="text-xs">
+          <code className="text-caption">
             {issue.element}
             {issue.attribute ? ` ${issue.attribute}` : ""}
           </code>
         ) : null}
-        {issue.line ? <span className="text-xs text-fg-muted"> · line {issue.line}</span> : null}
+        {issue.line ? (
+          <span className="text-caption text-fg-muted"> · line {issue.line}</span>
+        ) : null}
         {issue.element || issue.line ? " " : null}
         {issue.message}
       </span>
@@ -260,14 +262,14 @@ export function ArtworkImport({
             <label
               key={value}
               className={cx(
-                "flex items-start gap-2 rounded-md border border-border-subtle p-2 text-sm has-checked:border-fg sm:p-3",
+                "flex items-start gap-2 rounded-control border border-border-subtle p-2 text-small has-checked:border-fg sm:p-3",
                 kindFixed && value !== kind ? "opacity-60" : "cursor-pointer",
               )}
             >
               <input
                 type="radio"
                 name={`${ids}-kind`}
-                className="mt-0.5 size-4.5 shrink-0 accent-accent"
+                className="mt-0.5 size-4.5 shrink-0 accent-action"
                 value={value}
                 checked={kind === value}
                 disabled={(kindFixed && value !== kind) || busy}
@@ -291,8 +293,8 @@ export function ArtworkImport({
 
       <div
         className={cx(
-          "grid min-w-0 grid-cols-[minmax(0,1fr)] justify-items-start gap-2 rounded-lg border-2 border-dashed p-4",
-          dragging ? "border-accent bg-fill" : "border-border-control",
+          "grid min-w-0 grid-cols-[minmax(0,1fr)] justify-items-start gap-2 rounded-panel border border-dashed p-4",
+          dragging ? "border-action bg-fill" : "border-border-control",
         )}
         onDragOver={(event) => {
           event.preventDefault();
@@ -312,7 +314,7 @@ export function ArtworkImport({
           type="file"
           accept=".svg,image/svg+xml"
           disabled={busy}
-          className="w-full max-w-full min-w-0 text-sm file:mr-3 file:min-h-10 file:cursor-pointer file:rounded-md file:border file:border-border-control file:bg-surface-raised file:px-3 file:font-semibold file:text-fg"
+          className="w-full max-w-full min-w-0 text-small file:mr-3 file:min-h-control file:cursor-pointer file:rounded-control file:border file:border-border-control file:bg-surface-raised file:px-3 file:font-medium file:text-fg"
           aria-describedby={`${ids}-file-help${error ? " field-artwork-error" : ""}`}
           aria-invalid={error ? true : undefined}
           onChange={(event) => {
@@ -326,7 +328,7 @@ export function ArtworkImport({
           and kept as evidence.
         </span>
         {busy && attempt ? (
-          <span role="status" className="text-sm text-fg-muted">
+          <span role="status" className="text-small text-fg-muted">
             {PHASE_TEXT[attempt.phase]}
           </span>
         ) : null}
@@ -343,11 +345,11 @@ export function ArtworkImport({
           aria-live="polite"
           aria-labelledby={`${ids}-result`}
           className={cx(
-            "grid gap-3 rounded-lg border-2 px-4 py-3 text-sm",
+            "grid gap-3 rounded-panel border-2 px-4 py-3 text-small",
             succeeded ? "border-success-text bg-success-subtle" : "border-danger bg-surface-raised",
           )}
         >
-          <h3 id={`${ids}-result`} className={cx("text-base", succeeded ? "" : "text-danger-text")}>
+          <h3 id={`${ids}-result`} className={cx("text-body", succeeded ? "" : "text-danger-text")}>
             {succeeded
               ? `✓ Converted ${attempt.file.fileName}`
               : issues.length > 0
@@ -356,7 +358,7 @@ export function ArtworkImport({
           </h3>
           <dl className="m-0 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 [&_dd]:m-0 [&_dt]:text-fg-muted">
             <dt>viewBox</dt>
-            <dd className="font-mono text-xs">
+            <dd className="font-mono text-caption">
               {viewBox
                 ? `${viewBox.minX} ${viewBox.minY} ${viewBox.width} ${viewBox.height}`
                 : "Not found"}
@@ -368,11 +370,11 @@ export function ArtworkImport({
                 : colors.map((color) => (
                     <span
                       key={color}
-                      className="inline-flex items-center gap-1.5 font-mono text-xs"
+                      className="inline-flex items-center gap-2 font-mono text-caption"
                     >
                       <span
                         aria-hidden="true"
-                        className="inline-block size-4 rounded-sm border border-border"
+                        className="inline-block size-4 rounded-control border border-border"
                         style={{ background: color }}
                       />
                       {color}
@@ -397,7 +399,7 @@ export function ArtworkImport({
             </dd>
           </dl>
           {attempt.disagreement ? (
-            <p className="m-0 rounded-md bg-warning-subtle px-3 py-2">
+            <p className="m-0 rounded-control bg-warning-subtle px-3 py-2">
               <strong className="text-warning-text">Preview and API disagree: </strong>
               {attempt.disagreement}
             </p>
@@ -432,7 +434,7 @@ export function ArtworkImport({
             <ul className="m-0 grid gap-1 pl-5 text-fg-muted">
               {notes.map((note, index) => (
                 <li key={index}>
-                  {note.element ? <code className="text-xs">{note.element}</code> : null}{" "}
+                  {note.element ? <code className="text-caption">{note.element}</code> : null}{" "}
                   {note.message}
                 </li>
               ))}
@@ -443,7 +445,7 @@ export function ArtworkImport({
               {attempt.failure && local.ok ? (
                 <button
                   type="button"
-                  className={buttonClass("primary", "sm", "w-fit")}
+                  className={buttonClass("primary", "compact", "w-fit")}
                   onClick={() => start(attempt.file, attempt.kind)}
                 >
                   Try the upload again
@@ -451,7 +453,7 @@ export function ArtworkImport({
               ) : null}
               <button
                 type="button"
-                className={buttonClass("secondary", "sm", "w-fit")}
+                className={buttonClass("secondary", "compact", "w-fit")}
                 onClick={() => {
                   current.current += 1;
                   setAttempt(null);

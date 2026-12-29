@@ -174,12 +174,12 @@ generated files are not committed.
 
 ## Interaction and design guide
 
-- Keep controls in Geist, Khmer text in Kantumruy Pro and display lettering in the system serif.
-  Use the shared indigo accent for actions. The rosette and invitation flourishes are original
-  geometric interface decoration with no claim of cultural authenticity.
-- Cards show recognizable geometry. Their color helps distinguish shapes and is independent
-  of the export color. On phones, borders span the grid and icons share rows. Keep sample
-  identification, cultural review, publication and reuse terms separate.
+- The look (text roles, spacing, controls, corners, color, motion, empty states) is described once,
+  in [`design/README.md`](../../design/README.md). `pnpm design:values` fails on hand-typed values.
+- The brand mark is original geometry with no claim of cultural authenticity.
+- Catalog artwork is drawn in the page's ink, so entries are told apart by form. Borders span the
+  page; icons share rows. Keep sample identification, cultural review, publication and reuse terms
+  separate.
 - The editor keeps the last valid preview visible while someone types. Invalid color or
   motif size blocks code, link and file actions. The address retains search filters for the
   breadcrumb. **Copy link** includes only the asset path, color and size. File dimensions,
@@ -199,7 +199,7 @@ generated files are not committed.
 2. Pick a color on the homepage and open the border editor. Change the motif width, reload,
    compare the code to the preview and check SVG and PNG output. Enter an invalid color and
    confirm the preview remains visible and stale output cannot be downloaded or copied.
-3. Try the border at 360 and 1280 pixels. Compare the seams and artwork proportions with the
+3. Try the border at 360, 768 and 1440 pixels. Compare the seams and artwork proportions with the
    vanilla and Vue examples. Confirm the page itself has no horizontal scroll at 320 pixels.
 4. Upload the sample icon. Check all missing fields in one summary, then save, submit,
    request a correction, change the color and resubmit. Compare revisions, approve and

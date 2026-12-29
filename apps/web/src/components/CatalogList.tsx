@@ -31,21 +31,21 @@ function kindText(entry: CatalogEntry): string {
 function Name({ entry, search }: { readonly entry: CatalogEntry; readonly search: string }) {
   return (
     <div className="min-w-0">
-      <h3 className="text-lg font-medium tracking-[-0.015em]">
+      <h3 className="text-subheading font-medium">
         {/* The link covers the whole entry; the quick preview button sits above it. */}
         <Link
           href={`/assets/${entry.id}${search}`}
-          className="text-fg no-underline after:absolute after:inset-0 hover:text-link hover:no-underline"
+          className="text-fg no-underline after:absolute after:inset-0 hover:no-underline"
         >
           {entry.nameEn}
         </Link>
       </h3>
       {entry.nameKm && (
-        <p lang="km" className="text-sm">
+        <p lang="km" className="text-subheading">
           {entry.nameKm}
         </p>
       )}
-      <p className="text-sm text-fg-muted">{kindText(entry)}</p>
+      <p className="text-small text-fg-muted">{kindText(entry)}</p>
     </div>
   );
 }

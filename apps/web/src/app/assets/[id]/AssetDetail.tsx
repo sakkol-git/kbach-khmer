@@ -42,9 +42,12 @@ export function AssetBreadcrumb({
 }) {
   return (
     <nav aria-label="Breadcrumb">
-      <ol className="m-0 flex list-none flex-wrap gap-x-2 p-0 text-sm text-fg-muted [&_li+li]:before:mr-2 [&_li+li]:before:content-['/']">
+      <ol className="m-0 flex list-none flex-wrap gap-x-2 p-0 text-small text-fg-muted [&_li+li]:before:mr-2 [&_li+li]:before:content-['/']">
         <li>
-          <Link href={catalogHref} className="text-fg-muted hover:text-fg">
+          <Link
+            href={catalogHref}
+            className="text-fg-muted no-underline hover:text-fg hover:underline"
+          >
             <Label id="Catalog" />
           </Link>
         </li>
@@ -58,20 +61,20 @@ export function AssetTitle({ entry }: { readonly entry: CatalogEntry }) {
   const kind = CATEGORY_SINGULAR[entry.category];
   return (
     <header className="grid gap-1">
-      <h1 className="asset-title">{entry.nameEn}</h1>
+      <h1 className="text-heading">{entry.nameEn}</h1>
       {entry.nameKm && (
-        <p lang="km" className="text-xl">
+        <p lang="km" className="khmer-title text-heading">
           {entry.nameKm}
         </p>
       )}
-      <p className="mt-2 text-sm text-fg-muted">
+      <p className="mt-2 text-small text-fg-muted">
         {entry.isDevelopmentFixture
           ? `${kind}, geometric sample`
           : entry.publication
             ? `${kind}, published revision ${entry.publication.revision}`
             : `${kind}, library asset`}
       </p>
-      <p className="text-sm text-fg-muted">
+      <p className="text-small text-fg-muted">
         {entry.asset.review.status === "approved" ? (
           "Culturally verified"
         ) : (
@@ -96,13 +99,13 @@ export function AssetRecord({ entry }: { readonly entry: CatalogEntry }) {
   return (
     <section
       id="credits"
-      className="grid min-w-0 content-start gap-4 text-sm"
+      className="grid min-w-0 content-start gap-4 text-small"
       aria-labelledby="record-title"
     >
       <h2 id="record-title">
         <Label id="About this asset" />
       </h2>
-      <p className="text-base">{entry.summary}</p>
+      <p className="text-body">{entry.summary}</p>
       <dl className="m-0">
         <Row term="Khmer name">
           {entry.nameKm ? (
@@ -144,7 +147,7 @@ export function AssetRecord({ entry }: { readonly entry: CatalogEntry }) {
         </Row>
       </dl>
       <details className="border-t border-border-subtle">
-        <summary className="flex min-h-11 cursor-pointer items-center font-medium">
+        <summary className="flex min-h-control cursor-pointer items-center font-medium">
           Technical details and provenance
         </summary>
         <dl className="m-0">

@@ -58,13 +58,13 @@ export function KindFilter({
 }) {
   const ids = useId();
   return (
-    <div className="flex items-center gap-2 text-sm">
+    <div className="flex items-center gap-2 text-small">
       <label htmlFor={`${ids}-kind`} className="font-semibold">
         Type
       </label>
       <select
         id={`${ids}-kind`}
-        className={cx(SELECT, "min-h-9! w-auto! text-sm!")}
+        className={cx(SELECT, "w-auto!")}
         value={value}
         onChange={(event) => onChange(event.target.value as AssetKind | "")}
       >
@@ -86,7 +86,7 @@ export function ReviewQueue() {
   return (
     <div className="grid gap-6">
       <header className="grid gap-2">
-        <h1>Review queue</h1>
+        <h1 className="text-heading">Review queue</h1>
         <p className="text-fg-muted">Submitted revisions waiting for a decision, oldest first.</p>
       </header>
       <div className="flex flex-wrap items-center justify-between gap-3">
@@ -132,11 +132,11 @@ export function ReviewQueue() {
             {queue.data.items.map((row) => (
               <li key={row.id} className={cx(CARD, "flex flex-wrap items-center gap-4 p-4 sm:p-5")}>
                 <div className="grid min-w-0 flex-1 gap-1">
-                  <h2 className="text-lg">
+                  <h2 className="text-subheading">
                     {row.nameEn || row.id}{" "}
                     <span className="font-normal text-fg-muted">· revision {row.revision}</span>
                   </h2>
-                  <div className="flex flex-wrap items-center gap-2 text-xs text-fg-muted">
+                  <div className="flex flex-wrap items-center gap-2 text-caption text-fg-muted">
                     <span className="font-mono">{row.id}</span>
                     <span>{KIND_LABEL[row.kind]}</span>
                     <WorkflowStatusBadge status={row.status} />
@@ -149,7 +149,7 @@ export function ReviewQueue() {
                 </div>
                 <Link
                   href={`/studio/review/${row.id}/${row.revision}`}
-                  className={buttonClass("primary", "md", "max-sm:w-full")}
+                  className={buttonClass("primary", "standard", "max-sm:w-full")}
                 >
                   Review revision {row.revision}
                   <span className="sr-only">: {row.nameEn || row.id}</span>
@@ -199,28 +199,28 @@ function ChangesSince({
   );
   return (
     <section className={cx(CARD, "grid gap-3 p-4 sm:p-5")} aria-labelledby="changes-title">
-      <h2 id="changes-title" className="text-lg">
+      <h2 id="changes-title" className="text-subheading">
         Changes since revision {previous.number}
       </h2>
       {artworkChanged ? (
-        <p className="text-sm">
+        <p className="text-small">
           <strong>Artwork replaced:</strong> {describeArtwork(previous.fields.artwork)} →{" "}
           {describeArtwork(current.fields.artwork)}. The earlier review does not cover the new
           drawing; review it in full.
         </p>
       ) : (
-        <p className="text-sm">Artwork unchanged (same file checksum).</p>
+        <p className="text-small">Artwork unchanged (same file checksum).</p>
       )}
       {changed.length === 0 ? (
-        <p className="text-sm">No other fields changed.</p>
+        <p className="text-small">No other fields changed.</p>
       ) : (
-        <p className="text-sm">Changed: {changed.map((key) => FIELD_NAMES[key]).join(", ")}.</p>
+        <p className="text-small">Changed: {changed.map((key) => FIELD_NAMES[key]).join(", ")}.</p>
       )}
       {artworkChanged || previous.fields.color !== current.fields.color ? (
         <div className="grid min-w-0 gap-3 lg:grid-cols-2" data-asset={asset.id}>
           {[previous, current].map((item) => (
             <div key={item.number} className="grid min-w-0 gap-2">
-              <span className="text-sm font-semibold">
+              <span className="text-small font-semibold">
                 Revision {item.number} · {item.fields.color}
               </span>
               <ArtworkSpecimen
@@ -352,7 +352,7 @@ export function ReviewAsset({
     <div className="grid gap-6">
       <nav
         aria-label="Breadcrumb"
-        className="flex flex-wrap items-center justify-between gap-3 text-sm"
+        className="flex flex-wrap items-center justify-between gap-3 text-small"
       >
         <Link href="/studio/review">Review queue</Link>
         <RefreshControl
@@ -362,12 +362,12 @@ export function ReviewAsset({
         />
       </nav>
       <RevisionSummary asset={app} revision={revision}>
-        <p className="text-xs text-fg-muted">
+        <p className="text-caption text-fg-muted">
           Submitted {formatTime(revision.submittedAt)}. You are viewing exactly revision{" "}
           {revision.number} as loaded at version {app.version}; it is read-only.
         </p>
         {revision.number !== latest.number ? (
-          <p className="text-sm">
+          <p className="text-small">
             The designer has since started revision {latest.number} (
             {latest.status === "draft"
               ? "a private draft"
@@ -375,9 +375,9 @@ export function ReviewAsset({
             ). This page still shows revision {revision.number}.
           </p>
         ) : null}
-        {ownWork && <p className="text-sm">Another reviewer must review your own submission.</p>}
+        {ownWork && <p className="text-small">Another reviewer must review your own submission.</p>}
         {decidable ? (
-          <a href="#decision" className={buttonClass("secondary", "md", "w-fit")}>
+          <a href="#decision" className={buttonClass("secondary", "standard", "w-fit")}>
             Go to decision ↓
           </a>
         ) : null}
@@ -386,7 +386,7 @@ export function ReviewAsset({
       {done ? (
         <div
           role="status"
-          className="grid gap-2 rounded-lg border border-success-text bg-success-subtle px-4 py-3 text-sm"
+          className="grid gap-2 rounded-panel border border-success-text bg-success-subtle px-4 py-3 text-small"
         >
           <strong>
             ✓{" "}
@@ -422,21 +422,18 @@ export function ReviewAsset({
           aria-labelledby={`${ids}-decide`}
           aria-busy={pending !== null}
         >
-          <h2 id={`${ids}-decide`} className="text-lg">
+          <h2 id={`${ids}-decide`} className="text-subheading">
             Decision on revision {revision.number}
           </h2>
-          <fieldset
-            key={revision.number}
-            className="grid gap-2 rounded-lg bg-surface px-4 pb-4 text-sm"
-          >
-            <legend className="py-3 font-semibold">Review checklist · for your reference</legend>
+          <fieldset key={revision.number} className="grid gap-2 text-small">
+            <legend className="pb-3 font-medium">Review checklist · for your reference</legend>
             {[
               "Inspect the shape, color and actual-size preview.",
               "Compare the artwork with its source and any earlier feedback.",
               "Check the name, credit and stated reuse terms.",
             ].map((task) => (
               <label key={task} className="flex items-start gap-3">
-                <input type="checkbox" className="mt-1 size-4 shrink-0 accent-accent" />
+                <input type="checkbox" className="mt-1 size-4 shrink-0 accent-action" />
                 {task}
               </label>
             ))}
@@ -472,10 +469,10 @@ export function ReviewAsset({
               )}
             </span>
           </div>
-          <div className="sticky bottom-0 z-5 flex flex-wrap gap-2 bg-bg py-3">
+          <div className="sticky bottom-0 z-5 flex flex-wrap gap-2 bg-surface-raised py-3">
             <button
               type="button"
-              className={buttonClass("secondary", "md", "max-sm:flex-1")}
+              className={buttonClass("secondary", "standard", "max-sm:flex-1")}
               onClick={() => void act("changes")}
               disabled={pending !== null}
             >
@@ -483,7 +480,7 @@ export function ReviewAsset({
             </button>
             <button
               type="button"
-              className={buttonClass("primary", "md", "max-sm:flex-1")}
+              className={buttonClass("primary", "standard", "max-sm:flex-1")}
               onClick={() => void act("approve")}
               disabled={pending !== null}
             >
