@@ -1,4 +1,4 @@
-# kbach-khmer-svg-import (authoring tool, first version)
+# kbach-khmer-svg-import (authoring tool)
 
 Converts a designer's SVG file into Kbach Khmer drawing geometry, or explains
 why it cannot. It is used by the website's designer screens and is meant to be
@@ -41,12 +41,14 @@ if (result.ok) {
   (for example `<path id="leaf">`), `attribute` and `line`.
 - `details` always reports the `viewBox` (when readable), every fill color
   found, and the byte length, so a failed file can still be described.
-- `CONVERTER_ID` (`"kbach-khmer-svg-import/1"`) names this converter and rule
-  version. Store it with the result; a server re-running the conversion should
+- `CONVERTER_ID` (`"kbach-khmer-svg-import/2"`) names this converter and rule
+  version. Version 2 added curves and holes; every file version 1 accepted
+  still converts to the same geometry. Store it with the result; a server re-running the conversion should
   use the same version and compare.
 - `IMPORT_LIMITS`: at most 256 KB (checked before decoding or parsing), 4000
   elements and 32 nesting levels. The library adds its own limits (256 shapes,
-  256 points per polygon, icon drawing area up to 1000 units).
+  256 points per polygon, 256 contours per outline, 4096 outline segments per
+  drawing, icon drawing area up to 1000 units).
 
 The function is pure and deterministic: the same bytes and `kind` always give
 the same result. It uses no browser globals, so it runs in Node.js and in the
@@ -54,15 +56,22 @@ browser.
 
 ## What converts
 
-| SVG                                                                                          | Becomes                | Conditions                                                                                                           |
-| -------------------------------------------------------------------------------------------- | ---------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| `<svg viewBox>`                                                                              | The drawing area       | `viewBox` required. Moved to (0, 0). Icons must be square. `width`/`height` are ignored.                             |
-| `<rect>`                                                                                     | `rect`                 | No rounded corners. Rotated or skewed rectangles become a `polygon`.                                                 |
-| `<circle>`, `<ellipse rx = ry>`                                                              | `circle`               | Under a uniform scale (rotation and reflection allowed).                                                             |
-| `<polygon>`, `<polyline>`                                                                    | `polygon`              | Filled polylines are closed, as SVG draws them (noted).                                                              |
-| `<path>`                                                                                     | One or more `polygon`s | Only straight segments: `M L H V Z`, absolute or relative. Separate, non-overlapping parts become separate polygons. |
-| `<g>`, `transform`                                                                           | —                      | Transforms are applied exactly (`matrix`, `translate`, `scale`, `rotate`, `skewX`, `skewY`).                         |
-| `<title>`, `<desc>`, `<metadata>`, editor namespaces (Inkscape, Sodipodi, Illustrator, RDF…) | —                      | Ignored, with a note.                                                                                                |
+| SVG                                                                                          | Becomes                 | Conditions                                                                                   |
+| -------------------------------------------------------------------------------------------- | ----------------------- | -------------------------------------------------------------------------------------------- |
+| `<svg viewBox>`                                                                              | The drawing area        | `viewBox` required. Moved to (0, 0). Icons must be square. `width`/`height` are ignored.     |
+| `<rect>`                                                                                     | `rect`                  | Rotated or skewed: a `polygon`. Rounded corners: an `outline` (noted).                       |
+| `<circle>`, `<ellipse>`                                                                      | `circle`                | Equal radii under a uniform scale. Otherwise an `outline` of four curves (noted).            |
+| `<polygon>`, `<polyline>`                                                                    | `polygon`               | Filled polylines are closed, as SVG draws them (noted).                                      |
+| `<path>`, straight lines only                                                                | One or more `polygon`s  | Separate parts that do not overlap become separate polygons.                                 |
+| `<path>` with curves or holes                                                                | One `outline`           | All commands, `M L H V C S Q T A Z`. Curves are kept exactly; arcs become curves (noted).    |
+| `fill-rule`                                                                                  | Solid and hole contours | `nonzero` and `evenodd`, inherited, by attribute or `style`.                                 |
+| `<g>`, `transform`                                                                           | —                       | Transforms are applied exactly (`matrix`, `translate`, `scale`, `rotate`, `skewX`, `skewY`). |
+| `<title>`, `<desc>`, `<metadata>`, editor namespaces (Inkscape, Sodipodi, Illustrator, RDF…) | —                       | Ignored, with a note.                                                                        |
+
+A path with several contours is checked before it is accepted: along lines
+through every contour, the outline must fill exactly what the file's fill rule
+fills. The check follows curves as fine line segments; the stored curves are
+never flattened. Contours that change nothing are left out, with a note.
 
 Shapes keep their document order (later shapes draw on top, as in the file),
 their proportions and the empty space inside the viewBox. A border's viewBox
@@ -75,20 +84,18 @@ in the file. When no fill is set anywhere, SVG's default black applies, with a
 note. Shapes with no fill and no stroke, or with no area, are skipped with a
 note, because they draw nothing.
 
-## What is refused (first-version limits)
+## What is refused
 
-Nothing is approximated, merged or dropped silently. Each of these stops the
+Nothing is approximated, merged or dropped silently; an arc or ellipse stored
+as curves has a note (`ARC_CONVERTED`). Each of these stops the
 conversion with an issue that names the element and gives a fix:
 
-- **Curves** in paths (`C S Q T A`). They are never flattened automatically.
-- **Holes and overlapping parts in one path** (`COMPOUND_PATH`), for example a
-  ring drawn with `fill-rule="evenodd"`. The library has no holes.
-- **Self-intersecting outlines** such as a bow tie.
+- **Parts of one path that cross and leave an opening** (`COMPOUND_PATH`).
+  Holes that lie inside a solid part are fine.
+- **Self-intersecting outlines** (`SELF_INTERSECTING`) such as a bow tie.
 - **More than one color**, and partial transparency (`opacity`,
   `fill-opacity`, colors with alpha below 1).
 - **Strokes.** Outline them into filled shapes first.
-- **Rounded rectangles**, true ellipses, and transforms that would turn a
-  circle into an ellipse.
 - **Text, `<use>`/symbols, gradients, patterns, clip paths, masks, filters,
   markers, nested `<svg>`, `<switch>`, animation**, CSS `<style>` sheets and
   unsupported style properties.
@@ -115,7 +122,7 @@ Security (the file is treated as untrusted input):
 
 `samples/` holds original test drawings (plain geometry, not Khmer artwork):
 a supported icon, a border with space at its edges, a closed straight path,
-an unsupported curve and an unsupported compound path. `test/import.test.ts`
+a curved path and a path with a hole. `test/import.test.ts`
 covers them plus malformed input, disallowed content, multiple colors and the
 limits, and compares each accepted sample with the original by point
 sampling.

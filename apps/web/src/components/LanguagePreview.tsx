@@ -3,14 +3,20 @@
 import { createContext, useContext, useState, type ReactNode } from "react";
 import { buttonClass } from "./ui";
 
-// Draft interface copy for the documentation lead. No asset metadata is translated here.
+// Draft interface copy, shown only in development. It must be approved by a Khmer
+// proofreader before the language switch appears on the public site. No asset
+// metadata is translated here.
 const labels = {
   Catalog: "បណ្ណាល័យ",
   Studio: "ស្ទូឌីយោ",
   Docs: "ឯកសារ",
   "Explore assets": "ស្វែងរកធាតុរចនា",
   "Developer docs": "ឯកសារសម្រាប់អ្នកអភិវឌ្ឍ",
-  "Try a sample": "សាកល្បងគំរូ",
+  "The collection": "បណ្តុំស្នាដៃ",
+  "The same border, in use": "ស៊ុមដដែល ពេលប្រើប្រាស់",
+  "The code, in your color": "កូដ តាមពណ៌របស់អ្នក",
+  "The people behind a piece": "អ្នកនៅពីក្រោយស្នាដៃ",
+  "Installation guide": "ការណែនាំដំឡើង",
   "Customize border": "កែសម្រួលស៊ុម",
   "Search in Khmer or English": "ស្វែងរកជាភាសាខ្មែរ ឬអង់គ្លេស",
   All: "ទាំងអស់",
@@ -28,10 +34,8 @@ const labels = {
   "Copy link": "ចម្លងតំណ",
   "Copy SVG": "ចម្លង SVG",
   "Copy CSS": "ចម្លង CSS",
-  "Export settings": "ការកំណត់នាំចេញ",
   "Reuse terms": "លក្ខខណ្ឌប្រើប្រាស់ឡើងវិញ",
   "In use": "គំរូប្រើប្រាស់",
-  "Tile detail": "លម្អិត",
   Reset: "កំណត់ឡើងវិញ",
   Size: "ទំហំ",
   "Motif size (px)": "ទំហំក្បាច់ (px)",
@@ -40,6 +44,12 @@ const labels = {
   "About this asset": "អំពីធាតុរចនានេះ",
   Background: "ផ្ទៃខាងក្រោយ",
   Expand: "ពង្រីក",
+  Finished: "រួចរាល់",
+  Drawing: "គំនូរ",
+  Options: "ជម្រើស",
+  Credits: "ព័ត៌មានអ្នកបង្កើត",
+  Creator: "អ្នកបង្កើត",
+  Source: "ប្រភព",
   Code: "កូដ",
 } as const;
 type Label = keyof typeof labels;

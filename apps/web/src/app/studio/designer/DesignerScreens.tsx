@@ -30,7 +30,7 @@ import {
   ServiceError,
   SourceEvidence,
   StaleNotice,
-  WorkflowStatusBadge,
+  WorkRow,
   formatTime,
 } from "../../../components/workflow/parts";
 import { useStudio } from "../../../components/workflow/StudioGate";
@@ -232,38 +232,22 @@ export function MySubmissions() {
               {list.data.items.map((row) => {
                 const action = NEXT_ACTION[row.status];
                 return (
-                  <li
+                  <WorkRow
                     key={row.id}
-                    className={cx(CARD, "flex flex-wrap items-center gap-4 p-4 sm:p-5")}
-                  >
-                    <div className="grid min-w-0 flex-1 gap-1">
-                      <h2 className="text-subheading">
-                        {row.nameEn || `Untitled ${KIND_LABEL[row.kind].toLowerCase()}`}{" "}
-                        <span className="font-normal text-fg-muted">· revision {row.revision}</span>
-                      </h2>
-                      <div className="flex flex-wrap items-center gap-2 text-caption text-fg-muted">
-                        <span className="font-mono">{row.id}</span>
-                        <span>{KIND_LABEL[row.kind]}</span>
-                        <WorkflowStatusBadge status={row.status} />
+                    row={row}
+                    href={`/studio/designer/${row.id}`}
+                    action={action.label}
+                    primary={action.primary}
+                    note={
+                      <>
                         <span>Updated {formatTime(row.updatedAt)}</span>
                         {row.publishedRevision !== null &&
                         row.publishedRevision !== row.revision ? (
                           <span>· Public: revision {row.publishedRevision}</span>
                         ) : null}
-                      </div>
-                    </div>
-                    <Link
-                      href={`/studio/designer/${row.id}`}
-                      className={buttonClass(
-                        action.primary ? "primary" : "secondary",
-                        "standard",
-                        "max-sm:w-full",
-                      )}
-                    >
-                      {action.label}
-                      <span className="sr-only">: {row.nameEn || row.id}</span>
-                    </Link>
-                  </li>
+                      </>
+                    }
+                  />
                 );
               })}
             </ul>
@@ -1062,7 +1046,13 @@ function DraftForm({
 // ---------------------------------------------------------------------------
 // One asset as the designer sees it
 
-function FieldList({ kind, fields }: { readonly kind: AssetKind; readonly fields: AssetFields }) {
+export function FieldList({
+  kind,
+  fields,
+}: {
+  readonly kind: AssetKind;
+  readonly fields: AssetFields;
+}) {
   const rows: [string, ReactNode][] = [
     ["Asset type", KIND_LABEL[kind]],
     ["Working name", fields.nameEn],

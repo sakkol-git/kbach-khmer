@@ -16,9 +16,10 @@ export function SvgGuide() {
           before exporting. No gradients, transparency, masks, clipping or effects.
         </li>
         <li>
-          <strong>Straight edges and circles.</strong> Rectangles (square corners), circles,
-          polygons and paths with straight segments. Curves and shapes with holes are not supported
-          yet: draw curves with straight segments and split a shape with a hole into pieces.
+          <strong>Curves, holes and rounded corners.</strong> Curves are kept exactly as you drew
+          them, and holes stay open. Arcs, ellipses and rounded corners become very close curves; a
+          note tells you when. Outlines must not cross themselves or each other: unite or subtract
+          them first.
         </li>
         <li>
           <strong>Export settings.</strong> Illustrator: File › Export › Export As › SVG, Styling:
@@ -34,6 +35,10 @@ export function SvgGuide() {
         ·{" "}
         <a href="/samples/sample-border.svg" download>
           sample border
+        </a>{" "}
+        ·{" "}
+        <a href="/samples/sample-curves.svg" download>
+          sample with curves
         </a>
         . Plain test shapes, not Khmer artwork.
       </p>

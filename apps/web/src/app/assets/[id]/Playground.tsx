@@ -3,11 +3,10 @@
 import { Label } from "../../../components/LanguagePreview";
 import { Stage } from "./Stage";
 import { ColorField } from "./ColorField";
-import { BorderInUse } from "./InUse";
 import type { AssetSlots } from "./AssetDetail";
 import { ExportPanel } from "./ExportPanel";
 import { useId, useMemo, useState } from "react";
-import { isHexColor, renderBorder, type BorderRender } from "kbach-khmer";
+import { isHexColor, renderBorder } from "kbach-khmer";
 import { borderStyle } from "../../../components/BorderStrip";
 import { CodeTabs, type CodeTab } from "../../../components/CodeTabs";
 import {
@@ -19,7 +18,6 @@ import {
   buttonClass,
   cx,
 } from "../../../components/ui";
-import { borderFill } from "../../../lib/artwork";
 import { hasPackageExport, type BorderEntry } from "../../../lib/catalog";
 import {
   cssSnippet,
@@ -46,12 +44,6 @@ function motifError(text: string, min: number, max: number): string | null {
   return null;
 }
 
-/** Tile magnification so one tile fills the detail view without overflowing it. */
-function zoomFor(render: BorderRender): number {
-  const zoom = Math.min(160 / render.tileHeight, 320 / render.tileWidth, 8);
-  return Math.max(1, Math.floor(zoom * 2) / 2);
-}
-
 function formatPx(value: number): string {
   return Number.isInteger(value) ? String(value) : value.toFixed(2).replace(/\.?0+$/, "");
 }
@@ -66,7 +58,7 @@ interface PlaygroundProps {
 
 /**
  * Border page. The artwork fills the first screen with the controls beside it
- * (below it on a phone); layout examples, code and the record follow.
+ * (below it on a phone); code and the record follow.
  */
 export function Playground({ entry, slots, initialSize, initialColor }: PlaygroundProps) {
   const { asset } = entry;
@@ -82,7 +74,6 @@ export function Playground({ entry, slots, initialSize, initialColor }: Playgrou
   const [color, setColor] = useState(startColor);
   const [motifText, setMotifText] = useState(String(initialSize ?? asset.motifSize.default));
   const [motifSize, setMotifSize] = useState(initialSize ?? asset.motifSize.default);
-  const [tileView, setTileView] = useState(false);
   const [preset, setPreset] = useState<WidthPreset>("full");
 
   const colorError = isHexColor(colorText)
@@ -98,7 +89,6 @@ export function Playground({ entry, slots, initialSize, initialColor }: Playgrou
     () => renderBorder(asset, { color, motifSize }),
     [asset, color, motifSize],
   );
-  const zoom = zoomFor(render);
   const settings: SnippetSettings = { color, motifSize };
   const presetWidth = WIDTH_PRESETS.find((p) => p.id === preset)?.width ?? null;
 
@@ -149,23 +139,14 @@ export function Playground({ entry, slots, initialSize, initialColor }: Playgrou
   }
 
   return (
-    <div>
+    <div className="asset">
       <div className="asset-top">
         <Stage
+          entry={entry}
           breadcrumb={slots.breadcrumb}
           color={color}
           size={motifSize}
           invalid={invalid}
-          tools={
-            <button
-              type="button"
-              className={buttonClass("ghost", "standard", "px-2! aria-pressed:bg-fill")}
-              aria-pressed={tileView}
-              onClick={() => setTileView(!tileView)}
-            >
-              <Label id="Tile detail" />
-            </button>
-          }
           actual={
             <>
               <div className="flex min-h-control items-center justify-between gap-3 text-small text-fg-muted">
@@ -199,34 +180,14 @@ export function Playground({ entry, slots, initialSize, initialColor }: Playgrou
               </div>
             </>
           }
-        >
-          {tileView ? (
-            <div className="grid justify-items-center gap-3 px-4">
-              <div
-                className="bg-size-[100%_100%] bg-no-repeat outline-1 outline-border-control outline-dashed"
-                role="img"
-                aria-label={`One repeat tile of ${entry.nameEn}, magnified ${zoom} times`}
-                style={{
-                  width: `min(100%, ${render.tileWidth * zoom}px)`,
-                  aspectRatio: `${render.tileWidth} / ${render.tileHeight}`,
-                  backgroundImage: render.backgroundImage,
-                }}
-              />
-              <span className="text-small text-fg-muted">One repeat tile, shown {zoom}×</span>
-            </div>
-          ) : (
-            <div
-              className="art-border"
-              role="img"
-              aria-label={`${entry.nameEn} in ${color}, enlarged`}
-              style={borderFill(entry, color)}
-            />
-          )}
-        </Stage>
+        />
 
         <div className="asset-panel">
           {slots.title}
-          <section className="grid gap-6" aria-labelledby={`${ids}-adjust`}>
+          <p className="hidden font-mono text-small print:block">
+            {color}, one repeat {motifSize} px wide
+          </p>
+          <section className="grid gap-6 print:hidden" aria-labelledby={`${ids}-adjust`}>
             <div className="-my-2 flex items-center justify-between">
               <h2 id={`${ids}-adjust`} className="text-body">
                 <Label id="Customize" />
@@ -283,22 +244,26 @@ export function Playground({ entry, slots, initialSize, initialColor }: Playgrou
               </span>
             </div>
           </section>
-          <ExportPanel
-            invalid={invalid}
-            entry={entry}
-            color={color}
-            size={motifSize}
-            tileHeight={render.tileHeight}
-            copyText={cssSnippet(render)}
-          />
+          <div className="contents print:hidden">
+            <ExportPanel
+              invalid={invalid}
+              entry={entry}
+              color={color}
+              size={motifSize}
+              tileHeight={render.tileHeight}
+              copyText={cssSnippet(render)}
+            />
+          </div>
+          <div className="contents print:hidden">{slots.credits}</div>
         </div>
       </div>
 
-      <BorderInUse entry={entry} color={color} />
-
-      <div className="border-t border-border-subtle">
+      <div>
         <div className="container-page grid gap-x-16 gap-y-12 py-12 lg:grid-cols-2 lg:py-16">
-          <section className="grid min-w-0 content-start gap-4" aria-labelledby={`${ids}-code`}>
+          <section
+            className="grid min-w-0 content-start gap-4 print:hidden"
+            aria-labelledby={`${ids}-code`}
+          >
             <h2 id={`${ids}-code`}>
               <Label id="Code" />
             </h2>

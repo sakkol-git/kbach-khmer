@@ -124,7 +124,7 @@ public class PublicationService {
                   .publishedAt(prepared.publishedAt())
                   .publishedBy(access.actor())
                   .sourceSha256(revision.getSourceSha256())
-                  .converter(SvgConverter.SUPPORTED_CONVERTER)
+                  .converter(AssetDefinitions.converter(revision))
                   .approvalEventId(approval.getId())
                   .approvedAt(approval.getOccurredAt())
                   .reviewScope(REVIEW_SCOPE)

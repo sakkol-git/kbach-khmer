@@ -1,7 +1,9 @@
-import Link from "next/link";
+import { ViewTransition, type CSSProperties } from "react";
 import { QuickPreview } from "./QuickPreview";
-import { inkMask } from "../lib/artwork";
+import { WallLink } from "./Wall";
+import { inkMask, lineMask } from "../lib/artwork";
 import {
+  artTransition,
   CATEGORY_SINGULAR,
   PURPOSE_LABEL,
   isBorderEntry,
@@ -14,8 +16,34 @@ import {
 /** Icon sizes shown at actual size below the large drawing. */
 const ACTUAL_SIZES = [16, 24, 32] as const;
 
-/** More borders than this share rows on wide screens, so a full page stays scannable. */
-const FULL_WIDTH_LIMIT = 6;
+/** About how tall artwork is drawn on the wall, which sets the line width of its drawing. */
+const DRAWN_HEIGHT = 120;
+
+/** The finished artwork, with its drawing on top for pointing at it or showing every drawing. */
+function Artwork({
+  entry,
+  label,
+  className,
+}: {
+  readonly entry: CatalogEntry;
+  readonly label: string;
+  readonly className: string;
+}) {
+  const unit = entry.asset.kind === "icon" ? null : entry.asset.repeatUnit;
+  return (
+    <ViewTransition name={artTransition(entry.id)} share="art" default="none">
+      <div
+        className={`piece-art ${className}`}
+        role="img"
+        aria-label={label}
+        style={unit ? ({ "--unit": unit.height / unit.width } as CSSProperties) : undefined}
+      >
+        <div className="piece-finished" style={inkMask(entry)} />
+        <div className="piece-drawing" style={lineMask(entry, DRAWN_HEIGHT)} />
+      </div>
+    </ViewTransition>
+  );
+}
 
 function kindText(entry: CatalogEntry): string {
   const kind =
@@ -33,12 +61,13 @@ function Name({ entry, search }: { readonly entry: CatalogEntry; readonly search
     <div className="min-w-0">
       <h3 className="text-subheading font-medium">
         {/* The link covers the whole entry; the quick preview button sits above it. */}
-        <Link
-          href={`/assets/${entry.id}${search}`}
+        <WallLink
+          id={entry.id}
+          search={search}
           className="text-fg no-underline after:absolute after:inset-0 hover:no-underline"
         >
           {entry.nameEn}
-        </Link>
+        </WallLink>
       </h3>
       {entry.nameKm && (
         <p lang="km" className="text-subheading">
@@ -53,11 +82,10 @@ function Name({ entry, search }: { readonly entry: CatalogEntry; readonly search
 function BorderRow({ entry, search }: { readonly entry: BorderEntry; readonly search: string }) {
   return (
     <li className="border-row">
-      <div
+      <Artwork
+        entry={entry}
+        label={`${entry.nameEn}, repeated and enlarged`}
         className="border-row-art"
-        style={inkMask(entry)}
-        role="img"
-        aria-label={`${entry.nameEn}, repeated and enlarged`}
       />
       <div className="container-page flex items-center justify-between gap-4">
         <Name entry={entry} search={search} />
@@ -70,12 +98,7 @@ function BorderRow({ entry, search }: { readonly entry: BorderEntry; readonly se
 function IconTile({ entry, search }: { readonly entry: IconEntry; readonly search: string }) {
   return (
     <li className="icon-tile">
-      <div
-        className="icon-tile-art"
-        style={inkMask(entry)}
-        role="img"
-        aria-label={`${entry.nameEn}, enlarged`}
-      />
+      <Artwork entry={entry} label={`${entry.nameEn}, enlarged`} className="icon-tile-art" />
       <div className="mb-6 flex items-end justify-center gap-4" aria-hidden="true">
         {ACTUAL_SIZES.map((size) => (
           <span key={size} style={{ width: size, height: size, ...inkMask(entry) }} />
@@ -89,7 +112,7 @@ function IconTile({ entry, search }: { readonly entry: IconEntry; readonly searc
   );
 }
 
-/** Catalog entries: borders across the full width, then icons in a grid. */
+/** Catalog entries: borders by the width of the page or half of it, then icons in a grid. */
 export function CatalogList({
   entries,
   search,
@@ -106,7 +129,7 @@ export function CatalogList({
           <h2 id="borders-title" className="sr-only">
             Borders
           </h2>
-          <ul className="border-rows" data-dense={borders.length > FULL_WIDTH_LIMIT || undefined}>
+          <ul className="border-rows">
             {borders.map((entry) => (
               <BorderRow key={entry.id} entry={entry} search={search} />
             ))}

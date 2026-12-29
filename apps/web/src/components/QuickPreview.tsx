@@ -2,10 +2,25 @@
 import { Label } from "./LanguagePreview";
 import Link from "next/link";
 import { useId, useRef, useState } from "react";
-import { exportBorderSvg, renderIcon } from "kbach-khmer";
+import {
+  KbachKhmerError,
+  exportBorderSvg,
+  renderIcon,
+  type HorizontalBorderAsset,
+} from "kbach-khmer";
 import type { CatalogEntry } from "../lib/catalog";
 import { CopyButton } from "./CopyButton";
 import { buttonClass } from "./ui";
+
+/** A 600 px strip, or one repeat when the motif is too detailed for that. */
+function previewStrip(asset: HorizontalBorderAsset): string {
+  try {
+    return exportBorderSvg(asset, { width: 600 }).svg;
+  } catch (error) {
+    if (!(error instanceof KbachKhmerError && error.code === "EXPORT_TOO_LARGE")) throw error;
+    return exportBorderSvg(asset, { width: Math.ceil(asset.motifSize.default) }).svg;
+  }
+}
 
 export function QuickPreview({
   entry,
@@ -18,11 +33,7 @@ export function QuickPreview({
   const title = useId();
   const [svg, setSvg] = useState("");
   function preview() {
-    setSvg(
-      entry.kind === "icon"
-        ? renderIcon(entry.asset).svg
-        : exportBorderSvg(entry.asset, { width: 600 }).svg,
-    );
+    setSvg(entry.kind === "icon" ? renderIcon(entry.asset).svg : previewStrip(entry.asset));
     dialog.current?.showModal();
   }
   return (

@@ -19,6 +19,7 @@ import {
 } from "../../lib/catalog";
 import { CatalogControls } from "./CatalogControls";
 import { CatalogList } from "../../components/CatalogList";
+import { Wall } from "../../components/Wall";
 
 export const metadata: Metadata = {
   title: "Catalog",
@@ -105,6 +106,22 @@ export default async function CatalogPage({
   const items = showFixtures ? [...publishedItems, ...fixtures] : publishedItems;
   const outsidePage = published.ok && filters.page > 0 && filters.page >= totalPages;
   const pageHref = (page: number) => `/catalog${filtersToSearch({ ...filters, page })}`;
+  const summary = (
+    <>
+      <p role="status">
+        {published.ok
+          ? plural(publishedTotal + fixtures.length, "result", "results")
+          : plural(fixtures.length, "sample", "samples")}
+        {totalPages > 1 && filters.review !== "approved" && !outsidePage
+          ? `, page ${filters.page + 1} of ${totalPages}`
+          : ""}
+      </p>
+      <p>
+        Samples are geometric tests, not Khmer artwork.{" "}
+        <Link href="/docs/reference#fixtures">About samples</Link>
+      </p>
+    </>
+  );
   return (
     <div className="pb-16">
       <div className="container-page pt-8 sm:pt-12">
@@ -112,20 +129,6 @@ export default async function CatalogPage({
           <Label id="Catalog" />
         </h1>
         <CatalogControls filters={filters} counts={counts} />
-        <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-4 text-small text-fg-muted">
-          <p role="status">
-            {published.ok
-              ? plural(publishedTotal + fixtures.length, "result", "results")
-              : plural(fixtures.length, "sample", "samples")}
-            {totalPages > 1 && filters.review !== "approved" && !outsidePage
-              ? `, page ${filters.page + 1} of ${totalPages}`
-              : ""}
-          </p>
-          <p>
-            Samples are geometric tests. Cultural review is pending.{" "}
-            <Link href="/docs#fixtures">About samples</Link>
-          </p>
-        </div>
         {!published.ok && <PublicApiError what="Published assets" detail={published.message} />}
         {outsidePage && (
           <p className="py-10">
@@ -145,7 +148,11 @@ export default async function CatalogPage({
           </StateMessage>
         )}
       </div>
-      <CatalogList entries={items} search={search} />
+      {items.length > 0 && (
+        <Wall summary={summary}>
+          <CatalogList entries={items} search={search} />
+        </Wall>
+      )}
       {published.ok && totalPages > 1 && !outsidePage && filters.review !== "approved" && (
         <nav
           className="container-page flex flex-wrap items-center gap-2 pt-8"

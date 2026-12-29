@@ -11,14 +11,14 @@ built on the workspace `kbach-khmer` library. See the
 
 ## Pages
 
-| Route          | What it does                                                                                                                     |
-| -------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `/`            | Interactive invitation, sample gallery and framework-independent JavaScript example                                              |
-| `/catalog`     | Search in Khmer or English, category buttons, cultural review filters, quick previews and shareable URLs                         |
-| `/assets/[id]` | Icon and border editors, shareable color and size, code, SVG and PNG exports, creator credit and reuse terms                     |
-| `/docs`        | Install from a local tarball, quick start, API, errors, asset contract, framework examples, accessibility, fixtures and versions |
-| `/studio`      | Studio session, designer, reviewer and publisher views over the local API                                                        |
-| `/studio/team` | Administrator workspace for adding members, assigning roles and disabling access in the local MEAKEA simulator                   |
+| Route          | What it does                                                                                                                                   |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`            | One border followed from its drawing to its use, in a color the visitor chooses, then the collection, the code and the record behind the piece |
+| `/catalog`     | Search in Khmer or English, category buttons, cultural review filters, and a wall with one color for every piece that shows its drawing        |
+| `/assets/[id]` | One stage with three views (finished, drawing, in use), shareable color and size, code, SVG and PNG exports, credits and reuse terms           |
+| `/docs`        | Start, borders, icons, Khmer text and accessibility guides with examples that run on the page, and `/docs/reference`                           |
+| `/studio`      | Work that needs the signed-in person, then designer, reviewer and publisher views over the local API                                           |
+| `/studio/team` | Administrator workspace for adding members, assigning roles and disabling access in the local MEAKEA simulator                                 |
 
 `/catalog` and `/assets/[id]` render on every request. Fixtures come from the package without an
 API call; published assets come only from the API's public endpoints (`/api/public/assets`,
@@ -56,7 +56,7 @@ src/
   app/                 # Routes (layout, pages, not-found) and globals.css (Tailwind theme)
     catalog/           # Server-rendered catalog; CatalogControls (client) writes filters to the URL
     assets/[id]/       # Asset page and Playground (client): preview, export, code tabs
-    docs/              # Documentation page
+    docs/              # Guides, runnable examples (lib/live-example.ts) and the reference
     studio/            # Team management, design, review and publication over the API
   components/          # Header nav, theme toggle, border strip, cards, code blocks, tabs, ui.ts recipes
   lib/                 # Catalog data and filtering, code snippets, PNG export, theme, errors

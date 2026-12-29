@@ -1,12 +1,15 @@
 import {
   BORDER_SCHEMA_VERSION,
+  type BorderShape,
   type Drawing,
   ICON_SCHEMA_VERSION,
   TECHNICAL_LIMITS,
   type HorizontalBorderAsset,
   type IconAsset,
+  type OutlineContour,
 } from "./contract.js";
 import { KbachKhmerError } from "./errors.js";
+import { shapeBounds, type ShapeBounds } from "./geometry.js";
 
 const ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const REVISION_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]*$/;
@@ -122,9 +125,88 @@ function validateShape(
       }
       return;
     }
+    case "outline":
+      validateOutline(shape, path, width, height, area);
+      return;
     default:
-      invalid(`${path}.type`, 'must be one of "rect", "polygon" or "circle"');
+      invalid(`${path}.type`, 'must be one of "rect", "polygon", "circle" or "outline"');
   }
+}
+
+/** Numbers after the letter: an end point, preceded by two control points for a curve. */
+const SEGMENT_LENGTH: Record<string, number> = { L: 3, C: 7 };
+
+function validateOutline(
+  shape: UnknownRecord,
+  path: string,
+  width: number,
+  height: number,
+  area: string,
+): void {
+  expectKeys(shape, path, ["type", "contours"]);
+  const { contours } = shape;
+  const { maxOutlineContours, maxOutlineSegments } = TECHNICAL_LIMITS;
+  if (!Array.isArray(contours) || contours.length === 0 || contours.length > maxOutlineContours) {
+    invalid(`${path}.contours`, `must contain between 1 and ${maxOutlineContours} contours`);
+  }
+  // Control points may lie outside the drawing area, but never this far when
+  // the curve itself stays inside. The range keeps the arithmetic finite.
+  const inReach = (v: unknown, p: string, size: number) =>
+    expectInRange(expectFinite(v, p), p, -3 * size, 4 * size);
+
+  contours.forEach((raw: unknown, i) => {
+    const contourPath = `${path}.contours[${i}]`;
+    const contour = expectObject(raw, contourPath);
+    expectKeys(contour, contourPath, ["start", "segments", "hole"]);
+    const { start, segments, hole } = contour;
+    if (typeof hole !== "boolean") invalid(`${contourPath}.hole`, "must be true or false");
+    if (!Array.isArray(start) || start.length !== 2) {
+      invalid(`${contourPath}.start`, "must be an [x, y] pair");
+    }
+    inReach(start[0], `${contourPath}.start[0]`, width);
+    inReach(start[1], `${contourPath}.start[1]`, height);
+    if (!Array.isArray(segments) || segments.length > maxOutlineSegments) {
+      invalid(
+        `${contourPath}.segments`,
+        `must be an array of at most ${maxOutlineSegments} segments`,
+      );
+    }
+    segments.forEach((segment: unknown, j) => {
+      const segmentPath = `${contourPath}.segments[${j}]`;
+      if (!Array.isArray(segment) || segment.length !== SEGMENT_LENGTH[String(segment[0])]) {
+        invalid(segmentPath, 'must be ["L", x, y] or ["C", x1, y1, x2, y2, x, y]');
+      }
+      for (let k = 1; k < segment.length; k += 1) {
+        inReach(segment[k], `${segmentPath}[${k}]`, k % 2 === 1 ? width : height);
+      }
+    });
+    // One curve can enclose an area with its closing line; one straight line cannot.
+    if (segments.length < 2 && segments[0]?.[0] !== "C") {
+      invalid(`${contourPath}.segments`, "must contain at least two lines or one curve");
+    }
+    const [minX, minY, maxX, maxY] = boundsOf(contour);
+    const t = TECHNICAL_LIMITS.outlineEdgeTolerance;
+    if (minX < -t || minY < -t || maxX > width + t || maxY > height + t) {
+      invalid(contourPath, `must lie entirely inside the ${area}, including its curves`);
+    }
+  });
+
+  const checked = contours as unknown as OutlineContour[];
+  const solids = checked.filter((c) => !c.hole).map(boundsOf);
+  if (solids.length === 0) invalid(`${path}.contours`, "must include a contour that is not a hole");
+  checked.forEach((contour, i) => {
+    if (!contour.hole) return;
+    const h = boundsOf(contour);
+    const t = TECHNICAL_LIMITS.outlineEdgeTolerance;
+    const covered = solids.some(
+      (s) => h[0] >= s[0] - t && h[1] >= s[1] - t && h[2] <= s[2] + t && h[3] <= s[3] + t,
+    );
+    if (!covered) invalid(`${path}.contours[${i}]`, "is a hole outside every solid contour");
+  });
+}
+
+function boundsOf(contour: unknown): ShapeBounds {
+  return shapeBounds({ type: "outline", contours: [contour as OutlineContour] });
 }
 
 function validateIdentity(asset: UnknownRecord): void {
@@ -155,6 +237,16 @@ function validateShapes(
     invalid(path, `must contain at most ${TECHNICAL_LIMITS.maxShapes} shapes`);
   }
   shapes.forEach((shape: unknown, i) => validateShape(shape, `${path}[${i}]`, width, height, area));
+  let segments = 0;
+  for (const shape of shapes as BorderShape[]) {
+    if (shape.type === "outline") for (const c of shape.contours) segments += c.segments.length;
+  }
+  if (segments > TECHNICAL_LIMITS.maxOutlineSegments) {
+    invalid(
+      path,
+      `must contain at most ${TECHNICAL_LIMITS.maxOutlineSegments} outline segments in total; found ${segments}`,
+    );
+  }
 }
 
 function validateColor(value: unknown): void {

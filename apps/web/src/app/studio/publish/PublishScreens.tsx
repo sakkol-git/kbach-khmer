@@ -12,12 +12,11 @@ import {
   RevisionSummary,
   ServiceError,
   StaleNotice,
-  WorkflowStatusBadge,
+  WorkRow,
   formatTime,
 } from "../../../components/workflow/parts";
 import { applicationsApi } from "../../../lib/api/client";
 import {
-  KIND_LABEL,
   STATUS_LABEL,
   approvalOf,
   getRevision,
@@ -83,30 +82,20 @@ export function PublishQueue() {
           />
           <ul className="m-0 grid list-none gap-3 p-0">
             {queue.data.items.map((row) => (
-              <li key={row.id} className={cx(CARD, "flex flex-wrap items-center gap-4 p-4 sm:p-5")}>
-                <div className="grid min-w-0 flex-1 gap-1">
-                  <h2 className="text-subheading">
-                    {row.nameEn || row.id}{" "}
-                    <span className="font-normal text-fg-muted">· revision {row.revision}</span>
-                  </h2>
-                  <div className="flex flex-wrap items-center gap-2 text-caption text-fg-muted">
-                    <span className="font-mono">{row.id}</span>
-                    <span>{KIND_LABEL[row.kind]}</span>
-                    <WorkflowStatusBadge status={row.status} />
+              <WorkRow
+                key={row.id}
+                row={row}
+                href={`/studio/publish/${row.id}`}
+                action="Preview and publish"
+                note={
+                  <>
                     {row.decidedAt ? <span>Approved {formatTime(row.decidedAt)}</span> : null}
                     {row.publishedRevision !== null ? (
                       <span>· replaces public revision {row.publishedRevision}</span>
                     ) : null}
-                  </div>
-                </div>
-                <Link
-                  href={`/studio/publish/${row.id}`}
-                  className={buttonClass("primary", "standard", "max-sm:w-full")}
-                >
-                  Preview and publish
-                  <span className="sr-only">: {row.nameEn || row.id}</span>
-                </Link>
-              </li>
+                  </>
+                }
+              />
             ))}
           </ul>
         </>

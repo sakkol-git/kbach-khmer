@@ -54,12 +54,20 @@ final class AssetDefinitions {
     provenance.put("publishedAt", publishedAt.toString());
     provenance.put(
         "note",
-        "Converted from the stored SVG source file by kbach-khmer-svg-import/1 and published by the"
+        "Converted from the stored SVG source file by "
+            + converter(revision)
+            + " and published by the"
             + " local development API after a visual and technical workflow review. Not a cultural"
             + " review; reuse terms as stated by the submitter.");
     asset.put("provenance", provenance);
     asset.put("review", Map.of("status", "not-reviewed"));
     return asset;
+  }
+
+  /** The converter version recorded when this revision's artwork was saved. */
+  static String converter(ApplicationRevision revision) {
+    Map<?, ?> origin = (Map<?, ?>) revision.getArtwork().get("origin");
+    return String.valueOf(((Map<?, ?>) origin.get("source")).get("converter"));
   }
 
   private static Map<String, Object> range(int def, int min, int max) {

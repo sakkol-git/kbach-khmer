@@ -22,12 +22,16 @@ export {
   validateDrawing,
   isHexColor,
 } from "./engine/validate.js";
+export { shapeBounds } from "./engine/geometry.js";
+export type { ShapeBounds } from "./engine/geometry.js";
 export { KbachKhmerError } from "./engine/errors.js";
 export type { KbachKhmerErrorCode } from "./engine/errors.js";
 export { BORDER_SCHEMA_VERSION, ICON_SCHEMA_VERSION, TECHNICAL_LIMITS } from "./engine/contract.js";
 export type {
   HorizontalBorderAsset,
   BorderShape,
+  OutlineContour,
+  OutlineSegment,
   AssetProvenance,
   AssetReviewStatus,
   IconAsset,

@@ -68,6 +68,7 @@ describe("Node.js import and rendering without browser globals", () => {
       "renderBorder",
       "renderDrawing",
       "renderIcon",
+      "shapeBounds",
       "validateBorderAsset",
       "validateDrawing",
       "validateIconAsset",

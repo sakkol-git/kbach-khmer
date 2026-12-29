@@ -12,7 +12,13 @@ import {
   findEntry,
   type CatalogEntry,
 } from "../../../lib/catalog";
-import { AssetBreadcrumb, AssetRecord, AssetTitle, type AssetSlots } from "./AssetDetail";
+import {
+  AssetBreadcrumb,
+  AssetCredits,
+  AssetRecord,
+  AssetTitle,
+  type AssetSlots,
+} from "./AssetDetail";
 import { IconPlayground } from "./IconPlayground";
 import { IconPlaygroundFromParams } from "./IconPlaygroundFromParams";
 import { Playground } from "./Playground";
@@ -89,6 +95,7 @@ export default async function AssetPage({ params, searchParams }: AssetPageProps
   const slots: AssetSlots = {
     breadcrumb: <AssetBreadcrumb entry={entry} catalogHref={catalogHref} />,
     title: <AssetTitle entry={entry} />,
+    credits: <AssetCredits entry={entry} />,
     record: <AssetRecord entry={entry} />,
   };
   return entry.kind === "icon" ? (

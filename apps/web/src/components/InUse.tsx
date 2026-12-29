@@ -1,62 +1,47 @@
 import type { ReactNode } from "react";
-import { Label } from "../../../components/LanguagePreview";
-import { cx } from "../../../components/ui";
-import { borderFill, iconFill, inkOn } from "../../../lib/artwork";
-import type { BorderEntry, IconEntry } from "../../../lib/catalog";
+import { borderFill, iconFill, inkOn } from "../lib/artwork";
+import type { BorderEntry, CatalogEntry, IconEntry } from "../lib/catalog";
+import { cx } from "./ui";
 
 /** One layout example. The mock-up is a picture: its controls and text are not real. */
-function Example({
-  caption,
-  label,
-  className,
-  children,
-}: {
+export interface UseExample {
+  readonly id: string;
   readonly caption: string;
+  /** What the picture shows, for assistive technology. */
   readonly label: string;
+  /** Its columns when all examples are shown together. */
+  readonly span: string;
+  readonly picture: ReactNode;
+}
+
+function Example({
+  example: { caption, label, picture },
+  className,
+}: {
+  readonly example: UseExample;
   readonly className?: string;
-  readonly children: ReactNode;
 }) {
   return (
     <figure className={cx("m-0 flex min-w-0 flex-col", className)}>
       <div role="img" aria-label={label} className="grid flex-1">
-        {children}
+        {picture}
       </div>
       <figcaption className="mt-2 text-small text-fg-muted">{caption}</figcaption>
     </figure>
   );
 }
 
-function Section({ children }: { readonly children: ReactNode }) {
-  return (
-    <section className="container-page py-12 lg:py-16" aria-labelledby="in-use-title">
-      <div className="mb-6 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-        <h2 id="in-use-title">
-          <Label id="In use" />
-        </h2>
-        <p className="text-small text-fg-muted">Layout examples with placeholder text.</p>
-      </div>
-      <div className="grid gap-x-6 gap-y-8 md:grid-cols-12">{children}</div>
-    </section>
-  );
-}
-
 /** A border on a page header, an invitation and a certificate, in the chosen color. */
-export function BorderInUse({
-  entry,
-  color,
-}: {
-  readonly entry: BorderEntry;
-  readonly color: string;
-}) {
+function borderExamples(entry: BorderEntry, color: string): UseExample[] {
   const ink = inkOn(color);
   const strip = <div className="h-4 flex-none" style={borderFill(entry, color)} />;
-  return (
-    <Section>
-      <Example
-        caption="Page header"
-        label={`${entry.nameEn} along the lower edge of a page header`}
-        className="md:col-span-12"
-      >
+  return [
+    {
+      id: "header",
+      caption: "Page header",
+      label: `${entry.nameEn} along the lower edge of a page header`,
+      span: "md:col-span-12",
+      picture: (
         <div style={{ backgroundColor: color, color: ink }}>
           <div className="flex flex-wrap items-end justify-between gap-6 px-5 pt-16 pb-6 sm:px-10 sm:pt-24 sm:pb-10">
             <span className="text-display font-semibold">
@@ -70,12 +55,14 @@ export function BorderInUse({
           </div>
           <div className="h-4 sm:h-6" style={borderFill(entry, ink)} />
         </div>
-      </Example>
-      <Example
-        caption="Invitation"
-        label={`${entry.nameEn} above and below the text of an invitation`}
-        className="md:col-span-5"
-      >
+      ),
+    },
+    {
+      id: "invitation",
+      caption: "Invitation",
+      label: `${entry.nameEn} above and below the text of an invitation`,
+      span: "md:col-span-5",
+      picture: (
         <div
           className="grid place-items-center px-6 py-8 sm:p-12"
           style={{ backgroundColor: color }}
@@ -98,12 +85,14 @@ export function BorderInUse({
             {strip}
           </div>
         </div>
-      </Example>
-      <Example
-        caption="Certificate"
-        label={`${entry.nameEn} above and below the text of a certificate`}
-        className="md:col-span-7"
-      >
+      ),
+    },
+    {
+      id: "certificate",
+      caption: "Certificate",
+      label: `${entry.nameEn} above and below the text of a certificate`,
+      span: "md:col-span-7",
+      picture: (
         <div className="grid place-items-center bg-canvas px-5 py-8 sm:p-10">
           <div className="example-paper flex w-full max-w-150 flex-col">
             {strip}
@@ -120,25 +109,25 @@ export function BorderInUse({
             {strip}
           </div>
         </div>
-      </Example>
-    </Section>
-  );
+      ),
+    },
+  ];
 }
 
 /** An icon on a sign and in controls or headings, in the chosen color. */
-export function IconInUse({ entry, color }: { readonly entry: IconEntry; readonly color: string }) {
+function iconExamples(entry: IconEntry, color: string): UseExample[] {
   const ink = inkOn(color);
   const word = entry.exampleAction;
   const icon = (size: string, paint: string) => (
     <span className={cx("flex-none", size)} style={iconFill(entry, paint)} />
   );
-  return (
-    <Section>
-      <Example
-        caption="Sign"
-        label={`${entry.nameEn} large on a colored sign`}
-        className="md:col-span-7"
-      >
+  return [
+    {
+      id: "sign",
+      caption: "Sign",
+      label: `${entry.nameEn} large on a colored sign`,
+      span: "md:col-span-7",
+      picture: (
         <div
           className="flex min-h-64 flex-wrap items-end justify-between gap-8 p-6 sm:min-h-96 sm:p-10"
           style={{ backgroundColor: color, color: ink }}
@@ -146,16 +135,17 @@ export function IconInUse({ entry, color }: { readonly entry: IconEntry; readonl
           <span className="text-display font-semibold">{word ?? "Reading room"}</span>
           {icon("size-28 sm:size-44", ink)}
         </div>
-      </Example>
-      <Example
-        caption={word === null ? "Beside headings, as decoration" : "Buttons and menu"}
-        label={
-          word === null
-            ? `${entry.nameEn} beside headings`
-            : `${entry.nameEn} in a button with text, a button without text, and a menu row`
-        }
-        className="md:col-span-5"
-      >
+      ),
+    },
+    {
+      id: "controls",
+      caption: word === null ? "Beside headings, as decoration" : "Buttons and menu",
+      label:
+        word === null
+          ? `${entry.nameEn} beside headings`
+          : `${entry.nameEn} in a button with text, a button without text, and a menu row`,
+      span: "md:col-span-5",
+      picture: (
         <div className="grid place-items-center bg-canvas p-6 sm:p-10">
           <div className="example-paper grid w-full max-w-85 gap-6 p-6">
             {word === null ? (
@@ -198,7 +188,47 @@ export function IconInUse({ entry, color }: { readonly entry: IconEntry; readonl
             )}
           </div>
         </div>
-      </Example>
-    </Section>
+      ),
+    },
+  ];
+}
+
+export function layoutExamples(entry: CatalogEntry, color: string): UseExample[] {
+  return entry.kind === "border" ? borderExamples(entry, color) : iconExamples(entry, color);
+}
+
+/** Every example side by side, for a page about one piece. */
+export function InUseGrid({
+  entry,
+  color,
+}: {
+  readonly entry: CatalogEntry;
+  readonly color: string;
+}) {
+  return (
+    <div className="grid gap-x-6 gap-y-8 md:grid-cols-12">
+      {layoutExamples(entry, color).map((example) => (
+        <Example key={example.id} example={example} className={example.span} />
+      ))}
+    </div>
   );
+}
+
+/** One example at a time, for the asset page's stage. */
+export function InUseStage({
+  entry,
+  color,
+  shown,
+}: {
+  readonly entry: CatalogEntry;
+  readonly color: string;
+  readonly shown: string;
+}) {
+  const examples = layoutExamples(entry, color);
+  const example = examples.find(({ id }) => id === shown) ?? examples[0];
+  return example ? (
+    <div role="img" aria-label={example.label} data-example={example.id} className="grid">
+      {example.picture}
+    </div>
+  ) : null;
 }

@@ -474,15 +474,17 @@ function countShapes(shapes: readonly { readonly type: string }[]) {
     rect: shapes.filter((s) => s.type === "rect").length,
     circle: shapes.filter((s) => s.type === "circle").length,
     polygon: shapes.filter((s) => s.type === "polygon").length,
+    outline: shapes.filter((s) => s.type === "outline").length,
   };
 }
 
-function describeCounts(counts: { rect: number; circle: number; polygon: number }): string {
+function describeCounts(counts: ReturnType<typeof countShapes>): string {
   return (
     [
       [counts.rect, "rectangle"],
       [counts.circle, "circle"],
       [counts.polygon, "polygon"],
+      [counts.outline, "curved or cut-out shape"],
     ] as const
   )
     .filter(([count]) => count > 0)

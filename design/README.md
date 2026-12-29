@@ -66,15 +66,21 @@ Seven roles. In the website they are the classes `text-display` to `text-caption
 
 ## Motion
 
-| Token                | Time   | Use                                   |
-| -------------------- | ------ | ------------------------------------- |
-| `--duration-press`   | 120ms  | Press and hover                       |
-| `--duration-control` | 200ms  | Tabs and selected states              |
-| `--duration-panel`   | 320ms  | Menus and dialogs                     |
-| `--duration-page`    | 400ms  | Page changes (planned)                |
-| `--duration-draw`    | 1200ms | Artwork drawing itself once (planned) |
+| Token                | Time   | Use                              |
+| -------------------- | ------ | -------------------------------- |
+| `--duration-press`   | 120ms  | Press and hover                  |
+| `--duration-control` | 200ms  | Tabs and selected states         |
+| `--duration-panel`   | 320ms  | Menus and dialogs                |
+| `--duration-page`    | 400ms  | A piece moving into its own page |
+| `--duration-draw`    | 1200ms | The homepage drawing, once       |
 
 All are 0 under `prefers-reduced-motion`.
+
+The shared pieces are in `apps/web/src/components`: `Compare` (the divider), `ArtworkDrawing` (the
+drawing view) and `Wall` (one color for every piece).
+
+An area may be filled with the chosen color: use the class `art-flood` with `floodStyle` from
+`lib/artwork.ts`. Everything on it is then black or white, whichever reads better.
 
 ## Empty, loading and failed states
 

@@ -1,0 +1,163 @@
+"use client";
+
+import { useId, useMemo, useState } from "react";
+import { KbachKhmerError } from "kbach-khmer";
+import { TILE_EDGE, stageTheme } from "../lib/artwork";
+import {
+  ExampleError,
+  importsFor,
+  parseCall,
+  runCall,
+  type LiveCall,
+  type LiveResult,
+} from "../lib/live-example";
+import { Code } from "./Code";
+import { CODE_BAR, CODE_FRAME } from "./CodeBlock";
+import { CopyButton } from "./CopyButton";
+import { STATUS_ERROR, buttonClass } from "./ui";
+
+type Outcome =
+  | { readonly ok: true; readonly call: LiveCall; readonly result: LiveResult }
+  | { readonly ok: false; readonly message: string };
+
+function evaluate(source: string): Outcome {
+  try {
+    const call = parseCall(source);
+    return { ok: true, call, result: runCall(call) };
+  } catch (error) {
+    return {
+      ok: false,
+      // The library's own words, as a developer would see them.
+      message:
+        error instanceof KbachKhmerError
+          ? `${error.code}: ${error.message}`
+          : error instanceof ExampleError
+            ? error.message
+            : "This code did not run.",
+    };
+  }
+}
+
+function Result({ result, color }: { readonly result: LiveResult; readonly color: string }) {
+  const theme = stageTheme(color);
+  const name = result.entry.nameEn;
+  return (
+    <div
+      className="art-theme grid min-h-40 grid-cols-[minmax(0,1fr)] content-center gap-3 bg-canvas py-6"
+      data-theme={theme}
+    >
+      {result.kind === "border" ? (
+        <div
+          role="img"
+          aria-label={`${name}, as this code draws it`}
+          style={{ ...result.style, ...TILE_EDGE }}
+        />
+      ) : result.kind === "icon" ? (
+        <div
+          role="img"
+          aria-label={`${name}, as this code draws it`}
+          className="mx-auto max-w-full bg-contain bg-center bg-no-repeat"
+          style={{ width: result.size, height: result.size, backgroundImage: result.dataUrl }}
+        />
+      ) : (
+        <>
+          <div className="overflow-x-auto px-4" tabIndex={0} role="region" aria-label="The file">
+            {/* eslint-disable-next-line @next/next/no-img-element -- a data URL has nothing to optimize */}
+            <img
+              src={`data:image/svg+xml,${encodeURIComponent(result.svg)}`}
+              alt={`${name}, as this code exports it`}
+              width={result.width}
+              height={result.height}
+              className="max-w-none"
+            />
+          </div>
+          <p className="px-4 text-caption text-fg-muted">
+            {result.fileName}, {result.width} × {result.height} px
+          </p>
+        </>
+      )}
+    </div>
+  );
+}
+
+/** Code to edit, with what it draws. The library runs it on the page. */
+export function LiveExample({
+  code,
+  assign,
+  after = "",
+  title,
+}: {
+  /** One library call. */
+  readonly code: string;
+  /** What the copied code calls the result, e.g. "border". */
+  readonly assign: string;
+  /** Lines that follow in the copied code. */
+  readonly after?: string;
+  readonly title: string;
+}) {
+  const id = useId();
+  const [source, setSource] = useState(code);
+  const outcome = useMemo(() => evaluate(source), [source]);
+  // The last working result stays while someone is part-way through typing.
+  const [last, setLast] = useState(outcome);
+  if (outcome.ok && outcome !== last) setLast(outcome);
+  const shown = outcome.ok ? outcome : last;
+  const imports = shown.ok ? importsFor(shown.call) : "";
+  const color = shown.ok
+    ? typeof shown.call.options.color === "string"
+      ? shown.call.options.color
+      : shown.result.entry.asset.color.default
+    : "#000000";
+  const full = `${imports}\n\nconst ${assign} = ${source.trim().replace(/;$/, "")};\n${after ? `\n${after}\n` : ""}`;
+
+  return (
+    <div className={CODE_FRAME}>
+      {shown.ok ? <Result result={shown.result} color={color} /> : null}
+      <div className={`${CODE_BAR} border-t`}>
+        <label htmlFor={id}>
+          {title} <span className="text-fg">· edit the code to change the picture</span>
+        </label>
+        <span className="flex">
+          <button
+            type="button"
+            className={buttonClass("ghost", "compact")}
+            disabled={source === code}
+            onClick={() => setSource(code)}
+          >
+            Reset
+          </button>
+          <CopyButton text={full} disabled={!outcome.ok} label={`${title} code`} />
+        </span>
+      </div>
+      <pre className="m-0 overflow-x-auto px-4 pt-4 text-small text-fg-muted">
+        <Code>{imports}</Code>
+      </pre>
+      <div className="px-2 py-3">
+        <textarea
+          id={id}
+          className="block field-sizing-content w-full resize-none rounded-control border border-border-control bg-bg p-2 font-mono text-small text-fg"
+          rows={source.split("\n").length}
+          value={source}
+          onChange={(event) => setSource(event.target.value)}
+          spellCheck={false}
+          autoCapitalize="off"
+          autoComplete="off"
+          aria-describedby={`${id}-message`}
+          aria-invalid={!outcome.ok}
+        />
+        <p
+          id={`${id}-message`}
+          role="status"
+          className={outcome.ok ? "sr-only" : `${STATUS_ERROR} px-2 pt-2`}
+        >
+          {outcome.ok ? "The picture matches the code." : outcome.message}
+        </p>
+      </div>
+      {after ? (
+        <pre tabIndex={0} className="m-0 overflow-x-auto px-4 pb-4 text-small text-fg-muted">
+          <Code>{after}</Code>
+        </pre>
+      ) : null}
+    </div>
+  );
+}

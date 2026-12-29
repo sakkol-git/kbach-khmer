@@ -7,15 +7,19 @@ import com.khmercanvas.api.support.IntegrationTest;
 import com.khmercanvas.api.support.Workflow;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.node.ArrayNode;
+import tools.jackson.databind.node.ObjectNode;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.util.ArrayList;
 import java.util.HexFormat;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.Callable;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.function.Consumer;
 
 class SourceIntegrationTests extends IntegrationTest {
 
@@ -90,12 +94,12 @@ class SourceIntegrationTests extends IntegrationTest {
     JsonNode icon = flow.artwork(Workflow.icon(uniqueId("ok"), 5), "icon");
     assertThat(icon.get("color").asString()).isEqualTo("#5a3a1b");
     JsonNode source = icon.at("/artwork/origin/source");
-    assertThat(source.get("converter").asString()).isEqualTo("kbach-khmer-svg-import/1");
+    assertThat(source.get("converter").asString()).isEqualTo("kbach-khmer-svg-import/2");
     assertThat(source.get("viewBox").asString()).isEqualTo("0 0 24 24");
     assertThat(icon.at("/artwork/drawing/shapes").size()).isEqualTo(3);
 
-    assertThat(issueCodes(convert("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\"><path d=\"M0 0 Q 5 5 10 0 Z\"/></svg>", "icon")))
-        .contains("CURVE");
+    assertThat(issueCodes(convert("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\"><path d=\"M2 2H14V14H2ZM10 10V22H22V10Z\"/></svg>", "icon")))
+        .contains("COMPOUND_PATH");
     assertThat(issueCodes(convert("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 24 24\"><script>alert(1)</script><rect width=\"4\" height=\"4\"/></svg>", "icon")))
         .contains("SCRIPT");
     JsonNode entity =
@@ -104,6 +108,114 @@ class SourceIntegrationTests extends IntegrationTest {
     assertThat(convert(new String(Workflow.border(uniqueId("wide"))), "icon").get("ok").asBoolean())
         .as("a 48×16 border is not a square icon")
         .isFalse();
+  }
+
+  @Test
+  void curvesAndHolesSurviveSavingReviewAndPublication() {
+    Workflow flow = new Workflow(http);
+    String id = uniqueId("curved");
+    JsonNode conversion = flow.artwork(curved(id), "icon");
+    JsonNode outline = conversion.at("/artwork/drawing/shapes/0");
+    assertThat(outline.get("type").asString()).isEqualTo("outline");
+    assertThat(outline.at("/contours/0/hole").asBoolean()).isFalse();
+    assertThat(outline.at("/contours/1/hole").asBoolean()).isTrue();
+    assertThat(outline.at("/contours/0/segments/0/0").asString()).isEqualTo("C");
+
+    flow.published(id, "icon", conversion);
+    JsonNode asset = http.get("/api/public/assets/" + id).body();
+    assertThat(asset.at("/asset/shapes/0")).as(asset.toString()).isEqualTo(outline);
+    assertThat(asset.at("/asset/provenance/note").asString()).contains("kbach-khmer-svg-import/2");
+  }
+
+  @Test
+  void listRowsCarryTheDrawingForPreviews() {
+    Workflow flow = new Workflow(http);
+    String id = uniqueId("listed");
+    JsonNode app = flow.create(id, "icon");
+    JsonNode row = row(flow.ok(http.get("/api/applications?q=" + id)), id);
+    assertThat(row.get("drawing").isNull()).as("a new draft has no artwork").isTrue();
+
+    JsonNode conversion = flow.artwork(curved(id), "icon");
+    flow.submit(id, 1, Workflow.version(app), Workflow.fields("icon", conversion));
+    row = row(flow.ok(http.get("/api/applications?q=" + id)), id);
+    assertThat(row.get("drawing")).isEqualTo(conversion.at("/artwork/drawing"));
+    assertThat(row.get("color").asString()).isEqualTo("#5a3a1b");
+    assertThat(row.has("artwork")).as("the source file reference stays out of lists").isFalse();
+  }
+
+  private static JsonNode row(JsonNode page, String id) {
+    for (JsonNode item : page.get("items")) if (id.equals(item.get("id").asString())) return item;
+    throw new AssertionError(id + " is not in " + page);
+  }
+
+  @Test
+  void acceptsArtworkSavedByTheEarlierConverterOnly() {
+    Workflow flow = new Workflow(http);
+    String id = uniqueId("earlier");
+    JsonNode conversion = flow.artwork(Workflow.icon(id, 5), "icon");
+    JsonNode app = flow.create(id, "icon");
+    JsonNode saved =
+        flow.submit(id, 1, Workflow.version(app), withConverter(conversion, "kbach-khmer-svg-import/1"));
+    assertThat(saved.get("version").asLong()).isGreaterThan(Workflow.version(app));
+
+    String other = uniqueId("unknown");
+    app = flow.create(other, "icon");
+    Http.Response refused =
+        http.post(
+            Workflow.path(other, 1) + "/submit",
+            Map.of(
+                "expectedVersion",
+                Workflow.version(app),
+                "fields",
+                withConverter(conversion, "kbach-khmer-svg-import/3")));
+    assertThat(refused.status()).isEqualTo(422);
+    assertThat(refused.body().at("/fieldErrors/artwork").asString()).contains("Import the file again");
+  }
+
+  @Test
+  void refusesAlteredOrMalformedOutlines() {
+    Workflow flow = new Workflow(http);
+    String id = uniqueId("altered");
+    JsonNode conversion = flow.artwork(curved(id), "icon");
+    long version = Workflow.version(flow.create(id, "icon"));
+    List<Consumer<ObjectNode>> changes =
+        List.of(
+            contour -> contour.put("hole", true),
+            contour -> contour.put("hole", "false"),
+            contour -> contour.remove("hole"),
+            contour -> contour.put("extra", 1),
+            contour -> ((ArrayNode) contour.get("start")).set(0, 2.0001),
+            contour -> ((ArrayNode) contour.at("/segments/0")).set(0, "Q"),
+            contour -> ((ArrayNode) contour.at("/segments/0")).add(4),
+            contour -> ((ArrayNode) contour.get("segments")).removeAll());
+    for (Consumer<ObjectNode> change : changes) {
+      ObjectNode copy = (ObjectNode) conversion.deepCopy();
+      change.accept((ObjectNode) copy.at("/artwork/drawing/shapes/0/contours/0"));
+      Http.Response refused =
+          http.post(
+              Workflow.path(id, 1) + "/submit",
+              Map.of("expectedVersion", version, "fields", Workflow.fields("icon", copy)));
+      assertThat(refused.status()).as(copy.toString()).isEqualTo(422);
+      assertThat(refused.body().path("fieldErrors").has("artwork")).isTrue();
+    }
+  }
+
+  /** A curved leaf with a curved hole. */
+  private static byte[] curved(String tag) {
+    return """
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" data-test="%s">
+          <path fill="#5A3A1B" fill-rule="evenodd"
+            d="M2 12C6 2 18 2 22 12C18 22 6 22 2 12ZM8 12C10 8 14 8 16 12C14 16 10 16 8 12Z"/>
+        </svg>
+        """
+        .formatted(tag)
+        .getBytes(StandardCharsets.UTF_8);
+  }
+
+  private static Map<String, Object> withConverter(JsonNode conversion, String converter) {
+    ObjectNode copy = (ObjectNode) conversion.deepCopy();
+    ((ObjectNode) copy.at("/artwork/origin/source")).put("converter", converter);
+    return Workflow.fields("icon", copy);
   }
 
   private JsonNode convert(String svg, String kind) {

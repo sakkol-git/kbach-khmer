@@ -222,6 +222,35 @@
   }
 }
 
+/* The divider's position, registered so it can move smoothly. */
+@property --split {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 50%;
+}
+@keyframes compare-intro {
+  from {
+    --split: 100%;
+  }
+}
+
+/* A piece keeps its identity when its page opens: its artwork moves into place. */
+::view-transition-group(.art) {
+  animation-duration: var(--duration-page);
+  animation-timing-function: var(--ease-out);
+}
+/* The header stays above artwork that moves past it. */
+::view-transition-group(site-header) {
+  z-index: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
 /* ------------------------------------------------------------ Utilities */
 /* Transparency checkerboard behind artwork previews. */
 @utility canvas-grid {
@@ -272,6 +301,9 @@
 /* --------------------------------- Homepage, catalog, asset and docs pages */
 /* Full-bleed artwork, hairlines and square artwork stages. */
 @layer components {
+  .site-header {
+    view-transition-name: site-header;
+  }
   .tab-line {
     min-height: var(--control);
     margin-bottom: -1px;
@@ -301,12 +333,52 @@
   }
   .border-row {
     position: relative;
+    min-width: 0;
     padding-block: var(--space-8) var(--space-5);
     border-bottom: 1px solid var(--color-border-subtle);
   }
+  /* As tall as the piece needs: a long, flat unit makes a slim band. */
   .border-row-art {
-    height: 4rem;
+    --unit-width: 13rem;
+    height: clamp(3.5rem, calc(var(--unit) * var(--unit-width)), 14rem);
     margin-bottom: var(--space-5);
+  }
+  .wall {
+    background: var(--color-bg);
+  }
+  .piece-art {
+    position: relative;
+    color: var(--art-ink, var(--color-text));
+  }
+  .piece-art > div {
+    position: absolute;
+    inset: 0;
+    transition: opacity var(--duration-control);
+  }
+  /* 8% above and below: LINE_MARGIN in lib/drawing-view.ts. */
+  .piece-art > .piece-drawing {
+    inset-block: -8%;
+    opacity: 0;
+  }
+  .wall[data-drawings] .piece-finished {
+    opacity: 0.14;
+  }
+  .wall[data-drawings] .piece-drawing {
+    opacity: 1;
+  }
+  @media (hover: hover) {
+    :is(.border-row, .icon-tile):hover .piece-finished {
+      opacity: 0.14;
+    }
+    :is(.border-row, .icon-tile):hover .piece-drawing {
+      opacity: 1;
+    }
+  }
+  :is(.border-row, .icon-tile):has(a:focus-visible) .piece-finished {
+    opacity: 0.14;
+  }
+  :is(.border-row, .icon-tile):has(a:focus-visible) .piece-drawing {
+    opacity: 1;
   }
   .icon-tiles {
     display: grid;
@@ -331,16 +403,9 @@
   }
   /* Browsers sample a scaled tile as if it also repeated vertically, which can
      draw its lower edge as a faint line above it. Trimmed on large previews only. */
-  .border-row-art,
+  .border-row-art > .piece-finished,
   .art-border {
     clip-path: inset(1.5px 0);
-  }
-  .border-row-art,
-  .icon-tile-art {
-    transition: opacity var(--duration-press);
-  }
-  :is(.border-row, .icon-tile):hover :is(.border-row-art, .icon-tile-art) {
-    opacity: 0.82;
   }
 
   /* Asset page: artwork to the left edge, controls in line with the page container. */
@@ -375,8 +440,33 @@
   .art-theme[data-theme="light"] {
     color-scheme: light;
   }
+  /* A light stage on a dark page. No weight, so a flooded stage keeps its own. */
+  :where(.art-theme[data-theme="light"]) {
+    --color-fill-active: var(--neutral-5);
+  }
   .art-stage[data-background="light"] {
     --color-canvas: #fff; /* design-ok: the White preview background */
+  }
+  /* An area filled with the chosen color. All text and lines on it are the one ink
+     that reads there; fills step away from that ink, so contrast never drops. */
+  .art-flood {
+    --color-canvas: var(--flood);
+    --color-bg: var(--flood);
+    --color-surface-raised: var(--flood);
+    --color-text: var(--flood-ink);
+    --color-text-muted: var(--flood-ink);
+    --color-text-link: var(--flood-ink);
+    --color-action: var(--flood-ink);
+    --color-action-hover: var(--flood-ink);
+    --color-on-action: var(--flood);
+    --color-fill: color-mix(in srgb, var(--flood) 88%, var(--flood-away));
+    --color-fill-hover: color-mix(in srgb, var(--flood) 80%, var(--flood-away));
+    --color-fill-active: color-mix(in srgb, var(--flood) 74%, var(--flood-away));
+    --color-border-subtle: color-mix(in srgb, var(--flood-ink) 25%, transparent);
+    --color-border: color-mix(in srgb, var(--flood-ink) 40%, transparent);
+    --color-border-control: var(--flood-ink);
+    background-color: var(--flood);
+    color: var(--flood-ink);
   }
   .art-stage > :not(.art-stage-main, dialog) {
     padding-inline: var(--gutter);
@@ -389,6 +479,114 @@
   }
   .art-border {
     height: clamp(7rem, 17vw, 16rem);
+  }
+  .art-stage[data-view="In use"] .art-stage-main {
+    align-content: center safe;
+    padding-block: var(--space-5) 0;
+    overflow-y: auto;
+  }
+
+  .art-stage [data-example="invitation"] > div {
+    padding-block: var(--space-6);
+  }
+
+  /* Studio review: the artwork, and the decision beside it at every scroll position. */
+  .review {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-6);
+  }
+  .review-stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    border: 1px solid var(--color-border-subtle);
+  }
+  .review-art {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    padding-block: var(--space-6);
+  }
+  .review-art .art-drawing,
+  .review-art .art-icon {
+    max-height: 17rem;
+  }
+  .review-art .art-icon {
+    width: clamp(9rem, 24vw, 17rem);
+  }
+  .review-decision {
+    display: grid;
+    align-content: start;
+    gap: var(--space-4);
+    min-width: 0;
+  }
+
+  /* Two pictures on top of each other with a divider between them. */
+  .compare {
+    position: relative;
+    overflow: hidden;
+    touch-action: pan-y;
+    user-select: none;
+    cursor: ew-resize;
+  }
+  .compare[data-intro] {
+    animation: compare-intro var(--duration-draw) var(--ease-out);
+  }
+  .hero-compare {
+    height: clamp(9.5rem, 24vw, 19rem);
+  }
+  .hero-art {
+    position: relative;
+    height: 80%;
+    margin-block: auto;
+  }
+  .hero-compare .compare-side {
+    align-content: stretch;
+  }
+  .compare-after > .hero-art {
+    clip-path: inset(1.5px 0);
+  }
+  .line-art {
+    position: absolute;
+    inset: -8% 0;
+  }
+  .compare-side {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-content: center;
+    height: 100%;
+  }
+  /* Its own ground hides the other picture, also through the artwork's holes. */
+  .compare-after {
+    position: absolute;
+    inset: 0;
+    background: var(--color-canvas);
+    clip-path: inset(0 0 0 var(--split));
+  }
+  .compare-line {
+    position: absolute;
+    inset: 0 auto 0 var(--split);
+    width: 2px;
+    margin-left: -1px;
+    background: var(--color-text);
+    pointer-events: none;
+  }
+  .compare-line::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: var(--space-6);
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    border-radius: 50%;
+    background: var(--color-text);
+  }
+
+  .art-drawing {
+    width: 100%;
+    height: clamp(11rem, 24vw, 21rem);
   }
   .art-icon {
     width: clamp(9rem, 24vw, 21rem);
@@ -432,14 +630,14 @@
     outline-offset: 2px;
   }
 
-  /* Documentation. Title, contents, then sections; on wide screens the contents
+  /* Documentation. Contents, title, then sections; on wide screens the contents
      sit in their own column beside one continuous rule. Text keeps a reading
      width, while code and tables use the full column. */
   .docs-header {
-    padding-top: var(--space-12);
+    padding-block: var(--space-8) var(--space-10);
   }
   .docs-nav {
-    padding-block: var(--space-8) var(--space-10);
+    padding-top: var(--space-6);
   }
   .docs-content {
     min-width: 0;
@@ -477,6 +675,10 @@
   }
   .docs-toc .nested a {
     padding-left: var(--space-8);
+  }
+  .docs-toc a[aria-current="page"] {
+    color: var(--color-text);
+    font-weight: var(--weight-medium);
   }
   .docs-toc a:hover {
     color: var(--color-text);
@@ -600,32 +802,44 @@
     .docs-fixtures code {
       grid-column: 3;
     }
-    .border-row {
-      padding-top: var(--space-12);
-    }
-    .border-row-art {
-      height: 6rem;
-    }
-  }
-  @media (min-width: 64rem) {
-    .border-row-art {
-      height: 8rem;
-      margin-bottom: var(--space-6);
-    }
-    .border-rows[data-dense] {
+    /* One piece across the page, then two side by side. A piece left alone in
+       its row takes the whole of it. */
+    .border-rows {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
-    .border-rows[data-dense] .border-row {
-      min-width: 0;
-      padding-top: var(--space-10);
+    .border-row {
+      padding-top: var(--space-12);
     }
-    .border-rows[data-dense] .border-row:nth-child(odd) {
+    .border-row:is(:nth-child(3n + 1), :nth-child(3n + 2):last-child) {
+      grid-column: 1 / -1;
+    }
+    .border-row:is(:nth-child(3n + 1), :nth-child(3n + 2):last-child) .border-row-art {
+      --unit-width: 24rem;
+    }
+    .border-row:nth-child(3n + 2):not(:last-child) {
       border-right: 1px solid var(--color-border-subtle);
     }
-    .border-rows[data-dense] .border-row-art {
-      height: 5rem;
-      margin-bottom: var(--space-5);
+  }
+  @media (min-width: 64rem) {
+    .review {
+      grid-template-columns: minmax(0, 1fr) 20rem;
+      gap: var(--space-6) var(--space-8);
+    }
+    .review-stage {
+      min-height: 30rem;
+    }
+    .review-decision {
+      grid-column: 2;
+      grid-row: 1 / span 2;
+      position: sticky;
+      top: calc(var(--header) + var(--space-4));
+      align-self: start;
+      max-height: calc(100dvh - var(--header) - var(--space-4));
+      overflow-y: auto;
+      /* Room for focus rings, which the scrolling edge would cut. */
+      margin: calc(-1 * var(--space-1));
+      padding: var(--space-1);
     }
     .docs {
       display: grid;
@@ -699,14 +913,20 @@
     background: var(--color-bg);
     border-top: 1px solid var(--color-border);
   }
-  .export-dock p:first-child {
+  .export-dock > p:first-child {
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .export-dock p:last-child {
+  .export-dock > [role="status"] {
     max-height: 4.5em;
     overflow: auto;
+  }
+  /* The options open above the buttons, so the buttons never move. */
+  .export-dock > div:last-child {
+    order: -1;
+    max-height: 60dvh;
+    overflow-y: auto;
   }
   html:has(.export-dock) {
     scroll-padding-bottom: 10rem; /* design-ok: height of the fixed export bar */
@@ -745,17 +965,62 @@ dialog::backdrop {
 
 /* The documentation prints as a plain document, in black on white in either theme. */
 @media print {
-  body:has(.docs) > :is(header, footer),
+  body:has(.docs, .asset) > :is(header, footer),
   .docs-nav,
-  .docs button {
+  :is(.docs, .asset) :is(button, select, nav, summary, dialog),
+  .asset :is(a[href^="#"], details) {
     display: none;
   }
-  body:has(.docs) {
+  body:has(.docs, .asset) {
+    display: block;
+    min-height: 0;
+    padding: 0; /* no fixed export bar on paper */
     background: #fff; /* design-ok: print */
   }
   .docs,
-  .docs * {
+  .docs *,
+  .asset :is(.asset-panel, #credits),
+  .asset :is(.asset-panel, #credits) * {
     color: #000 !important; /* design-ok: print */
+  }
+  /* The artwork is a CSS background, which browsers leave out unless asked. */
+  .asset *,
+  .docs .art-theme * {
+    print-color-adjust: exact;
+  }
+  .docs .art-theme,
+  .art-stage {
+    print-color-adjust: exact;
+    break-inside: avoid;
+  }
+  /* One asset on a sheet: the artwork, its name, then its record. */
+  #credits {
+    display: block;
+    padding-top: var(--space-6);
+  }
+  #credits > * + * {
+    margin-top: var(--space-3);
+  }
+  #credits dl > div {
+    padding-block: var(--space-2);
+  }
+  .asset-panel {
+    border: 0;
+  }
+  .asset-top {
+    display: block;
+  }
+  .asset .art-stage {
+    position: static;
+    min-height: 0;
+  }
+  .asset .art-stage-main {
+    min-height: 0;
+    padding-block: var(--space-6);
+  }
+  .asset .container-page {
+    display: block;
+    padding-block: 0;
   }
   .docs {
     display: block;

@@ -1,6 +1,6 @@
 # 14. Importing SVG artwork: designer guide
 
-Status: first version of the importer, used in the local demo at `/studio/designer/new`.
+Status: second version of the importer (curves, holes and rounded corners), used in the studio at `/studio/designer/new`. Files and drafts that worked with the first version give the same result.
 
 This guide is for designers who submit an icon or a horizontal border. You export an SVG from your drawing program and choose it in the studio; the site converts it into the library's shapes and shows a preview drawn from those shapes. You never edit code or JSON.
 
@@ -20,7 +20,7 @@ The original file is kept with the submission as evidence, with its name and SHA
 
 ## A working sample
 
-This icon converts as shown (1 circle, 1 polygon, 3 rectangles, color `#8b5e34`). It is plain test geometry, not Khmer artwork. A copy is linked from the studio as "sample icon", next to a sample border.
+This icon converts as shown (1 circle, 1 polygon, 3 rectangles, color `#8b5e34`). It is plain test geometry, not Khmer artwork. A copy is linked from the studio as "sample icon", next to a sample border and a sample with curves and a hole.
 
 ```svg
 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none">
@@ -41,14 +41,30 @@ This icon converts as shown (1 circle, 1 polygon, 3 rectangles, color `#8b5e34`)
   - Icons: a square artboard, for example 24 × 24 or 48 × 48.
   - Borders: the artboard is exactly one repeat unit. Space at the left and right edges sets the gap between repeats, so keep it if you want it. Nothing may extend past the artboard.
 - **Filled shapes, one solid color.** No strokes, gradients, transparency, masks, clipping or effects.
-- **Straight edges and circles.** Rectangles with square corners, circles, polygons and paths made of straight segments. Rotated rectangles are fine.
-- **Not supported yet:** curves, shapes with holes, text, symbols and clones, embedded images.
+- **Curves are kept exactly.** Every curve you draw with the pen tool keeps its own points and handles. Nothing is flattened into short straight lines.
+- **Holes stay open.** Draw a shape with a hole as one compound path; the page shows through it. A smaller shape inside the hole works too.
+- **Arcs, ellipses and rounded corners become curves.** They follow the original to within 0.03 % of the radius, which is far less than one pixel. A grey note tells you when this happened. Plain circles stay circles.
+- **Outlines must not cross.** An outline that crosses itself, or parts of one path that cross each other and leave an opening, cannot be stored exactly. Unite or subtract them first.
+- **Curves count, not handles.** A handle may lie outside the artboard as long as the curve itself stays inside.
+- **Not supported:** text, symbols and clones, embedded images.
+
+### Borders with curves
+
+A curve may run across the edge of the repeat unit into the next one. For a smooth join, let it reach the left and right edges at the same height, with handles that point in the same direction.
+
+### Seeing how it is drawn
+
+On an asset's public page, the **Drawing** switch shows the outline, the points, the curve handles, the center lines and, for a border, the repeat edges. They are read from your file. This is a technical view; it does not claim to show a traditional way of drawing.
+
+### Keep it light
+
+At most 256 shapes, and 4096 lines and curves together. Fewer points also give smoother curves and smaller downloads. If a very detailed border is exported small and wide, the site stops at 5 MB and asks for a larger motif size or a narrower border.
 
 ## Export settings
 
 | Program | Steps |
 | --- | --- |
-| Adobe Illustrator | Object › Path › Outline Stroke on stroked shapes; Type › Create Outlines on text. Then File › Export › Export As › SVG with Styling: Presentation Attributes, Font: Convert to Outlines, Object IDs: Minimal, Decimal: 2 or more. |
+| Adobe Illustrator | Object › Path › Outline Stroke on stroked shapes; Type › Create Outlines on text; Pathfinder › Unite on overlapping parts. Then File › Export › Export As › SVG with Styling: Presentation Attributes, Font: Convert to Outlines, Object IDs: Minimal, Decimal: 2 or more. |
 | Inkscape | Path › Stroke to Path and Path › Object to Path. Edit › Clone › Unlink Clone. Then File › Save As › **Plain SVG**. Editor data (sodipodi, inkscape) is ignored either way. |
 | Figma | Outline stroke and Flatten where needed, then Export › SVG with "Include id attribute" off and "Outline text" on. |
 
@@ -60,19 +76,19 @@ Each problem in the result card names the element (with its `id` when it has one
 
 | Message says | What to do |
 | --- | --- |
-| The path contains a curve segment (C, Q, A…) | Redraw the curve with straight segments or corner points, so you control the final shape. The importer never approximates curves. |
-| One path with overlapping or nested parts (often a shape with a hole) | Split the shape into pieces without a hole (for example a ring into two halves or four segments), or redraw it. Holes are not filled in automatically. |
+| The outline crosses itself | Unite the shape with itself (Illustrator: Pathfinder › Unite; Inkscape: Path › Union), or redraw it as separate shapes. |
+| Parts of this path cross each other and leave an opening | Unite the parts, or cut the opening out (Illustrator: Pathfinder › Unite or Minus Front; Inkscape: Path › Union or Difference). |
+| A shape has too many parts or points | Simplify it (Illustrator: Object › Path › Simplify; Inkscape: Path › Simplify), or split it into several shapes. |
 | The drawing uses 2 colors | Give every shape the same fill. If the colors carry meaning, submit each color layer as its own asset. |
 | The shape has a stroke | Outline the stroke into a filled shape and remove the stroke. |
 | Text is not supported | Convert text to outlines. |
 | No viewBox / the icon is not square | Export again from a drawing program, which writes the viewBox from the artboard; use a square artboard for icons. |
 | Shape extends outside the drawing area | Move it inside the artboard, or enlarge the artboard (for a border, by the same amount on both sides if the spacing should stay even). |
 | Opacity is below 100 % | Set layer and object opacity to 100 %. |
-| Rounded corners / ellipse | Use square corners or a circle, or draw the shape as a polygon. |
 | `<use>`, symbol, gradient, clip path, mask, filter | Expand, release or remove it before exporting (the message names the menu command). |
 | Script, event handler, link, embedded HTML or image | Export again as a plain SVG from a drawing program; these never belong in artwork. |
 | DOCTYPE or malformed XML | Export again; do not edit the file by hand. |
 
-A note (shown in grey) is not a problem: for example, an invisible shape that was skipped, editor data that was ignored, or an open path that was closed the way SVG fills it.
+A note (shown in grey) is not a problem: for example, an arc or rounded corner that was stored as curves, an invisible shape or part that was skipped, editor data that was ignored, or an open path that was closed the way SVG fills it.
 
 Developer details: `packages/svg-import/README.md`. API handoff: [document 13](13-icon-workflow-ui-and-api-handoff.md).

@@ -3,14 +3,12 @@
 import { Label } from "../../../components/LanguagePreview";
 import { Stage } from "./Stage";
 import { ColorField } from "./ColorField";
-import { IconInUse } from "./InUse";
 import type { AssetSlots } from "./AssetDetail";
 import { ExportPanel } from "./ExportPanel";
 import { useId, useMemo, useState, type CSSProperties } from "react";
 import { isHexColor, renderIcon, type IconRender } from "kbach-khmer";
 import { CodeTabs, type CodeTab } from "../../../components/CodeTabs";
 import { FIELD_HELP, FIELD_LABEL, STATUS_ERROR, buttonClass } from "../../../components/ui";
-import { iconFill } from "../../../lib/artwork";
 import { hasPackageExport, type IconEntry } from "../../../lib/catalog";
 import { iconAccessibilitySnippet, iconJavascriptSnippet } from "../../../lib/snippets";
 
@@ -37,7 +35,7 @@ interface IconPlaygroundProps {
 
 /**
  * Icon page, laid out like the border page: large artwork with its actual
- * sizes, controls beside it, then layout examples, code and the record.
+ * sizes, controls beside it, then code and the record.
  */
 export function IconPlayground({ entry, slots, initialSize, initialColor }: IconPlaygroundProps) {
   const { asset } = entry;
@@ -102,15 +100,16 @@ export function IconPlayground({ entry, slots, initialSize, initialColor }: Icon
   }
 
   return (
-    <div>
+    <div className="asset">
       <div className="asset-top">
         <Stage
+          entry={entry}
           breadcrumb={slots.breadcrumb}
           color={color}
           size={size}
           invalid={invalid}
           actual={
-            <div className="grid gap-2">
+            <div className="grid gap-2 print:hidden">
               <span className="text-small text-fg-muted">
                 Actual size, {size} × {size} px selected
               </span>
@@ -141,18 +140,14 @@ export function IconPlayground({ entry, slots, initialSize, initialColor }: Icon
               </ul>
             </div>
           }
-        >
-          <div
-            className="art-icon"
-            role="img"
-            aria-label={`${entry.nameEn} in ${color}, enlarged`}
-            style={iconFill(entry, color)}
-          />
-        </Stage>
+        />
 
         <div className="asset-panel">
           {slots.title}
-          <section className="grid gap-6" aria-labelledby={`${ids}-adjust`}>
+          <p className="hidden font-mono text-small print:block">
+            {color}, {size} px
+          </p>
+          <section className="grid gap-6 print:hidden" aria-labelledby={`${ids}-adjust`}>
             <div className="-my-2 flex items-center justify-between">
               <h2 id={`${ids}-adjust`} className="text-body">
                 <Label id="Customize" />
@@ -195,21 +190,25 @@ export function IconPlayground({ entry, slots, initialSize, initialColor }: Icon
               </span>
             </div>
           </section>
-          <ExportPanel
-            invalid={invalid}
-            entry={entry}
-            color={color}
-            size={size}
-            copyText={render.svg}
-          />
+          <div className="contents print:hidden">
+            <ExportPanel
+              invalid={invalid}
+              entry={entry}
+              color={color}
+              size={size}
+              copyText={render.svg}
+            />
+          </div>
+          <div className="contents print:hidden">{slots.credits}</div>
         </div>
       </div>
 
-      <IconInUse entry={entry} color={color} />
-
-      <div className="border-t border-border-subtle">
+      <div>
         <div className="container-page grid gap-x-16 gap-y-12 py-12 lg:grid-cols-2 lg:py-16">
-          <section className="grid min-w-0 content-start gap-4" aria-labelledby={`${ids}-code`}>
+          <section
+            className="grid min-w-0 content-start gap-4 print:hidden"
+            aria-labelledby={`${ids}-code`}
+          >
             <h2 id={`${ids}-code`}>
               <Label id="Code" />
             </h2>

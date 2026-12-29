@@ -21,6 +21,7 @@ import { LIBRARY_VERSION } from "../../../lib/version";
 export interface AssetSlots {
   readonly breadcrumb: ReactNode;
   readonly title: ReactNode;
+  readonly credits: ReactNode;
   readonly record: ReactNode;
 }
 
@@ -91,6 +92,34 @@ function Row({ term, children }: { readonly term: ReactNode; readonly children: 
       <dt className="text-fg-muted">{term}</dt>
       <dd className="m-0 min-w-0">{children}</dd>
     </div>
+  );
+}
+
+/** Who made it, where it comes from and who checked it, beside the artwork. */
+export function AssetCredits({ entry }: { readonly entry: CatalogEntry }) {
+  return (
+    <section className="grid gap-1 text-small" aria-labelledby="credits-title">
+      <h2 id="credits-title" className="text-body">
+        <Label id="Credits" />
+      </h2>
+      <dl className="m-0">
+        <Row term={<Label id="Creator" />}>{entry.creator || "Not recorded"}</Row>
+        <Row term={<Label id="Source" />}>
+          <span className="whitespace-pre-wrap">{entry.source ?? "None"}</span>
+        </Row>
+        <Row term={<Label id="Cultural review" />}>
+          {entry.asset.review.status === "approved" ? "Culturally verified" : "None recorded"}
+        </Row>
+        <Row term={<Label id="Reuse terms" />}>
+          <span className="whitespace-pre-wrap">
+            {entry.reuseTerms ?? "Not decided. No reuse rights granted."}
+          </span>
+        </Row>
+      </dl>
+      <a href="#credits" className="flex min-h-control w-fit items-center">
+        Full record
+      </a>
+    </section>
   );
 }
 

@@ -5,6 +5,7 @@ import { useState, type ReactNode } from "react";
 import { isHexColor, renderDrawing, type Drawing } from "kbach-khmer";
 import { isApiError, sourcesApi, type ApiError } from "../../lib/api/client";
 import { API_BASE_URL } from "../../lib/api/config";
+import { TILE_EDGE, stageTheme } from "../../lib/artwork";
 import { sha256Hex } from "../../lib/workflow/hash";
 import {
   EVENT_LABEL,
@@ -13,6 +14,7 @@ import {
   STATUS_LABEL,
   nextActor,
   type Application,
+  type ApplicationSummary,
   type Artwork,
   type AssetKind,
   type HistoryEvent,
@@ -120,6 +122,7 @@ function repeatStyle(drawing: Drawing, color: string, tileWidth: number, tiles: 
     height: render.height,
     backgroundImage: render.dataUrl,
     backgroundSize: `${render.width}px ${render.height}px`,
+    ...TILE_EDGE,
     backgroundRepeat: "repeat-x",
     backgroundPosition: "left top",
   };
@@ -136,6 +139,128 @@ function NoArtwork({ reason }: { readonly reason?: string }) {
       <MissingTile className="h-8 max-w-sm" />
       <span>{reason ?? "No artwork yet. Import an SVG file to see the preview."}</span>
     </div>
+  );
+}
+
+/**
+ * A list row's artwork, drawn like the catalog's: an icon whole, a border as a
+ * strip of repeats. Decorative, because the row names the asset beside it.
+ */
+export function ArtworkThumb({
+  kind,
+  drawing,
+  color,
+}: {
+  readonly kind: AssetKind;
+  readonly drawing: Drawing | null;
+  readonly color: string;
+}) {
+  if (!drawing) {
+    return (
+      <div
+        aria-hidden="true"
+        className="size-16 flex-none rounded-panel border border-dashed border-border"
+      />
+    );
+  }
+  const style =
+    kind === "icon"
+      ? drawingStyle(drawing, color, 40)
+      : { ...repeatStyle(drawing, color, 48, null), backgroundPosition: "center top" };
+  return (
+    <div
+      aria-hidden="true"
+      data-theme={stageTheme(isHexColor(color) ? color : "#000000")}
+      className={cx(
+        CANVAS,
+        "art-theme grid size-16 flex-none grid-cols-[minmax(0,1fr)] content-center overflow-hidden rounded-panel",
+        kind === "icon" && "justify-items-center",
+      )}
+    >
+      <div style={style} />
+    </div>
+  );
+}
+
+/** One submission in a list or queue: its artwork, name and state, and the next step. */
+export function WorkRow({
+  row,
+  note,
+  href,
+  action,
+  primary = true,
+  heading: Heading = "h2",
+}: {
+  readonly row: ApplicationSummary;
+  /** When it last moved, and anything else that helps decide what to open. */
+  readonly note: ReactNode;
+  readonly href: string;
+  readonly action: string;
+  readonly primary?: boolean;
+  /** One level below the heading above the list. */
+  readonly heading?: "h2" | "h3";
+}) {
+  const name = row.nameEn || `Untitled ${KIND_LABEL[row.kind].toLowerCase()}`;
+  return (
+    <li className={cx(CARD, "flex flex-wrap items-center gap-4 p-4 sm:p-5")}>
+      <ArtworkThumb kind={row.kind} drawing={row.drawing} color={row.color} />
+      <div className="grid min-w-0 flex-1 gap-1">
+        <Heading className="text-subheading">
+          {name} <span className="font-normal text-fg-muted">· revision {row.revision}</span>
+        </Heading>
+        <div className="flex flex-wrap items-center gap-2 text-caption text-fg-muted">
+          <span className="font-mono">{row.id}</span>
+          <span>{KIND_LABEL[row.kind]}</span>
+          <WorkflowStatusBadge status={row.status} />
+          {note}
+        </div>
+      </div>
+      <Link
+        href={href}
+        className={buttonClass(primary ? "primary" : "secondary", "standard", "max-sm:w-full")}
+      >
+        {action}
+        <span className="sr-only">: {name}</span>
+      </Link>
+    </li>
+  );
+}
+
+/** Artwork at the sizes it is used at: an icon at 16 to 48 px, a border at 48 and 24 px per unit. */
+export function ActualSizes({
+  kind,
+  drawing,
+  color,
+  label,
+}: {
+  readonly kind: AssetKind;
+  readonly drawing: Drawing;
+  readonly color: string;
+  readonly label: string;
+}) {
+  if (kind === "horizontal-border") {
+    return (
+      <div className="grid gap-3" role="img" aria-label={`${label} repeated at actual size`}>
+        <div style={repeatStyle(drawing, color, 48, null)} />
+        <div style={repeatStyle(drawing, color, 24, null)} />
+      </div>
+    );
+  }
+  return (
+    <ul className="m-0 flex list-none items-end gap-4 p-0" aria-label={`${label} at actual size`}>
+      {SPECIMEN_SIZES.map((size) => (
+        <li key={size} className="grid justify-items-center gap-1">
+          <div
+            style={drawingStyle(drawing, color, size)}
+            role="img"
+            aria-label={`${size} pixels`}
+          />
+          <span className="font-mono text-caption text-fg-muted" aria-hidden="true">
+            {size}
+          </span>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -174,23 +299,7 @@ export function ArtworkSpecimen({
         </div>
         <div className="grid gap-2">
           <span className="text-caption font-medium text-fg-muted">Actual size</span>
-          <ul
-            className="m-0 flex list-none items-end gap-4 p-0"
-            aria-label={`${label} at actual size`}
-          >
-            {SPECIMEN_SIZES.map((size) => (
-              <li key={size} className="grid justify-items-center gap-1">
-                <div
-                  style={drawingStyle(drawing, color, size)}
-                  role="img"
-                  aria-label={`${size} pixels`}
-                />
-                <span className="font-mono text-caption text-fg-muted" aria-hidden="true">
-                  {size}
-                </span>
-              </li>
-            ))}
-          </ul>
+          <ActualSizes kind="icon" drawing={drawing} color={color} label={label} />
           <span className={FIELD_HELP}>
             Drawing area {drawing.width} × {drawing.height}
           </span>
@@ -242,36 +351,10 @@ export function ArtworkSpecimen({
         <figcaption className="text-caption font-medium text-fg-muted">
           Actual size: 48 px per unit and 24 px per unit
         </figcaption>
-        <div
-          className="grid gap-3 bg-surface-raised p-2"
-          role="img"
-          aria-label={`${label} repeated at actual size`}
-        >
-          <div style={repeatStyle(drawing, color, 48, null)} />
-          <div style={repeatStyle(drawing, color, 24, null)} />
+        <div className="bg-surface-raised p-2">
+          <ActualSizes kind="horizontal-border" drawing={drawing} color={color} label={label} />
         </div>
       </figure>
-    </div>
-  );
-}
-
-/** Small thumbnail for list rows. Decorative: the row names the asset. */
-export function ArtworkThumb({ revision }: { readonly revision: Revision }) {
-  const { artwork, color } = revision.fields;
-  return (
-    <div
-      className={cx(CANVAS, "grid size-16 flex-none place-items-center overflow-hidden")}
-      aria-hidden="true"
-    >
-      {artwork ? (
-        artwork.kind === "icon" ? (
-          <div style={drawingStyle(artwork.drawing, color, 32)} />
-        ) : (
-          <div style={repeatStyle(artwork.drawing, color, 24, 2)} />
-        )
-      ) : (
-        <span className="text-fg-muted">◇</span>
-      )}
     </div>
   );
 }
@@ -419,7 +502,7 @@ export function RevisionHistory({
   const visible = [...events].reverse().filter((event) => event.kind !== "saved");
   return (
     <details className={cx(CARD, "p-4 sm:p-5")}>
-      <summary className="cursor-pointer text-subheading font-semibold">
+      <summary className="flex min-h-control cursor-pointer items-center text-subheading font-semibold">
         Revision history ({visible.length})
       </summary>
       {visible.length === 0 ? (

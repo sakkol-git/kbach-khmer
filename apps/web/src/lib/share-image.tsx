@@ -4,7 +4,7 @@
  * needs repeat design/tokens.css here.
  */
 import { ImageResponse } from "next/og";
-import { exportBorderSvg, renderIcon } from "kbach-khmer";
+import { KbachKhmerError, exportBorderSvg, renderDrawing, renderIcon } from "kbach-khmer";
 import type { CatalogEntry } from "./catalog";
 
 export const SHARE_SIZE = { width: 1200, height: 630 };
@@ -41,7 +41,24 @@ function Artwork({ entry, color }: { readonly entry: CatalogEntry; readonly colo
   const { width, height } = entry.asset.repeatUnit;
   const tiles = Math.ceil(SHARE_SIZE.width / (STRIP_HEIGHT * (width / height)));
   const motifSize = Math.min(Math.max(48, entry.asset.motifSize.min), entry.asset.motifSize.max);
-  const { svg } = exportBorderSvg(entry.asset, { color, motifSize, width: motifSize * tiles });
+  let svg: string;
+  try {
+    svg = exportBorderSvg(entry.asset, { color, motifSize, width: motifSize * tiles }).svg;
+  } catch (error) {
+    if (!(error instanceof KbachKhmerError && error.code === "EXPORT_TOO_LARGE")) throw error;
+    // Too detailed to repeat across the image: show one repeat unit instead.
+    const tile = renderDrawing({ width, height, shapes: entry.asset.shapes }, { color });
+    return (
+      // eslint-disable-next-line @next/next/no-img-element -- drawn into an image, not a page
+      <img
+        src={dataUrl(tile.svg)}
+        width={Math.round(STRIP_HEIGHT * (width / height))}
+        height={STRIP_HEIGHT}
+        alt=""
+        style={{ marginLeft: 64 }}
+      />
+    );
+  }
   return (
     // eslint-disable-next-line @next/next/no-img-element -- drawn into an image, not a page
     <img

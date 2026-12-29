@@ -40,7 +40,7 @@ export const viewport: Viewport = {
 const FOOTER_LINKS = [
   ["/catalog", "Catalog"],
   ["/docs", "Documentation"],
-  ["/docs#fixtures", "About the samples"],
+  ["/docs/reference#fixtures", "About the samples"],
 ] as const;
 
 export default function RootLayout({ children }: { children: ReactNode }) {
@@ -57,7 +57,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           >
             Skip to content
           </a>
-          <header className="sticky top-0 z-10 border-b border-border-subtle bg-bg/82 backdrop-blur-md backdrop-saturate-150">
+          <header className="site-header sticky top-0 z-10 border-b border-border-subtle bg-bg/82 backdrop-blur-md backdrop-saturate-150">
             <div className="container-page flex min-h-header items-center gap-2 sm:gap-6">
               <Link
                 href="/"

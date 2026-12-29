@@ -40,6 +40,11 @@ public class ArtworkVerifier {
 
   private static final int MAX_POINTS = 256;
 
+  private static final int MAX_CONTOURS = 256;
+
+  /** Lines and curves of all outlines in a drawing together. */
+  private static final int MAX_SEGMENTS = 4096;
+
   private final SourceFileService sources;
   private final SvgConverter converter;
   private final TimeSource time;
@@ -70,7 +75,8 @@ public class ArtworkVerifier {
     if (!(sha instanceof String sha256) || !SourceFileService.isSha256(sha256)) {
       throw invalid("The source file reference is incomplete. Import the file again.");
     }
-    if (!SvgConverter.SUPPORTED_CONVERTER.equals(claimed.get("converter"))) {
+    if (!(claimed.get("converter") instanceof String version)
+        || !SvgConverter.ACCEPTED_CONVERTERS.contains(version)) {
       throw invalid(
           "The artwork was converted by "
               + claimed.get("converter")
@@ -225,6 +231,13 @@ public class ArtworkVerifier {
 
     record Polygon(List<List<Double>> points) implements Shape {}
 
+    record Outline(List<Contour> contours) implements Shape {}
+
+    record Contour(List<Double> start, List<Segment> segments, boolean hole) {}
+
+    /** {@code L} with an end point, or {@code C} with two control points and an end point. */
+    record Segment(String command, List<Double> values) {}
+
     static Geometry parse(Object value) {
       if (!(value instanceof Map<?, ?> drawing)) throw new IllegalArgumentException("not an object");
       keys(drawing, Set.of("width", "height", "shapes"), "drawing");
@@ -236,6 +249,15 @@ public class ArtworkVerifier {
       }
       List<Shape> shapes = new ArrayList<>(list.size());
       for (Object item : list) shapes.add(shape(item));
+      long segments =
+          shapes.stream()
+              .filter(Outline.class::isInstance)
+              .flatMap(s -> ((Outline) s).contours().stream())
+              .mapToLong(c -> c.segments().size())
+              .sum();
+      if (segments > MAX_SEGMENTS) {
+        throw new IllegalArgumentException("outlines may have " + MAX_SEGMENTS + " segments together");
+      }
       return new Geometry(
           finite(drawing.get("width")), finite(drawing.get("height")), List.copyOf(shapes));
     }
@@ -269,7 +291,45 @@ public class ArtworkVerifier {
         }
         return new Polygon(List.copyOf(points));
       }
+      if ("outline".equals(type)) {
+        keys(shape, Set.of("type", "contours"), "outline");
+        if (!(shape.get("contours") instanceof List<?> raw) || raw.isEmpty() || raw.size() > MAX_CONTOURS) {
+          throw new IllegalArgumentException("an outline needs 1 to " + MAX_CONTOURS + " contours");
+        }
+        List<Contour> contours = new ArrayList<>(raw.size());
+        for (Object contour : raw) contours.add(contour(contour));
+        return new Outline(List.copyOf(contours));
+      }
       throw new IllegalArgumentException("unknown shape type " + Objects.toString(type));
+    }
+
+    private static Contour contour(Object value) {
+      if (!(value instanceof Map<?, ?> contour)) throw new IllegalArgumentException("a contour is not an object");
+      keys(contour, Set.of("start", "segments", "hole"), "contour");
+      if (!(contour.get("start") instanceof List<?> start) || start.size() != 2) {
+        throw new IllegalArgumentException("a contour's start must be [x, y]");
+      }
+      if (!(contour.get("hole") instanceof Boolean hole)) {
+        throw new IllegalArgumentException("a contour's hole must be true or false");
+      }
+      if (!(contour.get("segments") instanceof List<?> raw) || raw.isEmpty() || raw.size() > MAX_SEGMENTS) {
+        throw new IllegalArgumentException("a contour needs 1 to " + MAX_SEGMENTS + " segments");
+      }
+      List<Segment> segments = new ArrayList<>(raw.size());
+      for (Object item : raw) {
+        if (!(item instanceof List<?> parts)
+            || parts.isEmpty()
+            || !(("L".equals(parts.get(0)) && parts.size() == 3)
+                || ("C".equals(parts.get(0)) && parts.size() == 7))) {
+          throw new IllegalArgumentException(
+              "a segment must be [\"L\", x, y] or [\"C\", x1, y1, x2, y2, x, y]");
+        }
+        List<Double> values = new ArrayList<>(parts.size() - 1);
+        for (Object number : parts.subList(1, parts.size())) values.add(finite(number));
+        segments.add(new Segment((String) parts.get(0), List.copyOf(values)));
+      }
+      return new Contour(
+          List.of(finite(start.get(0)), finite(start.get(1))), List.copyOf(segments), hole);
     }
 
     private static void keys(Map<?, ?> map, Set<String> expected, String what) {

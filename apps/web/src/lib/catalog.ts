@@ -22,6 +22,7 @@
 import type { HorizontalBorderAsset, IconAsset, IconPurpose } from "kbach-khmer";
 import { devBook } from "kbach-khmer/fixtures/dev-book";
 import { devDoorway } from "kbach-khmer/fixtures/dev-doorway";
+import { devCurvedBorder } from "kbach-khmer/fixtures/dev-curved-border";
 import { devDottedBorder } from "kbach-khmer/fixtures/dev-dotted-border";
 import { devGeometricBorder } from "kbach-khmer/fixtures/dev-geometric-border";
 import { devSteppedBorder } from "kbach-khmer/fixtures/dev-stepped-border";
@@ -130,6 +131,9 @@ export function isIconEntry(entry: CatalogEntry): entry is IconEntry {
   return entry.kind === "icon";
 }
 
+/** Names a piece's artwork on every page, so moving between pages carries it along. */
+export const artTransition = (id: string): string => `art-${id}`;
+
 /** Plain-language label for an icon purpose. */
 export const PURPOSE_LABEL: Record<IconPurpose, string> = {
   functional: "Functional",
@@ -200,8 +204,15 @@ export const CATALOG: readonly Exported<CatalogEntry>[] = [
     exportName: "devDottedBorder",
     nameEn: "Dotted test border",
     summary:
-      "Alternating large and small dots between two thin rules. Useful for checking curves and fine detail.",
+      "Alternating large and small dots between two thin rules. Useful for checking circles and fine detail.",
     aliases: ["dots", "dotted", "fixture"],
+  }),
+  borderFixture(devCurvedBorder, {
+    exportName: "devCurvedBorder",
+    nameEn: "Curved test border",
+    summary:
+      "An open oval above a wavy band. Useful for checking curves, a cut-out and a smooth join between tiles.",
+    aliases: ["curve", "curved", "wave", "oval", "fixture"],
   }),
   iconFixture(devDoorway, {
     exportName: "devDoorway",

@@ -1,3 +1,5 @@
+import type { CSSProperties } from "react";
+
 /** The catalog's own layout, empty, so nothing jumps when the artwork arrives. */
 export default function Loading() {
   return (
@@ -11,7 +13,10 @@ export default function Loading() {
         <ul className="border-rows">
           {Array.from({ length: 3 }, (_, i) => (
             <li key={i} className="border-row">
-              <div className="border-row-art animate-pulse bg-fill" />
+              <div
+                className="border-row-art animate-pulse bg-fill"
+                style={{ "--unit": 1 / 3 } as CSSProperties}
+              />
               <div className="container-page">
                 <div className="h-12 w-40 animate-pulse bg-fill" />
               </div>

@@ -1,7 +1,14 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { renderBorder, renderDrawing, validateDrawing, type BorderShape } from "kbach-khmer";
+import {
+  TECHNICAL_LIMITS,
+  renderBorder,
+  renderDrawing,
+  shapeBounds,
+  validateDrawing,
+  type BorderShape,
+} from "kbach-khmer";
 import { CONVERTER_ID, IMPORT_LIMITS, importSvg, type ImportResult } from "../src/index.js";
 
 const samples = join(import.meta.dirname, "..", "samples");
@@ -41,10 +48,34 @@ function insideShape(shape: BorderShape): Inside {
         for (let i = 0, j = pts.length - 1; i < pts.length; j = i, i += 1) {
           const [xi, yi] = pts[i]!;
           const [xj, yj] = pts[j]!;
-          if (yi > y !== yj > y && x < xj + ((y - yi) * (xi - xj)) / (yj - yi)) inside = !inside;
+          if (yi > y !== yj > y && x < xi + ((y - yi) * (xj - xi)) / (yj - yi)) inside = !inside;
         }
         return inside;
       };
+    case "outline": {
+      // Solid or hole, by even-odd crossing of each contour in 100 steps a curve.
+      const contours = shape.contours.map((contour) => {
+        const points: [number, number][] = [[...contour.start]];
+        for (const segment of contour.segments) {
+          const [x0, y0] = points.at(-1)!;
+          if (segment[0] === "L") points.push([segment[1], segment[2]]);
+          else
+            for (let i = 1; i <= 100; i += 1) {
+              const t = i / 100;
+              const u = 1 - t;
+              const at = (a: number, b: number, c: number, d: number) =>
+                u ** 3 * a + 3 * u * u * t * b + 3 * u * t * t * c + t ** 3 * d;
+              points.push([
+                at(x0, segment[1], segment[3], segment[5]),
+                at(y0, segment[2], segment[4], segment[6]),
+              ]);
+            }
+        }
+        return { hole: contour.hole, inside: insideShape({ type: "polygon", points }) };
+      });
+      return (x, y) =>
+        contours.reduce((n, c) => n + (c.inside(x, y) ? (c.hole ? -1 : 1) : 0), 0) > 0;
+    }
   }
 }
 
@@ -93,7 +124,7 @@ describe("sample files", () => {
         { type: "rect", x: 2, y: 20, width: 20, height: 2 },
       ],
     });
-    expect(result.artwork.counts).toEqual({ rect: 3, circle: 1, polygon: 1 });
+    expect(result.artwork.counts).toEqual({ rect: 3, circle: 1, polygon: 1, outline: 0 });
     expect(validateDrawing(result.artwork.drawing)).toBe(result.artwork.drawing);
 
     const oracle: Inside = (x, y) =>
@@ -186,25 +217,191 @@ describe("sample files", () => {
     expect(result.notes).toEqual([]);
   });
 
-  it("refuses the curved path, naming the element and segment", () => {
-    const result = fail(importSvg(sample("unsupported-curve.svg"), { kind: "icon" }));
-    expect(result.issues).toHaveLength(1);
-    expect(result.issues[0]).toMatchObject({
-      code: "CURVE",
-      element: '<path id="leaf">',
-      attribute: "d",
-      line: 4,
-    });
-    expect(result.issues[0]!.message).toContain("(C)");
-    expect(result.issues[0]!.fix).toMatch(/straight segments/);
-    expect(result.details.colors).toEqual(["#3b7a2a"]);
-    expect(result.details.viewBox).toEqual({ minX: 0, minY: 0, width: 24, height: 24 });
+  it("keeps the curved path's curves exactly", () => {
+    const result = ok(importSvg(sample("curved-path.svg"), { kind: "icon" }));
+    expect(result.artwork.counts).toEqual({ rect: 0, circle: 0, polygon: 0, outline: 1 });
+    const [shape] = result.artwork.drawing.shapes;
+    if (shape?.type !== "outline") throw new Error("expected an outline");
+    expect(shape.contours).toHaveLength(1);
+    expect(shape.contours[0]!.segments.some((s) => s[0] === "C")).toBe(true);
+    expect(result.notes).toEqual([]);
   });
 
-  it("refuses the compound path with a hole instead of filling the hole", () => {
-    const result = fail(importSvg(sample("unsupported-compound.svg"), { kind: "icon" }));
-    expect(result.issues.map((i) => i.code)).toEqual(["COMPOUND_PATH"]);
-    expect(result.issues[0]!.element).toBe('<path id="frame">');
+  it("keeps the hole of the compound path open", () => {
+    const result = ok(importSvg(sample("path-with-hole.svg"), { kind: "icon" }));
+    const [shape] = result.artwork.drawing.shapes;
+    if (shape?.type !== "outline") throw new Error("expected an outline");
+    expect(shape.contours.map((c) => c.hole)).toEqual([false, true]);
+  });
+});
+
+/** The only shape of a one-element icon. */
+function shapeOf(body: string): BorderShape {
+  const { shapes } = ok(importSvg(svg(body), { kind: "icon" })).artwork.drawing;
+  expect(shapes).toHaveLength(1);
+  return shapes[0]!;
+}
+const codes = (body: string) =>
+  fail(importSvg(svg(body), { kind: "icon" })).issues.map((i) => i.code);
+const notes = (body: string) => ok(importSvg(svg(body), { kind: "icon" })).notes.map((n) => n.code);
+const path = (d: string, attrs = "") => `<path fill="#000000" d="${d}" ${attrs}/>`;
+
+describe("curves", () => {
+  it("reads every curve command, absolute and relative, as the same curves", () => {
+    const expected: BorderShape = {
+      type: "outline",
+      contours: [
+        {
+          start: [4, 12],
+          segments: [
+            ["C", 4, 6, 8, 4, 12, 4],
+            ["C", 16, 4, 20, 6, 20, 12],
+          ],
+          hole: false,
+        },
+      ],
+    };
+    expect(shapeOf(path("M4 12C4 6 8 4 12 4C16 4 20 6 20 12Z"))).toEqual(expected);
+    expect(shapeOf(path("M4 12c0-6 4-8 8-8s8 2 8 8z"))).toEqual(expected);
+    expect(shapeOf(path("M4,12 C4,6,8,4,12,4 S20,6,20,12"))).toEqual(expected);
+  });
+
+  it("turns quadratic curves into the equal cubic ones", () => {
+    const expected = shapeOf(path("M3 12C5 8 7 8 9 12C11 16 13 16 15 12L15 20L3 20Z"));
+    expect(shapeOf(path("M3 12Q6 6 9 12T15 12V20H3Z"))).toEqual(expected);
+    expect(shapeOf(path("M3 12q3-6 6 0t6 0v8h-12z"))).toEqual(expected);
+    // T after another kind of command has no control point to mirror.
+    const line = shapeOf(path("M3 12C5 8 7 8 9 12L12 12T15 12V20H3Z"));
+    if (line.type !== "outline") throw new Error("expected an outline");
+    expect(line.contours[0]!.segments[2]).toEqual(["C", 12, 12, 13, 12, 15, 12]);
+  });
+
+  it("applies transforms to control points", () => {
+    const moved = shapeOf(path("M0 4C0 0 4 0 4 4Z", 'transform="translate(10 10) scale(2 1)"'));
+    expect(moved).toEqual({
+      type: "outline",
+      contours: [{ start: [10, 14], segments: [["C", 10, 10, 18, 10, 18, 14]], hole: false }],
+    });
+  });
+
+  it("converts arcs closely, says so, and reads compact arc flags", () => {
+    const body = path("M12 4A8 8 0 0 1 12 20A8 8 0 0 1 12 4Z");
+    expect(notes(body)).toEqual(["ARC_CONVERTED"]);
+    const { shapes } = ok(importSvg(svg(body), { kind: "icon" })).artwork.drawing;
+    expect(mismatches(shapes, 24, 24, (x, y) => (x - 12) ** 2 + (y - 12) ** 2 <= 64)).toBe(0);
+    expect(shapeOf(path("M12 4a8 8 0 0112 0z", 'transform="translate(-6 4)"'))).toEqual(
+      shapeOf(path("M12 4a8 8 0 0 1 12 0z", 'transform="translate(-6 4)"')),
+    );
+    // Large, and swept the other way: the bigger part of the circle.
+    const large = shapeBounds(shapeOf(path("M12 4A8 8 0 1 0 20 12Z")));
+    [4, 4, 20, 20].forEach((v, i) => expect(large[i]).toBeCloseTo(v, 3));
+  });
+
+  it("converts rounded rectangles, ellipses and stretched circles", () => {
+    const { shapes } = ok(
+      importSvg(svg('<rect x="2" y="4" width="20" height="16" rx="6" ry="4"/>'), { kind: "icon" }),
+    ).artwork.drawing;
+    const oracle: Inside = (x, y) => {
+      if (x < 2 || x > 22 || y < 4 || y > 20) return false;
+      const dx = Math.max(8 - x, x - 16, 0);
+      const dy = Math.max(8 - y, y - 16, 0);
+      return (dx / 6) ** 2 + (dy / 4) ** 2 <= 1;
+    };
+    expect(mismatches(shapes, 24, 24, oracle)).toBe(0);
+    expect(notes('<rect fill="#000" width="9" height="9" rx="2"/>')).toEqual(["ARC_CONVERTED"]);
+
+    // One radius sets both; both are limited to half the side.
+    const same = shapeOf('<rect x="2" y="2" width="8" height="8" rx="3"/>');
+    expect(shapeOf('<rect x="2" y="2" width="8" height="8" ry="3" rx="auto"/>')).toEqual(same);
+    expect(shapeOf('<rect x="2" y="2" width="8" height="8" rx="99"/>')).toEqual(
+      shapeOf('<rect x="2" y="2" width="8" height="8" rx="4"/>'),
+    );
+    expect(shapeOf('<rect x="2" y="2" width="8" height="8" rx="3" ry="0"/>').type).toBe("rect");
+
+    const ellipse = shapeOf('<ellipse cx="12" cy="12" rx="8" ry="4"/>');
+    expect(shapeBounds(ellipse)).toEqual([4, 8, 20, 16]);
+    expect(shapeOf('<circle cx="6" cy="12" r="4" transform="scale(2 1)"/>')).toEqual(ellipse);
+    expect(shapeOf('<ellipse cx="6" cy="6" rx="3" ry="3"/>')).toEqual({
+      type: "circle",
+      cx: 6,
+      cy: 6,
+      r: 3,
+    });
+  });
+
+  it("measures curves, not control points, against the artboard", () => {
+    expect(shapeOf(path("M4 8C4 -2 20 -2 20 8Z")).type).toBe("outline");
+    expect(codes(path("M4 8C4 -4 20 -4 20 8Z"))).toEqual(["OUT_OF_BOUNDS"]);
+  });
+
+  it("limits the points of curved shapes", () => {
+    const count = TECHNICAL_LIMITS.maxOutlineSegments;
+    let d = "M0 0";
+    for (let i = 1; i <= count; i += 1) d += `Q${i / 500} 1 ${i / 200} ${i % 2}`;
+    expect(codes(path(`${d}L20 23Z`))).toEqual(["TOO_COMPLEX"]);
+  });
+
+  it("reports unreadable path data", () => {
+    for (const d of [
+      "L2 2",
+      "M2 2X4 4",
+      "M2 2C1 1 2 2",
+      "M2 2L4 4Z5 5",
+      "M2 2A4 4 0 2 0 8 8",
+      "M1e999 0L2 2",
+    ]) {
+      expect(codes(path(d)), d).toEqual(["INVALID_VALUE"]);
+    }
+  });
+});
+
+describe("holes and fill rules", () => {
+  const outer = "M2 2H22V22H2Z";
+  const clockwise = "M8 8H16V16H8Z";
+  const reversed = "M8 8V16H16V8Z";
+  const holes = (body: string) => {
+    const shape = shapeOf(body);
+    return shape.type === "outline" ? shape.contours.map((c) => c.hole) : shape.type;
+  };
+
+  it("follows the file's fill rule", () => {
+    expect(holes(path(outer + reversed))).toEqual([false, true]);
+    expect(holes(path(outer + clockwise, 'fill-rule="evenodd"'))).toEqual([false, true]);
+    expect(holes(path(reversed + outer, 'style="fill-rule:evenodd"'))).toEqual([true, false]);
+    const inherited = `<g fill-rule="evenodd">${path(outer + clockwise)}</g>`;
+    expect(holes(inherited)).toEqual([false, true]);
+    // With `nonzero`, a part drawn the same way round changes nothing.
+    expect(holes(path(outer + clockwise))).toEqual([false]);
+    expect(notes(path(outer + clockwise))).toEqual(["SKIPPED_INVISIBLE"]);
+  });
+
+  it("keeps an island inside a hole", () => {
+    const d = `${outer}${clockwise}M10 10H14V14H10Z`;
+    expect(holes(path(d, 'fill-rule="evenodd"'))).toEqual([false, true, false]);
+  });
+
+  it("cuts out a hole joined to its outline by a bridge line", () => {
+    const d = "M2 2H22V22H2V2L8 8C8 12 8 14 8 16H16V8H8Z";
+    expect(holes(path(d))).toEqual([false, true]);
+    // With straight lines only, one polygon draws the same thing.
+    expect(holes(path("M2 2H22V22H2V2L8 8V16H16V8H8Z"))).toBe("polygon");
+  });
+
+  it("refuses crossings it cannot store exactly, with advice", () => {
+    const overlap = "M2 2H14V14H2ZM10 10V22H22V10Z";
+    for (const attrs of ["", 'fill-rule="evenodd"']) {
+      expect(codes(path(overlap, attrs))).toEqual(["COMPOUND_PATH"]);
+    }
+    const eight = fail(importSvg(svg(path("M4 4C28 24 28 0 4 20Z")), { kind: "icon" }));
+    expect(eight.issues.map((i) => i.code)).toEqual(["SELF_INTERSECTING"]);
+    expect(eight.issues[0]!.fix).toMatch(/Unite/);
+    // A hole across two parts that only touch lies in neither of them.
+    const across = "M2 2H12V22H2ZM12 2H22V22H12ZM8 8V16H16V8Z";
+    expect(codes(path(across))).toEqual(["COMPOUND_PATH"]);
+  });
+
+  it("joins overlapping parts drawn the same way round", () => {
+    expect(holes(path("M2 2H14V14H2ZM10 10H22V22H10Z"))).toEqual([false, false]);
   });
 });
 
@@ -215,7 +412,7 @@ describe("determinism", () => {
     expect(JSON.stringify(a)).toBe(JSON.stringify(b));
     const text = readFileSync(join(samples, "icon-supported.svg"), "utf8");
     expect(JSON.stringify(importSvg(text, { kind: "icon" }))).toBe(JSON.stringify(a));
-    expect(CONVERTER_ID).toBe("kbach-khmer-svg-import/1");
+    expect(CONVERTER_ID).toBe("kbach-khmer-svg-import/2");
   });
 });
 
@@ -340,11 +537,11 @@ describe("appearance", () => {
       ['<rect width="4" height="4" style="mix-blend-mode:multiply"/>', "UNSUPPORTED_STYLE"],
       ['<rect width="4" height="4" fill="currentColor"/>', "UNSUPPORTED_COLOR"],
       ['<rect width="4" height="4" fill="hsl(0 0% 0%)"/>', "UNSUPPORTED_COLOR"],
-      ['<rect width="4" height="4" rx="1"/>', "ROUNDED_CORNERS"],
-      ['<ellipse cx="6" cy="6" rx="4" ry="2"/>', "ELLIPSE"],
+      ['<rect width="4" height="4" rx="-1"/>', "INVALID_VALUE"],
+      ['<ellipse cx="6" cy="6" rx="4" ry="-2"/>', "INVALID_VALUE"],
       ['<rect width="4mm" height="4"/>', "UNSUPPORTED_UNIT"],
       ['<polygon points="0,0 10,10 10,0 0,10"/>', "SELF_INTERSECTING"],
-      ['<circle cx="6" cy="6" r="2" transform="scale(2 1)"/>', "UNSUPPORTED_TRANSFORM"],
+      ['<rect width="4" height="4" transform="perspective(2)"/>', "UNSUPPORTED_TRANSFORM"],
       ['<rect width="4" height="4" filter="none" foo="1"/>', "UNSUPPORTED_ATTRIBUTE"],
       ['<rect x="22" width="4" height="4"/>', "OUT_OF_BOUNDS"],
       ['<linearGradient id="g"/>', "UNSUPPORTED_ELEMENT"],
