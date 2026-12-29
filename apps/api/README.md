@@ -174,7 +174,8 @@ The data volume is kept. Adding `-v` would delete the database.
 ## 7. Deploy the public catalog
 
 The [Dockerfile](Dockerfile) builds a container that serves the public catalog with Studio closed.
-It works on any host that runs containers and offers PostgreSQL 18. No host has been chosen yet.
+It works on any host that runs containers and offers PostgreSQL 18. The chosen host is
+[Railway](#on-railway); nothing is deployed yet.
 
 From the repository root:
 
@@ -201,8 +202,9 @@ The API does not start if one of the first four is missing, if an origin is malf
 `KHMERCANVAS_STUDIO_MODE` opens Studio. Flyway creates the tables on the first start. Use a new,
 empty database, not the one from the local pilot.
 
-- **Memory:** 512 MB is enough to start and serve an empty catalog.
-- **Health check path:** `/api/public/assets?size=1`. It also checks the database.
+- **Memory:** give the container 512 MB. The Dockerfile caps the Java heap at 192 MB. With 32 published
+  assets it peaked at about 430 MB under load. To change the cap, set `JAVA_TOOL_OPTIONS` on the host.
+- **Health check path:** `/api/public/assets`. It also checks the database.
 - **HTTPS:** the container speaks plain HTTP, so the host must provide HTTPS in front of it.
 
 Then set `NEXT_PUBLIC_KHMERCANVAS_API_URL` to the API's public `https://` address in the website's
@@ -212,6 +214,47 @@ host and **rebuild the website**, because Next.js fixes the value at build time.
 Studio, and Studio needs a real sign-in before it can leave a local machine. The website still
 shows its built-in samples. The image leaves out Node.js because catalog reads never convert SVG
 files, so the startup warning `SVG converter unavailable` is expected.
+
+### On Railway
+
+Railway's dashboard changes, so the labels may differ slightly. There is no `railway.json` here on
+purpose: Railway stops reading that file on 2027-01-01 and new services cannot use it.
+
+1. Create an account on the Hobby plan, then an empty project. In the workspace's usage settings, add
+   an **email alert**. A hard limit takes the API offline when it is reached.
+2. Add a **PostgreSQL** database and keep its name, `Postgres`. In its settings, check that the image
+   is `postgres-ssl:18` and set the region to **Southeast Asia (Singapore)** before adding any data.
+3. Add an **empty service** named `api`. Before connecting the repository, set:
+
+   | Setting               | Value                      |
+   | --------------------- | -------------------------- |
+   | Root directory        | `/apps/api`                |
+   | Watch paths           | `/apps/api/**`             |
+   | Region                | Southeast Asia (Singapore) |
+   | Replica limit, memory | 512 MB                     |
+   | Health check path     | `/api/public/assets`       |
+
+4. Add these variables to `api`. Railway fills in the `${{…}}` references, so no password is copied,
+   and it sets `PORT` itself.
+
+   ```text
+   SPRING_DATASOURCE_URL=jdbc:postgresql://${{Postgres.PGHOST}}:${{Postgres.PGPORT}}/${{Postgres.PGDATABASE}}?sslmode=require
+   SPRING_DATASOURCE_USERNAME=${{Postgres.PGUSER}}
+   SPRING_DATASOURCE_PASSWORD=${{Postgres.PGPASSWORD}}
+   KHMERCANVAS_ALLOWED_ORIGINS=https://web-livid-zeta-17.vercel.app
+   ```
+
+5. Connect the GitHub repository with the `main` branch and deploy. Railway finds the Dockerfile.
+6. Under the service's networking settings, generate a public domain. Opening
+   `https://<domain>/api/public/assets` should show `"totalItems":0`, and
+   `https://<domain>/api/applications` should be refused with `UNAUTHENTICATED`.
+7. In Vercel, set `NEXT_PUBLIC_KHMERCANVAS_API_URL` to `https://<domain>` for Production and redeploy.
+   The catalog page should no longer say that published assets could not be loaded.
+
+[`apps/web/vercel.json`](../web/vercel.json) runs the website's server code in Singapore, next to the
+API. Vercel reads it only if the project's root directory is `apps/web`.
+
+Turn on daily backups for the database once it holds real artwork. On the Hobby plan they start off.
 
 ## Endpoints
 
