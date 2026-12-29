@@ -50,7 +50,9 @@ export function StudioNav({
       </nav>
       {member ? (
         <div className="flex flex-wrap items-center gap-2 text-small">
-          <span className={badgeClass("warning")}>Simulator</span>
+          <span className={badgeClass("warning")}>
+            {session.mode === "demo" ? "Demo" : "Simulator"}
+          </span>
           <strong className="wrap-anywhere">{member.displayName}</strong>
           <span className="text-caption text-fg-muted">
             Assigned access · {member.roles.map((r) => ROLE_NAMES[r]).join(", ")}

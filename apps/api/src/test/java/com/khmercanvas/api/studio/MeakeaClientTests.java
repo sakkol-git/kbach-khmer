@@ -41,7 +41,7 @@ class MeakeaClientTests {
     var env = new MockEnvironment().withProperty("server.address", "127.0.0.1");
     env.setActiveProfiles("local");
     var clock = new TestClock();
-    var settings = new StudioSettings(Mode.SIMULATOR, Duration.ofSeconds(120));
+    var settings = new StudioSettings(Mode.SIMULATOR, Duration.ofSeconds(120), "");
     MeakeaClient client;
     MeakeaClient.Ticket pending;
     try (var provider = new LocalMeakea(env, settings, clock, json)) {

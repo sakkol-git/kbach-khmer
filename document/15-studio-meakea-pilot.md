@@ -17,7 +17,7 @@ SPRING_PROFILES_ACTIVE=local KHMERCANVAS_STUDIO_MODE=simulator ./mvnw spring-boo
 pnpm dev:web
 ```
 
-Open [Studio](http://localhost:3000/studio) and use separate browser profiles for simultaneous users. Tabs in one browser profile share a cookie. Use `localhost` on both ports so the origin and cookie settings match. Keep the database and both apps on the development machine. **Anyone with access to this simulator can choose the administrator.** Never tunnel the pilot, use real private artwork here or reuse this database for a live service.
+Open [Studio](http://localhost:3000/studio) and use separate browser profiles for simultaneous users. Tabs in one browser profile share a cookie. Use `localhost` on both ports so the origin and cookie settings match. Keep the database and both apps on the development machine. **Anyone with access to this simulator can choose the administrator.** To show the workflow online, use the separate [demo server](../apps/api/README.md#8-run-a-demo-server), which adds an access code. Never tunnel the pilot, use real private artwork here or reuse this database for a live service.
 
 | Test identity | Initial access | Example task |
 | --- | --- | --- |

@@ -6,10 +6,11 @@ import com.khmercanvas.api.studio.MeakeaClient.Ticket;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
 import org.springframework.boot.ApplicationRunner;
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Profile;
+import org.springframework.core.annotation.Order;
 import org.springframework.core.env.Environment;
 import org.springframework.jdbc.core.JdbcTemplate;
 import tools.jackson.core.JacksonException;
@@ -24,10 +25,13 @@ import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
-/** An ephemeral loopback provider with no external network or real credentials. */
+/**
+ * An ephemeral loopback provider with no external network or real credentials. A demo server runs it
+ * too, behind {@link DemoAccess}.
+ */
 @Configuration(proxyBeanMethods = false)
-@Profile("local")
-@ConditionalOnProperty(name = "khmercanvas.studio.mode", havingValue = "simulator")
+@Profile({"local", "demo"})
+@ConditionalOnExpression("{'simulator', 'demo'}.contains('${khmercanvas.studio.mode:}'.toLowerCase())")
 class LocalMeakea implements AutoCloseable {
 
   record Identity(UUID id, String displayName) {}
@@ -58,7 +62,7 @@ class LocalMeakea implements AutoCloseable {
   private final TimeSource time;
 
   LocalMeakea(Environment env, StudioSettings settings, TimeSource time, ObjectMapper json) throws IOException {
-    StudioSecurity.validateLocalMode(settings, env);
+    StudioSecurity.validateMode(settings, env);
     this.settings = settings;
     this.time = time;
     this.json = json;
@@ -73,6 +77,7 @@ class LocalMeakea implements AutoCloseable {
   }
 
   @Bean
+  @Order(0)
   ApplicationRunner seedSimulatorMembers(JdbcTemplate jdbc) {
     return args -> {
       for (Persona persona : PERSONAS) {
@@ -84,6 +89,11 @@ class LocalMeakea implements AutoCloseable {
             """, identity.id(), identity.displayName(), persona.initialRole().name());
       }
     };
+  }
+
+  /** The first test account that starts with this role. */
+  static UUID firstWith(StudioRole role) {
+    return PERSONAS.stream().filter(persona -> persona.initialRole() == role).findFirst().orElseThrow().identity().id();
   }
 
   List<Identity> identities() {

@@ -14,6 +14,7 @@ import { SiteNav } from "../components/SiteNav";
 import { Rosette } from "../components/Rosette";
 
 import { THEME_INIT_SCRIPT } from "../lib/theme";
+import { DEMO_SITE } from "../lib/api/config";
 import { LIBRARY_VERSION } from "../lib/version";
 
 export const metadata: Metadata = {
@@ -71,6 +72,14 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               <SiteNav />
             </div>
           </header>
+          {DEMO_SITE && (
+            <p className="border-b border-border-subtle bg-warning-subtle py-2 text-small text-warning-text">
+              <span className="container-page block">
+                Demo site. Published pieces and their reviews are test records, not reviewed Khmer
+                artwork.
+              </span>
+            </p>
+          )}
           <main id="main" tabIndex={-1} className="flex-1">
             {children}
           </main>

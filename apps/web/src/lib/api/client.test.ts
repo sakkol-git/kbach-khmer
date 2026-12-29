@@ -140,9 +140,9 @@ describe("requests", () => {
   });
 
   it("passes queue filters and pagination as query parameters, leaving out empty ones", () => {
-    expect(apiUrl("/api/applications", { q: "", kind: "icon", page: 2, size: 20 })).toBe(
-      `${API_BASE_URL}/api/applications?kind=icon&page=2&size=20`,
-    );
+    expect(
+      apiUrl(API_BASE_URL, "/api/applications", { q: "", kind: "icon", page: 2, size: 20 }),
+    ).toBe(`${API_BASE_URL}/api/applications?kind=icon&page=2&size=20`);
   });
 });
 
@@ -309,6 +309,29 @@ describe("Studio sessions", () => {
     for (let i = 0; i < 3; i++) {
       await expect(studioApi.session()).rejects.toMatchObject({ code: "BAD_RESPONSE" });
     }
+  });
+
+  it("unlocks a demo with its code and explains a refusal", async () => {
+    const locked = { ...session, mode: "demo", identities: [], codeRequired: true };
+    const request = stubFetch(
+      json(200, locked),
+      json(422, { code: "VALIDATION", message: "Not correct.", fieldErrors: { code: "x" } }),
+      json(429, { code: "TOO_MANY_ATTEMPTS", message: "Wait a minute." }),
+      json(200, { ...session, mode: "demo", codeRequired: false }),
+    );
+    expect(await studioApi.session()).toMatchObject({ mode: "demo", codeRequired: true });
+    await expect(studioApi.enterDemo("wrong")).rejects.toMatchObject({ code: "VALIDATION" });
+    await expect(studioApi.enterDemo("wrong")).rejects.toMatchObject({
+      code: "TOO_MANY_ATTEMPTS",
+      message: "Wait a minute.",
+    });
+    expect(await studioApi.enterDemo("right")).toMatchObject({
+      codeRequired: false,
+      identities: [guest],
+    });
+    const [url, init] = request.mock.calls[3] as unknown as [string, RequestInit];
+    expect(url).toBe(`${API_BASE_URL}/api/studio/demo/access`);
+    expect(JSON.parse(String(init.body))).toEqual({ code: "right" });
   });
 
   it("requires an active member in the simulator callback", async () => {

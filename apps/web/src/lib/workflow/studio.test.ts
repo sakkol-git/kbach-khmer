@@ -25,6 +25,14 @@ describe("Studio navigation", () => {
     expect(canOpen(session("CULTURAL_REVIEWER"), "/studio/review/icon/2")).toBe(false);
   });
 
+  it("gives a demo's test accounts the same access as the simulator's", () => {
+    const reviewer = { ...session("REVIEWER"), mode: "demo" } as const;
+    expect(canOpen(reviewer, "/studio/review/icon/2")).toBe(true);
+    expect(canOpen(reviewer, "/studio/publish")).toBe(false);
+    expect(canOpen({ ...session("ADMIN"), mode: "demo" }, "/studio/team")).toBe(true);
+    expect(canOpen({ ...session(), mode: "demo" }, "/studio")).toBe(false);
+  });
+
   it("does not implicitly grant workflow access to an administrator", () => {
     const admin = session("ADMIN");
     expect(visibleViews(admin)).toEqual([]);

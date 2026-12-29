@@ -1,0 +1,17 @@
+# A public demo and test server with Studio open to everyone who has the access code.
+# Never use it for real artwork or real people: any visitor with the code can choose the
+# administrator account. demo.Dockerfile activates this profile.
+spring:
+  config:
+    # The same deployed settings as production: database, port, secure cookies, website origins.
+    import: "classpath:application-production.yaml"
+---
+khmercanvas:
+  studio:
+    mode: demo
+    # At least 20 characters. The application does not start without it.
+    # Without the empty default, a missing code would bind as this setting's own public text.
+    demo-access-code: ${KHMERCANVAS_DEMO_ACCESS_CODE:}
+  converter:
+    # One Node.js process at a time keeps the container's memory small.
+    max-concurrent: 1

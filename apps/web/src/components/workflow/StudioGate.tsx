@@ -2,9 +2,18 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type FormEvent,
+  type ReactNode,
+} from "react";
 import {
   STUDIO_ACCESS_CHANGED,
+  hasTestAccounts,
   isApiError,
   studioApi,
   type StudioIdentity,
@@ -12,7 +21,15 @@ import {
 } from "../../lib/api/client";
 import { canOpen } from "../../lib/workflow/studio";
 import { useResource } from "../../lib/workflow/useApi";
-import { STATUS_ERROR, badgeClass, buttonClass } from "../ui";
+import {
+  FIELD,
+  FIELD_HELP,
+  FIELD_LABEL,
+  INPUT,
+  STATUS_ERROR,
+  badgeClass,
+  buttonClass,
+} from "../ui";
 import { EmptyState, LoadingState, ServiceError } from "./parts";
 import { StudioNav } from "./StudioNav";
 
@@ -31,13 +48,100 @@ function notifyOtherTabs() {
   channel.close();
 }
 
+/** The heading beside both sign-in steps. */
+function LoginIntro({ demo }: { readonly demo: boolean }) {
+  return (
+    <header className="grid content-start justify-items-start gap-4">
+      <span className={badgeClass("warning")}>
+        {demo ? "Demo and test server" : "Local MEAKEA simulator"}
+      </span>
+      <h1>Contributor Studio</h1>
+      <p className="max-w-sm text-subheading text-fg-muted">
+        Use a test account to design, review or publish artwork.{" "}
+        {demo
+          ? "Everyone with the code shares these accounts, so use test data only."
+          : "All sign-ins stay on this machine."}
+      </p>
+      <Link href="/catalog" className="flex min-h-control items-center font-medium">
+        Browse without signing in
+      </Link>
+    </header>
+  );
+}
+
+function AccessCodeForm({ refresh }: { readonly refresh: () => void }) {
+  const [pending, setPending] = useState(false);
+  const [error, setError] = useState("");
+  const input = useRef<HTMLInputElement>(null);
+
+  async function unlock(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const code = input.current?.value.trim() ?? "";
+    if (!code) {
+      setError("Enter the access code.");
+      input.current?.focus();
+      return;
+    }
+    setPending(true);
+    setError("");
+    try {
+      await studioApi.enterDemo(code);
+      notifyOtherTabs();
+      refresh();
+    } catch (failure) {
+      setError(
+        isApiError(failure) && (failure.status === 422 || failure.status === 429)
+          ? failure.message
+          : "Could not check the code. Try again.",
+      );
+      setPending(false);
+      input.current?.focus();
+    }
+  }
+
+  return (
+    <div className="grid gap-x-16 gap-y-10 py-8 md:grid-cols-2 md:py-12">
+      <LoginIntro demo />
+      <form noValidate onSubmit={unlock} className="grid content-start justify-items-start gap-4">
+        <div className={`${FIELD} w-full max-w-sm`}>
+          <label htmlFor="demo-code" className={FIELD_LABEL}>
+            Access code
+          </label>
+          <input
+            ref={input}
+            id="demo-code"
+            type="password"
+            autoComplete="off"
+            className={INPUT}
+            aria-invalid={error ? true : undefined}
+            aria-describedby="demo-code-help"
+            onChange={() => setError("")}
+          />
+          <p
+            id="demo-code-help"
+            role={error ? "alert" : undefined}
+            className={error ? STATUS_ERROR : FIELD_HELP}
+          >
+            {error || "Ask the project team for the code."}
+          </p>
+        </div>
+        <button type="submit" className={buttonClass("primary")} disabled={pending}>
+          {pending ? "Checking…" : "Continue"}
+        </button>
+      </form>
+    </div>
+  );
+}
+
 function SimulatorLogin({
   identities,
   ended,
+  demo,
   refresh,
 }: {
   readonly identities: readonly StudioIdentity[];
   readonly ended: boolean;
+  readonly demo: boolean;
   readonly refresh: () => void;
 }) {
   const [pending, setPending] = useState<string | null>(null);
@@ -56,7 +160,9 @@ function SimulatorLogin({
           ? "This account has no active Studio access. Ask an administrator to check its membership."
           : isApiError(failure) && failure.status === 401
             ? "The launch expired. Choose an account again."
-            : "Could not confirm sign-in. Check the local API and try again.",
+            : demo
+              ? "Could not confirm sign-in. Try again."
+              : "Could not confirm sign-in. Check the local API and try again.",
       );
       setPending(null);
     }
@@ -64,17 +170,7 @@ function SimulatorLogin({
 
   return (
     <div className="grid gap-x-16 gap-y-10 py-8 md:grid-cols-2 md:py-12">
-      <header className="grid content-start justify-items-start gap-4">
-        <span className={badgeClass("warning")}>Local MEAKEA simulator</span>
-        <h1>Contributor Studio</h1>
-        <p className="max-w-sm text-subheading text-fg-muted">
-          Use a test account to design, review or publish artwork. All sign-ins stay on this
-          machine.
-        </p>
-        <Link href="/catalog" className="flex min-h-control items-center font-medium">
-          Browse without signing in
-        </Link>
-      </header>
+      <LoginIntro demo={demo} />
       <section aria-labelledby="select-account" className="grid min-w-0 content-start gap-4">
         <h2 id="select-account" className="text-subheading">
           Choose a test account
@@ -179,8 +275,16 @@ export function StudioGate({ children }: { readonly children: ReactNode }) {
       </EmptyState>
     );
   }
-  if (mode === "simulator" && !member) {
-    return <SimulatorLogin identities={identities} ended={session.data.ended} refresh={refresh} />;
+  if (hasTestAccounts(session.data) && !member) {
+    if (session.data.codeRequired) return <AccessCodeForm refresh={refresh} />;
+    return (
+      <SimulatorLogin
+        identities={identities}
+        ended={session.data.ended}
+        demo={mode === "demo"}
+        refresh={refresh}
+      />
+    );
   }
   // Remount private content on account or role changes, including changes in other tabs.
   return (

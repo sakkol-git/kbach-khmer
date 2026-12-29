@@ -94,9 +94,11 @@ to keep the API session cookie same-site.
 | ----------- | ------------------------------------------------------------------------------------------------------------------------- |
 | `disabled`  | Studio is unavailable. Public pages remain accessible.                                                                    |
 | `simulator` | Choose a local test identity. Spring Boot exchanges the one-use launch code and applies the current member's permissions. |
+| `demo`      | The same test accounts on a public test server, after a shared access code.                                               |
 | `local`     | Original local workflow without sign-in. All workflow actions are available as `local-dev`.                               |
 
-Only run the two development modes on your own machine. In simulator mode anyone with access
+Only run `simulator` and `local` on your own machine. A demo website is built with
+`NEXT_PUBLIC_KHMERCANVAS_DEMO=true`; see [Run a demo server](../api/README.md#8-run-a-demo-server). In simulator mode anyone with access
 to the local test setup can choose an administrator identity. The real MEAKEA service is
 disconnected. Never use real identity data in the simulator.
 

@@ -4,8 +4,9 @@ A Spring Boot REST API for submitting, reviewing and publishing icons and horizo
 stores applications, their revisions, history, original SVG files and publication records in
 PostgreSQL, and serves the published revisions as a public catalog.
 
-> **Studio is for local development only.** It is closed by default, and only the read-only
-> public catalog can be [deployed](#7-deploy-the-public-catalog). Use the explicit local profile
+> **Studio has no real sign-in yet.** It is closed by default, and in production only the read-only
+> public catalog can be [deployed](#7-deploy-the-public-catalog). A separate
+> [demo server](#8-run-a-demo-server) can open Studio's test accounts behind an access code. Use the explicit local profile
 > and simulator mode for the authenticated pilot. Anyone with access to this simulator can select
 > a test administrator. Use a disposable local database and fictional data. The public catalog
 > remains anonymous. No request goes to MEAKEA.
@@ -105,9 +106,10 @@ Press `Ctrl+C` to stop it. Keep the same hostname (`localhost`) for both browser
 | -------------------- | ------------------------------------------------------------------------------------------------------------ |
 | `disabled` (default) | Public catalog available. No Studio writes, login or Swagger access.                                         |
 | `simulator`          | Only the `local` profile. Isolated test identities, session cookies and role checks.                         |
+| `demo`               | Only the `demo` profile. The simulator's test accounts on a public test server, behind an access code.       |
 | `local`              | Only the `local` profile. Legacy unauthenticated workflow under `local-dev`, isolated from simulator drafts. |
 
-Both development modes refuse non-loopback listeners and other profiles. Do not proxy or tunnel
+`local` and `simulator` refuse non-loopback listeners and other profiles. Do not proxy or tunnel
 these ports. No setting enables a live MEAKEA connection.
 
 Local Swagger UI is at http://localhost:8085/swagger-ui/index.html. The internal reference
@@ -629,3 +631,41 @@ a database, do not edit it; add the next one. Hibernate is set to `validate`.
 The installed library never calls this API at render time. `pnpm release:assets` reads the public
 endpoints to copy culturally approved assets into the package; see the
 [library README](../../packages/kbach-khmer/README.md#releasing-artwork).
+
+## 8. Run a demo server
+
+For showing and testing the whole workflow online. **Never use it for real artwork, real people or
+the production site.** Everyone with the access code shares the same test accounts and can choose
+the administrator.
+
+[demo.Dockerfile](demo.Dockerfile) contains Node.js and the two packages, so SVG files convert. It
+activates the `demo` profile ([application-demo.yaml](src/main/resources/application-demo.yaml)),
+which uses the production settings and opens Studio in `demo` mode. Build it from the repository
+root:
+
+```bash
+docker build -t khmercanvas-api-demo -f apps/api/demo.Dockerfile .
+```
+
+It needs the variables of [step 7](#7-deploy-the-public-catalog) and one more:
+
+| Variable                       | Value                                                                       |
+| ------------------------------ | --------------------------------------------------------------------------- |
+| `KHMERCANVAS_DEMO_ACCESS_CODE` | A random code of at least 20 characters. The API does not start without it. |
+
+- **Memory:** give the container 1 GB. It used about 450 MB while converting files.
+- **Database:** use one of its own, never the production database.
+- **Website:** build it with `NEXT_PUBLIC_KHMERCANVAS_DEMO=true`. It then marks every page as a demo
+  and forwards Studio's requests to the API, because browsers keep the sign-in cookie within one
+  site. Only the address in `KHMERCANVAS_ALLOWED_ORIGINS` can sign in, so preview addresses cannot.
+- **Samples:** the first start adds four geometric samples, from draft to waiting for cultural
+  review. None is culturally approved or published.
+- **Wrong codes:** ten in a minute, from everyone together, block all attempts until a minute has
+  passed.
+- **Restarts:** a restart or new deployment signs everyone out. Records stay in the database.
+- **Changing the code:** set a new value and redeploy.
+- **Packages:** `pnpm release:assets` refuses a demo catalog, because its reviews are test records.
+
+On Railway, set the API service's root directory to `/`, its Dockerfile path to
+`apps/api/demo.Dockerfile`, and `KHMERCANVAS_DEMO_ACCESS_CODE` to `${{secret(24)}}`. Railway then
+creates the code, and the project's members can read it in the service's variables.

@@ -1,4 +1,4 @@
-import type { StudioRole, StudioSession } from "../api/client";
+import { hasTestAccounts, type StudioRole, type StudioSession } from "../api/client";
 import { WORKFLOW_VIEWS, type WorkflowRole } from "./model";
 
 export const ROLE_NAMES: Record<StudioRole, string> = {
@@ -21,7 +21,7 @@ export function visibleViews(session: StudioSession) {
   return WORKFLOW_VIEWS.filter(
     ({ id }) =>
       session.mode === "local" ||
-      (session.mode === "simulator" &&
+      (hasTestAccounts(session) &&
         session.member?.active &&
         session.member.roles.includes(WORKFLOW_ROLES[id])),
   );
@@ -29,9 +29,7 @@ export function visibleViews(session: StudioSession) {
 
 export function canManageTeam(session: StudioSession): boolean {
   return (
-    session.mode === "simulator" &&
-    !!session.member?.active &&
-    session.member.roles.includes("ADMIN")
+    hasTestAccounts(session) && !!session.member?.active && session.member.roles.includes("ADMIN")
   );
 }
 
