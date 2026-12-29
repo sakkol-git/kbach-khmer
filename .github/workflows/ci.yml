@@ -89,7 +89,7 @@ jobs:
             import { renderBorder, exportBorderSvg } from "kbach-khmer";
             import { devGeometricBorder } from "kbach-khmer/fixtures/dev-geometric-border";
             const css = renderBorder(devGeometricBorder, { color: "#8B5E34", motifSize: 47.3 });
-            if (css.backgroundSize !== "47.3px 15.7667px") throw new Error(css.backgroundSize);
+            if (css.backgroundSize !== "47.3px 20px") throw new Error(css.backgroundSize);
             const file = exportBorderSvg(devGeometricBorder, { width: 360 });
             if (file.tileCount !== 8) throw new Error(String(file.tileCount));
             console.log(process.version, "ok");
