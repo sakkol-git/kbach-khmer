@@ -1,6 +1,7 @@
 package com.khmercanvas.api.studio;
 
 import com.khmercanvas.api.base.error.ApiException;
+import com.khmercanvas.api.base.error.FieldErrorCode;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -42,12 +43,20 @@ class StudioMembers {
     if (actor.equals(id)) access.deny();
     String name = change.displayName() == null ? "" : change.displayName().strip();
     if (name.isBlank() || name.length() > 100 || name.chars().anyMatch(Character::isISOControl)) {
-      throw ApiException.field("displayName", "Use a name between 1 and 100 characters.");
+      throw ApiException.field(
+          "displayName",
+          name.isBlank()
+              ? FieldErrorCode.REQUIRED
+              : name.length() > 100 ? FieldErrorCode.TOO_LONG : FieldErrorCode.CONTROL_CHARACTERS,
+          "Use a name between 1 and 100 characters.");
     }
     if (change.roles() == null || change.roles().isEmpty() || change.roles().stream().anyMatch(role -> role == null)) {
-      throw ApiException.field("roles", "Select at least one Studio role.");
+      throw ApiException.field("roles", FieldErrorCode.REQUIRED, "Select at least one Studio role.");
     }
-    if (change.active() == null) throw ApiException.field("active", "Choose a membership status.");
+    if (change.active() == null) {
+      throw ApiException.field(
+          "active", FieldErrorCode.REQUIRED, "Choose a membership status.");
+    }
 
     // Serialize concurrent administrator changes so two admins cannot disable each other.
     List<UUID> admins = jdbc.queryForList(

@@ -18,6 +18,8 @@ import com.khmercanvas.api.application.service.ApplicationPermissions;
 import com.khmercanvas.api.application.service.LifecycleRules;
 import com.khmercanvas.api.base.error.ApiException;
 import com.khmercanvas.api.base.error.ErrorCode;
+import com.khmercanvas.api.base.error.FieldErrorCode;
+import com.khmercanvas.api.base.error.FieldErrors;
 import com.khmercanvas.api.base.support.TimeSource;
 import com.khmercanvas.api.publication.model.CatalogPublication;
 import com.khmercanvas.api.publication.repository.CatalogPublicationRepository;
@@ -94,7 +96,10 @@ public class PublicationService {
       throw new ApiException(
           ErrorCode.VALIDATION,
           "The library rejects this revision as an asset: " + problem,
-          Map.of("artwork", "The library rejects this revision as an asset: " + problem),
+          FieldErrors.of(
+              "artwork",
+              FieldErrorCode.ARTWORK_INVALID,
+              "The library rejects this revision as an asset: " + problem),
           List.of());
     }
 

@@ -10,6 +10,7 @@ import com.khmercanvas.api.application.repository.RevisionSpecifications;
 import com.khmercanvas.api.application.service.ApplicationPermissions;
 import com.khmercanvas.api.base.error.ApiException;
 import com.khmercanvas.api.base.error.ErrorCode;
+import com.khmercanvas.api.base.error.FieldErrorCode;
 import com.khmercanvas.api.base.support.TimeSource;
 import com.khmercanvas.api.source.repository.SourceFileRepository;
 import com.khmercanvas.api.source.repository.SourceFileRepository.SourceFileInfo;
@@ -73,7 +74,7 @@ public class SourceFileService {
   public Upload store(String fileName, byte[] bytes) {
     access.require(DESIGNER);
     if (bytes.length > MAX_BYTES) throw tooLarge(bytes.length);
-    if (bytes.length == 0) throw ApiException.field("file", "The file is empty.");
+    if (bytes.length == 0) throw ApiException.field("file", FieldErrorCode.REQUIRED, "The file is empty.");
     requireSvgText(bytes);
 
     String sha256 = sha256(bytes);
@@ -129,7 +130,10 @@ public class SourceFileService {
     Optional<SourceFileInfo> upload = ownUpload(sha256);
     if (upload.isEmpty() && !access.legacy()) access.deny();
     return withContent(upload.orElseThrow(
-        () -> ApiException.field("artwork", "The source file is not stored on the server. Upload it again.")));
+        () -> ApiException.field(
+            "artwork",
+            FieldErrorCode.ARTWORK_INVALID,
+            "The source file is not stored on the server. Upload it again.")));
   }
 
   private SourceContent withContent(SourceFileInfo info) {
@@ -197,11 +201,15 @@ public class SourceFileService {
               .decode(ByteBuffer.wrap(bytes))
               .toString();
     } catch (CharacterCodingException e) {
-      throw ApiException.field("file", "The file is not UTF-8 text. Save the SVG with UTF-8 encoding.");
+      throw ApiException.field(
+          "file",
+          FieldErrorCode.INVALID_FORMAT,
+          "The file is not UTF-8 text. Save the SVG with UTF-8 encoding.");
     }
     String start = text.startsWith("﻿") ? text.substring(1) : text;
     if (!start.stripLeading().startsWith("<")) {
-      throw ApiException.field("file", "The file is not an SVG document.");
+      throw ApiException.field(
+          "file", FieldErrorCode.INVALID_FORMAT, "The file is not an SVG document.");
     }
   }
 

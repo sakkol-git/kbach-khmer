@@ -454,8 +454,23 @@ A public entry (`GET /api/public/assets/gate-icon`):
 
 ### Errors
 
-Every error is `{ code, message, fieldErrors?, issues? }`. No stack traces or exception names are
-returned.
+Every error is `{ code, message, fieldErrors?, fieldErrorCodes?, issues? }`. No stack traces or
+exception names are returned.
+
+`fieldErrors` holds an English text for each field. `fieldErrorCodes` has the same field names and
+says what kind of problem each one is, so that a client can write its own text, for example in
+Khmer. The API does not translate and does not read `Accept-Language`.
+
+| Field code           | Meaning                                                     |
+| -------------------- | ----------------------------------------------------------- |
+| `REQUIRED`           | Missing or empty                                            |
+| `TOO_LONG`           | More characters or entries than allowed                     |
+| `TOO_SHORT`          | A reason or note without enough characters                  |
+| `INVALID_FORMAT`     | Not an allowed value, or not in the expected form           |
+| `CONTROL_CHARACTERS` | Contains control characters                                 |
+| `TAKEN`              | The ID belongs to another application                       |
+| `RESERVED`           | The ID starts with `dev-`, kept for the package's fixtures  |
+| `ARTWORK_INVALID`    | The artwork or its source file cannot be used; see `issues` |
 
 | Code                     | HTTP | When                                                                                                                                                       |
 | ------------------------ | ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |

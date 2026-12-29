@@ -2,6 +2,7 @@ package com.khmercanvas.api.studio;
 
 import com.khmercanvas.api.base.error.ApiException;
 import com.khmercanvas.api.base.error.ErrorCode;
+import com.khmercanvas.api.base.error.FieldErrorCode;
 import com.khmercanvas.api.base.support.TimeSource;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
@@ -59,7 +60,7 @@ class DemoAccess {
     }
     if (code == null || !MessageDigest.isEqual(digest(code.strip()), digest(settings.demoAccessCode()))) {
       failures.add(now);
-      throw ApiException.field("code", "This access code is not correct.");
+      throw ApiException.field("code", FieldErrorCode.INVALID_FORMAT, "This access code is not correct.");
     }
   }
 

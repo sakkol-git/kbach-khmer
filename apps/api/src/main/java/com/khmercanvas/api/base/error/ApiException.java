@@ -7,21 +7,21 @@ import java.util.Map;
 public class ApiException extends RuntimeException {
 
   private final ErrorCode code;
-  private final Map<String, String> fieldErrors;
+  private final FieldErrors fieldErrors;
   private final List<Map<String, Object>> issues;
 
   public ApiException(ErrorCode code, String message) {
-    this(code, message, Map.of(), List.of());
+    this(code, message, new FieldErrors(), List.of());
   }
 
   public ApiException(
       ErrorCode code,
       String message,
-      Map<String, String> fieldErrors,
+      FieldErrors fieldErrors,
       List<Map<String, Object>> issues) {
     super(message);
     this.code = code;
-    this.fieldErrors = Map.copyOf(fieldErrors);
+    this.fieldErrors = fieldErrors;
     this.issues = List.copyOf(issues);
   }
 
@@ -29,19 +29,19 @@ public class ApiException extends RuntimeException {
     return new ApiException(ErrorCode.NOT_FOUND, message);
   }
 
-  public static ApiException validation(String message, Map<String, String> fieldErrors) {
+  public static ApiException validation(String message, FieldErrors fieldErrors) {
     return new ApiException(ErrorCode.VALIDATION, message, fieldErrors, List.of());
   }
 
-  public static ApiException field(String field, String message) {
-    return validation(message, Map.of(field, message));
+  public static ApiException field(String field, FieldErrorCode code, String message) {
+    return validation(message, FieldErrors.of(field, code, message));
   }
 
   public ErrorCode code() {
     return code;
   }
 
-  public Map<String, String> fieldErrors() {
+  public FieldErrors fieldErrors() {
     return fieldErrors;
   }
 

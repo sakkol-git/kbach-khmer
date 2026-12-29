@@ -33,6 +33,8 @@ import com.khmercanvas.api.application.repository.RevisionSpecifications;
 import com.khmercanvas.api.base.config.ApiProperties;
 import com.khmercanvas.api.base.error.ApiException;
 import com.khmercanvas.api.base.error.ErrorCode;
+import com.khmercanvas.api.base.error.FieldErrorCode;
+import com.khmercanvas.api.base.error.FieldErrors;
 import com.khmercanvas.api.base.support.TimeSource;
 import com.khmercanvas.api.base.web.PageQuery;
 import com.khmercanvas.api.base.web.PageResponse;
@@ -51,7 +53,6 @@ import java.time.Instant;
 import java.time.LocalDate;
 import java.time.ZoneOffset;
 import java.time.format.DateTimeParseException;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
@@ -164,16 +165,18 @@ public class ApplicationServiceImpl implements ApplicationService {
   @Override
   public ApplicationResponse create(ApplicationDraftRequest request) {
     access.require(StudioRole.DESIGNER);
-    if (request == null) throw ApiException.field("id", "Send the ID and asset type.");
-    Map<String, String> errors = new LinkedHashMap<>();
+    if (request == null) throw ApiException.field("id", FieldErrorCode.REQUIRED, "Send the ID and asset type.");
+    FieldErrors errors = new FieldErrors();
     String id = request.id() == null ? "" : request.id().strip();
     if (!ID.matcher(id).matches() || id.length() > MAX_ID_LENGTH) {
       errors.put(
           "id",
+          FieldErrorCode.INVALID_FORMAT,
           "Use lowercase letters, digits and single hyphens, at most " + MAX_ID_LENGTH + " characters.");
     } else if (id.startsWith(RESERVED_ID_PREFIX)) {
       errors.put(
           "id",
+          FieldErrorCode.RESERVED,
           "IDs starting with \"" + RESERVED_ID_PREFIX + "\" are reserved for the package's development fixtures. Choose another.");
     }
     AssetType kind = null;
@@ -182,7 +185,7 @@ public class ApplicationServiceImpl implements ApplicationService {
     } catch (IllegalArgumentException ignored) {
       // reported below
     }
-    if (kind == null) errors.put("kind", "Choose icon or horizontal-border.");
+    if (kind == null) errors.put("kind", FieldErrorCode.INVALID_FORMAT, "Choose icon or horizontal-border.");
     if (!errors.isEmpty()) throw ApiException.validation("Check the ID and asset type.", errors);
 
     RevisionContent content =
@@ -249,7 +252,7 @@ public class ApplicationServiceImpl implements ApplicationService {
     access.require(StudioRole.DESIGNER);
     long expected = LifecycleRules.requireExpectedVersion(request.expectedVersion());
     if (request.from() == null) {
-      throw ApiException.field("from", "Send the number of the revision to copy as from.");
+      throw ApiException.field("from", FieldErrorCode.REQUIRED, "Send the number of the revision to copy as from.");
     }
     return changes.apply(
         StudioRole.DESIGNER,
@@ -374,17 +377,22 @@ public class ApplicationServiceImpl implements ApplicationService {
       CulturalDecision decision, String reviewerName, LocalDate reviewedOn, String evidence, String note) {}
 
   private Decision decision(RevisionRequests.CulturalReview request) {
-    Map<String, String> errors = new LinkedHashMap<>();
+    FieldErrors errors = new FieldErrors();
     CulturalDecision decision = null;
     try {
       decision = request.decision() == null ? null : CulturalDecision.fromApiValue(request.decision());
     } catch (IllegalArgumentException ignored) {
       // reported below
     }
-    if (decision == null) errors.put("decision", "Choose approved or changes-requested.");
+    if (decision == null) errors.put("decision", FieldErrorCode.INVALID_FORMAT, "Choose approved or changes-requested.");
 
     String reviewer = DraftFieldsValidator.text(request.reviewerName(), "reviewerName", 100, errors);
-    if (reviewer.isEmpty()) errors.put("reviewerName", "Enter the name of the person who made the decision.");
+    if (reviewer.isEmpty()) {
+      errors.put(
+          "reviewerName",
+          FieldErrorCode.REQUIRED,
+          "Enter the name of the person who made the decision.");
+    }
 
     LocalDate reviewedOn = null;
     try {
@@ -394,16 +402,31 @@ public class ApplicationServiceImpl implements ApplicationService {
     }
     // "Today" in the time zone furthest ahead, so a reviewer's own current date is always accepted.
     LocalDate latest = LocalDate.ofInstant(time.now(), ZoneOffset.ofHours(14));
-    if (reviewedOn == null) errors.put("reviewedOn", "Enter the date of the decision.");
-    else if (reviewedOn.isAfter(latest)) errors.put("reviewedOn", "The date cannot be in the future.");
+    if (reviewedOn == null) {
+      errors.put(
+          "reviewedOn",
+          request.reviewedOn() == null || request.reviewedOn().isBlank()
+              ? FieldErrorCode.REQUIRED
+              : FieldErrorCode.INVALID_FORMAT,
+          "Enter the date of the decision.");
+    } else if (reviewedOn.isAfter(latest)) {
+      errors.put(
+          "reviewedOn", FieldErrorCode.INVALID_FORMAT, "The date cannot be in the future.");
+    }
 
     String evidence = DraftFieldsValidator.text(request.evidence(), "evidence", 500, errors);
     if (evidence.isEmpty() && decision == CulturalDecision.APPROVED) {
-      errors.put("evidence", "Say where this decision can be checked, such as meeting notes.");
+      errors.put(
+          "evidence",
+          FieldErrorCode.REQUIRED,
+          "Say where this decision can be checked, such as meeting notes.");
     }
     String note = DraftFieldsValidator.text(request.note(), "note", DraftFieldsValidator.MAX_NOTES, errors);
     if (decision == CulturalDecision.CHANGES_REQUESTED && note.codePointCount(0, note.length()) < 10) {
-      errors.put("note", "Write at least 10 characters so the designer knows what to correct.");
+      errors.put(
+          "note",
+          FieldErrorCode.TOO_SHORT,
+          "Write at least 10 characters so the designer knows what to correct.");
     }
     if (!errors.isEmpty()) throw ApiException.validation("Check the cultural review.", errors);
     return new Decision(decision, reviewer, reviewedOn, evidence, note.isEmpty() ? null : note);
@@ -417,12 +440,15 @@ public class ApplicationServiceImpl implements ApplicationService {
   private static List<ClaimDecision> claimDecisions(
       @Nullable List<RevisionRequests.ClaimDecision> sent, ApplicationRevision revision, boolean approved) {
     List<CulturalClaim> claims = revision.getCulturalClaims();
-    Map<String, String> errors = new LinkedHashMap<>();
+    FieldErrors errors = new FieldErrors();
     Map<Integer, ClaimDecision> decided = new TreeMap<>();
     for (RevisionRequests.ClaimDecision input : sent == null ? List.<RevisionRequests.ClaimDecision>of() : sent) {
       Integer number = input == null ? null : input.claim();
       if (number == null || number < 1 || number > claims.size() || decided.containsKey(number)) {
-        errors.put("claims", "Send at most one decision for each claim of this revision.");
+        errors.put(
+            "claims",
+            FieldErrorCode.INVALID_FORMAT,
+            "Send at most one decision for each claim of this revision.");
         continue;
       }
       String key = "claims." + number + ".";
@@ -434,20 +460,30 @@ public class ApplicationServiceImpl implements ApplicationService {
       }
       String note = DraftFieldsValidator.text(input.note(), key + "note", DraftFieldsValidator.MAX_NOTES, errors);
       if (verdict == null) {
-        errors.put(key + "decision", "Choose accepted, disputed or rejected.");
+        errors.put(
+            key + "decision", FieldErrorCode.INVALID_FORMAT, "Choose accepted, disputed or rejected.");
       } else if (verdict == ClaimVerdict.ACCEPTED) {
         if (!claims.get(number - 1).isComplete()) {
-          errors.put(key + "decision", "This claim has no type, source or scope, so it cannot be accepted.");
+          errors.put(
+              key + "decision",
+              FieldErrorCode.INVALID_FORMAT,
+              "This claim has no type, source or scope, so it cannot be accepted.");
         }
       } else if (note.codePointCount(0, note.length()) < 10) {
-        errors.put(key + "note", "Write why in at least 10 characters, and name any source that differs.");
+        errors.put(
+            key + "note",
+            FieldErrorCode.TOO_SHORT,
+            "Write why in at least 10 characters, and name any source that differs.");
       }
       decided.put(number, new ClaimDecision(revision.getId(), number, verdict, note.isEmpty() ? null : note));
     }
     if (approved) {
       for (int number = 1; number <= claims.size(); number++) {
         if (!decided.containsKey(number)) {
-          errors.put("claims." + number + ".decision", "Decide on this claim before approving.");
+          errors.put(
+              "claims." + number + ".decision",
+              FieldErrorCode.REQUIRED,
+              "Decide on this claim before approving.");
         }
       }
     }
@@ -496,6 +532,7 @@ public class ApplicationServiceImpl implements ApplicationService {
 
   private static ApiException taken() {
     return ApiException.validation(
-        "That asset ID is taken.", Map.of("id", "This ID is already used. Choose another."));
+        "That asset ID is taken.",
+        FieldErrors.of("id", FieldErrorCode.TAKEN, "This ID is already used. Choose another."));
   }
 }

@@ -126,6 +126,7 @@ class CulturalReviewIntegrationTests extends IntegrationTest {
     assertThat(empty.status()).isEqualTo(422);
     assertThat(empty.body().get("fieldErrors").propertyNames())
         .containsExactlyInAnyOrder("decision", "reviewerName", "reviewedOn");
+    assertThat(empty.body().at("/fieldErrorCodes/reviewerName").asString()).isEqualTo("REQUIRED");
 
     Map<String, Object> complete = culturalDecision(version(app));
     assertField(with(complete, "evidence", "  "), "evidence");

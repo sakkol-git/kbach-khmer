@@ -1,6 +1,7 @@
 package com.khmercanvas.api.studio;
 
 import com.khmercanvas.api.base.error.ApiException;
+import com.khmercanvas.api.base.error.FieldErrorCode;
 import com.khmercanvas.api.base.support.TimeSource;
 import com.khmercanvas.api.studio.MeakeaClient.Ticket;
 import com.sun.net.httpserver.HttpExchange;
@@ -102,7 +103,7 @@ class LocalMeakea implements AutoCloseable {
 
   Ticket launch(UUID id) {
     if (identities().stream().noneMatch(identity -> identity.id().equals(id))) {
-      throw ApiException.field("userId", "Select a simulator identity.");
+      throw ApiException.field("userId", FieldErrorCode.INVALID_FORMAT, "Select a simulator identity.");
     }
     Instant now = time.now();
     pending.values().removeIf(grant -> !now.isBefore(grant.expiresAt()));

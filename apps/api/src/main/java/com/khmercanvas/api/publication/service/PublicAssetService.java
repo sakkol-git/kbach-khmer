@@ -9,6 +9,7 @@ import com.khmercanvas.api.application.repository.ApplicationRevisionRepository;
 import com.khmercanvas.api.application.repository.RevisionSpecifications;
 import com.khmercanvas.api.base.config.ApiProperties;
 import com.khmercanvas.api.base.error.ApiException;
+import com.khmercanvas.api.base.error.FieldErrorCode;
 import com.khmercanvas.api.base.web.PageQuery;
 import com.khmercanvas.api.base.web.PageResponse;
 import com.khmercanvas.api.publication.dto.PublicAssetResponse;
@@ -49,7 +50,8 @@ public class PublicAssetService {
     Specification<ApplicationRevision> published = RevisionSpecifications.published(kind, PageQuery.search(q));
     if (culturalReview != null) {
       if (!culturalReview.equals(APPROVED) && !culturalReview.equals(NOT_REVIEWED)) {
-        throw ApiException.field("culturalReview", "Choose approved or not-reviewed.");
+        throw ApiException.field(
+            "culturalReview", FieldErrorCode.INVALID_FORMAT, "Choose approved or not-reviewed.");
       }
       published = published.and(RevisionSpecifications.culturallyApproved(culturalReview.equals(APPROVED)));
     }

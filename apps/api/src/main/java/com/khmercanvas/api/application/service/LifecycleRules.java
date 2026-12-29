@@ -5,9 +5,10 @@ import com.khmercanvas.api.application.model.Application;
 import com.khmercanvas.api.application.model.ApplicationRevision;
 import com.khmercanvas.api.base.error.ApiException;
 import com.khmercanvas.api.base.error.ErrorCode;
+import com.khmercanvas.api.base.error.FieldErrorCode;
+import com.khmercanvas.api.base.error.FieldErrors;
 
 import java.util.Arrays;
-import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
@@ -31,7 +32,9 @@ public final class LifecycleRules {
   public static long requireExpectedVersion(Long expectedVersion) {
     if (expectedVersion == null) {
       throw ApiException.field(
-          "expectedVersion", "Send the application version you loaded as expectedVersion.");
+          "expectedVersion",
+          FieldErrorCode.REQUIRED,
+          "Send the application version you loaded as expectedVersion.");
     }
     return expectedVersion;
   }
@@ -72,7 +75,7 @@ public final class LifecycleRules {
             + ", not "
             + expected
             + ".",
-        Map.of(),
+        new FieldErrors(),
         java.util.List.of());
   }
 }

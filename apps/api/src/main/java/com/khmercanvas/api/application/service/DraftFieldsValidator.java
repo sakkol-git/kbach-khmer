@@ -8,13 +8,14 @@ import com.khmercanvas.api.application.model.CulturalClaim;
 import com.khmercanvas.api.application.model.RevisionContent;
 import com.khmercanvas.api.base.error.ApiException;
 import com.khmercanvas.api.base.error.ErrorCode;
+import com.khmercanvas.api.base.error.FieldErrorCode;
+import com.khmercanvas.api.base.error.FieldErrors;
 import com.khmercanvas.api.source.service.ArtworkVerifier;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 import java.text.Normalizer;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.regex.Pattern;
@@ -50,8 +51,8 @@ public class DraftFieldsValidator {
    * every problem at once.
    */
   public RevisionContent prepare(AssetType kind, DraftFields fields, boolean forSubmission) {
-    if (fields == null) throw ApiException.field("fields", "Send the revision's fields.");
-    Map<String, String> errors = new LinkedHashMap<>();
+    if (fields == null) throw ApiException.field("fields", FieldErrorCode.REQUIRED, "Send the revision's fields.");
+    FieldErrors errors = new FieldErrors();
     List<Map<String, Object>> issues = new ArrayList<>();
 
     String nameEn = text(fields.nameEn(), "nameEn", MAX_TEXT, errors);
@@ -75,10 +76,10 @@ public class DraftFieldsValidator {
           "permissionEvidence",
           "Say where the creator's permission can be checked.",
           errors);
-      if (kind == AssetType.ICON && purpose == null && !errors.containsKey("purpose")) {
-        errors.put("purpose", "Choose functional or decorative.");
+      if (kind == AssetType.ICON && purpose == null && !errors.has("purpose")) {
+        errors.put("purpose", FieldErrorCode.REQUIRED, "Choose functional or decorative.");
       }
-      if (fields.artwork() == null) errors.put("artwork", "Import an SVG file.");
+      if (fields.artwork() == null) errors.put("artwork", FieldErrorCode.REQUIRED, "Import an SVG file.");
     }
 
     ArtworkVerifier.Verified artwork = null;
@@ -114,30 +115,32 @@ public class DraftFieldsValidator {
 
   /** A reviewer's reason or note: trimmed, NFC, no control characters except line breaks and tabs. */
   public static String comment(String value, String field, int min, int max, String tooShort) {
-    Map<String, String> errors = new LinkedHashMap<>();
+    FieldErrors errors = new FieldErrors();
     String text = text(value, field, max, errors);
-    if (errors.isEmpty() && text.codePointCount(0, text.length()) < min) errors.put(field, tooShort);
-    if (!errors.isEmpty()) throw ApiException.validation(errors.get(field), errors);
+    if (errors.isEmpty() && text.codePointCount(0, text.length()) < min) {
+      errors.put(field, FieldErrorCode.TOO_SHORT, tooShort);
+    }
+    if (!errors.isEmpty()) throw ApiException.validation(errors.messages().get(field), errors);
     return text;
   }
 
-  static String text(String value, String field, int max, Map<String, String> errors) {
+  static String text(String value, String field, int max, FieldErrors errors) {
     if (value == null) return "";
     String text = Normalizer.normalize(value, Normalizer.Form.NFC).strip();
     if (CONTROL.matcher(text).find()) {
-      errors.put(field, "Remove control characters.");
+      errors.put(field, FieldErrorCode.CONTROL_CHARACTERS, "Remove control characters.");
     } else if (text.codePointCount(0, text.length()) > max) {
-      errors.put(field, "Use at most " + max + " characters.");
+      errors.put(field, FieldErrorCode.TOO_LONG, "Use at most " + max + " characters.");
     }
     return text;
   }
 
   /** Errors are keyed {@code culturalClaims.<number>.<part>}, counting the claims as sent, from 1. */
   private static List<CulturalClaim> claims(
-      List<DraftFields.Claim> sent, boolean forSubmission, Map<String, String> errors) {
+      List<DraftFields.Claim> sent, boolean forSubmission, FieldErrors errors) {
     if (sent == null) return List.of();
     if (sent.size() > MAX_CLAIMS) {
-      errors.put("culturalClaims", "Use at most " + MAX_CLAIMS + " claims.");
+      errors.put("culturalClaims", FieldErrorCode.TOO_LONG, "Use at most " + MAX_CLAIMS + " claims.");
       return List.of();
     }
     List<CulturalClaim> claims = new ArrayList<>();
@@ -154,10 +157,10 @@ public class DraftFieldsValidator {
         if (claim.kind() != null && !claim.kind().isBlank()) {
           kind = ClaimKind.fromApiValue(claim.kind().strip());
         } else if (forSubmission) {
-          errors.put(key + "kind", "Choose what this claim rests on.");
+          errors.put(key + "kind", FieldErrorCode.REQUIRED, "Choose what this claim rests on.");
         }
       } catch (IllegalArgumentException e) {
-        errors.put(key + "kind", "Choose documented, advice or project-choice.");
+        errors.put(key + "kind", FieldErrorCode.INVALID_FORMAT, "Choose documented, advice or project-choice.");
       }
       if (forSubmission) {
         require(statement, key + "statement", "Write the statement, or remove this claim.", errors);
@@ -169,27 +172,27 @@ public class DraftFieldsValidator {
     return claims;
   }
 
-  private static IconPurpose purpose(AssetType kind, String value, Map<String, String> errors) {
+  private static IconPurpose purpose(AssetType kind, String value, FieldErrors errors) {
     if (kind != AssetType.ICON || value == null || value.isBlank()) return null;
     try {
       return IconPurpose.fromApiValue(value.strip());
     } catch (IllegalArgumentException e) {
-      errors.put("purpose", "Choose functional or decorative.");
+      errors.put("purpose", FieldErrorCode.INVALID_FORMAT, "Choose functional or decorative.");
       return null;
     }
   }
 
-  private static String color(String value, Map<String, String> errors) {
+  private static String color(String value, FieldErrors errors) {
     if (value == null || value.isBlank()) return DEFAULT_COLOR;
     String color = value.strip();
     if (!COLOR.matcher(color).matches()) {
-      errors.put("color", "Use a #RRGGBB color.");
+      errors.put("color", FieldErrorCode.INVALID_FORMAT, "Use a #RRGGBB color.");
       return DEFAULT_COLOR;
     }
     return color.toLowerCase(java.util.Locale.ROOT);
   }
 
-  private static void require(String value, String field, String message, Map<String, String> errors) {
-    if (value.isEmpty()) errors.putIfAbsent(field, message);
+  private static void require(String value, String field, String message, FieldErrors errors) {
+    if (value.isEmpty() && !errors.has(field)) errors.put(field, FieldErrorCode.REQUIRED, message);
   }
 }

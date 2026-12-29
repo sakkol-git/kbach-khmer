@@ -3,6 +3,8 @@ package com.khmercanvas.api.source.service;
 import com.khmercanvas.api.application.enums.AssetType;
 import com.khmercanvas.api.base.error.ApiException;
 import com.khmercanvas.api.base.error.ErrorCode;
+import com.khmercanvas.api.base.error.FieldErrorCode;
+import com.khmercanvas.api.base.error.FieldErrors;
 import com.khmercanvas.api.base.support.TimeSource;
 import com.khmercanvas.api.source.converter.ConversionResult;
 import com.khmercanvas.api.source.converter.SvgConverter;
@@ -146,7 +148,10 @@ public class ArtworkVerifier {
       throw new ApiException(
           ErrorCode.VALIDATION,
           "The source file cannot be used as " + kind.apiValue() + " artwork.",
-          Map.of("artwork", "The source file cannot be converted. See issues."),
+          FieldErrors.of(
+              "artwork",
+              FieldErrorCode.ARTWORK_INVALID,
+              "The source file cannot be converted. See issues."),
           result.issues());
     }
     return result;
@@ -217,7 +222,7 @@ public class ArtworkVerifier {
   }
 
   private static ApiException invalid(String message) {
-    return ApiException.field("artwork", message);
+    return ApiException.field("artwork", FieldErrorCode.ARTWORK_INVALID, message);
   }
 
   /** A drawing reduced to typed values, compared exactly. */

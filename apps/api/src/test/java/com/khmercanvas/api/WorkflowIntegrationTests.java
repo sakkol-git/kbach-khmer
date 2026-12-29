@@ -99,6 +99,58 @@ class WorkflowIntegrationTests extends IntegrationTest {
     assertThat(badKind.body().at("/fieldErrors/kind").isMissingNode()).isFalse();
   }
 
+  /** The website translates field problems from these codes. */
+  @Test
+  void givesEveryFieldProblemACodeBesideItsText() {
+    String id = uniqueId("codes");
+    JsonNode app = flow.create(id, "icon");
+    long v = version(app);
+
+    Map<String, Object> invalid = new LinkedHashMap<>();
+    invalid.put("nameEn", "x".repeat(501));
+    invalid.put("color", "brown");
+    invalid.put("purpose", "ornamental");
+    invalid.put("summary", "bad\u0000byte");
+    invalid.put("culturalClaims", List.of(Map.of("kind", "rumor", "statement", "s")));
+    assertCodes(
+        http.put(path(id, 1), Map.of("expectedVersion", v, "fields", invalid)),
+        Map.of(
+            "nameEn", "TOO_LONG",
+            "color", "INVALID_FORMAT",
+            "purpose", "INVALID_FORMAT",
+            "summary", "CONTROL_CHARACTERS",
+            "culturalClaims.1.kind", "INVALID_FORMAT"));
+    assertCodes(
+        http.post(path(id, 1) + "/submit", Map.of("expectedVersion", v, "fields", Map.of("nameEn", "Gate"))),
+        Map.of(
+            "creator", "REQUIRED",
+            "source", "REQUIRED",
+            "reuseTerms", "REQUIRED",
+            "permissionEvidence", "REQUIRED",
+            "purpose", "REQUIRED",
+            "artwork", "REQUIRED"));
+    assertCodes(
+        http.post("/api/applications", Map.of("id", "Not Kebab", "kind", "frame")),
+        Map.of("id", "INVALID_FORMAT", "kind", "INVALID_FORMAT"));
+    assertCodes(
+        http.post("/api/applications", Map.of("id", "dev-book", "kind", "icon")), Map.of("id", "RESERVED"));
+    assertCodes(http.post("/api/applications", Map.of("id", id, "kind", "icon")), Map.of("id", "TAKEN"));
+    assertCodes(
+        http.put(path(id, 1), Map.of("fields", Map.of())), Map.of("expectedVersion", "REQUIRED"));
+
+    // An error that is not about a field has no codes.
+    assertThat(http.get("/api/applications/" + uniqueId("none")).body().has("fieldErrorCodes")).isFalse();
+  }
+
+  private static void assertCodes(Http.Response refused, Map<String, String> codes) {
+    assertThat(refused.status()).isEqualTo(422);
+    Map<String, String> sent = new LinkedHashMap<>();
+    JsonNode body = refused.body().get("fieldErrorCodes");
+    body.propertyNames().forEach(name -> sent.put(name, body.get(name).asString()));
+    assertThat(sent).isEqualTo(codes);
+    assertThat(names(refused.body().get("fieldErrors"))).containsExactlyInAnyOrderElementsOf(codes.keySet());
+  }
+
   @Test
   void refusesArtworkThatDoesNotMatchItsStoredSource() {
     String id = uniqueId("tamper");

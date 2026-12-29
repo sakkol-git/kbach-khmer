@@ -162,6 +162,24 @@ describe("errors", () => {
       .catch((e: unknown) => e);
     expect(error).toMatchObject({ code: "VALIDATION", status: 422 });
     expect((error as ApiError).fieldErrors.reason).toMatch(/at least 10 characters/);
+    // This recorded answer comes from an API that did not send codes yet.
+    expect((error as ApiError).fieldErrorCodes).toEqual({});
+  });
+
+  it("reads the kind of each field problem, and ignores a kind it does not know", async () => {
+    stubFetch(
+      json(422, {
+        code: "VALIDATION",
+        message: "Check the highlighted fields.",
+        fieldErrors: { id: "This ID is already used.", color: "New rule." },
+        fieldErrorCodes: { id: "TAKEN", color: "SOMETHING_NEW" },
+      }),
+    );
+    const error = await applicationsApi
+      .requestChanges({ assetId: "contract-gate", revision: 1, expectedVersion: 1 }, "short")
+      .catch((e: unknown) => e);
+    expect((error as ApiError).fieldErrorCodes).toEqual({ id: "TAKEN" });
+    expect((error as ApiError).fieldErrors.color).toBe("New rule.");
   });
 
   it("marks a write without an answer as uncertain, and a read as not", async () => {

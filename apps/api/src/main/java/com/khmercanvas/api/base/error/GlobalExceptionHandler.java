@@ -22,9 +22,6 @@ import org.springframework.web.multipart.MultipartException;
 import org.springframework.web.multipart.support.MissingServletRequestPartException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
-import java.util.List;
-import java.util.Map;
-
 /**
  * Turns every failure into an {@link ApiError}. Messages are written for API users; stack traces,
  * SQL and constraint details go to the log only.
@@ -36,7 +33,13 @@ public class GlobalExceptionHandler {
 
   @ExceptionHandler(ApiException.class)
   ResponseEntity<ApiError> api(ApiException e) {
-    return respond(new ApiError(e.code(), e.getMessage(), e.fieldErrors(), e.issues()));
+    return respond(
+        new ApiError(
+            e.code(),
+            e.getMessage(),
+            e.fieldErrors().messages(),
+            e.fieldErrors().codes(),
+            e.issues()));
   }
 
   @ExceptionHandler({
@@ -60,7 +63,8 @@ public class GlobalExceptionHandler {
     if ("application_pkey".equals(constraint)) {
       String message = "This ID is already used. Choose another.";
       return respond(
-          new ApiError(ErrorCode.VALIDATION, "That ID is taken.", Map.of("id", message), List.of()));
+          ApiError.validation(
+              "That ID is taken.", FieldErrors.of("id", FieldErrorCode.TAKEN, message)));
     }
     if (constraint != null
         && (constraint.contains("one_published")
@@ -80,21 +84,17 @@ public class GlobalExceptionHandler {
   ResponseEntity<ApiError> typeMismatch(MethodArgumentTypeMismatchException e) {
     String message = "Unsupported value.";
     return respond(
-        new ApiError(
-            ErrorCode.VALIDATION,
+        ApiError.validation(
             "Check the request parameters.",
-            Map.of(e.getName(), message),
-            List.of()));
+            FieldErrors.of(e.getName(), FieldErrorCode.INVALID_FORMAT, message)));
   }
 
   @ExceptionHandler(MissingServletRequestParameterException.class)
   ResponseEntity<ApiError> missingParameter(MissingServletRequestParameterException e) {
     return respond(
-        new ApiError(
-            ErrorCode.VALIDATION,
+        ApiError.validation(
             "A required parameter is missing.",
-            Map.of(e.getParameterName(), "Required."),
-            List.of()));
+            FieldErrors.of(e.getParameterName(), FieldErrorCode.REQUIRED, "Required.")));
   }
 
   @ExceptionHandler(HttpMessageNotReadableException.class)
