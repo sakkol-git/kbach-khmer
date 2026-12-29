@@ -137,4 +137,34 @@ describe("public requests", () => {
     expect(page.totalItems).toBe(1);
     expect(page.items.map((item) => item.id)).toEqual(["contract-gate"]);
   });
+
+  describe("keeps a list for a minute", () => {
+    const answer = (total: number, date?: number) =>
+      Response.json(
+        { items: [], page: 0, size: 24, totalItems: total, totalPages: 1 },
+        date === undefined ? {} : { headers: { date: new Date(date).toUTCString() } },
+      );
+    /** The kept list, then what the API answers when it is asked again. */
+    function stub(kept: Response) {
+      const fetchMock = vi.fn().mockResolvedValueOnce(kept).mockResolvedValue(answer(2));
+      vi.stubGlobal("fetch", fetchMock);
+      return fetchMock;
+    }
+
+    it("uses a recent list", async () => {
+      const fetchMock = stub(answer(1, Date.now() - 90_000));
+      expect((await listPublicAssets({ page: 0, size: 24 })).totalItems).toBe(1);
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+      expect(fetchMock.mock.calls[0]?.[1]).toMatchObject({ next: { revalidate: 60 } });
+    });
+
+    it.each([
+      ["an old list", Date.now() - 600_000],
+      ["a list of unknown age", undefined],
+    ])("asks the API again instead of showing %s", async (_, date) => {
+      const fetchMock = stub(answer(1, date));
+      expect((await listPublicAssets({ page: 0, size: 24 })).totalItems).toBe(2);
+      expect(fetchMock.mock.calls[1]?.[1]).toMatchObject({ cache: "no-store" });
+    });
+  });
 });

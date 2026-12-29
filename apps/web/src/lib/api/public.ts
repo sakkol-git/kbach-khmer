@@ -129,18 +129,38 @@ export interface PublicPage {
   readonly totalPages: number;
 }
 
+/** Seconds the website keeps a list before it asks the API for a new one. */
+const KEEP_LIST = 60;
+
+/** Seconds after which a kept list is too old to show. */
+const OLDEST_LIST = 120;
+
+/**
+ * Next.js answers with a kept list once more after `KEEP_LIST`, however old it
+ * is, and renews it for the next visitor. After a quiet night that would show
+ * last night's catalog, so the age is checked here.
+ */
+function isTooOld(response: Response): boolean {
+  const answeredAt = Date.parse(response.headers.get("date") ?? "");
+  return !(Date.now() - answeredAt <= OLDEST_LIST * 1000);
+}
+
 async function getJson(
   url: string,
-  signal?: AbortSignal,
+  { signal, keep = false }: { signal?: AbortSignal | undefined; keep?: boolean } = {},
 ): Promise<{ status: number; body: unknown }> {
-  let response: Response;
+  const options: RequestInit = {
+    credentials: "omit",
+    headers: { Accept: "application/json" },
+    ...(signal ? { signal } : {}),
+  };
+  let response: Response | null = null;
   try {
-    response = await fetch(url, {
-      credentials: "omit",
-      cache: "no-store",
-      headers: { Accept: "application/json" },
-      ...(signal ? { signal } : {}),
-    });
+    if (keep) {
+      response = await fetch(url, { ...options, next: { revalidate: KEEP_LIST } });
+      if (response.ok && isTooOld(response)) response = null;
+    }
+    response ??= await fetch(url, { ...options, cache: "no-store" });
   } catch (error) {
     if (error instanceof DOMException && error.name === "AbortError") throw error;
     throw new ApiError(
@@ -167,7 +187,10 @@ function failure(status: number, body: unknown): ApiError {
   return new ApiError("BAD_REQUEST", message, { status });
 }
 
-/** One page of published assets, sorted by ID on the server. */
+/**
+ * One page of published assets, sorted by ID on the server. The website keeps
+ * it for a minute, so a change in the catalog can take up to two to show.
+ */
 export async function listPublicAssets(
   query: PublicQuery,
   signal?: AbortSignal,
@@ -180,7 +203,7 @@ export async function listPublicAssets(
       page: query.page,
       size: query.size,
     }),
-    signal,
+    { signal, keep: true },
   );
   if (status !== 200) throw failure(status, body);
   if (typeof body !== "object" || body === null || !Array.isArray((body as Json).items)) {

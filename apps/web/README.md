@@ -24,8 +24,9 @@ built on the workspace `kbach-khmer` library. See the
 
 `/catalog` and `/assets/[id]` render on every request. Fixtures come from the package without an
 API call; published assets come only from the API's public endpoints (`/api/public/assets`,
-never the studio's records), fetched with `cache: "no-store"`, so a new publication or revision
-appears on reload without a rebuild. A fixture ID always means the fixture; the API refuses IDs
+never the studio's records), so a new publication or revision appears without a rebuild: at once
+on its own page, and within two minutes in the catalog, whose list the website keeps for a minute
+(`src/lib/api/public.ts`). A fixture ID always means the fixture; the API refuses IDs
 starting with `dev-`. If the API is down, both pages say so instead of showing an empty list.
 The code on a published asset's page loads it from the API and draws it with the npm package; an
 asset the package contains is imported instead.
