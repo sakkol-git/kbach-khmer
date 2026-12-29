@@ -1,9 +1,17 @@
 import { TECHNICAL_LIMITS, type HorizontalBorderAsset } from "./contract.js";
 import { KbachKhmerError } from "./errors.js";
 import { formatNumber, toCssDataUrl } from "./format.js";
-import { borderSvg, tileSvg } from "./svg.js";
+import { borderSvg, spacedTileSvg, tileSvg } from "./svg.js";
 import { readOptions, resolveColor, type UnknownRecord } from "./options.js";
 import { validateBorderAsset } from "./validate.js";
+
+/**
+ * Transparent pixels below the drawing in the CSS background image. Browsers
+ * blend the edges of a scaled background as if it also repeated vertically.
+ * Without this space, a border that is scaled or printed can show a faint copy
+ * of its lower edge above it, and of its upper edge below it.
+ */
+const BACKGROUND_SPACE = 4;
 
 /** Options accepted by {@link renderBorder}. */
 export interface RenderBorderOptions {
@@ -42,11 +50,15 @@ export interface BorderRender {
   readonly tileHeight: number;
   /** Standalone SVG markup for a SINGLE repeat tile. */
   readonly tileSvg: string;
-  /** CSS `background-image` value: a self-contained SVG data URL of one tile. */
+  /**
+   * CSS `background-image` value: a self-contained SVG data URL of one tile,
+   * with a little transparent space below the drawing. Use it with
+   * `backgroundSize`. For the drawing alone, use `tileSvg`.
+   */
   readonly backgroundImage: string;
   /** CSS `background-repeat` value. Always `"repeat-x"`. */
   readonly backgroundRepeat: "repeat-x";
-  /** CSS `background-size` value, e.g. `"48px 16px"`. */
+  /** CSS `background-size` value of the image with its space, e.g. `"48px 20px"`. */
   readonly backgroundSize: string;
   /** CSS `background-position` value. Always `"left top"`. */
   readonly backgroundPosition: "left top";
@@ -138,8 +150,10 @@ export function renderBorder(
   const svg = tileSvg(valid, color, tileWidth, tileHeight);
   const w = formatNumber(tileWidth);
   const h = formatNumber(tileHeight);
-  const backgroundImage = toCssDataUrl(svg);
-  const backgroundSize = `${w}px ${h}px`;
+  // A whole number of pixels, so the drawing is not resampled for a fraction.
+  const imageHeight = Math.ceil(tileHeight) + BACKGROUND_SPACE;
+  const backgroundImage = toCssDataUrl(spacedTileSvg(valid, color, tileWidth, imageHeight));
+  const backgroundSize = `${w}px ${formatNumber(imageHeight)}px`;
   const height = `${h}px`;
   const cssText =
     `background-image: ${backgroundImage}; ` +

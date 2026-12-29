@@ -52,7 +52,7 @@ const border = renderBorder(devGeometricBorder, {
 
 element.style.backgroundImage = border.backgroundImage;
 element.style.backgroundRepeat = border.backgroundRepeat; // "repeat-x"
-element.style.backgroundSize = border.backgroundSize; // "48px 16px"
+element.style.backgroundSize = border.backgroundSize; // "48px 20px"
 element.style.backgroundPosition = border.backgroundPosition; // "left top"
 element.style.height = border.height; // "16px"
 element.setAttribute("aria-hidden", "true"); // the border is decorative
@@ -89,19 +89,24 @@ Renders **one repeat tile** and the CSS values that repeat it horizontally.
 Height is always derived from the repeat unit's aspect ratio:
 `tileHeight = motifSize × repeatUnit.height / repeatUnit.width`.
 
-| Result field              | Meaning                                                                 |
-| ------------------------- | ----------------------------------------------------------------------- |
-| `assetId`, `revision`     | Identity of the rendered asset revision                                 |
-| `color`                   | Normalized lowercase `#rrggbb`                                          |
-| `motifSize`               | The motif size used                                                     |
-| `tileWidth`, `tileHeight` | Size of one tile in CSS pixels (unrounded numbers)                      |
-| `tileSvg`                 | Standalone SVG markup for a **single tile**                             |
-| `backgroundImage`         | `url("data:image/svg+xml,…")` — self-contained, percent-encoded tile    |
-| `backgroundRepeat`        | `"repeat-x"`                                                            |
-| `backgroundSize`          | e.g. `"47.3px 15.7667px"` (numbers rounded to at most 4 decimal places) |
-| `backgroundPosition`      | `"left top"`                                                            |
-| `height`                  | Suggested element height for exactly one row, e.g. `"16px"`             |
-| `cssText`                 | All of the above as one CSS declaration block                           |
+| Result field              | Meaning                                                                                     |
+| ------------------------- | ------------------------------------------------------------------------------------------- |
+| `assetId`, `revision`     | Identity of the rendered asset revision                                                     |
+| `color`                   | Normalized lowercase `#rrggbb`                                                              |
+| `motifSize`               | The motif size used                                                                         |
+| `tileWidth`, `tileHeight` | Size of one tile in CSS pixels (unrounded numbers)                                          |
+| `tileSvg`                 | Standalone SVG markup for a **single tile**                                                 |
+| `backgroundImage`         | `url("data:image/svg+xml,…")`: self-contained tile with a little transparent space below it |
+| `backgroundRepeat`        | `"repeat-x"`                                                                                |
+| `backgroundSize`          | Size of that image, e.g. `"47.3px 20px"` (at most 4 decimal places)                         |
+| `backgroundPosition`      | `"left top"`                                                                                |
+| `height`                  | Suggested element height for exactly one row, e.g. `"16px"`                                 |
+| `cssText`                 | All of the above as one CSS declaration block                                               |
+
+The space below the drawing stops browsers from showing a faint line above or
+below a border that is scaled or printed. `height` hides it, so use
+`backgroundImage`, `backgroundSize` and `height` together. If you set your own
+background size, such as `auto 100%`, make the image from `tileSvg` instead.
 
 ### `exportBorderSvg(asset, options) → BorderSvgExport`
 
@@ -316,3 +321,18 @@ The code and the geometric test samples use the [MIT License](LICENSE).
 
 Khmer artwork added in a later release is not covered by it. Each piece will
 carry its own reuse terms, listed in `release-manifest.json`.
+
+## Changes
+
+### 0.1.1
+
+- Fixed a faint line that could appear above or below a border when it was
+  scaled or printed. `backgroundImage` now has transparent space below the
+  drawing, and `backgroundSize` includes it. The drawing, `tileSvg`, `height`
+  and exported files are unchanged.
+- Borders whose height is not a whole number of pixels are drawn more
+  accurately. Browsers used to squeeze or stretch them slightly.
+
+### 0.1.0
+
+- First release.

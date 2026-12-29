@@ -36,16 +36,21 @@ export function stageTheme(color: string): "light" | "dark" | undefined {
 /**
  * Browsers sample a scaled tile as if it also repeated vertically, so at a
  * browser zoom like 90%, or in print, its lower edge can show as a faint line
- * above it. Half a pixel off the top hides that line.
+ * above it. Half a pixel off the top hides that line. Borders drawn with the
+ * package's own CSS values do not need this.
  */
 export const TILE_EDGE: CSSProperties = { clipPath: "inset(0.5px 0 0)" };
 
-/** CSS image of one repeat tile, or of the whole icon. Vector, so any size is sharp. */
+/**
+ * CSS image of one repeat tile, or of the whole icon. Vector, so any size is
+ * sharp. It is the drawing alone, without the space below the package's
+ * `backgroundImage`, so it can fill a box of any height.
+ */
 export function artworkImage(entry: CatalogEntry, color?: string): string {
   const options = color === undefined ? {} : { color };
   return entry.kind === "icon"
     ? renderIcon(entry.asset, options).dataUrl
-    : renderBorder(entry.asset, options).backgroundImage;
+    : `url("data:image/svg+xml,${encodeURIComponent(renderBorder(entry.asset, options).tileSvg)}")`;
 }
 
 /**

@@ -104,9 +104,32 @@ export function tileSvg(
   tileWidth: number,
   tileHeight: number,
 ): string {
-  const { width, height } = asset.repeatUnit;
+  return unitSvg(asset, color, tileWidth, tileHeight, asset.repeatUnit.height);
+}
+
+/**
+ * The same tile with transparent space below it, up to `imageHeight` pixels.
+ * The drawing keeps its size and place.
+ */
+export function spacedTileSvg(
+  asset: HorizontalBorderAsset,
+  color: string,
+  tileWidth: number,
+  imageHeight: number,
+): string {
+  const viewHeight = (imageHeight * asset.repeatUnit.width) / tileWidth;
+  return unitSvg(asset, color, tileWidth, imageHeight, viewHeight);
+}
+
+function unitSvg(
+  asset: HorizontalBorderAsset,
+  color: string,
+  imageWidth: number,
+  imageHeight: number,
+  viewHeight: number,
+): string {
   return (
-    `<svg xmlns="${SVG_NAMESPACE}" width="${n(tileWidth)}" height="${n(tileHeight)}" viewBox="0 0 ${n(width)} ${n(height)}">` +
+    `<svg xmlns="${SVG_NAMESPACE}" width="${n(imageWidth)}" height="${n(imageHeight)}" viewBox="0 0 ${n(asset.repeatUnit.width)} ${n(viewHeight)}">` +
     pathElement(color, repeatUnitPath(asset, { dx: 0, scale: 1 })) +
     `</svg>`
   );

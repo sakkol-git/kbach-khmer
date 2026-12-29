@@ -211,7 +211,7 @@ assert.equal("devDoorway" in lib, false);
 console.log("  ✓ root exports the public API only (no fixture)");
 
 const border = lib.renderBorder(devGeometricBorder, { color: "#8B5E34", motifSize: 48 });
-assert.equal(border.backgroundSize, "48px 16px");
+assert.equal(border.backgroundSize, "48px 20px");
 assert.equal(border.backgroundRepeat, "repeat-x");
 assert.match(border.backgroundImage, /^url\\("data:image\\/svg\\+xml,%3Csvg%20xmlns%3D/);
 assert.ok(decodeURIComponent(border.backgroundImage).includes('fill="#8b5e34"'));

@@ -2,7 +2,7 @@
 
 import { useId, useMemo, useState } from "react";
 import { KbachKhmerError } from "kbach-khmer";
-import { TILE_EDGE, stageTheme } from "../lib/artwork";
+import { stageTheme } from "../lib/artwork";
 import {
   ExampleError,
   importsFor,
@@ -47,11 +47,7 @@ function Result({ result, color }: { readonly result: LiveResult; readonly color
       data-theme={theme}
     >
       {result.kind === "border" ? (
-        <div
-          role="img"
-          aria-label={`${name}, as this code draws it`}
-          style={{ ...result.style, ...TILE_EDGE }}
-        />
+        <div role="img" aria-label={`${name}, as this code draws it`} style={result.style} />
       ) : result.kind === "icon" ? (
         <div
           role="img"

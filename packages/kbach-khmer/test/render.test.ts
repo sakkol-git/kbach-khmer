@@ -57,7 +57,7 @@ describe("renderBorder", () => {
     expect(result.tileWidth).toBe(48);
     expect(result.tileHeight).toBe(16);
     expect(result.backgroundRepeat).toBe("repeat-x");
-    expect(result.backgroundSize).toBe("48px 16px");
+    expect(result.backgroundSize).toBe("48px 20px");
     expect(result.backgroundPosition).toBe("left top");
     expect(result.height).toBe("16px");
   });
@@ -75,7 +75,8 @@ describe("renderBorder", () => {
   it("supports fractional motif sizes with stable rounding", () => {
     const result = renderBorder(fixture, { motifSize: 47.3 });
     expect(result.tileHeight).toBeCloseTo(47.3 / 3, 12);
-    expect(result.backgroundSize).toBe("47.3px 15.7667px");
+    expect(result.backgroundSize).toBe("47.3px 20px");
+    expect(result.height).toBe("15.7667px");
     expect(result.tileSvg).toContain('width="47.3" height="15.7667"');
   });
 
@@ -111,18 +112,42 @@ describe("renderBorder", () => {
   it("encodes the tile as a self-contained CSS data URL", () => {
     const result = renderBorder(fixture, { color: "#ABCDEF" });
     const decoded = decodeDataUrl(result.backgroundImage);
-    expect(decoded).toBe(result.tileSvg);
+    expect(decoded).toContain('fill="#abcdef"');
     const encoded = result.backgroundImage.slice('url("'.length, -'")'.length);
     // Characters that would break a CSS string, an HTML attribute or a URL fragment.
     expect(encoded).not.toMatch(/["'\\<>#\s]/);
     expect(result.backgroundImage).not.toMatch(/https?:\/\/(?!www\.w3\.org%2F2000%2Fsvg)/);
   });
 
+  it.each([24, 33.3, 48, 71.3, 96])(
+    "leaves space below the drawing at %s px, so no edge shows on the other side",
+    (motifSize) => {
+      const result = renderBorder(fixture, { motifSize });
+      const image = decodeDataUrl(result.backgroundImage);
+      const read = (svg: string) =>
+        /width="([\d.]+)" height="([\d.]+)" viewBox="0 0 ([\d.]+) ([\d.]+)"/
+          .exec(svg)!
+          .slice(1)
+          .map(Number) as [number, number, number, number];
+      const [width, height, viewWidth, viewHeight] = read(image);
+      expect(result.backgroundSize).toBe(`${width}px ${height}px`);
+      expect(Number.isInteger(height)).toBe(true);
+      expect(height - result.tileHeight).toBeGreaterThanOrEqual(4);
+      expect(height - result.tileHeight).toBeLessThan(5);
+      // Same scale and the same path: the drawing itself does not change.
+      expect(viewWidth).toBe(fixture.repeatUnit.width);
+      expect(viewHeight / viewWidth).toBeCloseTo(height / width, 5);
+      const path = (svg: string) => svg.slice(svg.indexOf("<path"));
+      expect(path(image)).toBe(path(result.tileSvg));
+      expect(read(result.tileSvg)[3]).toBe(fixture.repeatUnit.height);
+    },
+  );
+
   it("produces a complete CSS declaration block", () => {
     const r = renderBorder(fixture);
     expect(r.cssText).toBe(
       `background-image: ${r.backgroundImage}; background-repeat: repeat-x; ` +
-        `background-size: 48px 16px; background-position: left top; height: 16px;`,
+        `background-size: 48px 20px; background-position: left top; height: 16px;`,
     );
   });
 

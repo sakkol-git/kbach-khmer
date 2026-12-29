@@ -44,7 +44,7 @@ describe("Node.js import and rendering without browser globals", () => {
     const { devGeometricBorder } = await import("../src/fixtures/dev-geometric-border.js");
 
     const css = lib.renderBorder(devGeometricBorder, { color: "#224466", motifSize: 30 });
-    expect(css.backgroundSize).toBe("30px 10px");
+    expect(css.backgroundSize).toBe("30px 14px");
     const file = lib.exportBorderSvg(devGeometricBorder, { width: 90 });
     expect(file.tileCount).toBe(2);
     expect(() => lib.renderBorder(devGeometricBorder, { color: "blue" })).toThrow(

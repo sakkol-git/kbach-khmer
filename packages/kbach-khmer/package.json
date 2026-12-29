@@ -1,6 +1,6 @@
 {
   "name": "kbach-khmer",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Draw repeating borders and icons as SVG and CSS from plain data. Early release with geometric test samples only, no Khmer artwork yet.",
   "keywords": [
     "svg",

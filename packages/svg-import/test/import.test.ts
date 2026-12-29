@@ -190,7 +190,7 @@ describe("sample files", () => {
       provenance: { kind: "development-fixture", author: "Test", note: "Unit test only." },
       review: { status: "not-reviewed" },
     } as const;
-    expect(renderBorder(asset, { motifSize: 96 }).backgroundSize).toBe("96px 32px");
+    expect(renderBorder(asset, { motifSize: 96 }).backgroundSize).toBe("96px 36px");
   });
 
   it("converts closed straight-line paths, absolute and relative, into polygons", () => {
