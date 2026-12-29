@@ -20,6 +20,8 @@ The documents below form the planning baseline for the library and its supportin
 | [14. Importing SVG artwork: designer guide](<14-svg-import-designer-guide.md>) | Preparing and exporting SVG files, a working sample and common corrections |
 | [15. Studio and the local MEAKEA pilot](15-studio-meakea-pilot.md) | Local sign-in, team permissions, testing and provider handoff |
 | [16. API integration master plan](16-api-integration-master-plan.md) | Phases, decisions, acceptance checks and risks for completing the API |
+| [17. Khmer interface glossary](17-khmer-interface-glossary.md) | Khmer interface terms, their open questions and approval status |
+| [English–Khmer interface: master plan](I18N_MASTER_PLAN.md) | Steps, tests and rollout for the English and Khmer interface |
 
 ## How to use this set
 
