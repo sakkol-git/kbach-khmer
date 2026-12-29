@@ -19,7 +19,9 @@ WORKDIR /app
 RUN useradd --system --no-create-home api
 COPY --from=build /build/api.jar api.jar
 USER api
+# A fixed heap keeps the whole process under 512 MB, also on hosts that bill for memory used or
+# report the machine's memory instead of the container's.
 ENV SPRING_PROFILES_ACTIVE=production \
-  JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=60"
+  JAVA_TOOL_OPTIONS="-Xmx192m -XX:+UseSerialGC"
 EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "api.jar"]
