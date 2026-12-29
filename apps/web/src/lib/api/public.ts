@@ -1,7 +1,7 @@
 /**
  * The public catalog's view of the API: `GET /api/public/assets` and
  * `GET /api/public/assets/{id}` only. These endpoints return the published
- * revision and nothing else (no drafts, history, cultural notes or reviewer
+ * revision and nothing else (no drafts, history, unaccepted claims or reviewer
  * comments), so visitor pages never see administrative records.
  *
  * Each asset definition is checked with the library's own validator before it
@@ -16,7 +16,7 @@ import {
 } from "kbach-khmer";
 import type { CatalogEntry, PublicationInfo } from "../catalog";
 import { RELEASED_ASSETS, type ReleasedAsset } from "../version";
-import { ApiError, apiUrl } from "./client";
+import { ApiError, apiUrl, decodeClaim } from "./client";
 import { API_BASE_URL } from "./config";
 
 /** Plain-language intended use for a published icon's declared purpose. */
@@ -75,8 +75,8 @@ export function publicEntry(
     creator: text(v.creator, "creator"),
     source: text(v.source, "source") || null,
     reuseTerms: text(v.reuseTerms, "reuse terms") || null,
-    // The public endpoint never returns cultural notes: none are reviewed.
-    culturalNotes: [] as string[],
+    // Accepted claims only. An API from before claims existed sends none.
+    culturalClaims: Array.isArray(v.culturalClaims) ? v.culturalClaims.map(decodeClaim) : [],
     importPath: packaged?.importPath ?? null,
     exportName: packaged?.exportName ?? null,
     isDevelopmentFixture: false,

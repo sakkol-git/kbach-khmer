@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { decodeApplication } from "../api/client";
+import { EMPTY_CLAIM } from "../claims";
 import {
   approvalOf,
   EMPTY_FIELDS,
@@ -89,6 +90,17 @@ describe("submission guidance", () => {
       "creator",
       "source",
       "reuseTerms",
+      "permissionEvidence",
+    ]);
+  });
+  it("names the missing part of a claim and ignores a claim without text", () => {
+    const claim = { kind: "documented", statement: "S", source: "", scope: "Tests" } as const;
+    const issues = submissionIssues("horizontal-border", "x", {
+      ...EMPTY_FIELDS,
+      culturalClaims: [{ ...EMPTY_CLAIM, kind: "advice" }, claim],
+    });
+    expect(Object.keys(issues).filter((key) => key.startsWith("culturalClaims"))).toEqual([
+      "culturalClaims.2.source",
     ]);
   });
   it("accepts the API's complete icon fields", () => {

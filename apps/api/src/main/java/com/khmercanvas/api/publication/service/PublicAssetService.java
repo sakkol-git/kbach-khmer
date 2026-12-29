@@ -22,6 +22,7 @@ import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -101,6 +102,11 @@ public class PublicAssetService {
         revision.getSource(),
         revision.getReuseTerms(),
         revision.getColor(),
+        cultural == null
+            ? List.of()
+            : cultural.acceptedClaims(revision).stream()
+                .map(c -> new PublicAssetResponse.Claim(c.kind(), c.statement(), c.source(), c.scope()))
+                .toList(),
         record.getPublishedAt(),
         null,
         record.getAssetDefinition(),

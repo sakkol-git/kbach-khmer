@@ -6,7 +6,7 @@
 
 The percentages are planning estimates weighted by engineering judgement. They are not measurements.
 
-**Progress, 29 December 2026.** Parts 2a and 2b of Phase 2 are built and tested on a development machine. Part 2c remains. Phase 3 is also built: a test border and icon went from a local API into a packed library, and the plain JavaScript and Vue examples drew the border with the API stopped. No artwork has been released. The figures below show the position before that work.
+**Progress, 29 December 2026.** Phase 2 is built and tested on a development machine. Phase 3 is also built: a test border and icon went from a local API into a packed library, and the plain JavaScript and Vue examples drew the border with the API stopped. No artwork has been released. The figures below show the position before that work.
 
 ## Where the 39 missing points are
 
@@ -58,7 +58,7 @@ Phases 1 and 2 can run at the same time. Phase 4 can start before Phase 3 if sig
 | --- | --- |
 | 2a. API (built) | Migration V6: a `CULTURAL_REVIEWER` role and a `cultural_review` record holding the revision, artwork checksum, decision, reviewer, recorder, evidence reference and note. Add a cultural review queue and approve and request-changes actions. Refuse publication without a matching cultural approval. Allow `approved` → `changes-requested` for cultural corrections |
 | 2b. Website (built) | Cultural review queue and decision screen, the new role in Team access, and cultural status on the publish screen and public asset page. Make the catalog's review filter use the cultural decision |
-| 2c. Claims | Replace the single cultural notes field with separate claims. Each has a statement, source, scope and decision, as document 6 requires. Show only accepted claims publicly. Store permission evidence privately |
+| 2c. Claims (built) | Replace the single cultural notes field with separate claims. Each has a statement, source, scope and decision, as document 6 requires. Show only accepted claims publicly. Store permission evidence privately |
 
 **Rules to keep**
 

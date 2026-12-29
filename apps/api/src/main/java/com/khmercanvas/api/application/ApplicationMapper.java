@@ -3,10 +3,12 @@ package com.khmercanvas.api.application;
 import com.khmercanvas.api.application.dto.ApplicationResponse;
 import com.khmercanvas.api.application.dto.ApplicationSummary;
 import com.khmercanvas.api.application.dto.DraftFields;
+import com.khmercanvas.api.application.enums.ClaimKind;
 import com.khmercanvas.api.application.enums.IconPurpose;
 import com.khmercanvas.api.application.model.Application;
 import com.khmercanvas.api.application.model.ApplicationEvent;
 import com.khmercanvas.api.application.model.ApplicationRevision;
+import com.khmercanvas.api.application.model.ClaimDecision;
 import com.khmercanvas.api.application.model.CulturalReview;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -30,6 +32,9 @@ public interface ApplicationMapper {
   ApplicationResponse.Revision toRevision(ApplicationRevision revision);
 
   ApplicationResponse.CulturalReview toCulturalReview(CulturalReview review);
+
+  @Mapping(target = "claim", source = "number")
+  ApplicationResponse.ClaimDecision toClaimDecision(ClaimDecision decision);
 
   DraftFields toFields(ApplicationRevision revision);
 
@@ -56,5 +61,10 @@ public interface ApplicationMapper {
   /** The website's convention: "" while no purpose is chosen. */
   default String purpose(IconPurpose purpose) {
     return purpose == null ? "" : purpose.apiValue();
+  }
+
+  /** Likewise for a claim whose type is not chosen. */
+  default String claimKind(ClaimKind kind) {
+    return kind == null ? "" : kind.apiValue();
   }
 }

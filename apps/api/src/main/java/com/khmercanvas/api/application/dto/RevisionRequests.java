@@ -1,5 +1,7 @@
 package com.khmercanvas.api.application.dto;
 
+import java.util.List;
+
 /**
  * Bodies of the revision actions. Every action names the application {@code version} the client
  * last loaded as {@code expectedVersion}, and the URL names the revision it acted on; if either is
@@ -23,7 +25,8 @@ public final class RevisionRequests {
    * or "changes-requested". {@code reviewerName} is the person who made the judgement, who can
    * differ from the member recording it. {@code reviewedOn} is an ISO date. {@code evidence} says
    * where the decision can be checked and is required to approve; {@code note} is required to
-   * request changes.
+   * request changes. {@code claims} decides on the revision's cultural claims: every one of them to
+   * approve, any of them to request changes.
    */
   public record CulturalReview(
       Long expectedVersion,
@@ -31,7 +34,14 @@ public final class RevisionRequests {
       String reviewerName,
       String reviewedOn,
       String evidence,
-      String note) {}
+      String note,
+      List<ClaimDecision> claims) {}
+
+  /**
+   * {@code claim} counts from 1. {@code decision} is "accepted", "disputed" or "rejected";
+   * {@code note} is required unless the claim is accepted.
+   */
+  public record ClaimDecision(Integer claim, String decision, String note) {}
 
   /**
    * Designer: start the next revision by copying revision {@code from}, which must be the working

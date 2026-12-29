@@ -548,9 +548,12 @@ export function RevisionHistory({
 /** Reviewer feedback the designer must address, shown prominently. */
 export function FeedbackCallout({
   event,
+  revision,
   heading = `${ROLE_LABEL[event.by.role]} feedback`,
 }: {
   readonly event: HistoryEvent;
+  /** The revision the feedback is about, for the reviewer's notes on its claims. */
+  readonly revision?: Revision | undefined;
   readonly heading?: string;
 }) {
   return (
@@ -562,6 +565,16 @@ export function FeedbackCallout({
         <span aria-hidden="true">!</span> {heading} on revision {event.revision}
       </h2>
       <p className="text-body whitespace-pre-wrap text-fg">{event.comment}</p>
+      {revision?.culturalReview?.claims
+        .filter(({ decision }) => decision !== "accepted")
+        .map(({ claim, decision, note }) => (
+          <p key={claim} className="text-small whitespace-pre-wrap text-fg">
+            <strong>
+              Claim {claim} {decision}
+            </strong>{" "}
+            (“{revision.fields.culturalClaims[claim - 1]?.statement}”): {note}
+          </p>
+        ))}
       <p className="text-caption text-fg-muted">{formatTime(event.at)}</p>
     </section>
   );

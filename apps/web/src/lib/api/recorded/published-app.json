@@ -5,9 +5,9 @@
   "publishedRevision": 1,
   "currentRevision": 1,
   "currentStatus": "published",
-  "createdAt": "2026-12-29T10:18:03.068540Z",
+  "createdAt": "2026-12-29T12:11:16.892651Z",
   "createdBy": "local-dev",
-  "updatedAt": "2026-12-29T10:18:03.439725Z",
+  "updatedAt": "2026-12-29T12:11:17.225062Z",
   "updatedBy": "local-dev",
   "revisions": [
     {
@@ -18,10 +18,24 @@
         "nameKm": "",
         "purpose": "functional",
         "summary": "A gate drawn for checking the API contract.",
-        "culturalNotes": "",
+        "culturalClaims": [
+          {
+            "kind": "documented",
+            "statement": "Contract claim, accepted.",
+            "source": "Test source, p. 1",
+            "scope": "Contract tests"
+          },
+          {
+            "kind": "advice",
+            "statement": "Contract claim, disputed.",
+            "source": "Test source, p. 2",
+            "scope": "Contract tests"
+          }
+        ],
         "creator": "Test designer",
         "source": "Drawn for testing.",
         "reuseTerms": "Test only.",
+        "permissionEvidence": "Recorded for contract tests: permission.",
         "color": "#8b5e34",
         "artwork": {
           "kind": "icon",
@@ -32,10 +46,10 @@
               "sha256": "f3aac616b9e178a04ba74f64ad8111475d7c99ca53d255904fa1c1ef7024fd28",
               "viewBox": "0 0 24 24",
               "fileName": "icon-supported.svg",
-              "converter": "kbach-khmer-svg-import/1",
+              "converter": "kbach-khmer-svg-import/2",
               "mediaType": "image/svg+xml",
               "byteLength": 530,
-              "importedAt": "2026-12-29T10:18:03.039Z"
+              "importedAt": "2026-12-29T12:11:16.867Z"
             }
           },
           "drawing": {
@@ -81,20 +95,32 @@
           }
         }
       },
-      "createdAt": "2026-12-29T10:18:03.083707Z",
-      "updatedAt": "2026-12-29T10:18:03.439983Z",
-      "submittedAt": "2026-12-29T10:18:03.271131Z",
-      "decidedAt": "2026-12-29T10:18:03.287206Z",
-      "culturallyApprovedAt": "2026-12-29T10:18:03.311499Z",
-      "publishedAt": "2026-12-29T10:18:03.333697Z",
+      "createdAt": "2026-12-29T12:11:16.905984Z",
+      "updatedAt": "2026-12-29T12:11:17.225160Z",
+      "submittedAt": "2026-12-29T12:11:17.098061Z",
+      "decidedAt": "2026-12-29T12:11:17.113587Z",
+      "culturallyApprovedAt": "2026-12-29T12:11:17.132017Z",
+      "publishedAt": "2026-12-29T12:11:17.146961Z",
       "culturalReview": {
         "decision": "approved",
         "reviewerName": "Test cultural reviewer",
         "reviewedOn": "2026-12-28",
         "evidence": "Recorded for contract tests.",
         "note": null,
+        "claims": [
+          {
+            "claim": 1,
+            "decision": "accepted",
+            "note": null
+          },
+          {
+            "claim": 2,
+            "decision": "disputed",
+            "note": "Recorded for contract tests: a second source differs."
+          }
+        ],
         "recordedBy": "local-dev",
-        "recordedAt": "2026-12-29T10:18:03.311499Z"
+        "recordedAt": "2026-12-29T12:11:17.132017Z"
       }
     }
   ],
@@ -103,7 +129,7 @@
       "id": 1,
       "kind": "created",
       "revision": 1,
-      "at": "2026-12-29T10:18:03.063159Z",
+      "at": "2026-12-29T12:11:16.887794Z",
       "by": {
         "role": "designer",
         "name": "local-dev"
@@ -115,7 +141,7 @@
       "id": 2,
       "kind": "saved",
       "revision": 1,
-      "at": "2026-12-29T10:18:03.178764Z",
+      "at": "2026-12-29T12:11:17.000531Z",
       "by": {
         "role": "designer",
         "name": "local-dev"
@@ -127,7 +153,7 @@
       "id": 3,
       "kind": "submitted",
       "revision": 1,
-      "at": "2026-12-29T10:18:03.271131Z",
+      "at": "2026-12-29T12:11:17.098061Z",
       "by": {
         "role": "designer",
         "name": "local-dev"
@@ -139,7 +165,7 @@
       "id": 4,
       "kind": "approved",
       "revision": 1,
-      "at": "2026-12-29T10:18:03.287206Z",
+      "at": "2026-12-29T12:11:17.113587Z",
       "by": {
         "role": "reviewer",
         "name": "local-dev"
@@ -151,7 +177,7 @@
       "id": 5,
       "kind": "culturally-approved",
       "revision": 1,
-      "at": "2026-12-29T10:18:03.311499Z",
+      "at": "2026-12-29T12:11:17.132017Z",
       "by": {
         "role": "cultural-reviewer",
         "name": "local-dev"
@@ -163,7 +189,7 @@
       "id": 6,
       "kind": "published",
       "revision": 1,
-      "at": "2026-12-29T10:18:03.333697Z",
+      "at": "2026-12-29T12:11:17.146961Z",
       "by": {
         "role": "publisher",
         "name": "local-dev"

@@ -17,10 +17,13 @@ import com.khmercanvas.api.application.dto.DraftFields;
 import com.khmercanvas.api.application.dto.RevisionRequests;
 import com.khmercanvas.api.application.enums.ApplicationStatus;
 import com.khmercanvas.api.application.enums.AssetType;
+import com.khmercanvas.api.application.enums.ClaimVerdict;
 import com.khmercanvas.api.application.enums.CulturalDecision;
 import com.khmercanvas.api.application.enums.EventType;
 import com.khmercanvas.api.application.model.Application;
 import com.khmercanvas.api.application.model.ApplicationRevision;
+import com.khmercanvas.api.application.model.ClaimDecision;
+import com.khmercanvas.api.application.model.CulturalClaim;
 import com.khmercanvas.api.application.model.CulturalReview;
 import com.khmercanvas.api.application.model.RevisionContent;
 import com.khmercanvas.api.application.repository.ApplicationEventRepository;
@@ -51,6 +54,7 @@ import java.time.format.DateTimeParseException;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 import java.util.regex.Pattern;
 
 @Service
@@ -66,7 +70,8 @@ public class ApplicationServiceImpl implements ApplicationService {
    */
   static final String RESERVED_ID_PREFIX = "dev-";
   private static final DraftFields EMPTY_FIELDS =
-      new DraftFields("", "", "", "", "", "", "", "", DraftFieldsValidator.DEFAULT_COLOR, null);
+      new DraftFields(
+          "", "", "", "", List.of(), "", "", "", "", DraftFieldsValidator.DEFAULT_COLOR, null);
 
   private final ApplicationRepository applications;
   private final ApplicationRevisionRepository revisions;
@@ -335,6 +340,7 @@ public class ApplicationServiceImpl implements ApplicationService {
             throw new ApiException(
                 ErrorCode.INVALID_STATE, "Revision " + number + " already has a cultural decision.");
           }
+          List<ClaimDecision> claims = claimDecisions(request.claims(), revision, approved);
           Instant now = time.now();
           if (approved) revision.approveCulturally(now);
           else revision.requestCulturalChanges(now);
@@ -348,6 +354,7 @@ public class ApplicationServiceImpl implements ApplicationService {
                   .reviewedOn(input.reviewedOn())
                   .evidence(input.evidence())
                   .note(input.note())
+                  .claims(claims)
                   .recordedBy(access.actor())
                   .recordedAt(now)
                   .build());
@@ -400,6 +407,52 @@ public class ApplicationServiceImpl implements ApplicationService {
     }
     if (!errors.isEmpty()) throw ApiException.validation("Check the cultural review.", errors);
     return new Decision(decision, reviewer, reviewedOn, evidence, note.isEmpty() ? null : note);
+  }
+
+  /**
+   * The decisions on the revision's claims, in claim order. Errors are keyed
+   * {@code claims.<number>.<part>}. An approval must decide every claim, and only a claim with a
+   * type, source and scope can be accepted.
+   */
+  private static List<ClaimDecision> claimDecisions(
+      @Nullable List<RevisionRequests.ClaimDecision> sent, ApplicationRevision revision, boolean approved) {
+    List<CulturalClaim> claims = revision.getCulturalClaims();
+    Map<String, String> errors = new LinkedHashMap<>();
+    Map<Integer, ClaimDecision> decided = new TreeMap<>();
+    for (RevisionRequests.ClaimDecision input : sent == null ? List.<RevisionRequests.ClaimDecision>of() : sent) {
+      Integer number = input == null ? null : input.claim();
+      if (number == null || number < 1 || number > claims.size() || decided.containsKey(number)) {
+        errors.put("claims", "Send at most one decision for each claim of this revision.");
+        continue;
+      }
+      String key = "claims." + number + ".";
+      ClaimVerdict verdict = null;
+      try {
+        verdict = input.decision() == null ? null : ClaimVerdict.fromApiValue(input.decision());
+      } catch (IllegalArgumentException ignored) {
+        // reported below
+      }
+      String note = DraftFieldsValidator.text(input.note(), key + "note", DraftFieldsValidator.MAX_NOTES, errors);
+      if (verdict == null) {
+        errors.put(key + "decision", "Choose accepted, disputed or rejected.");
+      } else if (verdict == ClaimVerdict.ACCEPTED) {
+        if (!claims.get(number - 1).isComplete()) {
+          errors.put(key + "decision", "This claim has no type, source or scope, so it cannot be accepted.");
+        }
+      } else if (note.codePointCount(0, note.length()) < 10) {
+        errors.put(key + "note", "Write why in at least 10 characters, and name any source that differs.");
+      }
+      decided.put(number, new ClaimDecision(revision.getId(), number, verdict, note.isEmpty() ? null : note));
+    }
+    if (approved) {
+      for (int number = 1; number <= claims.size(); number++) {
+        if (!decided.containsKey(number)) {
+          errors.put("claims." + number + ".decision", "Decide on this claim before approving.");
+        }
+      }
+    }
+    if (!errors.isEmpty()) throw ApiException.validation("Check the decisions on the cultural claims.", errors);
+    return List.copyOf(decided.values());
   }
 
   // ---------------------------------------------------------------------------

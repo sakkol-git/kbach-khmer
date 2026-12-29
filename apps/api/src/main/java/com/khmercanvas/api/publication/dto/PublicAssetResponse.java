@@ -1,9 +1,11 @@
 package com.khmercanvas.api.publication.dto;
 
 import com.khmercanvas.api.application.enums.AssetType;
+import com.khmercanvas.api.application.enums.ClaimKind;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -13,8 +15,9 @@ import java.util.Map;
  * {@code renderIcon} or {@code renderBorder} from kbach-khmer. {@code importPath} is always null:
  * published assets are served by the API, not exported from the npm package.
  *
- * <p>Deliberately absent: cultural notes, reviewer comments, history, other revisions and any
- * link to the source file.
+ * <p>{@code culturalClaims} holds only the claims the cultural reviewer accepted. Deliberately
+ * absent: disputed, rejected and undecided claims, permission evidence, reviewer comments, history,
+ * other revisions and any link to the source file.
  */
 public record PublicAssetResponse(
     String id,
@@ -28,10 +31,14 @@ public record PublicAssetResponse(
     String source,
     String reuseTerms,
     String color,
+    List<Claim> culturalClaims,
     Instant publishedAt,
     String importPath,
     Map<String, Object> asset,
     Publication publication) {
+
+  /** {@code kind} is "documented", "advice" or "project-choice"; {@code scope} says where it holds. */
+  public record Claim(ClaimKind kind, String statement, String source, String scope) {}
 
   /**
    * Evidence for the publication. {@code workflowReview} is the submission workflow's visual and

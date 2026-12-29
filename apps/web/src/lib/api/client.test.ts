@@ -67,6 +67,16 @@ describe("decoding recorded responses", () => {
       decision: "approved",
       reviewerName: "Test cultural reviewer",
       reviewedOn: "2026-12-28",
+      claims: [
+        { claim: 1, decision: "accepted", note: null },
+        { claim: 2, decision: "disputed" },
+      ],
+    });
+    expect(app.revisions[0]?.fields.culturalClaims[0]).toEqual({
+      kind: "documented",
+      statement: "Contract claim, accepted.",
+      source: "Test source, p. 1",
+      scope: "Contract tests",
     });
     // The audit identity is the API's local development identity, not a person.
     expect(new Set(app.history.map((event) => event.by.name))).toEqual(new Set(["local-dev"]));

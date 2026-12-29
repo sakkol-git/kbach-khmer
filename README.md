@@ -140,9 +140,8 @@ Anyone with access to the simulator can select its administrator. No live MEAKEA
 - **Artwork and cultural review.** No original or approved Khmer artwork exists in the repository
   yet. The pilot motif, names, sources, permissions and reviewers are pending (documents 06
   and 10).
-- **Future work.** Live provider approval and connection, a cultural review step and the release
-  path into the package, object storage, deployment, a Khmer interface locale and package
-  publication.
+- **Future work.** Live provider approval and connection, object storage, deployment, a Khmer
+  interface locale and package publication.
 - **Licensing.** Code and artwork licenses are **not yet decided**. No license file is included.
   The team must make that decision explicitly. Until then, do not assume any license or reuse terms.
 - **Package name.** `kbach-khmer` is provisional and is not published. The package is marked

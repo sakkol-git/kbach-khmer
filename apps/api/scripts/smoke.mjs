@@ -89,10 +89,24 @@ function fieldsFor(kind, artwork, color, overrides = {}) {
     nameKm: "ទ្វារ",
     purpose: kind === "icon" ? "functional" : "",
     summary: "Synthetic smoke-test artwork.",
-    culturalNotes: "Synthetic data; no cultural meaning.",
+    culturalClaims: [
+      {
+        kind: "project-choice",
+        statement: "Smoke claim, accepted.",
+        source: "Synthetic smoke test data.",
+        scope: "This smoke test",
+      },
+      {
+        kind: "advice",
+        statement: "Smoke claim, disputed.",
+        source: "Synthetic smoke test data.",
+        scope: "This smoke test",
+      },
+    ],
     creator: "Smoke test",
     source: "Original synthetic drawing for the smoke test.",
     reuseTerms: "Not yet decided (synthetic test data).",
+    permissionEvidence: "Smoke permission record.",
     color,
     artwork,
     ...overrides,
@@ -211,13 +225,26 @@ async function publishFlow(id, kind, first, second) {
   });
   expectStatus(blocked, 409, "publish without a cultural approval");
   ok(blocked.body.code === "INVALID_STATE", "INVALID_STATE without a cultural approval");
+  const decision = {
+    expectedVersion: app.version,
+    decision: "approved",
+    reviewerName: "Smoke test (not a real reviewer)",
+    reviewedOn: new Date().toISOString().slice(0, 10),
+    evidence: "Synthetic smoke test data.",
+    claims: [{ claim: 1, decision: "accepted" }],
+  };
+  expectStatus(
+    await call("POST", `/api/applications/${id}/revisions/2/cultural-review`, decision),
+    422,
+    "cultural approval with an undecided claim",
+  );
   app = expectStatus(
     await call("POST", `/api/applications/${id}/revisions/2/cultural-review`, {
-      expectedVersion: app.version,
-      decision: "approved",
-      reviewerName: "Smoke test (not a real reviewer)",
-      reviewedOn: new Date().toISOString().slice(0, 10),
-      evidence: "Synthetic smoke test data.",
+      ...decision,
+      claims: [
+        ...decision.claims,
+        { claim: 2, decision: "disputed", note: "Smoke test: a second source differs." },
+      ],
     }),
     200,
     "record cultural approval",
@@ -247,9 +274,15 @@ async function publishFlow(id, kind, first, second) {
 
   const entry = expectStatus(await call("GET", `/api/public/assets/${id}`), 200, "public detail");
   ok(entry.revision === "r2" && entry.kind === kind, "public shows r2");
-  for (const hidden of ["culturalNotes", "history", "revisions", "events"]) {
+  for (const hidden of ["permissionEvidence", "history", "revisions", "events"]) {
     ok(!(hidden in entry), `public response has no ${hidden}`);
   }
+  ok(
+    entry.culturalClaims.length === 1 &&
+      entry.culturalClaims[0].statement === "Smoke claim, accepted.",
+    "only the accepted claim is public",
+  );
+  ok(!/disputed|second source|Smoke permission/.test(JSON.stringify(entry)), "the rest is private");
   ok(!JSON.stringify(entry).includes("/api/sources"), "no source link in public response");
   ok(!JSON.stringify(entry).includes("Shapes and contrast checked"), "approval note is private");
   checkWithLibrary(entry);

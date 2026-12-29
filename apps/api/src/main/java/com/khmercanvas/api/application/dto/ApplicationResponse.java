@@ -3,6 +3,7 @@ package com.khmercanvas.api.application.dto;
 import com.khmercanvas.api.application.enums.ActorRole;
 import com.khmercanvas.api.application.enums.ApplicationStatus;
 import com.khmercanvas.api.application.enums.AssetType;
+import com.khmercanvas.api.application.enums.ClaimVerdict;
 import com.khmercanvas.api.application.enums.CulturalDecision;
 import com.khmercanvas.api.application.enums.EventType;
 
@@ -52,8 +53,12 @@ public record ApplicationResponse(
       LocalDate reviewedOn,
       String evidence,
       String note,
+      List<ClaimDecision> claims,
       String recordedBy,
       Instant recordedAt) {}
+
+  /** The decision on claim number {@code claim}, counted from 1 in {@code fields.culturalClaims}. */
+  public record ClaimDecision(int claim, ClaimVerdict decision, String note) {}
 
   /**
    * One history entry. {@code by.role} records the action's role and {@code by.name} the audit ID.

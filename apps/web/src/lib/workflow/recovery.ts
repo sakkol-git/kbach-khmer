@@ -9,7 +9,8 @@
  * is never sent anywhere by itself, and is removed once the API accepts a
  * save. Imported artwork in it refers to a file the API already stores.
  */
-import type { AssetFields, AssetKind } from "./model";
+import { EMPTY_CLAIM } from "../claims";
+import { EMPTY_FIELDS, type AssetFields, type AssetKind } from "./model";
 
 const PREFIX = "khmercanvas.unsaved-draft.v1:";
 
@@ -48,7 +49,15 @@ export function readUnsaved(scope: string): UnsavedDraft | null {
     const raw = draftStorage(scope).getItem(key(scope));
     if (!raw) return null;
     const value = JSON.parse(raw) as UnsavedDraft;
-    return typeof value?.fields === "object" && value.fields !== null ? value : null;
+    if (typeof value?.fields !== "object" || value.fields === null) return null;
+    // A copy kept before claims existed has one notes text: offer it as an unfinished claim.
+    const { culturalNotes, ...kept } = value.fields as AssetFields & { culturalNotes?: string };
+    const culturalClaims =
+      kept.culturalClaims ??
+      (culturalNotes
+        ? [{ ...EMPTY_CLAIM, statement: culturalNotes }]
+        : EMPTY_FIELDS.culturalClaims);
+    return { ...value, fields: { ...EMPTY_FIELDS, ...kept, culturalClaims } };
   } catch {
     return null;
   }

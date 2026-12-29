@@ -50,7 +50,7 @@ Every write names the exact record the screen showed: `assetId`, `revision` (num
 | `submitRevision` | designer | `draft` → `submitted` | `{ revision, expectedVersion, fields }` | Validates required fields and artwork (see below); saves nothing if invalid. Records the artwork key on the `submitted` event. |
 | `requestChanges` | reviewer | `submitted` → `changes-requested` | `{ revision, expectedVersion, reason }` | `reason` required (UI minimum 10 characters). |
 | `approveRevision` | reviewer | `submitted` → `approved` | `{ revision, expectedVersion, note? }` | Stays private. Records the artwork key: the approval covers exactly that artwork. |
-| `reviewCulturally` | cultural reviewer | `approved` → `approved` or `changes-requested` | `{ revision, expectedVersion, decision, reviewerName, reviewedOn, evidence, note }` | One decision per revision. Approval requires `evidence`; a change request requires `note`. |
+| `reviewCulturally` | cultural reviewer | `approved` → `approved` or `changes-requested` | `{ revision, expectedVersion, decision, reviewerName, reviewedOn, evidence, note, claims[] {claim, decision, note} }` | One decision per revision. Approval requires `evidence` and a decision on every claim; a change request requires `note`. |
 | `startRevision` | designer | `changes-requested` or `published` → new `draft` | `{ revision, expectedVersion }` | Copies the latest fields into revision n+1. Earlier revisions and comments are kept. |
 | `publishRevision` | publisher | `approved` → `published` | `{ revision, expectedVersion }` | Requires a cultural approval of the same artwork. Previous published revision becomes `superseded`. Must be idempotent-safe: a repeat must not create a second entry. Refuse if the artwork key differs from the approval's. |
 
@@ -88,10 +88,11 @@ GET    /api/public/icons/{id}                      published revision only, else
 | `nameKm` | no | Entered by a person; never machine-translated. Store NFC-normalized. |
 | `purpose` | icons only | `"functional"` or `"decorative"`. Empty for borders. |
 | `summary` | no | Short description. |
-| `culturalNotes` | no | Khmer terminology and cultural notes for human review, at most 2000 characters. Never generated. |
+| `culturalClaims` | no | Up to 20 of `{ kind, statement, source, scope }`. Each one given must be complete to submit. `kind` is `"documented"`, `"advice"` or `"project-choice"`; `statement` has at most 2000 characters. Never generated. |
 | `creator` | yes | Shown as the credit. |
 | `source` | yes | Source drawing, or "Original drawing". |
 | `reuseTerms` | yes | Free text, e.g. "Not decided". No license is implied. |
+| `permissionEvidence` | yes | Where the creator's permission can be checked. Never public. |
 | `color` | yes | `#rrggbb`. Set from the imported file; the designer may change it. |
 | `artwork` | yes | Converted geometry and its origin (below). |
 
@@ -207,7 +208,7 @@ Differences from this handoff, for whoever connects the website:
 - **Versions start at 0** and increase by one per action.
 - **Artwork comes from the server.** Upload the file, then call `conversions`: the returned `artwork` is what to put in `fields.artwork`. The server re-converts the stored bytes on every save and submit, requires an exact geometry match, and rebuilds the artwork object itself. `demo-sample` artwork is refused.
 - **Extra error codes:** `BAD_REQUEST` 400, `PAYLOAD_TOO_LARGE` 413, `UNSUPPORTED_MEDIA_TYPE` 415, `METHOD_NOT_ALLOWED` 405, `CONVERTER_UNAVAILABLE` 503, `CONVERTER_FAILED` 502, `INTERNAL` 500. `VALIDATION` may carry `issues` (the importer's list) besides `fieldErrors`.
-- **Public entries** carry the validated library definition (`asset`) and publication evidence (`publication`: record, source SHA-256, converter, workflow approval time and scope, `culturalReview` as `"approved"` or `"not-reviewed"`, and `culturallyReviewedOn`). They omit `culturalNotes`, history, comments, source links and the cultural reviewer's name and evidence.
+- **Public entries** carry the validated library definition (`asset`) and publication evidence (`publication`: record, source SHA-256, converter, workflow approval time and scope, `culturalReview` as `"approved"` or `"not-reviewed"`, and `culturallyReviewedOn`), and the accepted `culturalClaims`. They omit other claims, `permissionEvidence`, history, comments, source links and the cultural reviewer's name and evidence.
 
 ## Website integration
 
@@ -243,4 +244,6 @@ Connected on 2026-12-08. The website no longer keeps workflow records in the bro
 
 **Verified again** on 2026-12-29 with a horizontal border in simulator mode and a production build of the website: missing details, technical approval, publication unavailable before the cultural decision, an incomplete decision refused, a cultural change request, approval of revision 2, publication, the catalog filter, the public review date and a role change in Team access. The designer's correction and its technical approval were sent through the API rather than the screens.
 
-**Remaining:** the live sign-in connection; separate cultural claims; publication to npm; hosting.
+**Cultural claims verified** on 2026-12-29 in simulator mode with a production build of the website and test statements: a database from before the change upgraded, unfinished claims refused on submission, a change request that rejected one claim, its reason shown to the designer, revision 3 compared with revision 2, approval with one claim accepted and one disputed, and a public page that shows only the accepted claim. Revision 2's technical approval was sent through the API.
+
+**Remaining:** the live sign-in connection; publication to npm; hosting.

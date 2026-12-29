@@ -59,7 +59,7 @@ describe("catalog integrity", () => {
       expect(item.asset.review.status).toBe("not-reviewed");
       expect(item.nameKm).toBeNull();
       expect(item.reuseTerms).toBeNull();
-      expect(item.culturalNotes).toEqual([]);
+      expect(item.culturalClaims).toEqual([]);
     }
   });
 
