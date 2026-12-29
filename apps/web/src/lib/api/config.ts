@@ -28,3 +28,16 @@ export const DEMO_SITE = process.env.NEXT_PUBLIC_KHMERCANVAS_DEMO === "true";
  * within one site.
  */
 export const STUDIO_BASE_URL = DEMO_SITE ? "" : API_BASE_URL;
+
+/**
+ * The forwarding rules a demo site needs. Each area has one rule for its own
+ * address and one for everything below it. A single `:path*` rule would cover
+ * both, but Vercel then forwards the area's own address with a slash at the
+ * end, which the API does not know.
+ */
+export function studioForwarding(api: string) {
+  return ["studio", "applications", "sources"].flatMap((area) => [
+    { source: `/api/${area}`, destination: `${api}/api/${area}` },
+    { source: `/api/${area}/:path+`, destination: `${api}/api/${area}/:path+` },
+  ]);
+}
