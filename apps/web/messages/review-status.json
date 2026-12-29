@@ -8,6 +8,9 @@
   "errors": {
     "status": "draft"
   },
+  "home": {
+    "status": "draft"
+  },
   "shell": {
     "status": "draft"
   },

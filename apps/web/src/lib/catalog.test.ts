@@ -66,7 +66,7 @@ describe("catalog integrity", () => {
 
   it("states an intended use for every icon, with an example action only for functional ones", () => {
     for (const icon of ICONS) {
-      expect(icon.intendedUse.length).toBeGreaterThan(20);
+      expect(icon.intendedUse?.length).toBeGreaterThan(20);
       expect(icon.exampleAction === null).toBe(icon.asset.purpose === "decorative");
       expect(renderIcon(icon.asset).svg).toContain('aria-hidden="true"');
     }

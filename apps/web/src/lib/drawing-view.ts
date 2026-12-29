@@ -93,17 +93,6 @@ export function drawingParts(shapes: readonly BorderShape[]): DrawingParts {
   };
 }
 
-const plural = (count: number, noun: string) => `${count} ${noun}${count === 1 ? "" : "s"}`;
-
-/** For example "2 shapes, 5 points, 8 curve handles". */
-export function describeParts({ counts }: DrawingParts): string {
-  return [
-    plural(counts.shapes, "shape"),
-    plural(counts.points, "point"),
-    ...(counts.handles > 0 ? [plural(counts.handles, "curve handle")] : []),
-  ].join(", ");
-}
-
 /** Beyond this the markers cover the artwork they explain. */
 export const MAX_MARKERS = 800;
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { Label } from "../../../components/LanguagePreview";
+import { useLocale, useTranslations } from "next-intl";
 import { Stage } from "./Stage";
 import { ColorField } from "./ColorField";
 import type { AssetSlots } from "./AssetDetail";
@@ -9,7 +9,7 @@ import { useId, useMemo, useState, type CSSProperties } from "react";
 import { isHexColor, renderIcon, type IconRender } from "kbach-khmer";
 import { CodeTabs, type CodeTab } from "../../../components/CodeTabs";
 import { FIELD_HELP, FIELD_LABEL, STATUS_ERROR, buttonClass } from "../../../components/ui";
-import { hasPackageExport, type IconEntry } from "../../../lib/catalog";
+import { displayName, hasPackageExport, type IconEntry } from "../../../lib/catalog";
 import {
   iconAccessibilitySnippet,
   iconJavascriptSnippet,
@@ -45,6 +45,8 @@ interface IconPlaygroundProps {
  */
 export function IconPlayground({ entry, slots, initialSize, initialColor }: IconPlaygroundProps) {
   const { asset } = entry;
+  const t = useTranslations("asset");
+  const { name } = displayName(entry, useLocale());
   const ids = useId();
   const defaultColor = asset.color.default.toLowerCase();
   const startColor =
@@ -60,9 +62,7 @@ export function IconPlayground({ entry, slots, initialSize, initialColor }: Icon
   const [colorText, setColorText] = useState(startColor);
   const [color, setColor] = useState(startColor);
 
-  const colorError = isHexColor(colorText)
-    ? null
-    : "Use a hex color in #RRGGBB format, e.g. #8B5E34.";
+  const colorError = isHexColor(colorText) ? null : t("edit.colorError");
   const invalid = colorError !== null;
   const isDefault = colorText.toLowerCase() === defaultColor && size === asset.size.default;
 
@@ -94,7 +94,7 @@ export function IconPlayground({ entry, slots, initialSize, initialColor }: Icon
         ]),
     {
       id: "a11y",
-      label: "Accessible HTML",
+      label: t("code.accessible"),
       fileName: "index.html",
       code: iconAccessibilitySnippet(entry, render.svg),
     },
@@ -123,12 +123,10 @@ export function IconPlayground({ entry, slots, initialSize, initialColor }: Icon
           invalid={invalid}
           actual={
             <div className="grid gap-2 print:hidden">
-              <span className="text-small text-fg-muted">
-                Actual size, {size} × {size} px selected
-              </span>
+              <span className="text-small text-fg-muted">{t("actual.icon", { size })}</span>
               <ul
                 className="m-0 -ml-2 flex list-none items-end gap-2 p-0 sm:gap-4"
-                aria-label={`${entry.nameEn} at actual size`}
+                aria-label={t("actual.iconArt", { name })}
               >
                 {presets.map((s) => {
                   const sample = renders.get(s);
@@ -138,7 +136,7 @@ export function IconPlayground({ entry, slots, initialSize, initialColor }: Icon
                       <button
                         type="button"
                         aria-pressed={s === size}
-                        aria-label={`Choose ${s} px`}
+                        aria-label={t("actual.choose", { size: s })}
                         onClick={() => setSize(s)}
                         className="grid h-20 min-w-16 cursor-pointer content-between justify-items-center rounded-control px-2 pt-2 pb-1 text-small text-fg-muted hover:bg-fill aria-pressed:text-fg aria-pressed:outline-2 aria-pressed:outline-current"
                       >
@@ -163,7 +161,7 @@ export function IconPlayground({ entry, slots, initialSize, initialColor }: Icon
           <section className="grid gap-6 print:hidden" aria-labelledby={`${ids}-adjust`}>
             <div className="-my-2 flex items-center justify-between">
               <h2 id={`${ids}-adjust`} className="text-body">
-                <Label id="Customize" />
+                {t("edit.title")}
               </h2>
               <button
                 type="button"
@@ -171,19 +169,19 @@ export function IconPlayground({ entry, slots, initialSize, initialColor }: Icon
                 onClick={reset}
                 disabled={isDefault}
               >
-                <Label id="Reset" />
+                {t("edit.reset")}
               </button>
             </div>
             <ColorField
               color={color}
               text={colorText}
               error={colorError}
-              help={`One color for the whole icon. Default ${defaultColor}.`}
+              help={t("edit.colorDefaultIcon", { color: defaultColor })}
               onText={onColorText}
             />
             <div className="grid min-w-0 gap-2">
               <span id={`${ids}-size`} className={FIELD_LABEL}>
-                <Label id="Size" />
+                {t("edit.size")}
               </span>
               <div className="grid grid-cols-4 gap-2" role="group" aria-labelledby={`${ids}-size`}>
                 {presets.map((s) => (
@@ -198,9 +196,7 @@ export function IconPlayground({ entry, slots, initialSize, initialColor }: Icon
                   </button>
                 ))}
               </div>
-              <span className={FIELD_HELP}>
-                Width and height in CSS pixels. Downloads use this size.
-              </span>
+              <span className={FIELD_HELP}>{t("edit.sizeHelp")}</span>
             </div>
           </section>
           <div className="contents print:hidden">
@@ -222,21 +218,15 @@ export function IconPlayground({ entry, slots, initialSize, initialColor }: Icon
             className="grid min-w-0 content-start gap-4 print:hidden"
             aria-labelledby={`${ids}-code`}
           >
-            <h2 id={`${ids}-code`}>
-              <Label id="Code" />
-            </h2>
+            <h2 id={`${ids}-code`}>{t("code.title")}</h2>
             {hasPackageExport(entry) ? null : <ServerCodeNote />}
-            <p className="text-small text-fg-muted">
-              Uses the size and color above. The HTML example shows the icon hidden from assistive
-              technology next to visible text, and alone in a button that carries the accessible
-              name.
-            </p>
+            <p className="text-small text-fg-muted">{t("code.icon")}</p>
             {invalid ? (
               <p role="status" className={STATUS_ERROR}>
-                Correct the settings above to copy code.
+                {t("code.fix")}
               </p>
             ) : (
-              <CodeTabs tabs={tabs} label="Code for these settings" wrap />
+              <CodeTabs tabs={tabs} label={t("code.tabs")} wrap />
             )}
           </section>
           {slots.record}

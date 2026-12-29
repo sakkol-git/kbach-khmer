@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslations } from "next-intl";
+
 import { useId, useRef, useState, type KeyboardEvent } from "react";
 import { Code } from "./Code";
 import { CODE_BAR, CODE_FRAME, CODE_PRE } from "./CodeBlock";
@@ -22,6 +24,7 @@ interface CodeTabsProps {
 
 /** Accessible tabs (WAI-ARIA tabs pattern, automatic activation) for code samples. */
 export function CodeTabs({ tabs, label, wrap = false }: CodeTabsProps) {
+  const t = useTranslations("shell.copy");
   const baseId = useId();
   const [selected, setSelected] = useState(0);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
@@ -73,7 +76,7 @@ export function CodeTabs({ tabs, label, wrap = false }: CodeTabsProps) {
       >
         <div className={CODE_BAR}>
           <span>{current.fileName}</span>
-          <CopyButton text={current.code} label={`${current.label} code`} />
+          <CopyButton text={current.code} label={t("code", { name: current.label })} />
         </div>
         <pre tabIndex={0} className={cx(CODE_PRE, wrap && "break-all whitespace-pre-wrap")}>
           <Code>{current.code}</Code>

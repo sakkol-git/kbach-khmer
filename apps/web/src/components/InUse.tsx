@@ -1,6 +1,7 @@
+import { useLocale, useTranslations } from "next-intl";
 import type { CSSProperties, ReactNode } from "react";
 import { borderFill, iconFill, inkOn } from "../lib/artwork";
-import type { BorderEntry, CatalogEntry, IconEntry } from "../lib/catalog";
+import { displayName, type BorderEntry, type CatalogEntry, type IconEntry } from "../lib/catalog";
 import { cx } from "./ui";
 
 /** One layout example. The mock-up is a picture: its controls and text are not real. */
@@ -31,8 +32,12 @@ function Example({
   );
 }
 
+type Text = ReturnType<typeof useTranslations<"catalog.use">>;
+
+const br = () => <br />;
+
 /** A border on a page header, an invitation and a certificate, in the chosen color. */
-function borderExamples(entry: BorderEntry, color: string): UseExample[] {
+function borderExamples(entry: BorderEntry, name: string, color: string, t: Text): UseExample[] {
   const ink = inkOn(color);
   // A flat border stays a slim band; a tall one gets room for its detail.
   const { width, height } = entry.asset.repeatUnit;
@@ -43,20 +48,14 @@ function borderExamples(entry: BorderEntry, color: string): UseExample[] {
   return [
     {
       id: "header",
-      caption: "Page header",
-      label: `${entry.nameEn} along the lower edge of a page header`,
+      caption: t("header.caption"),
+      label: t("header.label", { name }),
       span: "md:col-span-12",
       picture: (
         <div style={{ backgroundColor: color, color: ink }}>
           <div className="flex flex-wrap items-end justify-between gap-6 px-5 pt-16 pb-6 sm:px-10 sm:pt-24 sm:pb-10">
-            <span className="text-display font-semibold">
-              Community
-              <br />
-              events
-            </span>
-            <span className="max-w-[26ch] text-body">
-              Workshops, talks and open studios for students and makers.
-            </span>
+            <span className="text-display font-semibold">{t.rich("header.title", { br })}</span>
+            <span className="max-w-[26ch] text-body">{t("header.text")}</span>
           </div>
           <div className="use-strip" style={{ ...unit, ...borderFill(entry, ink) }} />
         </div>
@@ -64,8 +63,8 @@ function borderExamples(entry: BorderEntry, color: string): UseExample[] {
     },
     {
       id: "invitation",
-      caption: "Invitation",
-      label: `${entry.nameEn} above and below the text of an invitation`,
+      caption: t("invitation.caption"),
+      label: t("invitation.label", { name }),
       span: "md:col-span-5",
       picture: (
         <div
@@ -75,17 +74,11 @@ function borderExamples(entry: BorderEntry, color: string): UseExample[] {
           <div className="example-paper flex aspect-5/7 w-full max-w-85 flex-col justify-between p-4">
             {strip}
             <div className="px-2 text-center">
-              <p className="text-small">You are invited to a</p>
+              <p className="text-small">{t("invitation.intro")}</p>
               <p className="my-4 text-heading font-medium sm:text-title">
-                Garden
-                <br />
-                gathering
+                {t.rich("invitation.title", { br })}
               </p>
-              <p className="text-small">
-                Saturday at five
-                <br />
-                The courtyard
-              </p>
+              <p className="text-small">{t.rich("invitation.place", { br })}</p>
             </div>
             {strip}
           </div>
@@ -94,21 +87,25 @@ function borderExamples(entry: BorderEntry, color: string): UseExample[] {
     },
     {
       id: "certificate",
-      caption: "Certificate",
-      label: `${entry.nameEn} above and below the text of a certificate`,
+      caption: t("certificate.caption"),
+      label: t("certificate.label", { name }),
       span: "md:col-span-7",
       picture: (
         <div className="grid place-items-center bg-canvas px-5 py-8 sm:p-10">
           <div className="example-paper flex w-full max-w-150 flex-col">
             {strip}
             <div className="px-6 py-8 sm:px-10 sm:py-12">
-              <p className="text-small opacity-75">Certificate of participation</p>
+              <p className="text-small opacity-75">{t("certificate.title")}</p>
               <p className="mt-2 mb-10 text-heading font-medium sm:mb-12 sm:text-title">
-                Student name
+                {t("certificate.name")}
               </p>
               <div className="flex gap-6 text-small">
-                <span className="flex-1 border-t border-current pt-2 opacity-75">Date</span>
-                <span className="flex-1 border-t border-current pt-2 opacity-75">Signature</span>
+                <span className="flex-1 border-t border-current pt-2 opacity-75">
+                  {t("certificate.date")}
+                </span>
+                <span className="flex-1 border-t border-current pt-2 opacity-75">
+                  {t("certificate.signature")}
+                </span>
               </div>
             </div>
             {strip}
@@ -120,47 +117,46 @@ function borderExamples(entry: BorderEntry, color: string): UseExample[] {
 }
 
 /** An icon on a sign and in controls or headings, in the chosen color. */
-function iconExamples(entry: IconEntry, color: string): UseExample[] {
+function iconExamples(entry: IconEntry, name: string, color: string, t: Text): UseExample[] {
   const ink = inkOn(color);
-  const word = entry.exampleAction;
+  // A published icon has no example word of its own, only a placeholder.
+  const word =
+    entry.exampleAction !== null && entry.publication ? t("controls.action") : entry.exampleAction;
   const icon = (size: string, paint: string) => (
     <span className={cx("flex-none", size)} style={iconFill(entry, paint)} />
   );
   return [
     {
       id: "sign",
-      caption: "Sign",
-      label: `${entry.nameEn} large on a colored sign`,
+      caption: t("sign.caption"),
+      label: t("sign.label", { name }),
       span: "md:col-span-7",
       picture: (
         <div
           className="flex min-h-64 flex-wrap items-end justify-between gap-8 p-6 sm:min-h-96 sm:p-10"
           style={{ backgroundColor: color, color: ink }}
         >
-          <span className="text-display font-semibold">{word ?? "Reading room"}</span>
+          <span className="text-display font-semibold">{word ?? t("sign.text")}</span>
           {icon("size-28 sm:size-44", ink)}
         </div>
       ),
     },
     {
       id: "controls",
-      caption: word === null ? "Beside headings, as decoration" : "Buttons and menu",
-      label:
-        word === null
-          ? `${entry.nameEn} beside headings`
-          : `${entry.nameEn} in a button with text, a button without text, and a menu row`,
+      caption: word === null ? t("headings.caption") : t("controls.caption"),
+      label: word === null ? t("headings.label", { name }) : t("controls.label", { name }),
       span: "md:col-span-5",
       picture: (
         <div className="grid place-items-center bg-canvas p-6 sm:p-10">
           <div className="example-paper grid w-full max-w-85 gap-6 p-6">
             {word === null ? (
-              ["Opening hours", "Collections", "Visit us"].map((heading) => (
+              (["hours", "collections", "visit"] as const).map((heading) => (
                 <span
                   key={heading}
                   className="flex items-center gap-3 border-b border-current/15 pb-5 text-subheading font-medium last:border-0 last:pb-0"
                 >
                   {icon("size-6", color)}
-                  {heading}
+                  {t(`headings.${heading}`)}
                 </span>
               ))
             ) : (
@@ -183,10 +179,10 @@ function iconExamples(entry: IconEntry, color: string): UseExample[] {
                     {word}
                   </span>
                   <span className="flex min-h-control items-center border-t border-current/15 pl-8">
-                    Rename
+                    {t("controls.rename")}
                   </span>
                   <span className="flex min-h-control items-center border-t border-current/15 pl-8">
-                    Share
+                    {t("controls.share")}
                   </span>
                 </span>
               </>
@@ -198,8 +194,12 @@ function iconExamples(entry: IconEntry, color: string): UseExample[] {
   ];
 }
 
-export function layoutExamples(entry: CatalogEntry, color: string): UseExample[] {
-  return entry.kind === "border" ? borderExamples(entry, color) : iconExamples(entry, color);
+export function useLayoutExamples(entry: CatalogEntry, color: string): UseExample[] {
+  const t = useTranslations("catalog.use");
+  const { name } = displayName(entry, useLocale());
+  return entry.kind === "border"
+    ? borderExamples(entry, name, color, t)
+    : iconExamples(entry, name, color, t);
 }
 
 /** Every example side by side, for a page about one piece. */
@@ -212,7 +212,7 @@ export function InUseGrid({
 }) {
   return (
     <div className="grid gap-x-6 gap-y-8 md:grid-cols-12">
-      {layoutExamples(entry, color).map((example) => (
+      {useLayoutExamples(entry, color).map((example) => (
         <Example key={example.id} example={example} className={example.span} />
       ))}
     </div>
@@ -229,7 +229,7 @@ export function InUseStage({
   readonly color: string;
   readonly shown: string;
 }) {
-  const examples = layoutExamples(entry, color);
+  const examples = useLayoutExamples(entry, color);
   const example = examples.find(({ id }) => id === shown) ?? examples[0];
   return example ? (
     <div role="img" aria-label={example.label} data-example={example.id} className="grid">

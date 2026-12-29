@@ -1,6 +1,6 @@
 "use client";
 
-import { Label } from "../../../components/LanguagePreview";
+import { useLocale, useTranslations } from "next-intl";
 import { Stage } from "./Stage";
 import { ColorField } from "./ColorField";
 import type { AssetSlots } from "./AssetDetail";
@@ -18,7 +18,7 @@ import {
   buttonClass,
   cx,
 } from "../../../components/ui";
-import { hasPackageExport, type BorderEntry } from "../../../lib/catalog";
+import { displayName, hasPackageExport, type BorderEntry } from "../../../lib/catalog";
 import {
   cssSnippet,
   javascriptSnippet,
@@ -34,7 +34,7 @@ import { publicAssetUrl } from "../../../lib/api/public";
 import { ServerCodeNote } from "./ServerCodeNote";
 
 const WIDTH_PRESETS = [
-  { id: "full", label: "Fit width", width: null },
+  { id: "full", label: null, width: null },
   { id: "360", label: "360 px", width: 360 },
   { id: "768", label: "768 px", width: 768 },
   { id: "1280", label: "1280 px", width: 1280 },
@@ -42,12 +42,12 @@ const WIDTH_PRESETS = [
 
 type WidthPreset = (typeof WIDTH_PRESETS)[number]["id"];
 
-function motifError(text: string, min: number, max: number): string | null {
-  if (text.trim() === "") return "Enter a motif size.";
+/** The message for a motif size that cannot be used, or `null`. */
+function motifError(text: string, min: number, max: number) {
+  if (text.trim() === "") return "motifEmpty";
   const value = Number(text);
-  if (!Number.isFinite(value)) return "Motif size must be a number.";
-  if (value < min || value > max) return `Motif size must be between ${min} and ${max}px.`;
-  return null;
+  if (!Number.isFinite(value)) return "motifNumber";
+  return value < min || value > max ? "motifRange" : null;
 }
 
 function formatPx(value: number): string {
@@ -68,6 +68,9 @@ interface PlaygroundProps {
  */
 export function Playground({ entry, slots, initialSize, initialColor }: PlaygroundProps) {
   const { asset } = entry;
+  const t = useTranslations("asset");
+  const { name } = displayName(entry, useLocale());
+  const { min, max } = asset.motifSize;
   const ids = useId();
   const startColor =
     initialColor && isHexColor(initialColor)
@@ -82,10 +85,9 @@ export function Playground({ entry, slots, initialSize, initialColor }: Playgrou
   const [motifSize, setMotifSize] = useState(initialSize ?? asset.motifSize.default);
   const [preset, setPreset] = useState<WidthPreset>("full");
 
-  const colorError = isHexColor(colorText)
-    ? null
-    : "Use a hex color in #RRGGBB format, e.g. #8B5E34.";
-  const sizeError = motifError(motifText, asset.motifSize.min, asset.motifSize.max);
+  const colorError = isHexColor(colorText) ? null : t("edit.colorError");
+  const sizeProblem = motifError(motifText, min, max);
+  const sizeError = sizeProblem && t(`edit.${sizeProblem}`, { min, max });
   const invalid = colorError !== null || sizeError !== null;
   const isDefault =
     colorText.toLowerCase() === asset.color.default.toLowerCase() &&
@@ -157,7 +159,7 @@ export function Playground({ entry, slots, initialSize, initialColor }: Playgrou
 
   function onMotifText(value: string) {
     setMotifText(value);
-    if (motifError(value, asset.motifSize.min, asset.motifSize.max) === null) {
+    if (motifError(value, min, max) === null) {
       setMotifSize(Number(value));
     }
   }
@@ -182,17 +184,20 @@ export function Playground({ entry, slots, initialSize, initialColor }: Playgrou
             <>
               <div className="flex min-h-control items-center justify-between gap-3 text-small text-fg-muted">
                 <span>
-                  Actual size, {formatPx(render.tileWidth)} × {formatPx(render.tileHeight)} px tile
+                  {t("actual.tile", {
+                    width: formatPx(render.tileWidth),
+                    height: formatPx(render.tileHeight),
+                  })}
                 </span>
                 <select
                   className={cx(SELECT_QUIET, "-mr-2")}
                   value={preset}
                   onChange={(event) => setPreset(event.target.value as WidthPreset)}
-                  aria-label="Preview width"
+                  aria-label={t("actual.width")}
                 >
                   {WIDTH_PRESETS.map((option) => (
                     <option key={option.id} value={option.id}>
-                      {option.label}
+                      {option.label ?? t("actual.fit")}
                     </option>
                   ))}
                 </select>
@@ -200,13 +205,17 @@ export function Playground({ entry, slots, initialSize, initialColor }: Playgrou
               <div
                 tabIndex={0}
                 role="region"
-                aria-label="Border at actual size"
+                aria-label={t("actual.border")}
                 className="overflow-x-auto py-3"
               >
                 <div
                   style={{ ...borderStyle(render), width: presetWidth ?? "100%" }}
                   role="img"
-                  aria-label={`${entry.nameEn} repeated at actual size across ${presetWidth ? `${presetWidth} pixels` : "the preview width"}`}
+                  aria-label={
+                    presetWidth
+                      ? t("actual.borderArtWidth", { name, width: presetWidth })
+                      : t("actual.borderArt", { name })
+                  }
                 />
               </div>
             </>
@@ -216,12 +225,12 @@ export function Playground({ entry, slots, initialSize, initialColor }: Playgrou
         <div className="asset-panel">
           {slots.title}
           <p className="hidden font-mono text-small print:block">
-            {color}, one repeat {motifSize} px wide
+            {t("print.border", { color, size: motifSize })}
           </p>
           <section className="grid gap-6 print:hidden" aria-labelledby={`${ids}-adjust`}>
             <div className="-my-2 flex items-center justify-between">
               <h2 id={`${ids}-adjust`} className="text-body">
-                <Label id="Customize" />
+                {t("edit.title")}
               </h2>
               <button
                 type="button"
@@ -229,20 +238,20 @@ export function Playground({ entry, slots, initialSize, initialColor }: Playgrou
                 onClick={reset}
                 disabled={isDefault}
               >
-                <Label id="Reset" />
+                {t("edit.reset")}
               </button>
             </div>
             <ColorField
               color={color}
               text={colorText}
               error={colorError}
-              help={`Default ${asset.color.default.toLowerCase()}.`}
+              help={t("edit.colorDefault", { color: asset.color.default.toLowerCase() })}
               onText={onColorText}
             />
             <div className="grid min-w-0 gap-2">
               <div className="flex items-center justify-between gap-3">
                 <label className={FIELD_LABEL} htmlFor={`${ids}-size`}>
-                  <Label id="Motif size (px)" />
+                  {t("edit.motif")}
                 </label>
                 <input
                   id={`${ids}-size`}
@@ -266,12 +275,11 @@ export function Playground({ entry, slots, initialSize, initialColor }: Playgrou
                 step={0.1}
                 value={motifSize}
                 onChange={(event) => onMotifText(event.target.value)}
-                aria-label="Motif size slider"
-                aria-valuetext={`${motifSize} pixels`}
+                aria-label={t("edit.motifSlider")}
+                aria-valuetext={t("edit.motifValue", { size: motifSize })}
               />
               <span id={`${ids}-size-msg`} className={sizeError ? STATUS_ERROR : FIELD_HELP}>
-                {sizeError ??
-                  `Width of one repeat unit, ${asset.motifSize.min}–${asset.motifSize.max}px.`}
+                {sizeError ?? t("edit.motifHelp", { min, max })}
               </span>
             </div>
           </section>
@@ -295,24 +303,17 @@ export function Playground({ entry, slots, initialSize, initialColor }: Playgrou
             className="grid min-w-0 content-start gap-4 print:hidden"
             aria-labelledby={`${ids}-code`}
           >
-            <h2 id={`${ids}-code`}>
-              <Label id="Code" />
-            </h2>
-            <p className="text-small text-fg-muted">
-              Uses the settings above, so the copied code draws the border shown at actual size.
-            </p>
+            <h2 id={`${ids}-code`}>{t("code.title")}</h2>
+            <p className="text-small text-fg-muted">{t("code.border")}</p>
             {hasPackageExport(entry) ? null : (
-              <ServerCodeNote>
-                The Node.js script saves it as CSS instead, so your site keeps working if the server
-                is down.
-              </ServerCodeNote>
+              <ServerCodeNote>{t("code.serverNode")}</ServerCodeNote>
             )}
             {invalid ? (
               <p role="status" className={STATUS_ERROR}>
-                Correct the settings above to copy code.
+                {t("code.fix")}
               </p>
             ) : (
-              <CodeTabs tabs={tabs} label="Code for these settings" />
+              <CodeTabs tabs={tabs} label={t("code.tabs")} />
             )}
           </section>
           {slots.record}

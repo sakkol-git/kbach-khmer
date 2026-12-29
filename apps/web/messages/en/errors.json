@@ -25,5 +25,14 @@
   "retry": "Try again",
   "retrying": "Retrying…",
   "details": "Technical details",
-  "apiAddress": "The catalog API is expected at <code>{url}</code>. Reload the page to try again."
+  "apiAddress": "The catalog API is expected at <code>{url}</code>. Reload the page to try again.",
+  "library": {
+    "general": "Something went wrong. Please try again.",
+    "color": "This color is not valid.",
+    "motifSize": "This motif size is not valid.",
+    "size": "This size is not valid.",
+    "width": "This width is not valid.",
+    "height": "This height is not valid.",
+    "tooLarge": "This file would be too large. Use a larger motif size or a narrower border."
+  }
 }

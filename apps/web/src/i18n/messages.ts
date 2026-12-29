@@ -6,11 +6,12 @@
 import asset from "../../messages/en/asset.json";
 import catalog from "../../messages/en/catalog.json";
 import errors from "../../messages/en/errors.json";
+import home from "../../messages/en/home.json";
 import shell from "../../messages/en/shell.json";
 import workflow from "../../messages/en/workflow.json";
 import type { Locale } from "./config";
 
-const english = { asset, catalog, errors, shell, workflow };
+const english = { asset, catalog, errors, home, shell, workflow };
 
 export type Messages = typeof english;
 

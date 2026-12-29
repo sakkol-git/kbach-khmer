@@ -37,7 +37,8 @@
     "copied": "Copied",
     "failed": "Copy failed",
     "copiedStatus": "{label} copied to clipboard",
-    "failedStatus": "Could not copy {label}. Select the text and copy it manually."
+    "failedStatus": "Could not copy {label}. Select the text and copy it manually.",
+    "code": "{name} code"
   },
   "pagination": {
     "previous": "Previous",
@@ -58,5 +59,17 @@
       "awaitingCulturalReview": "{range} of {total, plural, one {# revision awaiting cultural review} other {# revisions awaiting cultural review}}",
       "approved": "{range} of {total, plural, one {# approved revision} other {# approved revisions}}"
     }
+  },
+  "notFound": {
+    "title": "Page not found",
+    "text": "This page does not exist. If you followed a link to an asset, it may not be in the catalog.",
+    "catalog": "Browse the catalog",
+    "home": "Go home"
+  },
+  "error": {
+    "title": "This page did not load",
+    "text": "Something went wrong while showing it. Trying again often fixes this.",
+    "retry": "Try again",
+    "catalog": "Browse the catalog"
   }
 }

@@ -1,6 +1,8 @@
+import { useTranslations } from "next-intl";
 import { useMemo, type ReactNode } from "react";
 import { renderDrawing, type Drawing } from "kbach-khmer";
-import { MAX_MARKERS, describeParts, drawingParts } from "../lib/drawing-view";
+import { MAX_MARKERS, drawingParts } from "../lib/drawing-view";
+import { useDrawingSummary } from "./useDrawingSummary";
 
 /** Lines and dots keep their size on screen at any zoom. */
 const FIXED = { fill: "none", vectorEffect: "non-scaling-stroke" } as const;
@@ -65,6 +67,8 @@ export function ArtworkDrawing({
   readonly name: string;
   readonly color: string;
 }) {
+  const t = useTranslations("catalog.drawing");
+  const describe = useDrawingSummary();
   const { width, height, shapes } = drawing;
   const parts = useMemo(() => drawingParts(shapes), [shapes]);
   const image = useMemo(
@@ -75,7 +79,7 @@ export function ArtworkDrawing({
   // Room for the center lines, and for part of the neighboring repeats.
   const pad = Math.max(width, height) * 0.06;
   const side = border ? width * 0.3 : pad;
-  const summary = describeParts(parts);
+  const summary = describe(parts);
   const markers = parts.counts.points + parts.counts.handles;
   const crowded = markers > 120;
   const showMarkers = markers <= MAX_MARKERS;
@@ -87,7 +91,7 @@ export function ArtworkDrawing({
         className="art-drawing"
         viewBox={`${-side} ${-pad} ${width + 2 * side} ${height + 2 * pad}`}
         role="img"
-        aria-label={`How ${name} is drawn: ${summary}`}
+        aria-label={t("label", { name, summary })}
       >
         {neighbors.map((x) => (
           <g key={x} opacity={0.4} transform={`translate(${x} 0)`}>
@@ -132,20 +136,20 @@ export function ArtworkDrawing({
       <div className="grid justify-items-center gap-1 text-center text-small text-fg-muted">
         <ul className="m-0 flex list-none flex-wrap justify-center gap-x-4 gap-y-1 p-0">
           {showMarkers ? (
-            <Key label="Point">
+            <Key label={t("point")}>
               <Dots d="M12 6h0" size={7} />
             </Key>
           ) : null}
           {showMarkers && parts.counts.handles > 0 ? (
-            <Key label="Curve handle">
+            <Key label={t("handle")}>
               <path d="M4 6H20" className="stroke-fg-muted" />
               <Dots d="M20 6h0" size={5} round />
             </Key>
           ) : null}
-          <Key label="Center line">
+          <Key label={t("center")}>
             <path d="M0 6H24" strokeDasharray={CENTER_DASH} className="stroke-fg-muted" />
           </Key>
-          <Key label={border ? "Repeat edge" : "Drawing area"}>
+          <Key label={border ? t("repeatEdge") : t("area")}>
             <path
               d="M0 6H24"
               strokeWidth={border ? 1.5 : 1}
@@ -155,9 +159,7 @@ export function ArtworkDrawing({
           </Key>
         </ul>
         <p className="m-0">
-          {summary}, read from the artwork file.
-          {showMarkers ? "" : " Too many points to mark, so only the outline is shown."} Not a
-          record of a traditional drawing method.
+          {showMarkers ? t("note", { summary }) : t("noteCrowded", { summary })}
         </p>
       </div>
     </div>

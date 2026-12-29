@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { devCurvedBorder } from "kbach-khmer/fixtures/dev-curved-border";
 import { CATALOG } from "./catalog";
-import { MAX_MARKERS, describeParts, drawingParts, lineDrawing } from "./drawing-view";
+import { MAX_MARKERS, drawingParts, lineDrawing } from "./drawing-view";
 
 describe("drawingParts", () => {
   it("reads corners, circle centers, curve ends and handles from the geometry", () => {
@@ -30,7 +30,7 @@ describe("drawingParts", () => {
     expect(parts.points).toBe("M1 2h0M4 2h0M4 6h0M1 6h0M5 6h0M0 0h0M4 4h0M0 4h0");
     // The first control point lies on the start, so it has no handle.
     expect(parts.handles).toBe("M4 4L4 2M0 4L1 3M0 0L1 1");
-    expect(describeParts(parts)).toBe("3 shapes, 8 points, 3 curve handles");
+    expect(parts.counts).toEqual({ shapes: 3, points: 8, handles: 3 });
   });
 
   it("covers every catalog sample", () => {
@@ -40,9 +40,11 @@ describe("drawingParts", () => {
       expect(parts.points.split("M")).toHaveLength(parts.counts.points + 1);
       expect(parts.outline).not.toMatch(/NaN|undefined/);
     }
-    expect(describeParts(drawingParts(devCurvedBorder.shapes))).toBe(
-      "4 shapes, 11 points, 12 curve handles",
-    );
+    expect(drawingParts(devCurvedBorder.shapes).counts).toEqual({
+      shapes: 4,
+      points: 11,
+      handles: 12,
+    });
   });
 });
 

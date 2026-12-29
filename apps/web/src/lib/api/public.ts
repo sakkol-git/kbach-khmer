@@ -19,12 +19,6 @@ import { RELEASED_ASSETS, type ReleasedAsset } from "../version";
 import { ApiError, apiUrl, decodeClaim } from "./client";
 import { API_BASE_URL } from "./config";
 
-/** Plain-language intended use for a published icon's declared purpose. */
-const INTENDED_USE = {
-  functional: "Labels an action or object. Give it an accessible name where it is used.",
-  decorative: "Adds visual character only. Hide it from assistive technology where it is used.",
-} as const;
-
 type Json = Record<string, unknown>;
 
 function bad(what: string): never {
@@ -91,7 +85,6 @@ export function publicEntry(
         kind: "icon",
         category: "icon",
         asset,
-        intendedUse: INTENDED_USE[asset.purpose],
         // A neutral placeholder for code examples; never an invented label.
         exampleAction: asset.purpose === "functional" ? "Action name" : null,
       };

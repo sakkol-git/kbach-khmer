@@ -1,3 +1,4 @@
+import { useTranslations } from "next-intl";
 import { Code } from "./Code";
 import { CopyButton } from "./CopyButton";
 import { cx } from "./ui";
@@ -17,11 +18,12 @@ export const CODE_BAR =
 export const CODE_PRE = "m-0 max-h-112 overflow-auto p-4 text-small [tab-size:2]";
 
 export function CodeBlock({ code, title, label, wrap = false }: CodeBlockProps) {
+  const t = useTranslations("shell.copy");
   return (
     <div className={CODE_FRAME}>
       <div className={CODE_BAR}>
         <span>{title}</span>
-        <CopyButton text={code} label={label ?? `${title} code`} />
+        <CopyButton text={code} label={label ?? t("code", { name: title })} />
       </div>
       <pre tabIndex={0} className={cx(CODE_PRE, wrap && "break-all whitespace-pre-wrap")}>
         <Code>{code}</Code>

@@ -1,8 +1,9 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useId } from "react";
 import { ColorPresets } from "../../../components/ColorPresets";
-import { Label } from "../../../components/LanguagePreview";
+
 import {
   COLOR_INPUT,
   FIELD_HELP,
@@ -27,11 +28,12 @@ export function ColorField({
   readonly help: string;
   readonly onText: (value: string) => void;
 }) {
+  const t = useTranslations("asset.edit");
   const id = useId();
   return (
     <div className="grid min-w-0 gap-2">
       <label className={FIELD_LABEL} htmlFor={id}>
-        <Label id="Color" />
+        {t("color")}
       </label>
       <ColorPresets color={color} onPick={onText} />
       <div className="flex items-center gap-2">
@@ -40,7 +42,7 @@ export function ColorField({
           className={COLOR_INPUT}
           value={color}
           onChange={(event) => onText(event.target.value)}
-          aria-label="Color picker"
+          aria-label={t("picker")}
         />
         <input
           id={id}

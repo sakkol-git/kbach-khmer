@@ -491,7 +491,7 @@
   .art-border {
     height: clamp(7rem, 17vw, 16rem);
   }
-  .art-stage[data-view="In use"] .art-stage-main {
+  .art-stage[data-view="use"] .art-stage-main {
     align-content: center safe;
     padding-block: var(--space-5) 0;
     overflow-y: auto;

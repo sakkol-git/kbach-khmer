@@ -1,0 +1,42 @@
+{
+  "hero": {
+    "title": "Khmer ornament for the web, from line to page",
+    "text": "Borders and icons you can recolor, download or place with code. Drag the divider to see how one is drawn.",
+    "explore": "Explore assets",
+    "docs": "Developer docs",
+    "compare": "{name}: how much is shown as a drawing",
+    "finishedArt": "{name} finished, in {color}",
+    "color": "Custom color",
+    "notice": "{name}: an AI-drawn study, not reviewed by a Khmer specialist."
+  },
+  "use": {
+    "title": "The same border, in use",
+    "text": "Layout examples with placeholder text, in your color.",
+    "customize": "Customize border"
+  },
+  "collection": {
+    "title": "The collection",
+    "text": "Some of the {count} studies in the npm package, drawn by it on this page. An AI made them, and no Khmer specialist has reviewed them.",
+    "all": "See all {count} studies"
+  },
+  "code": {
+    "title": "The code, in your color",
+    "text": "This page draws its borders and icons with our own npm package. This code draws the border above. The package also works with React and Vue.",
+    "guide": "Installation guide",
+    "terminal": "Terminal",
+    "install": "install command",
+    "example": "JavaScript example"
+  },
+  "people": {
+    "title": "The people behind a piece",
+    "text": "Every piece says who drew it, where it comes from and who checked it. This is the record of the border on this page.",
+    "contribute": "Contribute through the local Studio",
+    "creator": "Creator",
+    "source": "Source",
+    "review": "Cultural review",
+    "terms": "Reuse terms",
+    "notRecorded": "Not recorded",
+    "noReview": "None yet. An AI drew this study, and no Khmer artist or specialist has checked it.",
+    "noTerms": "Not decided. No reuse rights granted."
+  }
+}

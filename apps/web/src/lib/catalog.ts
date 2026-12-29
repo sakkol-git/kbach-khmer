@@ -19,7 +19,7 @@
  * and is rendered with `renderBorder`; an icon is one square drawing rendered
  * with `renderIcon`. Code that needs the asset geometry checks `kind` first.
  */
-import type { HorizontalBorderAsset, IconAsset, IconPurpose } from "kbach-khmer";
+import type { HorizontalBorderAsset, IconAsset } from "kbach-khmer";
 import type { Locale } from "../i18n/config";
 import { DEMO_SITE } from "./api/config";
 import type { CulturalClaim } from "./claims";
@@ -34,9 +34,6 @@ import { devWovenTile } from "kbach-khmer/fixtures/dev-woven-tile";
 export type CategoryId = "border" | "icon";
 
 export const CATEGORIES: readonly CategoryId[] = ["border", "icon"];
-
-/** Singular label for one entry of a category, e.g. on a card. */
-export const CATEGORY_SINGULAR: Record<CategoryId, string> = { border: "Border", icon: "Icon" };
 
 export type ReviewFilter = "all" | "approved" | "not-reviewed";
 
@@ -128,11 +125,10 @@ export interface IconEntry extends EntryBase {
   readonly category: "icon";
   readonly asset: IconAsset;
   /**
-   * What the icon is for, in plain words. A functional icon names an action or
-   * object and needs an accessible name where it is used; a decorative one
-   * only adds visual character and is hidden from assistive technology.
+   * What a sample icon tests, in English. Every other icon shows the
+   * translated text for its purpose (`asset.record.use*`).
    */
-  readonly intendedUse: string;
+  readonly intendedUse?: string;
   /**
    * Placeholder action word for code examples, e.g. "Open". `null` for a
    * decorative icon, which should not stand alone in a control.
@@ -180,12 +176,6 @@ export function isIconEntry(entry: CatalogEntry): entry is IconEntry {
 
 /** Names a piece's artwork on every page, so moving between pages carries it along. */
 export const artTransition = (id: string): string => `art-${id}`;
-
-/** Plain-language label for an icon purpose. */
-export const PURPOSE_LABEL: Record<IconPurpose, string> = {
-  functional: "Functional",
-  decorative: "Decorative",
-};
 
 interface FixtureText {
   readonly exportName: string;

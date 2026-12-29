@@ -51,7 +51,6 @@ export function studyEntry(id: string): Exported<CatalogEntry> | null {
         kind: "icon",
         category: "icon",
         asset,
-        intendedUse: "It labels no action. Hide it from assistive technology where it is used.",
         exampleAction: null,
       } satisfies Exported<IconEntry>)
     : ({ ...base, kind: "border", category: "border", asset } satisfies Exported<BorderEntry>);

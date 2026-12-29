@@ -93,5 +93,69 @@
     "noTerms": "Reuse terms: Undecided. No reuse rights granted.",
     "customize": "Customize",
     "copySvg": "Copy SVG"
+  },
+  "claim": {
+    "noStatement": "No statement",
+    "noKind": "Type not chosen",
+    "scope": "{kind}. Applies to: <text></text>",
+    "source": "Source: <text></text>",
+    "notGiven": "not given"
+  },
+  "drawing": {
+    "summary": "{shapes, plural, one {# shape} other {# shapes}}, {points, plural, one {# point} other {# points}}",
+    "summaryCurves": "{shapes, plural, one {# shape} other {# shapes}}, {points, plural, one {# point} other {# points}}, {handles, plural, one {# curve handle} other {# curve handles}}",
+    "label": "How {name} is drawn: {summary}",
+    "point": "Point",
+    "handle": "Curve handle",
+    "center": "Center line",
+    "repeatEdge": "Repeat edge",
+    "area": "Drawing area",
+    "note": "{summary}, read from the artwork file. Not a record of a traditional drawing method.",
+    "noteCrowded": "{summary}, read from the artwork file. Too many points to mark, so only the outline is shown. Not a record of a traditional drawing method."
+  },
+  "compare": {
+    "value": "{percent}% from the left"
+  },
+  "use": {
+    "header": {
+      "caption": "Page header",
+      "label": "{name} along the lower edge of a page header",
+      "title": "Community<br></br>events",
+      "text": "Workshops, talks and open studios for students and makers."
+    },
+    "invitation": {
+      "caption": "Invitation",
+      "label": "{name} above and below the text of an invitation",
+      "intro": "You are invited to a",
+      "title": "Garden<br></br>gathering",
+      "place": "Saturday at five<br></br>The courtyard"
+    },
+    "certificate": {
+      "caption": "Certificate",
+      "label": "{name} above and below the text of a certificate",
+      "title": "Certificate of participation",
+      "name": "Student name",
+      "date": "Date",
+      "signature": "Signature"
+    },
+    "sign": {
+      "caption": "Sign",
+      "label": "{name} large on a colored sign",
+      "text": "Reading room"
+    },
+    "headings": {
+      "caption": "Beside headings, as decoration",
+      "label": "{name} beside headings",
+      "hours": "Opening hours",
+      "collections": "Collections",
+      "visit": "Visit us"
+    },
+    "controls": {
+      "caption": "Buttons and menu",
+      "label": "{name} in a button with text, a button without text, and a menu row",
+      "action": "Action name",
+      "rename": "Rename",
+      "share": "Share"
+    }
   }
 }

@@ -1,22 +1,26 @@
 import type { Metadata } from "next";
+import { useTranslations } from "next-intl";
+import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { StatePage } from "../components/StateMessage";
 import { buttonClass } from "../components/ui";
 
-export const metadata: Metadata = { title: "Page not found" };
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("shell.notFound");
+  return { title: t("title") };
+}
 
 export default function NotFound() {
+  const t = useTranslations("shell.notFound");
   return (
-    <StatePage title="Page not found">
-      <p>
-        This page does not exist. If you followed a link to an asset, it may not be in the catalog.
-      </p>
+    <StatePage title={t("title")}>
+      <p>{t("text")}</p>
       <div className="flex flex-wrap gap-2">
         <Link href="/catalog" className={buttonClass("primary")}>
-          Browse the catalog
+          {t("catalog")}
         </Link>
         <Link href="/" className={buttonClass("secondary")}>
-          Go home
+          {t("home")}
         </Link>
       </div>
     </StatePage>

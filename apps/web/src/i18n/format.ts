@@ -1,0 +1,14 @@
+import type { Locale } from "./config";
+
+/** A moment for visitors anywhere, such as "Dec 30, 2026, 1:05 PM UTC". Text that is no date stays. */
+export function formatUtc(iso: string, locale: Locale): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+  const text = date.toLocaleString(locale, {
+    dateStyle: "medium",
+    timeStyle: "short",
+    timeZone: "UTC",
+    ...(locale === "km" ? { hourCycle: "h23" } : {}),
+  });
+  return `${text} UTC`;
+}

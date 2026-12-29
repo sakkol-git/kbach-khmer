@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useId, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
 import { cx } from "./ui";
 
@@ -30,6 +31,7 @@ export function Compare({
   readonly intro?: boolean;
   readonly className?: string;
 }) {
+  const t = useTranslations("catalog.compare");
   const id = useId();
   const [split, setSplit] = useState(start);
 
@@ -68,7 +70,7 @@ export function Compare({
           value={split}
           onChange={(event) => setSplit(Number(event.target.value))}
           aria-label={label}
-          aria-valuetext={`${split}% from the left`}
+          aria-valuetext={t("value", { percent: split })}
           className="h-control min-w-0 flex-1 accent-current"
         />
         <span>{afterLabel}</span>

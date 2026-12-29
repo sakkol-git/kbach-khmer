@@ -10,25 +10,31 @@ describe("checkPngSize", () => {
   });
 
   it.each([
-    [0, 16, /Width/],
-    [1.5, 16, /Width/],
-    [PNG_LIMITS.maxDimension + 1, 16, /Width/],
-    [100, 0, /Height/],
-    [100, Number.NaN, /Height/],
-  ])("rejects %s × %s", (width, height, message) => {
-    expect(checkPngSize(width, height)).toMatch(message);
+    [0, 16, "pngWidth"],
+    [1.5, 16, "pngWidth"],
+    [PNG_LIMITS.maxDimension + 1, 16, "pngWidth"],
+    [100, 0, "pngHeight"],
+    [100, Number.NaN, "pngHeight"],
+  ])("rejects %s × %s", (width, height, key) => {
+    expect(checkPngSize(width, height)).toEqual({ key, max: PNG_LIMITS.maxDimension });
   });
 });
 
 describe("describeError", () => {
   it("turns library errors into field sentences", () => {
     const error = new KbachKhmerError("INVALID_OPTION", "options.width", "must be a whole number");
-    expect(describeError(error)).toBe("Width must be a whole number.");
+    expect(describeError(error)).toEqual({
+      key: "width",
+      detail: "Width must be a whole number.",
+    });
   });
 
   it("falls back for other errors", () => {
-    expect(describeError(new Error("Canvas failed"))).toBe("Canvas failed");
-    expect(describeError("nope")).toMatch(/Something went wrong/);
+    expect(describeError(new Error("Canvas failed"))).toEqual({
+      key: "general",
+      detail: "Canvas failed",
+    });
+    expect(describeError("nope")).toEqual({ key: "general", detail: null });
   });
 });
 
@@ -40,7 +46,7 @@ describe("export form dimensions", () => {
   });
   it("distinguishes raster and vector limits", () => {
     expect(dimensionIssue(5000, 20, false)).toBeNull();
-    expect(dimensionIssue(5000, 20, true)).toMatch(/Width/);
-    expect(dimensionIssue(50, NaN, false)).toMatch(/Height/);
+    expect(dimensionIssue(5000, 20, true)?.key).toBe("pngWidth");
+    expect(dimensionIssue(50, NaN, false)?.key).toBe("height");
   });
 });

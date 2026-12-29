@@ -1,15 +1,17 @@
+import { useLocale, useTranslations } from "next-intl";
 import { ClaimText } from "../../../components/ClaimText";
-import { Label } from "../../../components/LanguagePreview";
+import { OriginalText } from "../../../components/OriginalText";
+import { cx } from "../../../components/ui";
+import { formatUtc } from "../../../i18n/format";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { BORDER_SCHEMA_VERSION, ICON_SCHEMA_VERSION } from "kbach-khmer";
 import {
-  CATEGORY_SINGULAR,
-  PURPOSE_LABEL,
+  displayName,
   hasPackageExport,
   isCulturallyReviewed,
   isPackageStudy,
-  REVIEWED_TEXT,
+  REVIEWED_KEY,
   type CatalogEntry,
 } from "../../../lib/catalog";
 import { studyFromSource } from "../../../lib/studies";
@@ -30,14 +32,9 @@ export interface AssetSlots {
   readonly record: ReactNode;
 }
 
-function formatDate(iso: string | null): string {
-  if (!iso) return "not recorded";
-  const date = new Date(iso);
-  return Number.isNaN(date.getTime())
-    ? iso
-    : date.toLocaleString("en", { dateStyle: "medium", timeStyle: "short", timeZone: "UTC" }) +
-        " UTC";
-}
+/** An asset's own words, or what to say when there are none. */
+const original = (text: string | null | undefined, missing: string) =>
+  text ? <OriginalText>{text}</OriginalText> : missing;
 
 export function AssetBreadcrumb({
   entry,
@@ -46,8 +43,10 @@ export function AssetBreadcrumb({
   readonly entry: CatalogEntry;
   readonly catalogHref: string;
 }) {
+  const t = useTranslations("asset");
+  const { name, lang } = displayName(entry, useLocale());
   return (
-    <nav aria-label="Breadcrumb">
+    <nav aria-label={t("breadcrumb")}>
       <ol className="m-0 flex list-none flex-wrap gap-x-2 p-0 text-small text-fg-muted [&_li+li]:before:mr-2 [&_li+li]:before:content-['/']">
         <li>
           {/* The package's samples are listed in the docs, not in the catalog. */}
@@ -55,44 +54,56 @@ export function AssetBreadcrumb({
             href={entry.isDevelopmentFixture ? "/docs/reference#fixtures" : catalogHref}
             className="text-fg-muted no-underline hover:text-fg hover:underline"
           >
-            {entry.isDevelopmentFixture ? "Samples" : <Label id="Catalog" />}
+            {entry.isDevelopmentFixture ? t("samples") : t("catalog")}
           </Link>
         </li>
-        <li aria-current="page">{entry.nameEn}</li>
+        <li aria-current="page" lang={lang}>
+          {name}
+        </li>
       </ol>
     </nav>
   );
 }
 
 export function AssetTitle({ entry }: { readonly entry: CatalogEntry }) {
-  const kind = CATEGORY_SINGULAR[entry.category];
+  const t = useTranslations("asset.heading");
+  const catalog = useTranslations("catalog");
+  const { name, lang } = displayName(entry, useLocale());
+  const other = lang === "km" ? entry.nameEn : entry.nameKm;
   return (
     <header className="grid gap-1">
-      <h1 className="text-heading">{entry.nameEn}</h1>
-      {entry.nameKm && (
-        <p lang="km" className="khmer-title text-heading">
-          {entry.nameKm}
+      <h1 lang={lang} className={cx("text-heading", lang === "km" && "khmer-title")}>
+        {name}
+      </h1>
+      {other && (
+        <p
+          lang={lang === "km" ? "en" : "km"}
+          className={cx("text-heading", lang === "en" && "khmer-title")}
+        >
+          {other}
         </p>
       )}
       <p className="mt-2 text-small text-fg-muted">
         {entry.isDevelopmentFixture
-          ? `${kind}, geometric sample`
+          ? t(`${entry.kind}.sample`)
           : entry.publication
-            ? `${kind}, published revision ${entry.publication.revision}`
-            : `${kind}, AI-drawn study from the package`}
+            ? t(`${entry.kind}.published`, { revision: entry.publication.revision })
+            : t(`${entry.kind}.study`)}
       </p>
       <p className="text-small text-fg-muted">
-        {isCulturallyReviewed(entry) ? REVIEWED_TEXT : <Label id="No cultural review" />}
+        {isCulturallyReviewed(entry) ? catalog(REVIEWED_KEY) : catalog("review.none")}
       </p>
     </header>
   );
 }
 
 /** The recorded cultural decision. Visitors see its date, never a name. */
-function reviewText(entry: CatalogEntry): string {
-  if (!isCulturallyReviewed(entry)) return "None recorded";
+function Review({ entry }: { readonly entry: CatalogEntry }) {
+  const t = useTranslations("asset.record");
+  const review = useTranslations("catalog")(REVIEWED_KEY);
+  if (!isCulturallyReviewed(entry)) return t("noReview");
   const date = entry.publication?.culturallyReviewedOn;
-  return date ? `${REVIEWED_TEXT} (${date})` : REVIEWED_TEXT;
+  return date ? t("reviewedOn", { review, date }) : review;
 }
 
 function Row({ term, children }: { readonly term: ReactNode; readonly children: ReactNode }) {
@@ -106,65 +117,81 @@ function Row({ term, children }: { readonly term: ReactNode; readonly children: 
 
 /** Who made it, where it comes from and who checked it, beside the artwork. */
 export function AssetCredits({ entry }: { readonly entry: CatalogEntry }) {
+  const t = useTranslations("asset.record");
   return (
     <section className="grid gap-1 text-small" aria-labelledby="credits-title">
       <h2 id="credits-title" className="text-body">
-        <Label id="Credits" />
+        {t("credits")}
       </h2>
       <dl className="m-0">
-        <Row term={<Label id="Creator" />}>{entry.creator || "Not recorded"}</Row>
-        <Row term={<Label id="Source" />}>
-          <span className="whitespace-pre-wrap">{entry.source ?? "None"}</span>
+        <Row term={t("creator")}>{original(entry.creator, t("notRecorded"))}</Row>
+        <Row term={t("source")}>{original(entry.source, t("none"))}</Row>
+        <Row term={t("review")}>
+          <Review entry={entry} />
         </Row>
-        <Row term={<Label id="Cultural review" />}>{reviewText(entry)}</Row>
-        <Row term={<Label id="Reuse terms" />}>
-          <span className="whitespace-pre-wrap">
-            {entry.reuseTerms ?? "Not decided. No reuse rights granted."}
-          </span>
-        </Row>
+        <Row term={t("terms")}>{original(entry.reuseTerms, t("noTerms"))}</Row>
       </dl>
       <a href="#credits" className="flex min-h-control w-fit items-center">
-        Full record
+        {t("full")}
       </a>
     </section>
   );
 }
 
+const code = (chunks: ReactNode) => <code>{chunks}</code>;
+
+/** Whether the npm package has this piece, and which revision. */
+function PackageVersion({ entry }: { readonly entry: CatalogEntry }) {
+  const t = useTranslations("asset.record");
+  const study = studyFromSource(entry.publication?.sourceSha256);
+  const studyLink = (id: string) =>
+    function StudyLink(chunks: ReactNode) {
+      return <Link href={`/docs/studies/${id}`}>{chunks}</Link>;
+    };
+  if (hasPackageExport(entry)) {
+    const version = LIBRARY_VERSION;
+    return isPackageStudy(entry)
+      ? t.rich("inPackageStudy", { version, code, link: studyLink(entry.id) })
+      : t.rich("inPackage", { version, code });
+  }
+  if (entry.release) {
+    const { revision, since } = entry.release;
+    return t("olderInPackage", { revision, version: since });
+  }
+  return study
+    ? t.rich("asStudy", { path: study.importPath, code, link: studyLink(study.id) })
+    : t("notInPackage");
+}
+
 export function AssetRecord({ entry }: { readonly entry: CatalogEntry }) {
+  const t = useTranslations("asset.record");
+  const locale = useLocale();
   const { asset, publication } = entry;
-  const study = studyFromSource(publication?.sourceSha256);
+  const range = asset.kind === "icon" ? asset.size : asset.motifSize;
+  const unit = asset.kind === "icon" ? { width: asset.grid, height: asset.grid } : asset.repeatUnit;
+  const date = (iso: string | null) => (iso ? formatUtc(iso, locale) : t("dateUnknown"));
   return (
     <section
       id="credits"
       className="grid min-w-0 content-start gap-4 text-small"
       aria-labelledby="record-title"
     >
-      <h2 id="record-title">
-        <Label id="About this asset" />
-      </h2>
-      <p className="text-body">{entry.summary}</p>
+      <h2 id="record-title">{t("about")}</h2>
+      <p className="text-body">
+        <OriginalText>{entry.summary}</OriginalText>
+      </p>
       <dl className="m-0">
-        <Row term="Khmer name">
-          {entry.nameKm ? (
-            <span lang="km">{entry.nameKm}</span>
-          ) : (
-            "Not assigned. No reviewed name exists."
-          )}
+        <Row term={t("nameKm")}>
+          {entry.nameKm ? <span lang="km">{entry.nameKm}</span> : t("noNameKm")}
         </Row>
-        <Row term="Creator">{entry.creator || "Not recorded"}</Row>
-        <Row term="Source">
-          <span className="whitespace-pre-wrap">
-            {entry.source ?? "None. Drawn for testing; not based on a source artwork."}
-          </span>
+        <Row term={t("creator")}>{original(entry.creator, t("notRecorded"))}</Row>
+        <Row term={t("source")}>{original(entry.source, t("noSource"))}</Row>
+        <Row term={t("terms")}>{original(entry.reuseTerms, t("noTermsPage"))}</Row>
+        <Row term={t("review")}>
+          <Review entry={entry} />
         </Row>
-        <Row term={<Label id="Reuse terms" />}>
-          <span className="whitespace-pre-wrap">
-            {entry.reuseTerms ?? "Not decided. Nothing on this page grants reuse rights."}
-          </span>
-        </Row>
-        <Row term={<Label id="Cultural review" />}>{reviewText(entry)}</Row>
         {entry.culturalClaims.length > 0 ? (
-          <Row term="Cultural context">
+          <Row term={t("context")}>
             <ul className="m-0 grid list-none gap-4 p-0">
               {entry.culturalClaims.map((claim, index) => (
                 <li key={index}>
@@ -175,107 +202,78 @@ export function AssetRecord({ entry }: { readonly entry: CatalogEntry }) {
           </Row>
         ) : null}
         {publication ? (
-          <Row term="Workflow">
-            Revision {publication.revision} passed visual and technical review on{" "}
-            {formatDate(publication.approvedAt)} and was published on{" "}
-            {formatDate(publication.publishedAt)}.
+          <Row term={t("workflow")}>
+            {t("workflowText", {
+              revision: publication.revision,
+              approved: date(publication.approvedAt),
+              published: date(publication.publishedAt),
+            })}
           </Row>
         ) : null}
-        <Row term="Package version">
-          {hasPackageExport(entry) ? (
-            <>
-              <code>kbach-khmer {LIBRARY_VERSION}</code>, on npm
-              {isPackageStudy(entry) ? (
-                <>
-                  , as an <Link href={`/docs/studies/${entry.id}`}>unreviewed study</Link>
-                </>
-              ) : null}
-            </>
-          ) : entry.release ? (
-            <>
-              This revision is not in the package yet. The package contains revision{" "}
-              {entry.release.revision}, since version {entry.release.since}.
-            </>
-          ) : study ? (
-            <>
-              Included as an <Link href={`/docs/studies/${study.id}`}>unreviewed study</Link>:{" "}
-              <code>{study.importPath}</code>
-            </>
-          ) : (
-            "Not included in a package release"
-          )}
+        <Row term={t("package")}>
+          <PackageVersion entry={entry} />
         </Row>
       </dl>
       <details className="border-t border-border-subtle">
         <summary className="flex min-h-control cursor-pointer items-center font-medium">
-          Technical details and provenance
+          {t("technical")}
         </summary>
         <dl className="m-0">
-          <Row term="English name">{entry.nameEn}</Row>
+          <Row term={t("nameEn")}>
+            <span lang="en">{entry.nameEn}</span>
+          </Row>
           {entry.kind === "icon" ? (
-            <Row term="Intended use">
-              {PURPOSE_LABEL[entry.asset.purpose]}. {entry.intendedUse}
+            <Row term={t("use")}>
+              {entry.isDevelopmentFixture
+                ? original(entry.intendedUse, t("none"))
+                : entry.asset.purpose === "functional"
+                  ? t("useFunctional")
+                  : t("useDecorative")}
             </Row>
           ) : null}
           {entry.culturalClaims.length === 0 ? (
-            <Row term="Cultural context">
-              None. A statement appears here only after a cultural reviewer accepts it, with its
-              source.
-            </Row>
+            <Row term={t("context")}>{t("noContext")}</Row>
           ) : null}
-          <Row term="Provenance">{asset.provenance.note}</Row>
+          <Row term={t("provenance")}>{original(asset.provenance.note, t("none"))}</Row>
           {publication ? (
             <>
-              <Row term="Review scope">{publication.reviewScope}</Row>
-              <Row term="Publication record">
+              <Row term={t("reviewScope")}>{original(publication.reviewScope, t("none"))}</Row>
+              <Row term={t("publication")}>
                 <code>{publication.record}</code>
               </Row>
-              <Row term="Source file">
-                SHA-256 <code className="break-all">{publication.sourceSha256}</code>, converted by{" "}
-                <code>{publication.converter}</code>
+              <Row term={t("sourceFile")}>
+                {t.rich("sourceFileText", {
+                  converter: publication.converter,
+                  hash: () => <code className="break-all">{publication.sourceSha256}</code>,
+                  code,
+                })}
               </Row>
             </>
           ) : null}
-          <Row term="Asset ID">
+          <Row term={t("id")}>
             <code>{asset.id}</code>
           </Row>
-          <Row term="Revision">
+          <Row term={t("revision")}>
             <code>{asset.revision}</code>
           </Row>
-          <Row term="Schema">
-            Version {asset.kind === "icon" ? ICON_SCHEMA_VERSION : BORDER_SCHEMA_VERSION},{" "}
-            <code>{asset.kind}</code>
+          <Row term={t("schema")}>
+            {t.rich("schemaText", {
+              version: asset.kind === "icon" ? ICON_SCHEMA_VERSION : BORDER_SCHEMA_VERSION,
+              kind: asset.kind,
+              code,
+            })}
           </Row>
-          {asset.kind === "icon" ? (
-            <>
-              <Row term="Grid">
-                {asset.grid} × {asset.grid} units, {asset.shapes.length} shapes
-              </Row>
-              <Row term="Size">
-                {asset.size.min}–{asset.size.max}px (default {asset.size.default}px)
-              </Row>
-            </>
-          ) : (
-            <>
-              <Row term="Repeat unit">
-                {asset.repeatUnit.width} × {asset.repeatUnit.height} units, {asset.shapes.length}{" "}
-                shapes
-              </Row>
-              <Row term="Motif size">
-                {asset.motifSize.min}–{asset.motifSize.max}px (default {asset.motifSize.default}
-                px)
-              </Row>
-            </>
-          )}
-          <Row term="Default color">
+          <Row term={asset.kind === "icon" ? t("grid") : t("repeatUnit")}>
+            {t("units", { ...unit, shapes: asset.shapes.length })}
+          </Row>
+          <Row term={asset.kind === "icon" ? t("size") : t("motifSize")}>
+            {t("sizeText", { min: range.min, max: range.max, start: range.default })}
+          </Row>
+          <Row term={t("color")}>
             <code>{asset.color.default}</code>
           </Row>
-          <Row term="Import">
-            {entry.importPath ? (
-              <code>{entry.importPath}</code>
-            ) : (
-              "No package export for this revision. Download the SVG or PNG instead."
-            )}
+          <Row term={t("import")}>
+            {entry.importPath ? <code>{entry.importPath}</code> : t("noImport")}
           </Row>
         </dl>
       </details>

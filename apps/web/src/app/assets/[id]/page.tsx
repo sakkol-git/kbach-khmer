@@ -3,6 +3,7 @@ import { getLocale, getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense, cache } from "react";
+import { ClientMessages } from "../../../components/ClientMessages";
 import { PublicApiError } from "../../../components/PublicApiError";
 import { StatePage } from "../../../components/StateMessage";
 import { isApiError, type ApiErrorCode } from "../../../lib/api/client";
@@ -106,13 +107,17 @@ export default async function AssetPage({ params, searchParams }: AssetPageProps
     credits: <AssetCredits entry={entry} />,
     record: <AssetRecord entry={entry} />,
   };
-  return entry.kind === "icon" ? (
-    <Suspense fallback={<IconPlayground entry={entry} slots={slots} />}>
-      <IconPlaygroundFromParams entry={entry} slots={slots} />
-    </Suspense>
-  ) : (
-    <Suspense fallback={<Playground entry={entry} slots={slots} />}>
-      <PlaygroundFromParams entry={entry} slots={slots} />
-    </Suspense>
+  return (
+    <ClientMessages also={["asset", "catalog"]}>
+      {entry.kind === "icon" ? (
+        <Suspense fallback={<IconPlayground entry={entry} slots={slots} />}>
+          <IconPlaygroundFromParams entry={entry} slots={slots} />
+        </Suspense>
+      ) : (
+        <Suspense fallback={<Playground entry={entry} slots={slots} />}>
+          <PlaygroundFromParams entry={entry} slots={slots} />
+        </Suspense>
+      )}
+    </ClientMessages>
   );
 }

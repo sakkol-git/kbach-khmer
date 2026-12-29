@@ -1,9 +1,9 @@
 "use client";
+import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useRef, useState, ViewTransition, type ReactNode } from "react";
 import { ArtworkDrawing } from "../../../components/ArtworkDrawing";
 import { CopyButton } from "../../../components/CopyButton";
-import { InUseStage, layoutExamples } from "../../../components/InUse";
-import { Label, useLabel } from "../../../components/LanguagePreview";
+import { InUseStage, useLayoutExamples } from "../../../components/InUse";
 import { SEGMENT_ITEM, SEGMENT_TRACK, SELECT_QUIET, buttonClass, cx } from "../../../components/ui";
 import {
   borderFill,
@@ -13,10 +13,10 @@ import {
   inkOn,
   stageTheme,
 } from "../../../lib/artwork";
-import { artTransition, type CatalogEntry } from "../../../lib/catalog";
+import { artTransition, displayName, type CatalogEntry } from "../../../lib/catalog";
 import { useHydrated } from "../../../lib/useHydrated";
 
-const VIEWS = ["Finished", "Drawing", "In use"] as const;
+const VIEWS = ["finished", "drawing", "use"] as const;
 type View = (typeof VIEWS)[number];
 
 const BACKGROUNDS = ["auto", "color", "grid", "light", "dark"] as const;
@@ -43,8 +43,9 @@ export function Stage({
   readonly size: number;
   readonly invalid: boolean;
 }) {
-  const label = useLabel();
-  const [view, setView] = useState<View>("Finished");
+  const t = useTranslations("asset.stage");
+  const { name } = displayName(entry, useLocale());
+  const [view, setView] = useState<View>("finished");
   const [example, setExample] = useState("");
   const [background, setBackground] = useState<Background>("auto");
   const [scale, setScale] = useState(1);
@@ -63,27 +64,27 @@ export function Stage({
   }, [color, size, invalid]);
 
   // The use examples bring their own grounds, so a filled stage would hide them.
-  const flood = background === "color" && view !== "In use";
+  const flood = background === "color" && view !== "use";
   const ink = flood ? inkOn(color) : color;
   const theme = background === "light" || background === "dark" ? background : stageTheme(ink);
   const surface = cx(
     "bg-canvas",
     flood && "art-flood",
-    background === "grid" && view !== "In use" && "canvas-grid",
+    background === "grid" && view !== "use" && "canvas-grid",
   );
   const style = flood ? floodStyle(color) : undefined;
-  const examples = layoutExamples(entry, color);
+  const examples = useLayoutExamples(entry, color);
   const shown = examples.some(({ id }) => id === example) ? example : (examples[0]?.id ?? "");
 
   const artwork =
-    view === "Drawing" ? (
+    view === "drawing" ? (
       <ArtworkDrawing
         drawing={entryDrawing(entry)}
         repeats={entry.kind === "border"}
-        name={entry.nameEn}
+        name={name}
         color={ink}
       />
-    ) : view === "In use" ? (
+    ) : view === "use" ? (
       <div className="px-gutter">
         <InUseStage entry={entry} color={color} shown={shown} />
       </div>
@@ -91,14 +92,14 @@ export function Stage({
       <div
         className={entry.kind === "border" ? "art-border" : "art-icon"}
         role="img"
-        aria-label={`${entry.nameEn} in ${color}, enlarged`}
+        aria-label={t("art", { name, color })}
         style={entry.kind === "border" ? borderFill(entry, ink) : iconFill(entry, ink)}
       />
     );
 
   return (
     <section
-      aria-label="Artwork"
+      aria-label={t("label")}
       className={cx("art-theme art-stage", surface)}
       data-theme={theme}
       data-background={background}
@@ -107,7 +108,7 @@ export function Stage({
     >
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 pt-5">
         {breadcrumb}
-        <div role="group" aria-label="Artwork view" className={cx(SEGMENT_TRACK, "max-sm:-ml-3")}>
+        <div role="group" aria-label={t("view")} className={cx(SEGMENT_TRACK, "max-sm:-ml-3")}>
           {VIEWS.map((id) => (
             <button
               key={id}
@@ -116,7 +117,7 @@ export function Stage({
               aria-pressed={view === id}
               onClick={() => setView(id)}
             >
-              <Label id={id} />
+              {t(`views.${id}`)}
             </button>
           ))}
         </div>
@@ -124,9 +125,9 @@ export function Stage({
       <ViewTransition name={artTransition(entry.id)} share="art" default="none">
         <div className="art-stage-main">{artwork}</div>
       </ViewTransition>
-      {view === "In use" ? (
+      {view === "use" ? (
         <div className="pt-3 pb-4">
-          <div role="group" aria-label="Layout example" className={cx(SEGMENT_TRACK, "-ml-3")}>
+          <div role="group" aria-label={t("example")} className={cx(SEGMENT_TRACK, "-ml-3")}>
             {examples.map(({ id, caption }) => (
               <button
                 key={id}
@@ -139,14 +140,14 @@ export function Stage({
               </button>
             ))}
           </div>
-          <p className="pt-2 text-small text-fg-muted">Layout examples with placeholder text.</p>
+          <p className="pt-2 text-small text-fg-muted">{t("exampleNote")}</p>
         </div>
       ) : (
         <>
           <div>{flood ? null : actual}</div>
           <div className="-ml-2 flex flex-wrap items-center pt-3 pb-4">
             <select
-              aria-label="Preview background"
+              aria-label={t("background.label")}
               className={SELECT_QUIET}
               value={background}
               onChange={(event) => {
@@ -154,11 +155,11 @@ export function Stage({
                 if (next) setBackground(next);
               }}
             >
-              <option value="auto">{label("Background")}</option>
-              <option value="color">Filled with the color</option>
-              <option value="grid">Checkerboard</option>
-              <option value="light">White</option>
-              <option value="dark">Black</option>
+              {BACKGROUNDS.map((option) => (
+                <option key={option} value={option}>
+                  {t(`background.${option}`)}
+                </option>
+              ))}
             </select>
             <button
               type="button"
@@ -168,29 +169,29 @@ export function Stage({
               }}
               className={buttonClass("ghost", "standard", "px-2!")}
             >
-              <Label id="Expand" />
+              {t("expand")}
             </button>
             <CopyButton
               disabled={!href || invalid}
               text={href}
-              label="Link"
+              label={t("link")}
               size="standard"
               className="px-2!"
             >
-              {label("Copy link")}
+              {t("copyLink")}
             </CopyButton>
           </div>
         </>
       )}
       <dialog
         ref={dialog}
-        aria-label="Expanded preview"
+        aria-label={t("expanded")}
         className={cx("m-0 h-dvh max-h-dvh w-screen max-w-full text-fg", surface)}
       >
         <div className="flex h-full flex-col">
           <div className="flex flex-wrap items-center justify-between gap-3 p-4">
             <label className="text-small">
-              Zoom{" "}
+              {t("zoom")}{" "}
               <select
                 className={SELECT_QUIET}
                 value={scale}
@@ -208,14 +209,14 @@ export function Stage({
               className={buttonClass("secondary")}
               onClick={() => dialog.current?.close()}
             >
-              <Label id="Close" />
+              {t("close")}
             </button>
           </div>
           <div
             className="grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)] content-center-safe overflow-auto"
             tabIndex={0}
             role="region"
-            aria-label="Zoomed artwork"
+            aria-label={t("zoomed")}
           >
             <div style={{ zoom: scale }}>{artwork}</div>
           </div>

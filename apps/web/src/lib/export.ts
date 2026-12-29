@@ -12,20 +12,21 @@ import { TECHNICAL_LIMITS } from "kbach-khmer";
  */
 export const PNG_LIMITS = Object.freeze({ maxDimension: 4096, maxPixels: 4096 * 4096 });
 
-/** Returns an error message, or `null` when the PNG size is allowed. */
-export function checkPngSize(width: number, height: number): string | null {
-  for (const [value, label] of [
-    [width, "Width"],
-    [height, "Height"],
-  ] as const) {
-    if (!Number.isInteger(value) || value < 1 || value > PNG_LIMITS.maxDimension) {
-      return `${label} must be a whole number of pixels between 1 and ${PNG_LIMITS.maxDimension} for PNG export.`;
-    }
-  }
-  if (width * height > PNG_LIMITS.maxPixels) {
-    return `PNG export is limited to ${PNG_LIMITS.maxPixels.toLocaleString("en-US")} pixels.`;
-  }
-  return null;
+/** Why a size cannot be exported. The text for `key` is `asset.export.issue.*`. */
+export interface SizeIssue {
+  readonly key: "width" | "height" | "pngWidth" | "pngHeight" | "pngPixels";
+  readonly max: number;
+}
+
+const isSide = (value: number, max: number) =>
+  Number.isInteger(value) && value >= 1 && value <= max;
+
+/** The problem with a PNG size, or `null` when it is allowed. */
+export function checkPngSize(width: number, height: number): SizeIssue | null {
+  const { maxDimension, maxPixels } = PNG_LIMITS;
+  if (!isSide(width, maxDimension)) return { key: "pngWidth", max: maxDimension };
+  if (!isSide(height, maxDimension)) return { key: "pngHeight", max: maxDimension };
+  return width * height > maxPixels ? { key: "pngPixels", max: maxPixels } : null;
 }
 
 /** Rasterize a standalone SVG document at its declared pixel size. */
@@ -80,15 +81,9 @@ export function exportPixels(text: string, automatic?: number): number {
   return /^\d+$/.test(text) ? Number(text) : Number.NaN;
 }
 
-export function dimensionIssue(width: number, height: number, png: boolean): string | null {
+export function dimensionIssue(width: number, height: number, png: boolean): SizeIssue | null {
   if (png) return checkPngSize(width, height);
   const max = TECHNICAL_LIMITS.maxExportDimension;
-  for (const [value, label] of [
-    [width, "Width"],
-    [height, "Height"],
-  ] as const) {
-    if (!Number.isInteger(value) || value < 1 || value > max)
-      return `${label} must be a whole number between 1 and ${max} px.`;
-  }
-  return null;
+  if (!isSide(width, max)) return { key: "width", max };
+  return isSide(height, max) ? null : { key: "height", max };
 }

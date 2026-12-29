@@ -21,6 +21,17 @@ const BASELINE = fileURLToPath(new URL("../../hardcoded-baseline.json", import.m
 
 /** Files whose strings are never interface text. Each needs a reason. */
 const EXCEPTED_FILES: Record<string, string> = {
+  "app/assets/[id]/opengraph-image.tsx":
+    "Draws a share image. Social sites fetch it without a cookie, so it has one language.",
+  "app/opengraph-image.tsx": "Draws a share image, like the one for an asset.",
+  "lib/api/client.ts": "Errors for developers; the interface shows `errors.api.*` and marks them.",
+  "lib/api/public.ts": "Errors for developers, like `client.ts`.",
+  "lib/catalog.ts":
+    "Describes the package's samples, which stay in English like all asset records.",
+  "lib/errors.ts": "Builds the library's own English detail; the text is `errors.library.*`.",
+  "lib/export.ts": "Errors for developers, shown as an English detail.",
+  "lib/study-entries.ts": "Errors for developers.",
+  "lib/studies.ts": "Errors for developers.",
   "i18n/config.ts": "Names each language in that language, the same in every translation.",
   "lib/snippets.ts": "Generates code samples, which stay in English.",
   "lib/theme.ts": "Holds an inline script, not text.",
