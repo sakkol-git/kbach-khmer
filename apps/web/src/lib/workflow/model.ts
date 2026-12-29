@@ -98,7 +98,7 @@ export interface SourceFile {
   readonly sha256: string;
   readonly byteLength: number;
   readonly mediaType: string;
-  /** Converter and rule version, e.g. "kbach-khmer-svg-import/1". */
+  /** Converter and rule version, e.g. "kbach-khmer-svg-import/2". */
   readonly converter: string;
   /** The file's own viewBox, as found, e.g. "0 0 24 24". */
   readonly viewBox: string;
@@ -241,6 +241,9 @@ export interface ApplicationSummary {
   readonly status: RevisionStatus;
   readonly nameEn: string;
   readonly nameKm: string;
+  readonly color: string;
+  /** For the row's preview. `null` when there is no artwork, or none this page can draw. */
+  readonly drawing: Drawing | null;
   readonly submittedAt: string | null;
   readonly decidedAt: string | null;
   readonly culturallyApprovedAt: string | null;

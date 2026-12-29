@@ -21,6 +21,7 @@ export default defineConfig({
         "fixtures/dev-geometric-border": "src/fixtures/dev-geometric-border.ts",
         "fixtures/dev-stepped-border": "src/fixtures/dev-stepped-border.ts",
         "fixtures/dev-dotted-border": "src/fixtures/dev-dotted-border.ts",
+        "fixtures/dev-curved-border": "src/fixtures/dev-curved-border.ts",
         "fixtures/dev-doorway": "src/fixtures/dev-doorway.ts",
         "fixtures/dev-book": "src/fixtures/dev-book.ts",
         "fixtures/dev-woven-tile": "src/fixtures/dev-woven-tile.ts",

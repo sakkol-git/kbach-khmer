@@ -1,0 +1,165 @@
+import { useMemo, type ReactNode } from "react";
+import { renderDrawing, type Drawing } from "kbach-khmer";
+import { MAX_MARKERS, describeParts, drawingParts } from "../lib/drawing-view";
+
+/** Lines and dots keep their size on screen at any zoom. */
+const FIXED = { fill: "none", vectorEffect: "non-scaling-stroke" } as const;
+
+function Dots({
+  d,
+  size,
+  round = false,
+}: {
+  readonly d: string;
+  readonly size: number;
+  readonly round?: boolean;
+}) {
+  const cap = round ? "round" : "square";
+  return (
+    <>
+      <path {...FIXED} d={d} strokeLinecap={cap} strokeWidth={size} className="stroke-fg" />
+      {round ? null : (
+        <path
+          {...FIXED}
+          d={d}
+          strokeLinecap={cap}
+          strokeWidth={size - 3}
+          className="stroke-canvas"
+        />
+      )}
+    </>
+  );
+}
+
+/** A plain address for `<image>`; the library's `dataUrl` is wrapped in CSS `url()`. */
+const svgUrl = (svg: string) => `data:image/svg+xml,${encodeURIComponent(svg)}`;
+
+const CENTER_DASH = "10 3 2 3";
+const EDGE_DASH = "4 3";
+
+function Key({ children, label }: { readonly children: ReactNode; readonly label: string }) {
+  return (
+    <li className="flex items-center gap-2">
+      <svg viewBox="0 0 24 12" width={24} height={12} aria-hidden="true">
+        {children}
+      </svg>
+      {label}
+    </li>
+  );
+}
+
+/**
+ * How the artwork is drawn: its outline, points, curve handles and center
+ * lines, and where a border repeats. All of it comes from the asset's own
+ * geometry; the tint underneath is the library's normal rendering.
+ */
+export function ArtworkDrawing({
+  drawing,
+  repeats: border,
+  name,
+  color,
+}: {
+  readonly drawing: Drawing;
+  /** Whether the drawing is one repeat unit of a border. */
+  readonly repeats: boolean;
+  readonly name: string;
+  readonly color: string;
+}) {
+  const { width, height, shapes } = drawing;
+  const parts = useMemo(() => drawingParts(shapes), [shapes]);
+  const image = useMemo(
+    () => svgUrl(renderDrawing({ width, height, shapes }, { color }).svg),
+    [shapes, width, height, color],
+  );
+
+  // Room for the center lines, and for part of the neighboring repeats.
+  const pad = Math.max(width, height) * 0.06;
+  const side = border ? width * 0.3 : pad;
+  const summary = describeParts(parts);
+  const markers = parts.counts.points + parts.counts.handles;
+  const crowded = markers > 120;
+  const showMarkers = markers <= MAX_MARKERS;
+  const neighbors = border ? [-width, width] : [];
+
+  return (
+    <div className="grid justify-items-center gap-4 px-4">
+      <svg
+        className="art-drawing"
+        viewBox={`${-side} ${-pad} ${width + 2 * side} ${height + 2 * pad}`}
+        role="img"
+        aria-label={`How ${name} is drawn: ${summary}`}
+      >
+        {neighbors.map((x) => (
+          <g key={x} opacity={0.4} transform={`translate(${x} 0)`}>
+            <image href={image} width={width} height={height} opacity={0.3} />
+            <path {...FIXED} d={parts.outline} strokeWidth={1} className="stroke-fg" />
+          </g>
+        ))}
+        <image href={image} width={width} height={height} opacity={0.3} />
+        <path
+          {...FIXED}
+          d={`M${width / 2} ${-pad}V${height + pad}M${-pad} ${height / 2}H${width + pad}`}
+          strokeWidth={1}
+          strokeDasharray={CENTER_DASH}
+          className="stroke-fg-muted"
+        />
+        <path
+          {...FIXED}
+          d={
+            border
+              ? `M0 ${-pad}V${height + pad}M${width} ${-pad}V${height + pad}`
+              : `M0 0H${width}V${height}H0Z`
+          }
+          strokeWidth={border ? 1.5 : 1}
+          strokeDasharray={EDGE_DASH}
+          className={border ? "stroke-fg" : "stroke-fg-muted"}
+        />
+        <path
+          {...FIXED}
+          d={parts.outline}
+          strokeWidth={1.5}
+          strokeLinejoin="round"
+          className="stroke-fg"
+        />
+        {showMarkers ? (
+          <>
+            <path {...FIXED} d={parts.handles} strokeWidth={1} className="stroke-fg-muted" />
+            <Dots d={parts.controls} size={crowded ? 3 : 5} round />
+            <Dots d={parts.points} size={crowded ? 5 : 7} />
+          </>
+        ) : null}
+      </svg>
+      <div className="grid justify-items-center gap-1 text-center text-small text-fg-muted">
+        <ul className="m-0 flex list-none flex-wrap justify-center gap-x-4 gap-y-1 p-0">
+          {showMarkers ? (
+            <Key label="Point">
+              <Dots d="M12 6h0" size={7} />
+            </Key>
+          ) : null}
+          {showMarkers && parts.counts.handles > 0 ? (
+            <Key label="Curve handle">
+              <path d="M4 6H20" className="stroke-fg-muted" />
+              <Dots d="M20 6h0" size={5} round />
+            </Key>
+          ) : null}
+          <Key label="Center line">
+            <path d="M0 6H24" strokeDasharray={CENTER_DASH} className="stroke-fg-muted" />
+          </Key>
+          <Key label={border ? "Repeat edge" : "Drawing area"}>
+            <path
+              d="M0 6H24"
+              strokeWidth={border ? 1.5 : 1}
+              strokeDasharray={EDGE_DASH}
+              className={border ? "stroke-fg" : "stroke-fg-muted"}
+            />
+          </Key>
+        </ul>
+        <p className="m-0">
+          {summary}, read from the artwork file.
+          {showMarkers ? "" : " Too many points to mark, so only the outline is shown."} Not a
+          record of a traditional drawing method.
+        </p>
+      </div>
+    </div>
+  );
+}

@@ -57,6 +57,41 @@ test("releases an icon and a border with approved release provenance", () => {
   assert.equal(manifest.assets[0].definitionSha256, definitionSha256(icon));
 });
 
+test("releases curves and cut-outs exactly as published", () => {
+  const contours = [
+    {
+      start: [4, 12],
+      segments: [
+        ["C", 8, 4, 16, 4, 20, 12],
+        ["C", 16, 20, 8, 20, 4, 12],
+      ],
+      hole: false,
+    },
+    {
+      start: [10, 10],
+      segments: [
+        ["L", 14, 10],
+        ["L", 12, 14],
+      ],
+      hole: true,
+    },
+  ];
+  const curved = change(testIcon(), { "asset.shapes": [{ type: "outline", contours }] });
+  const { manifest, definitions } = plan([curved]);
+  const definition = definitions.get("test-gate");
+  assert.deepEqual(definition.shapes, [{ type: "outline", contours }]);
+  assert.equal(
+    library.renderIcon(library.validateIconAsset(definition)).svg,
+    library.renderIcon(library.validateIconAsset(curved.asset)).svg,
+  );
+  // Another key order is the same drawing, so it has the same checksum.
+  const reordered = JSON.parse(canonicalJson(curved));
+  assert.equal(
+    plan([reordered]).manifest.assets[0].definitionSha256,
+    manifest.assets[0].definitionSha256,
+  );
+});
+
 test("the same input gives the same output, in any order", () => {
   const reordered = JSON.parse(canonicalJson(testIcon()));
   const [a, b] = [plan([testBorder(), testIcon()]), plan([reordered, testBorder()])];

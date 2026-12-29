@@ -40,11 +40,7 @@ export type ImportIssueCode =
   | "HIDDEN_CONTENT"
   | "UNSUPPORTED_COLOR"
   | "MULTIPLE_COLORS"
-  /** A curve segment in a path (C, S, Q, T or A). */
-  | "CURVE"
-  | "ROUNDED_CORNERS"
-  | "ELLIPSE"
-  /** One path whose parts overlap or nest, usually a shape with a hole. */
+  /** One path whose parts cross each other and leave an opening where they overlap. */
   | "COMPOUND_PATH"
   | "SELF_INTERSECTING"
   | "UNSUPPORTED_TRANSFORM"
@@ -74,6 +70,8 @@ export type ImportNoteCode =
   | "CLOSED_AUTOMATICALLY"
   /** No fill color was set anywhere, so SVG's default (black) applies. */
   | "DEFAULT_FILL"
+  /** An arc, ellipse or rounded corner, stored as very close curves. */
+  | "ARC_CONVERTED"
   /** Editor data (Inkscape, Illustrator, metadata, title) that never draws. */
   | "IGNORED_EDITOR_DATA";
 

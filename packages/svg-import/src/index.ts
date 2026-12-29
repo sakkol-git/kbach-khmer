@@ -12,7 +12,7 @@
  * Its output is reviewable draft data. It never creates an asset record,
  * provenance, review status or package export.
  */
-import { validateDrawing, type Drawing } from "kbach-khmer";
+import { validateDrawing, type BorderShape, type Drawing } from "kbach-khmer";
 import { convert, type ImportKind, type ViewBox } from "./convert.js";
 import type { ImportIssue, ImportNote } from "./issues.js";
 import { IMPORT_LIMITS, parseXml } from "./xml.js";
@@ -24,8 +24,11 @@ export type { ImportKind, ViewBox } from "./convert.js";
 /**
  * Identifies this conversion's rules. Store it with the converted revision so
  * a server can repeat exactly the same conversion from the original file.
+ *
+ * Version 2 added curves and holes. Every file version 1 accepted converts to
+ * the same geometry in version 2.
  */
-export const CONVERTER_ID = "kbach-khmer-svg-import/1";
+export const CONVERTER_ID = "kbach-khmer-svg-import/2";
 
 export interface ImportOptions {
   /**
@@ -52,7 +55,7 @@ export interface ImportedArtwork {
   /** The single foreground color, lowercase `#rrggbb`. */
   readonly color: string;
   /** Number of converted shapes by type. */
-  readonly counts: { readonly rect: number; readonly circle: number; readonly polygon: number };
+  readonly counts: Readonly<Record<BorderShape["type"], number>>;
 }
 
 export type ImportResult =
@@ -101,12 +104,12 @@ function failure(issue: ImportIssue, byteLength: number): ImportResult {
  * well formed with no DOCTYPE, entities or processing instructions, and only
  * an explicit allowlist of SVG elements, attributes and style properties is
  * accepted. Scripts, event handlers, links, embedded HTML and images are
- * refused. Supported: filled `rect` (square corners), `circle`, `ellipse`
- * with equal radii, `polygon`, `polyline` and `path` with straight segments
- * only, in groups, with inherited fill and affine transforms that keep each
- * shape exact. Curves, holes, strokes, transparency, several colors,
- * gradients, clipping, masks, filters and text are reported, never
- * approximated. Coordinates are rounded to 4 decimal places, the precision
+ * refused. Supported: filled `rect`, `circle`, `ellipse`, `polygon`,
+ * `polyline` and `path` with straight lines, curves and holes, in groups, with
+ * inherited fill and affine transforms. Curves are kept exactly; arcs,
+ * ellipses and rounded corners become very close curves, with a note.
+ * Strokes, transparency, several colors, gradients, clipping, masks, filters
+ * and text are reported, never approximated. Coordinates are rounded to 4 decimal places, the precision
  * of the renderer's output.
  *
  * @param source The file's bytes (preferred) or its text.
@@ -174,7 +177,7 @@ export function importSvg(source: Uint8Array | string, options: ImportOptions): 
       details,
     };
   }
-  const counts = { rect: 0, circle: 0, polygon: 0 };
+  const counts = { rect: 0, circle: 0, polygon: 0, outline: 0 };
   for (const shape of out.shapes) counts[shape.type] += 1;
   return {
     ok: true,

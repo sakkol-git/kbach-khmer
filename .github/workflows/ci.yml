@@ -27,6 +27,7 @@ jobs:
       - run: pnpm format:check
       - run: pnpm lint
       - run: pnpm design:contrast
+      - run: pnpm design:values
       - run: pnpm typecheck
       - run: pnpm test
       - run: pnpm build

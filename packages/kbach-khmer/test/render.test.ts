@@ -385,7 +385,8 @@ describe("additional development fixtures", () => {
   it("are valid, unreviewed fixtures that render at their defaults", async () => {
     const { devSteppedBorder } = await import("../src/fixtures/dev-stepped-border.js");
     const { devDottedBorder } = await import("../src/fixtures/dev-dotted-border.js");
-    for (const asset of [devSteppedBorder, devDottedBorder]) {
+    const { devCurvedBorder } = await import("../src/fixtures/dev-curved-border.js");
+    for (const asset of [devSteppedBorder, devDottedBorder, devCurvedBorder]) {
       expect(validateBorderAsset(asset)).toBe(asset);
       expect(asset.provenance.kind).toBe("development-fixture");
       expect(asset.review.status).toBe("not-reviewed");

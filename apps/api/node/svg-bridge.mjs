@@ -63,7 +63,9 @@ function checkAsset(library, asset) {
   if (asset?.kind === "horizontal-border") {
     library.validateBorderAsset(asset);
     library.renderBorder(asset);
-    const file = library.exportBorderSvg(asset, { width: 360 });
+    // One repeat is enough to prove it exports, and stays below the library's
+    // file size limit for every drawing the importer can produce.
+    const file = library.exportBorderSvg(asset, { width: Math.ceil(asset.motifSize.default) });
     return { kind: "horizontal-border", svgLength: file.svg.length, tileCount: file.tileCount };
   }
   throw new library.KbachKhmerError("INVALID_ASSET", "asset.kind", "is not supported");

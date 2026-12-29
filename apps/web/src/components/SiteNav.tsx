@@ -30,7 +30,7 @@ export function SiteNav() {
       }}
     >
       <Link
-        className="px-2 py-3 text-sm font-medium no-underline sm:hidden"
+        className="flex min-h-control items-center px-2 text-small font-medium no-underline sm:hidden"
         href="/catalog"
         onClick={() => setOpen(false)}
       >
@@ -42,7 +42,7 @@ export function SiteNav() {
         aria-expanded={open}
         aria-controls="main-links"
         aria-label="Navigation menu"
-        className="grid size-10 place-items-center rounded-lg border border-border bg-surface sm:hidden"
+        className="grid size-control place-items-center rounded-control border border-border sm:hidden"
         onClick={() => setOpen(!open)}
       >
         <svg
@@ -58,7 +58,7 @@ export function SiteNav() {
       </button>
       <nav
         id="main-links"
-        className={`${open ? "grid" : "hidden"} absolute inset-x-0 top-full gap-1 border-b border-border bg-bg p-4 shadow-md sm:static sm:flex sm:items-center sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none`}
+        className={`${open ? "grid" : "hidden"} absolute inset-x-0 top-full gap-1 border-b border-border bg-bg p-4 shadow-float sm:static sm:flex sm:items-center sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none`}
         aria-label="Main"
       >
         {LINKS.map((link) => {
@@ -71,7 +71,7 @@ export function SiteNav() {
               onClick={() => setOpen(false)}
               href={link.href}
               aria-current={active ? "page" : undefined}
-              className="rounded-md px-2 py-2 text-sm font-medium text-fg-muted no-underline transition-colors duration-(--duration-fast) hover:bg-fill hover:text-fg hover:no-underline aria-[current=page]:bg-fill aria-[current=page]:text-fg min-[401px]:px-3"
+              className="flex min-h-control items-center rounded-control px-3 text-small font-medium text-fg-muted no-underline transition-colors duration-(--duration-press) hover:text-fg hover:no-underline aria-[current=page]:bg-fill-active aria-[current=page]:text-fg sm:touch-area sm:min-h-control-compact"
             >
               <Label id={link.label} />
             </Link>

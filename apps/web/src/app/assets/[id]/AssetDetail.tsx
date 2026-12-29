@@ -22,6 +22,7 @@ import { LIBRARY_VERSION } from "../../../lib/version";
 export interface AssetSlots {
   readonly breadcrumb: ReactNode;
   readonly title: ReactNode;
+  readonly credits: ReactNode;
   readonly record: ReactNode;
 }
 
@@ -43,9 +44,12 @@ export function AssetBreadcrumb({
 }) {
   return (
     <nav aria-label="Breadcrumb">
-      <ol className="m-0 flex list-none flex-wrap gap-x-2 p-0 text-sm text-fg-muted [&_li+li]:before:mr-2 [&_li+li]:before:content-['/']">
+      <ol className="m-0 flex list-none flex-wrap gap-x-2 p-0 text-small text-fg-muted [&_li+li]:before:mr-2 [&_li+li]:before:content-['/']">
         <li>
-          <Link href={catalogHref} className="text-fg-muted hover:text-fg">
+          <Link
+            href={catalogHref}
+            className="text-fg-muted no-underline hover:text-fg hover:underline"
+          >
             <Label id="Catalog" />
           </Link>
         </li>
@@ -59,24 +63,31 @@ export function AssetTitle({ entry }: { readonly entry: CatalogEntry }) {
   const kind = CATEGORY_SINGULAR[entry.category];
   return (
     <header className="grid gap-1">
-      <h1 className="asset-title">{entry.nameEn}</h1>
+      <h1 className="text-heading">{entry.nameEn}</h1>
       {entry.nameKm && (
-        <p lang="km" className="text-xl">
+        <p lang="km" className="khmer-title text-heading">
           {entry.nameKm}
         </p>
       )}
-      <p className="mt-2 text-sm text-fg-muted">
+      <p className="mt-2 text-small text-fg-muted">
         {entry.isDevelopmentFixture
           ? `${kind}, geometric sample`
           : entry.publication
             ? `${kind}, published revision ${entry.publication.revision}`
             : `${kind}, library asset`}
       </p>
-      <p className="text-sm text-fg-muted">
+      <p className="text-small text-fg-muted">
         {isCulturallyReviewed(entry) ? "Culturally verified" : <Label id="No cultural review" />}
       </p>
     </header>
   );
+}
+
+/** The recorded cultural decision. Visitors see its date, never a name. */
+function reviewText(entry: CatalogEntry): string {
+  if (!isCulturallyReviewed(entry)) return "None recorded";
+  const date = entry.publication?.culturallyReviewedOn;
+  return date ? `Culturally verified on ${date}` : "Culturally verified";
 }
 
 function Row({ term, children }: { readonly term: ReactNode; readonly children: ReactNode }) {
@@ -88,18 +99,44 @@ function Row({ term, children }: { readonly term: ReactNode; readonly children: 
   );
 }
 
+/** Who made it, where it comes from and who checked it, beside the artwork. */
+export function AssetCredits({ entry }: { readonly entry: CatalogEntry }) {
+  return (
+    <section className="grid gap-1 text-small" aria-labelledby="credits-title">
+      <h2 id="credits-title" className="text-body">
+        <Label id="Credits" />
+      </h2>
+      <dl className="m-0">
+        <Row term={<Label id="Creator" />}>{entry.creator || "Not recorded"}</Row>
+        <Row term={<Label id="Source" />}>
+          <span className="whitespace-pre-wrap">{entry.source ?? "None"}</span>
+        </Row>
+        <Row term={<Label id="Cultural review" />}>{reviewText(entry)}</Row>
+        <Row term={<Label id="Reuse terms" />}>
+          <span className="whitespace-pre-wrap">
+            {entry.reuseTerms ?? "Not decided. No reuse rights granted."}
+          </span>
+        </Row>
+      </dl>
+      <a href="#credits" className="flex min-h-control w-fit items-center">
+        Full record
+      </a>
+    </section>
+  );
+}
+
 export function AssetRecord({ entry }: { readonly entry: CatalogEntry }) {
   const { asset, publication } = entry;
   return (
     <section
       id="credits"
-      className="grid min-w-0 content-start gap-4 text-sm"
+      className="grid min-w-0 content-start gap-4 text-small"
       aria-labelledby="record-title"
     >
       <h2 id="record-title">
         <Label id="About this asset" />
       </h2>
-      <p className="text-base">{entry.summary}</p>
+      <p className="text-body">{entry.summary}</p>
       <dl className="m-0">
         <Row term="Khmer name">
           {entry.nameKm ? (
@@ -120,13 +157,7 @@ export function AssetRecord({ entry }: { readonly entry: CatalogEntry }) {
               "Not decided. Code and artwork licensing need a project decision; nothing on this page grants reuse rights."}
           </span>
         </Row>
-        <Row term={<Label id="Cultural review" />}>
-          {publication?.culturallyReviewedOn
-            ? `Culturally verified on ${publication.culturallyReviewedOn}`
-            : isCulturallyReviewed(entry)
-              ? "Culturally verified"
-              : "None recorded"}
-        </Row>
+        <Row term={<Label id="Cultural review" />}>{reviewText(entry)}</Row>
         {publication ? (
           <Row term="Workflow">
             Revision {publication.revision} passed visual and technical review on{" "}
@@ -150,7 +181,7 @@ export function AssetRecord({ entry }: { readonly entry: CatalogEntry }) {
         </Row>
       </dl>
       <details className="border-t border-border-subtle">
-        <summary className="flex min-h-11 cursor-pointer items-center font-medium">
+        <summary className="flex min-h-control cursor-pointer items-center font-medium">
           Technical details and provenance
         </summary>
         <dl className="m-0">

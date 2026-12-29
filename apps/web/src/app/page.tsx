@@ -1,98 +1,59 @@
 import Link from "next/link";
 import { CatalogList } from "../components/CatalogList";
-import { CodeBlock } from "../components/CodeBlock";
-import { HeroDemo } from "../components/HeroDemo";
+import { HomeStory } from "../components/HomeStory";
 import { Label } from "../components/LanguagePreview";
-import { buttonClass } from "../components/ui";
-import { BORDERS, CATALOG } from "../lib/catalog";
-import { javascriptSnippet } from "../lib/snippets";
+import { CATALOG, findEntry, hasPackageExport, isCulturallyReviewed } from "../lib/catalog";
+
+/** The border the homepage follows. The first reviewed border should replace it. */
+const HERO_ID = "dev-curved-border";
 
 export default function HomePage() {
-  const [first] = BORDERS;
-  if (!first) throw new Error("Missing demo border");
-  const code = javascriptSnippet(first, { color: first.asset.color.default, motifSize: 32 });
+  const entry = findEntry(HERO_ID);
+  if (entry?.kind !== "border" || !hasPackageExport(entry)) throw new Error("Missing demo border");
+  const people = [
+    ["Creator", entry.creator || "Not recorded"],
+    ["Source", entry.source ?? "None. Drawn for testing, not based on a source artwork."],
+    [
+      "Cultural review",
+      isCulturallyReviewed(entry)
+        ? "Culturally verified"
+        : "None yet. A sample is never presented as Khmer artwork.",
+    ],
+    ["Reuse terms", entry.reuseTerms ?? "Not decided. No reuse rights granted."],
+  ] as const;
   return (
-    <div className="gallery">
-      <section aria-labelledby="hero-title">
-        <div className="container-page grid gap-x-16 gap-y-6 pt-12 pb-10 sm:pt-20 sm:pb-14 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-end">
-          <h1 id="hero-title" className="home-title">
-            Khmer design
-            <br />
-            for the web
-          </h1>
-          <div className="grid gap-5">
-            <p className="max-w-[44ch] text-lg text-fg-muted">
-              Explore icons and borders, try a color, then download artwork or copy code for your
-              next interface.
-            </p>
-            <div className="flex flex-wrap gap-2">
-              <Link href="/catalog" className={buttonClass("primary", "lg")}>
-                <Label id="Explore assets" />
-              </Link>
-              <Link href="/docs#quick-start" className={buttonClass("secondary", "lg")}>
-                <Label id="Developer docs" />
-              </Link>
-            </div>
-          </div>
-        </div>
-        <HeroDemo entry={first} />
-      </section>
-
-      <section aria-labelledby="sample-title">
-        <div className="container-page flex flex-wrap items-end justify-between gap-x-8 gap-y-4 pt-16 pb-8 lg:pt-24 lg:pb-10">
-          <div className="grid gap-2">
-            <h2 id="sample-title" className="section-title">
-              <Label id="Try a sample" />
-            </h2>
-            <p className="text-fg-muted">
-              Early preview with geometric samples only. Khmer artwork awaits cultural review.
-            </p>
-          </div>
-          <nav aria-label="Browse by category" className="flex gap-2">
-            <Link href="/catalog?category=border" className={buttonClass("secondary", "lg")}>
-              <Label id="Borders" />
-            </Link>
-            <Link href="/catalog?category=icon" className={buttonClass("secondary", "lg")}>
-              <Label id="Icons" />
-            </Link>
-          </nav>
-        </div>
-        <CatalogList entries={CATALOG} search="" />
-      </section>
-
-      <section
-        className="border-t border-border-subtle bg-surface"
-        aria-labelledby="developers-title"
-      >
-        <div className="container-page grid gap-8 py-16 lg:grid-cols-2 lg:gap-16 lg:py-24">
+    <div>
+      <HomeStory
+        entry={entry}
+        collection={<CatalogList entries={CATALOG.filter(({ id }) => id !== entry.id)} search="" />}
+      />
+      <section className="border-t border-border-subtle" aria-labelledby="people-title">
+        <div className="container-page grid gap-x-16 gap-y-8 py-16 lg:grid-cols-2 lg:py-24">
           <div className="grid content-start justify-items-start gap-5">
-            <h2 id="developers-title" className="section-title">
-              One library, any framework
+            <h2 id="people-title" className="text-title">
+              <Label id="The people behind a piece" />
             </h2>
-            <p className="max-w-[48ch] text-lg text-fg-muted">
-              Kbach Khmer renders SVG and CSS with plain JavaScript. Try the local package in
-              vanilla JavaScript, React or Vue.
+            <p className="max-w-[48ch] text-subheading text-fg-muted">
+              Every piece says who drew it, where it comes from and who checked it. This is the
+              record of the border on this page.
             </p>
-            <Link href="/docs#install" className={buttonClass("secondary", "lg")}>
-              Installation guide
+            <Link href="/studio" className="flex min-h-control items-center">
+              Contribute through the local Studio
             </Link>
           </div>
-          <CodeBlock code={code} title="main.js" label="JavaScript example" />
-        </div>
-      </section>
-
-      <section className="border-t border-border-subtle" aria-labelledby="collection-title">
-        <div className="container-page grid gap-x-16 gap-y-5 py-16 lg:grid-cols-2 lg:py-24">
-          <h2 id="collection-title" className="section-title">
-            About the collection
-          </h2>
-          <div className="grid justify-items-start gap-5">
-            <p className="max-w-[56ch] text-lg text-fg-muted">
-              Each submission records the artist, source and reuse terms. Cultural verification is a
-              separate step after technical review.
-            </p>
-            <Link href="/studio">Explore the local contributor studio</Link>
-          </div>
+          <dl className="m-0 border-b border-border-subtle">
+            {people.map(([term, value]) => (
+              <div
+                key={term}
+                className="grid gap-x-6 gap-y-1 border-t border-border-subtle py-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,2fr)]"
+              >
+                <dt className="text-fg-muted">
+                  <Label id={term} />
+                </dt>
+                <dd className="m-0">{value}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </section>
     </div>

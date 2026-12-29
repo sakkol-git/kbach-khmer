@@ -4,9 +4,11 @@
  * that names the element and a correction. Nothing is dropped silently:
  * invisible shapes and ignored editor data are reported as notes.
  */
-import { TECHNICAL_LIMITS, type BorderShape } from "kbach-khmer";
+import { TECHNICAL_LIMITS, shapeBounds, type BorderShape } from "kbach-khmer";
 import type { ImportIssue, ImportIssueCode, ImportNote, ImportNoteCode } from "./issues.js";
-import { parsePath } from "./path.js";
+import { cornersOf, round, toLoops } from "./flatten.js";
+import { resolveContours, type FillRule } from "./outline.js";
+import { ellipsePath, parsePath, roundedRectPath, type Subpath } from "./path.js";
 import { area2, overlaps, selfIntersects, type Point } from "./polygon.js";
 import {
   IDENTITY,
@@ -244,6 +246,7 @@ const GEOMETRY_ATTRIBUTES: Record<string, readonly string[]> = {
 interface Inherited {
   readonly fill: string | null;
   readonly fillOpacity: string | null;
+  readonly fillRule: string | null;
   readonly stroke: string | null;
   readonly strokeWidth: string | null;
   readonly strokeOpacity: string | null;
@@ -266,11 +269,6 @@ interface Converted {
 }
 
 const MAX_ISSUES = 40;
-
-const round = (value: number): number => {
-  const r = Math.round(value * 1e4) / 1e4;
-  return r === 0 ? 0 : r;
-};
 
 export interface ConvertOutput {
   readonly issues: ImportIssue[];
@@ -635,6 +633,7 @@ export function convert(root: XmlElement, kind: ImportKind): ConvertOutput {
     return {
       fill: pick("fill", parent.fill),
       fillOpacity: pick("fill-opacity", parent.fillOpacity),
+      fillRule: pick("fill-rule", parent.fillRule),
       stroke: pick("stroke", parent.stroke),
       strokeWidth: pick("stroke-width", parent.strokeWidth),
       strokeOpacity: pick("stroke-opacity", parent.strokeOpacity),
@@ -756,7 +755,10 @@ export function convert(root: XmlElement, kind: ImportKind): ConvertOutput {
     return undefined;
   }
 
-  function polygonFrom(points: Point[], m: Matrix): Point[] {
+  /** The corners of a subpath made of straight lines, in drawing units. */
+  function cornersFrom(subpath: Subpath, m: Matrix): Point[] | null {
+    const points = cornersOf(subpath);
+    if (!points) return null;
     const out: Point[] = [];
     for (const [x, y] of points) {
       const [tx, ty] = apply(m, x, y);
@@ -770,58 +772,119 @@ export function convert(root: XmlElement, kind: ImportKind): ConvertOutput {
     return out;
   }
 
-  function addPolygons(el: XmlElement, polygons: Point[][], color: string): void {
+  /**
+   * Straight-edged parts that neither cross nor touch inside each other, as
+   * plain polygons. `null` when the shape needs the outline form instead.
+   */
+  function asPolygons(subpaths: readonly Subpath[], m: Matrix): Point[][] | null {
     const usable: Point[][] = [];
-    for (const points of polygons) {
+    for (const subpath of subpaths) {
+      const points = cornersFrom(subpath, m);
+      if (!points) return null;
       if (points.length < 3) continue;
-      if (points.length > TECHNICAL_LIMITS.maxPolygonPoints) {
-        issue(
-          "TOO_COMPLEX",
-          `A shape has ${points.length} corner points; the limit is ${TECHNICAL_LIMITS.maxPolygonPoints}.`,
-          "Simplify the shape (fewer points) or split it into several shapes.",
-          el,
-        );
-        return;
-      }
-      if (selfIntersects(points)) {
-        issue(
-          "SELF_INTERSECTING",
-          "The outline crosses itself (like a figure eight), which can fill differently depending on the fill rule.",
-          "Redraw it as separate shapes whose outlines do not cross.",
-          el,
-        );
-        return;
-      }
+      if (points.length > TECHNICAL_LIMITS.maxPolygonPoints || selfIntersects(points)) return null;
       // Checked after crossing outlines: a symmetric bow tie also has zero net area.
-      if (area2(points) === 0) continue;
-      usable.push(points);
+      if (area2(points) !== 0) usable.push(points);
     }
-    if (usable.length === 0) {
-      note("SKIPPED_INVISIBLE", "A shape with no area draws nothing, so it was not converted.", el);
-      return;
-    }
+    if (usable.length > TECHNICAL_LIMITS.maxShapes) return null;
     for (let i = 0; i < usable.length; i += 1) {
       for (let j = i + 1; j < usable.length; j += 1) {
-        if (overlaps(usable[i]!, usable[j]!)) {
-          issue(
-            "COMPOUND_PATH",
-            "This path has parts that overlap or sit inside each other, such as a shape with a hole. Holes are not supported in this version.",
-            "Release the compound path (Illustrator: Object › Compound Path › Release; Inkscape: Path › Break Apart) and draw the shape as separate pieces around the opening.",
-            el,
-            "d",
-          );
-          return;
-        }
+        if (overlaps(usable[i]!, usable[j]!)) return null;
       }
     }
-    for (const points of usable) {
-      converted.push({
-        shape: { type: "polygon", points },
-        color,
-        element: label(el),
-        line: el.line,
-      });
+    return usable;
+  }
+
+  function addPath(
+    el: XmlElement,
+    subpaths: readonly Subpath[],
+    state: Inherited,
+    color: string,
+  ): void {
+    const add = (shape: BorderShape) =>
+      converted.push({ shape, color, element: label(el), line: el.line });
+    const nothing = () =>
+      note("SKIPPED_INVISIBLE", "A shape with no area draws nothing, so it was not converted.", el);
+
+    const polygons = asPolygons(subpaths, state.matrix);
+    if (polygons) {
+      if (polygons.length === 0) nothing();
+      for (const points of polygons) add({ type: "polygon", points });
+      return;
     }
+
+    const loops = subpaths.flatMap((subpath) => toLoops(subpath, state.matrix));
+    const segments = loops.reduce((sum, loop) => sum + loop.segments.length, 0);
+    const { maxOutlineContours, maxOutlineSegments } = TECHNICAL_LIMITS;
+    if (loops.length > maxOutlineContours || segments > maxOutlineSegments) {
+      issue(
+        "TOO_COMPLEX",
+        loops.length > maxOutlineContours
+          ? `A shape has ${loops.length} separate parts; the limit is ${maxOutlineContours}.`
+          : `A shape has ${segments} points; the limit is ${maxOutlineSegments}.`,
+        "Simplify the shape (Illustrator: Object › Path › Simplify; Inkscape: Path › Simplify) or split it into several shapes.",
+        el,
+      );
+      return;
+    }
+    if (loops.some((loop) => !finite([loop.start, loop.segments]))) {
+      issue("INVALID_VALUE", "A coordinate is too large.", "Export the file again.", el);
+      return;
+    }
+    const rule: FillRule =
+      state.fillRule?.trim().toLowerCase() === "evenodd" ? "evenodd" : "nonzero";
+    const result = resolveContours(loops, rule);
+    if (!result.ok) {
+      if (result.reason === "self") {
+        issue(
+          "SELF_INTERSECTING",
+          "The outline crosses itself (like a figure eight), so its parts would fill differently in the library.",
+          "Unite the shape with itself so its outline no longer crosses (Illustrator: Pathfinder › Unite; Inkscape: Path › Union), or redraw it as separate shapes.",
+          el,
+        );
+      } else {
+        issue(
+          "COMPOUND_PATH",
+          "Parts of this path cross each other and leave an opening where they overlap.",
+          "Unite the parts, or cut the opening out (Illustrator: Pathfinder › Unite or Minus Front; Inkscape: Path › Union or Difference), then export again.",
+          el,
+          "d",
+        );
+      }
+      return;
+    }
+    if (result.contours.length === 0) {
+      nothing();
+      return;
+    }
+    if (result.skipped > 0) {
+      note(
+        "SKIPPED_INVISIBLE",
+        "A part of this shape changes nothing (it has no area, or lies in an area that is already filled), so it was not converted.",
+        el,
+      );
+    }
+    add({ type: "outline", contours: result.contours });
+  }
+
+  function noteArc(el: XmlElement, what: string): void {
+    note(
+      "ARC_CONVERTED",
+      `${what} was stored as curves that follow it to within 0.03 % of its radius.`,
+      el,
+    );
+  }
+
+  /** `rx` and `ry`: each follows the other when it is missing or `auto`. */
+  function radii(el: XmlElement): [number, number] | undefined {
+    const own = (name: string) => {
+      const text = attr(el, name);
+      return text === undefined || text.trim() === "auto" ? null : length(el, name);
+    };
+    const rx = own("rx");
+    const ry = own("ry");
+    if (rx === undefined || ry === undefined) return undefined;
+    return [rx ?? ry ?? 0, ry ?? rx ?? 0];
   }
 
   function convertShape(el: XmlElement, state: Inherited): void {
@@ -871,13 +934,13 @@ export function convert(root: XmlElement, kind: ImportKind): ConvertOutput {
         const y = length(el, "y");
         const w = length(el, "width");
         const h = length(el, "height");
-        const rx = length(el, "rx");
-        const ry = length(el, "ry");
-        if ([x, y, w, h, rx, ry].includes(undefined)) return;
-        if (w! < 0 || h! < 0) {
+        const corner = radii(el);
+        if ([x, y, w, h].includes(undefined) || !corner) return;
+        const [rx, ry] = corner;
+        if (w! < 0 || h! < 0 || rx < 0 || ry < 0) {
           issue(
             "INVALID_VALUE",
-            "A rectangle has a negative width or height.",
+            "A rectangle has a negative width, height or corner radius.",
             "Export the file again.",
             el,
           );
@@ -891,14 +954,10 @@ export function convert(root: XmlElement, kind: ImportKind): ConvertOutput {
           );
           return;
         }
-        if (rx! > 0 || ry! > 0) {
-          issue(
-            "ROUNDED_CORNERS",
-            "The rectangle has rounded corners, which are curves.",
-            "Set the corner radius to 0, or draw the rounded shape as a polygon with straight segments.",
-            el,
-            rx! > 0 ? "rx" : "ry",
-          );
+        if (rx > 0 && ry > 0) {
+          noteArc(el, "A rounded corner");
+          const path = roundedRectPath(x!, y!, w!, h!, Math.min(rx, w! / 2), Math.min(ry, h! / 2));
+          addPath(el, [path], state, fill);
           return;
         }
         if (isAxisAligned(m)) {
@@ -919,13 +978,16 @@ export function convert(root: XmlElement, kind: ImportKind): ConvertOutput {
             line: el.line,
           });
         } else {
-          const corners: Point[] = [
-            [x!, y!],
-            [x! + w!, y!],
-            [x! + w!, y! + h!],
-            [x!, y! + h!],
-          ];
-          addPolygons(el, [polygonFrom(corners, m)], fill);
+          const corners: Subpath = {
+            start: [x!, y!],
+            segments: [
+              ["L", x! + w!, y!],
+              ["L", x! + w!, y! + h!],
+              ["L", x!, y! + h!],
+            ],
+            closed: true,
+          };
+          addPath(el, [corners], state, fill);
         }
         return;
       }
@@ -933,57 +995,38 @@ export function convert(root: XmlElement, kind: ImportKind): ConvertOutput {
       case "ellipse": {
         const cx = length(el, "cx");
         const cy = length(el, "cy");
-        let r: number | undefined;
-        if (el.local === "circle") {
-          r = length(el, "r");
-        } else {
-          const rx = length(el, "rx");
-          const ry = length(el, "ry");
-          if (rx === undefined || ry === undefined) return;
-          if (rx !== ry) {
-            issue(
-              "ELLIPSE",
-              `The ellipse is not a circle (rx ${rx}, ry ${ry}); ellipses are not supported.`,
-              "Make it a circle (equal width and height), or draw it as a polygon with straight segments.",
-              el,
-            );
-            return;
-          }
-          r = rx;
-        }
-        if (cx === undefined || cy === undefined || r === undefined) return;
-        if (r < 0) {
+        const r = el.local === "circle" ? length(el, "r") : undefined;
+        const size: [number, number] | undefined =
+          el.local === "ellipse" ? radii(el) : r === undefined ? undefined : [r, r];
+        if (cx === undefined || cy === undefined || !size) return;
+        const [rx, ry] = size;
+        if (rx < 0 || ry < 0) {
           issue(
             "INVALID_VALUE",
-            "A circle has a negative radius.",
+            `${el.local === "circle" ? "A circle" : "An ellipse"} has a negative radius.`,
             "Export the file again.",
             el,
-            "r",
+            el.local === "circle" ? "r" : rx < 0 ? "rx" : "ry",
           );
           return;
         }
-        if (r === 0) {
+        if (rx === 0 || ry === 0) {
           note(
             "SKIPPED_INVISIBLE",
-            "A circle with radius 0 draws nothing, so it was not converted.",
+            `${el.local === "circle" ? "A circle" : "An ellipse"} with radius 0 draws nothing, so it was not converted.`,
             el,
           );
           return;
         }
-        const scale = uniformScale(m);
+        const scale = rx === ry ? uniformScale(m) : null;
         if (scale === null) {
-          issue(
-            "UNSUPPORTED_TRANSFORM",
-            "A transform stretches this circle into an ellipse, which is not supported.",
-            "Keep circles round (scale width and height equally), or draw the shape with straight segments.",
-            el,
-            "transform",
-          );
+          noteArc(el, "An ellipse");
+          addPath(el, [ellipsePath(cx, cy, rx, ry)], state, fill);
           return;
         }
         const [tx, ty] = apply(m, cx, cy);
         converted.push({
-          shape: { type: "circle", cx: round(tx), cy: round(ty), r: round(r * scale) },
+          shape: { type: "circle", cx: round(tx), cy: round(ty), r: round(rx * scale) },
           color: fill,
           element: label(el),
           line: el.line,
@@ -1005,7 +1048,10 @@ export function convert(root: XmlElement, kind: ImportKind): ConvertOutput {
         }
         const points: Point[] = [];
         for (let i = 0; i < numbers.length; i += 2) points.push([numbers[i]!, numbers[i + 1]!]);
-        addPolygons(el, [polygonFrom(points, m)], fill);
+        const [start, ...rest] = points;
+        if (!start) return;
+        const segments = rest.map(([x, y]) => ["L", x, y] as const);
+        addPath(el, [{ start, segments: [...segments], closed: true }], state, fill);
         return;
       }
       case "line":
@@ -1018,37 +1064,24 @@ export function convert(root: XmlElement, kind: ImportKind): ConvertOutput {
       case "path": {
         const result = parsePath(attr(el, "d") ?? "");
         if (!result.ok) {
-          if (result.reason === "curve") {
-            issue(
-              "CURVE",
-              `The path contains a curve segment (${result.command}). Curves are not supported in this version and are never approximated automatically.`,
-              "Redraw the curve with straight segments (or convert curved segments to corner points) so you control the final shape, then export again.",
-              el,
-              "d",
-            );
-          } else {
-            issue(
-              "INVALID_VALUE",
-              `The path data could not be read: ${result.detail}.`,
-              "Export the file again.",
-              el,
-              "d",
-            );
-          }
+          issue(
+            "INVALID_VALUE",
+            `The path data could not be read: ${result.detail}.`,
+            "Export the file again.",
+            el,
+            "d",
+          );
           return;
         }
-        if (result.subpaths.some((s) => !s.closed && s.points.length >= 3)) {
+        if (result.subpaths.some((s) => !s.closed && s.segments.length >= 2)) {
           note(
             "CLOSED_AUTOMATICALLY",
             "An open path was closed, as SVG does when it fills a path.",
             el,
           );
         }
-        addPolygons(
-          el,
-          result.subpaths.map((s) => polygonFrom(s.points, m)),
-          fill,
-        );
+        if (result.arcs) noteArc(el, "An arc");
+        addPath(el, result.subpaths, state, fill);
         return;
       }
     }
@@ -1158,7 +1191,7 @@ export function convert(root: XmlElement, kind: ImportKind): ConvertOutput {
     issue(
       "UNSUPPORTED_ELEMENT",
       `The element <${el.local}> is not supported.`,
-      "Use only filled rectangles, circles, polygons and straight-line paths.",
+      "Use only filled shapes: rectangles, circles, ellipses, polygons and paths.",
       el,
     );
   }
@@ -1167,6 +1200,7 @@ export function convert(root: XmlElement, kind: ImportKind): ConvertOutput {
     const start: Inherited = {
       fill: null,
       fillOpacity: null,
+      fillRule: null,
       stroke: null,
       strokeWidth: null,
       strokeOpacity: null,
@@ -1198,8 +1232,10 @@ export function convert(root: XmlElement, kind: ImportKind): ConvertOutput {
 
   if (viewBox) {
     for (const c of converted) {
-      const [minX, minY, maxX, maxY] = bounds(c.shape);
-      if (minX < 0 || minY < 0 || maxX > width || maxY > height) {
+      const [minX, minY, maxX, maxY] = shapeBounds(c.shape);
+      // The same allowance for rounded curves as the library's validation.
+      const t = c.shape.type === "outline" ? TECHNICAL_LIMITS.outlineEdgeTolerance : 0;
+      if (minX < -t || minY < -t || maxX > width + t || maxY > height + t) {
         if (issues.length >= MAX_ISSUES) break;
         issues.push({
           code: "OUT_OF_BOUNDS",
@@ -1217,6 +1253,21 @@ export function convert(root: XmlElement, kind: ImportKind): ConvertOutput {
       code: "TOO_COMPLEX",
       message: `The drawing has ${converted.length} shapes; the limit is ${TECHNICAL_LIMITS.maxShapes}.`,
       fix: "Merge shapes (Pathfinder › Unite) or simplify the drawing.",
+    });
+  }
+
+  const segmentTotal = converted.reduce(
+    (sum, { shape }) =>
+      shape.type === "outline"
+        ? sum + shape.contours.reduce((n, c) => n + c.segments.length, 0)
+        : sum,
+    0,
+  );
+  if (segmentTotal > TECHNICAL_LIMITS.maxOutlineSegments && converted.length > 1) {
+    issues.push({
+      code: "TOO_COMPLEX",
+      message: `The curved shapes have ${segmentTotal} points together; the limit is ${TECHNICAL_LIMITS.maxOutlineSegments}.`,
+      fix: "Simplify the drawing (Illustrator: Object › Path › Simplify; Inkscape: Path › Simplify).",
     });
   }
 
@@ -1246,19 +1297,9 @@ export function convert(root: XmlElement, kind: ImportKind): ConvertOutput {
   };
 }
 
-function bounds(shape: BorderShape): [number, number, number, number] {
-  switch (shape.type) {
-    case "rect":
-      // Same arithmetic as the library's validation, so both agree.
-      return [shape.x, shape.y, shape.x + shape.width, shape.y + shape.height];
-    case "circle":
-      return [shape.cx - shape.r, shape.cy - shape.r, shape.cx + shape.r, shape.cy + shape.r];
-    case "polygon": {
-      const xs = shape.points.map((p) => p[0]);
-      const ys = shape.points.map((p) => p[1]);
-      return [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
-    }
-  }
+function finite(value: unknown): boolean {
+  if (Array.isArray(value)) return value.every(finite);
+  return typeof value !== "number" || Number.isFinite(value);
 }
 
 export type { XmlNode };

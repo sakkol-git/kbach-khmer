@@ -66,7 +66,17 @@ const SHAPE_KEYS = {
   rect: ["type", "x", "y", "width", "height"],
   polygon: ["type", "points"],
   circle: ["type", "cx", "cy", "r"],
+  outline: ["type", "contours"],
 };
+
+/** One shape with its keys in a fixed order, so the same drawing has one checksum. */
+function shapeDefinition(shape) {
+  const definition = pick(shape, SHAPE_KEYS[shape.type]);
+  if (shape.type === "outline") {
+    definition.contours = shape.contours.map((c) => pick(c, ["start", "segments", "hole"]));
+  }
+  return definition;
+}
 
 /**
  * Check one item of the public catalog and return its definition as the
@@ -131,7 +141,7 @@ function releaseDefinition(asset, reviewedOn, since) {
   return {
     ...pick(asset, ["schemaVersion", "kind", "id", "revision", "label"]),
     ...drawing,
-    shapes: asset.shapes.map((shape) => pick(shape, SHAPE_KEYS[shape.type])),
+    shapes: asset.shapes.map(shapeDefinition),
     ...(asset.kind === "icon" ? { purpose: asset.purpose } : {}),
     color: { default: asset.color.default },
     ...size,

@@ -95,6 +95,7 @@ try {
     "package/dist/engine/drawing.d.ts",
     "package/dist/engine/errors.d.ts",
     "package/dist/engine/format.d.ts",
+    "package/dist/engine/geometry.d.ts",
     "package/dist/engine/icon.d.ts",
     "package/dist/engine/options.d.ts",
     "package/dist/engine/render.d.ts",
@@ -102,6 +103,8 @@ try {
     "package/dist/engine/validate.d.ts",
     "package/dist/fixtures/dev-book.d.ts",
     "package/dist/fixtures/dev-book.js",
+    "package/dist/fixtures/dev-curved-border.d.ts",
+    "package/dist/fixtures/dev-curved-border.js",
     "package/dist/fixtures/dev-doorway.d.ts",
     "package/dist/fixtures/dev-doorway.js",
     "package/dist/fixtures/dev-dotted-border.d.ts",
@@ -160,11 +163,12 @@ const lib = await import("kbach-khmer");
 const { devGeometricBorder } = await import("kbach-khmer/fixtures/dev-geometric-border");
 const { devSteppedBorder } = await import("kbach-khmer/fixtures/dev-stepped-border");
 const { devDottedBorder } = await import("kbach-khmer/fixtures/dev-dotted-border");
-for (const fixture of [devGeometricBorder, devSteppedBorder, devDottedBorder]) {
+const { devCurvedBorder } = await import("kbach-khmer/fixtures/dev-curved-border");
+for (const fixture of [devGeometricBorder, devSteppedBorder, devDottedBorder, devCurvedBorder]) {
   assert.equal(lib.validateBorderAsset(fixture), fixture);
   assert.equal(fixture.provenance.kind, "development-fixture");
 }
-console.log("  ✓ all three border fixture subpaths import and validate");
+console.log("  ✓ all four border fixture subpaths import and validate");
 
 const { devDoorway } = await import("kbach-khmer/fixtures/dev-doorway");
 const { devBook } = await import("kbach-khmer/fixtures/dev-book");
@@ -199,7 +203,7 @@ console.log("  ✓ " + manifest.assets.length + " released assets import, match 
 assert.deepEqual(Object.keys(lib).sort(), [
   "BORDER_SCHEMA_VERSION", "ICON_SCHEMA_VERSION", "KbachKhmerError", "TECHNICAL_LIMITS",
   "exportBorderSvg", "isHexColor", "renderBorder", "renderDrawing", "renderIcon",
-  "validateBorderAsset", "validateDrawing", "validateIconAsset",
+  "shapeBounds", "validateBorderAsset", "validateDrawing", "validateIconAsset",
 ]);
 assert.equal("devGeometricBorder" in lib, false);
 assert.equal("devDoorway" in lib, false);

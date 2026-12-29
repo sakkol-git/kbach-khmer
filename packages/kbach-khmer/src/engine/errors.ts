@@ -7,7 +7,9 @@ export type KbachKhmerErrorCode =
   /** An option value is missing, of the wrong type or outside its allowed range. */
   | "INVALID_OPTION"
   /** The options object contains a key the function does not support. */
-  | "UNKNOWN_OPTION";
+  | "UNKNOWN_OPTION"
+  /** The export would exceed `TECHNICAL_LIMITS.maxExportBytes`. */
+  | "EXPORT_TOO_LARGE";
 
 /**
  * Error thrown for invalid assets and options. `path` names the offending

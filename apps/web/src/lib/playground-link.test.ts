@@ -1,7 +1,13 @@
 import { renderBorder, renderIcon } from "kbach-khmer";
 import { describe, expect, it } from "vitest";
 import { CATALOG } from "./catalog";
-import { sizeFromParams, COLOR_PARAM, colorFromParams, playgroundHref } from "./playground-link";
+import {
+  COLOR_PARAM,
+  assetHref,
+  colorFromParams,
+  playgroundHref,
+  sizeFromParams,
+} from "./playground-link";
 
 /** Reads search parameters from a playground link, as the asset page does. */
 function paramsOf(href: string): URLSearchParams {
@@ -60,4 +66,15 @@ it("restores valid editor sizes and rejects unsupported values", () => {
       expect(sizeFromParams(new URLSearchParams(params), entry)).toBe(bounds.default);
     }
   }
+});
+
+describe("links from the catalog wall", () => {
+  it("keeps the search and adds the color chosen for the wall", () => {
+    expect(assetHref("dev-book", "", null)).toBe("/assets/dev-book");
+    expect(assetHref("dev-book", "category=icon", null)).toBe("/assets/dev-book?category=icon");
+    const href = assetHref("dev-book", "q=leaf&color=000000", "#B03A2E");
+    expect(paramsOf(href).get("q")).toBe("leaf");
+    expect(colorFromParams(paramsOf(href))).toBe("#b03a2e");
+    expect(assetHref("dev-book", "", "red")).toBe("/assets/dev-book");
+  });
 });

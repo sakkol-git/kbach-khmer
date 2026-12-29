@@ -22,6 +22,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
@@ -40,8 +41,15 @@ import java.util.concurrent.TimeoutException;
 @Component
 public class SvgConverter {
 
-  /** The converter and rule version the API accepts. Revisions record it. */
-  public static final String SUPPORTED_CONVERTER = "kbach-khmer-svg-import/1";
+  /** The converter and rule version this API runs. New artwork records it. */
+  public static final String SUPPORTED_CONVERTER = "kbach-khmer-svg-import/2";
+
+  /**
+   * Versions whose saved artwork is still accepted. Version 2 added curves and holes; it converts
+   * every file version 1 accepted to the same geometry, and the verifier compares exactly.
+   */
+  public static final Set<String> ACCEPTED_CONVERTERS =
+      Set.of("kbach-khmer-svg-import/1", SUPPORTED_CONVERTER);
 
   private static final Logger log = LoggerFactory.getLogger(SvgConverter.class);
 

@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useId, useRef, useState } from "react";
 import {
-  CARD,
   FIELD,
   FIELD_HELP,
   FIELD_LABEL,
@@ -14,21 +13,17 @@ import {
 } from "../../../components/ui";
 import {
   EmptyState,
-  FeedbackCallout,
   LoadingState,
   Pager,
   RefreshControl,
-  RevisionHistory,
-  RevisionSummary,
   ServiceError,
   StaleNotice,
-  WorkflowStatusBadge,
+  WorkRow,
   formatTime,
 } from "../../../components/workflow/parts";
 import { useStudio } from "../../../components/workflow/StudioGate";
 import { applicationsApi } from "../../../lib/api/client";
 import {
-  KIND_LABEL,
   approvalOf,
   getRevision,
   latestRevision,
@@ -39,8 +34,7 @@ import {
 } from "../../../lib/workflow/model";
 import { useApplication, useResource } from "../../../lib/workflow/useApi";
 import { describeFailure, performWrite } from "../../../lib/workflow/write";
-import { RevisionDetails } from "../designer/DesignerScreens";
-import { ChangesSince, KindFilter } from "../review/ReviewScreens";
+import { KindFilter, Outcome, ReviewWorkspace } from "../review/ReviewScreens";
 
 const PAGE_SIZE = 20;
 
@@ -54,7 +48,7 @@ export function CulturalQueue() {
   return (
     <div className="grid gap-6">
       <header className="grid gap-2">
-        <h1>Cultural review queue</h1>
+        <h1 className="text-heading">Cultural review queue</h1>
         <p className="text-fg-muted">
           Technically approved revisions waiting for a cultural decision, oldest first.
         </p>
@@ -101,28 +95,13 @@ export function CulturalQueue() {
           />
           <ul className="m-0 grid list-none gap-3 p-0">
             {queue.data.items.map((row) => (
-              <li key={row.id} className={cx(CARD, "flex flex-wrap items-center gap-4 p-4 sm:p-5")}>
-                <div className="grid min-w-0 flex-1 gap-1">
-                  <h2 className="text-lg">
-                    {row.nameEn || row.id}{" "}
-                    {row.nameKm ? <span lang="km">{row.nameKm} </span> : null}
-                    <span className="font-normal text-fg-muted">· revision {row.revision}</span>
-                  </h2>
-                  <div className="flex flex-wrap items-center gap-2 text-xs text-fg-muted">
-                    <span className="font-mono">{row.id}</span>
-                    <span>{KIND_LABEL[row.kind]}</span>
-                    <WorkflowStatusBadge of={row} />
-                    <span>Technically approved {formatTime(row.decidedAt)}</span>
-                  </div>
-                </div>
-                <Link
-                  href={`/studio/cultural-review/${row.id}`}
-                  className={buttonClass("primary", "md", "max-sm:w-full")}
-                >
-                  Review revision {row.revision}
-                  <span className="sr-only">: {row.nameEn || row.id}</span>
-                </Link>
-              </li>
+              <WorkRow
+                key={row.id}
+                row={row}
+                href={`/studio/cultural-review/${row.id}`}
+                action={`Review revision ${row.revision}`}
+                note={<span>Technically approved {formatTime(row.decidedAt)}</span>}
+              />
             ))}
           </ul>
         </>
@@ -193,10 +172,6 @@ export function CulturalReviewAsset({ id }: { readonly id: string }) {
   const decidable =
     !ownWork && revision.status === "approved" && revision.culturallyApprovedAt === null;
   const approval = approvalOf(app, revision.number);
-  const previous = getRevision(app, revision.number - 1);
-  const earlierFeedback = [...app.history]
-    .reverse()
-    .find((event) => event.kind === "changes-requested" && event.revision === revision.number - 1);
 
   function edit(field: keyof typeof form, value: string) {
     setForm((current) => ({ ...current, [field]: value }));
@@ -263,45 +238,37 @@ export function CulturalReviewAsset({ id }: { readonly id: string }) {
   );
 
   return (
-    <div className="grid gap-6">
-      <nav
-        aria-label="Breadcrumb"
-        className="flex flex-wrap items-center justify-between gap-3 text-sm"
-      >
-        <Link href="/studio/cultural-review">Cultural review queue</Link>
+    <ReviewWorkspace
+      app={app}
+      revision={revision}
+      queue={<Link href="/studio/cultural-review">Cultural review queue</Link>}
+      refresh={
         <RefreshControl
           refreshing={record.refreshing}
           refreshError={record.refreshError}
           onRefresh={record.refresh}
         />
-      </nav>
-      <RevisionSummary asset={app} revision={revision}>
-        {approval ? (
-          <p className="text-sm">
-            Technically approved on {formatTime(approval.at)}.
-            {approval.comment ? ` Note: “${approval.comment}”` : ""}
-          </p>
-        ) : null}
-        {ownWork ? (
-          <p className="text-sm">Another member must review your own submission.</p>
-        ) : null}
-      </RevisionSummary>
-
+      }
+      notes={
+        <>
+          {approval ? (
+            <p className="text-small text-fg-muted">
+              Technically approved {formatTime(approval.at)}
+              {approval.comment ? `: “${approval.comment}”` : ""}
+            </p>
+          ) : null}
+          {ownWork ? (
+            <p className="text-small">Another member must review your own submission.</p>
+          ) : null}
+        </>
+      }
+    >
       {done ? (
-        <div
-          role="status"
-          className="grid gap-2 rounded-lg border border-success-text bg-success-subtle px-4 py-3 text-sm"
-        >
-          <strong>
-            ✓{" "}
-            {done === "approved"
-              ? `Cultural approval recorded for revision ${revision.number}. It moves to the publisher and stays private until published.`
-              : `Changes requested on revision ${revision.number}. The designer will see your comment.`}
-          </strong>
-          <Link href="/studio/cultural-review" className="w-fit">
-            Back to the cultural review queue
-          </Link>
-        </div>
+        <Outcome href="/studio/cultural-review" back="Back to the cultural review queue">
+          {done === "approved"
+            ? `Cultural approval recorded for revision ${revision.number}. It moves to the publisher and stays private until published.`
+            : `Changes requested on revision ${revision.number}. The designer will see your comment.`}
+        </Outcome>
       ) : null}
 
       {record.stale && !error?.stale ? (
@@ -311,60 +278,46 @@ export function CulturalReviewAsset({ id }: { readonly id: string }) {
         />
       ) : null}
 
-      {earlierFeedback ? (
-        <FeedbackCallout event={earlierFeedback} heading="Earlier feedback" />
-      ) : null}
-
-      <RevisionDetails asset={app} revision={revision} />
-
-      {previous ? <ChangesSince asset={app} previous={previous} current={revision} /> : null}
-
       {decidable ? (
         <section
           ref={section}
-          className={cx(CARD, "grid gap-4 p-4 sm:p-5")}
+          className="grid gap-4 border-t border-border-subtle pt-4"
           aria-labelledby={`${ids}-decide`}
           aria-busy={pending !== null}
         >
           <div className="grid gap-1">
-            <h2 id={`${ids}-decide`} className="text-lg">
+            <h2 id={`${ids}-decide`} className="text-body font-semibold">
               Cultural decision on revision {revision.number}
             </h2>
-            <p className="text-sm text-fg-muted">
-              Check the Khmer and English names, the source and credit, the drawing, and every
-              cultural statement. The decision covers exactly this revision.
+            <p className="text-small text-fg-muted">
+              Check both names, the source and credit, the drawing, and every cultural statement.
             </p>
           </div>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className={FIELD}>
-              <label className={FIELD_LABEL} htmlFor={`${ids}-reviewerName`}>
-                Cultural reviewer
-              </label>
-              <input
-                {...control("reviewerName")}
-                className={INPUT}
-                maxLength={100}
-                autoComplete="off"
-                onChange={(event) => edit("reviewerName", event.target.value)}
-              />
-              {help(
-                "reviewerName",
-                "The person who made the decision, even if you are recording it for them.",
-              )}
-            </div>
-            <div className={FIELD}>
-              <label className={FIELD_LABEL} htmlFor={`${ids}-reviewedOn`}>
-                Decision date
-              </label>
-              <input
-                {...control("reviewedOn")}
-                type="date"
-                className={INPUT}
-                max={today()}
-                onChange={(event) => edit("reviewedOn", event.target.value)}
-              />
-              {help("reviewedOn", "The public page shows this date.")}
-            </div>
+          <div className={FIELD}>
+            <label className={FIELD_LABEL} htmlFor={`${ids}-reviewerName`}>
+              Cultural reviewer
+            </label>
+            <input
+              {...control("reviewerName")}
+              className={INPUT}
+              maxLength={100}
+              autoComplete="off"
+              onChange={(event) => edit("reviewerName", event.target.value)}
+            />
+            {help("reviewerName", "Who decided, even if you are recording it for them.")}
+          </div>
+          <div className={FIELD}>
+            <label className={FIELD_LABEL} htmlFor={`${ids}-reviewedOn`}>
+              Decision date
+            </label>
+            <input
+              {...control("reviewedOn")}
+              type="date"
+              className={INPUT}
+              max={today()}
+              onChange={(event) => edit("reviewedOn", event.target.value)}
+            />
+            {help("reviewedOn", "The public page shows this date.")}
           </div>
           <div className={FIELD}>
             <label className={FIELD_LABEL} htmlFor={`${ids}-evidence`}>
@@ -376,10 +329,7 @@ export function CulturalReviewAsset({ id }: { readonly id: string }) {
               maxLength={500}
               onChange={(event) => edit("evidence", event.target.value)}
             />
-            {help(
-              "evidence",
-              "Where the decision can be checked, such as meeting notes, a message or a signed form.",
-            )}
+            {help("evidence", "Where to check it: meeting notes, a message, a signed form.")}
           </div>
           <div className={FIELD}>
             <label className={FIELD_LABEL} htmlFor={`${ids}-note`}>
@@ -388,7 +338,7 @@ export function CulturalReviewAsset({ id }: { readonly id: string }) {
             </label>
             <textarea
               {...control("note")}
-              className={cx(INPUT, "min-h-24 py-2")}
+              className={cx(INPUT, "min-h-20 py-2")}
               maxLength={2000}
               onChange={(event) => edit("note", event.target.value)}
             />
@@ -398,10 +348,10 @@ export function CulturalReviewAsset({ id }: { readonly id: string }) {
             The name, evidence and comment stay inside Studio. Visitors see only that the artwork
             was culturally reviewed, and the date.
           </p>
-          <div className="flex flex-wrap gap-2">
+          <div className="review-actions">
             <button
               type="button"
-              className={buttonClass("secondary", "md", "max-sm:flex-1")}
+              className={buttonClass("secondary", "standard", "px-2!")}
               onClick={() => void decide("changes-requested")}
               disabled={pending !== null}
             >
@@ -409,11 +359,11 @@ export function CulturalReviewAsset({ id }: { readonly id: string }) {
             </button>
             <button
               type="button"
-              className={buttonClass("primary", "md", "max-sm:flex-1")}
+              className={buttonClass("primary", "standard", "px-2!")}
               onClick={() => void decide("approved")}
               disabled={pending !== null}
             >
-              {pending === "approved" ? "Recording…" : "Record cultural approval"}
+              {pending === "approved" ? "Recording…" : "Record approval"}
             </button>
           </div>
           {error?.stale ? (
@@ -431,8 +381,6 @@ export function CulturalReviewAsset({ id }: { readonly id: string }) {
           ) : null}
         </section>
       ) : null}
-
-      <RevisionHistory events={app.history} />
-    </div>
+    </ReviewWorkspace>
   );
 }

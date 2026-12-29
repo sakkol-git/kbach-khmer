@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense, cache } from "react";
 import { PublicApiError } from "../../../components/PublicApiError";
+import { StatePage } from "../../../components/StateMessage";
 import { isApiError } from "../../../lib/api/client";
 import { getPublicAsset } from "../../../lib/api/public";
 import {
@@ -11,7 +12,13 @@ import {
   findEntry,
   type CatalogEntry,
 } from "../../../lib/catalog";
-import { AssetBreadcrumb, AssetRecord, AssetTitle, type AssetSlots } from "./AssetDetail";
+import {
+  AssetBreadcrumb,
+  AssetCredits,
+  AssetRecord,
+  AssetTitle,
+  type AssetSlots,
+} from "./AssetDetail";
 import { IconPlayground } from "./IconPlayground";
 import { IconPlaygroundFromParams } from "./IconPlaygroundFromParams";
 import { Playground } from "./Playground";
@@ -72,22 +79,23 @@ export default async function AssetPage({ params, searchParams }: AssetPageProps
   if (found.kind === "missing") notFound();
   if (found.kind === "error") {
     return (
-      <div className="max-w-2xl container-page grid gap-4 pt-10 pb-20">
-        <nav aria-label="Breadcrumb" className="text-sm">
-          <Link href={catalogHref}>Catalog</Link>
-        </nav>
-        <h1>Asset unavailable</h1>
+      <StatePage title="Asset unavailable">
+        <p>The catalog service did not answer, so this asset cannot be shown right now.</p>
         <PublicApiError
           what="This asset"
           detail={`${found.message} Whether “${id}” is published cannot be checked right now.`}
         />
-      </div>
+        <Link href={catalogHref} className="flex min-h-control items-center text-body">
+          Back to the catalog
+        </Link>
+      </StatePage>
     );
   }
   const { entry } = found;
   const slots: AssetSlots = {
     breadcrumb: <AssetBreadcrumb entry={entry} catalogHref={catalogHref} />,
     title: <AssetTitle entry={entry} />,
+    credits: <AssetCredits entry={entry} />,
     record: <AssetRecord entry={entry} />,
   };
   return entry.kind === "icon" ? (

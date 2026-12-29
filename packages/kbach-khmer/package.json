@@ -25,6 +25,10 @@
       "types": "./dist/fixtures/dev-dotted-border.d.ts",
       "import": "./dist/fixtures/dev-dotted-border.js"
     },
+    "./fixtures/dev-curved-border": {
+      "types": "./dist/fixtures/dev-curved-border.d.ts",
+      "import": "./dist/fixtures/dev-curved-border.js"
+    },
     "./fixtures/dev-doorway": {
       "types": "./dist/fixtures/dev-doorway.d.ts",
       "import": "./dist/fixtures/dev-doorway.js"

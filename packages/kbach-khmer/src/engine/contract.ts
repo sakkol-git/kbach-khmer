@@ -34,7 +34,36 @@ export type BorderShape =
       readonly cx: number;
       readonly cy: number;
       readonly r: number;
+    }
+  | {
+      readonly type: "outline";
+      /**
+       * One or more closed lines made of straight and curved segments. At
+       * least one must be solid; a hole must lie inside a solid contour, and
+       * contours should not cross each other.
+       */
+      readonly contours: readonly OutlineContour[];
     };
+
+/**
+ * One step along a contour, from where the previous one ended:
+ *
+ * - `["L", x, y]`: a straight line to (x, y).
+ * - `["C", x1, y1, x2, y2, x, y]`: a cubic Bézier curve to (x, y) with the
+ *   control points (x1, y1) and (x2, y2).
+ *
+ * This is structured data, not SVG path syntax, which stays unaccepted.
+ */
+export type OutlineSegment =
+  readonly ["L", number, number] | readonly ["C", number, number, number, number, number, number];
+
+/** A closed line. It returns to `start` automatically. Its direction does not matter. */
+export interface OutlineContour {
+  readonly start: readonly [number, number];
+  readonly segments: readonly OutlineSegment[];
+  /** `true` cuts this area out of the outline; `false` fills it. */
+  readonly hole: boolean;
+}
 
 /**
  * Plain geometry with no asset record around it: a drawing area of
@@ -122,7 +151,8 @@ export const ICON_SCHEMA_VERSION = 1;
 
 /**
  * Icons use the same narrow geometry vocabulary as borders: rectangles,
- * polygons and circles, all filled with one color, in the icon's square grid.
+ * polygons, circles and outlines, all filled with one color, in the icon's
+ * square grid.
  */
 export type IconShape = BorderShape;
 
@@ -180,12 +210,28 @@ export const TECHNICAL_LIMITS = Object.freeze({
   maxMotifSize: 512,
   /** Largest standalone export width or height, in pixels. */
   maxExportDimension: 8192,
+  /**
+   * Largest SVG file `exportBorderSvg` writes, in bytes. A detailed motif
+   * repeated thousands of times would otherwise produce a file that browsers
+   * and drawing programs struggle to open.
+   */
+  maxExportBytes: 5_000_000,
   /** Largest repeat-unit dimension accepted in an asset definition, in user units. */
   maxRepeatUnitDimension: 10000,
   /** Largest number of shapes in one repeat unit. */
   maxShapes: 256,
   /** Largest number of points in one polygon. */
   maxPolygonPoints: 256,
+  /** Largest number of contours in one outline. */
+  maxOutlineContours: 256,
+  /** Largest number of outline segments in one drawing, over all its outlines. */
+  maxOutlineSegments: 4096,
+  /**
+   * How far an outline may pass the edge of its drawing area, in user units.
+   * Coordinates are rounded to four decimals, which moves a curve that touches
+   * the edge by at most 0.00005. This is below the renderer's precision.
+   */
+  outlineEdgeTolerance: 6e-5,
   /** Largest length of `id`, `revision` and `label` strings. */
   maxIdentifierLength: 128,
   /** Smallest icon size the engine will render, in CSS pixels. */

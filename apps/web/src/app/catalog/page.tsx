@@ -2,6 +2,7 @@ import { Label } from "../../components/LanguagePreview";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PublicApiError } from "../../components/PublicApiError";
+import { StateMessage } from "../../components/StateMessage";
 import { buttonClass } from "../../components/ui";
 import { isApiError } from "../../lib/api/client";
 import { listPublicAssets, type PublicPage } from "../../lib/api/public";
@@ -18,6 +19,7 @@ import {
 } from "../../lib/catalog";
 import { CatalogControls } from "./CatalogControls";
 import { CatalogList } from "../../components/CatalogList";
+import { Wall } from "../../components/Wall";
 
 export const metadata: Metadata = {
   title: "Catalog",
@@ -105,25 +107,27 @@ export default async function CatalogPage({
   const items = showFixtures ? [...publishedItems, ...fixtures] : publishedItems;
   const outsidePage = published.ok && filters.page > 0 && filters.page >= totalPages;
   const pageHref = (page: number) => `/catalog${filtersToSearch({ ...filters, page })}`;
+  const summary = (
+    <>
+      <p role="status">
+        {published.ok
+          ? plural(publishedTotal + fixtures.length, "result", "results")
+          : plural(fixtures.length, "sample", "samples")}
+        {totalPages > 1 && !outsidePage ? `, page ${filters.page + 1} of ${totalPages}` : ""}
+      </p>
+      <p>
+        Samples are geometric tests, not reviewed Khmer artwork.{" "}
+        <Link href="/docs/reference#fixtures">About samples</Link>
+      </p>
+    </>
+  );
   return (
-    <div className="gallery pb-16">
-      <div className="container-page pt-8 sm:pt-14">
-        <h1 className="gallery-title">
+    <div className="pb-16">
+      <div className="container-page pt-8 sm:pt-12">
+        <h1 className="text-title">
           <Label id="Catalog" />
         </h1>
         <CatalogControls filters={filters} counts={counts} />
-        <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1 py-4 text-sm text-fg-muted">
-          <p role="status">
-            {published.ok
-              ? plural(publishedTotal + fixtures.length, "result", "results")
-              : plural(fixtures.length, "sample", "samples")}
-            {totalPages > 1 && !outsidePage ? `, page ${filters.page + 1} of ${totalPages}` : ""}
-          </p>
-          <p>
-            Samples are geometric tests, not reviewed Khmer artwork.{" "}
-            <Link href="/docs#fixtures">About samples</Link>
-          </p>
-        </div>
         {!published.ok && <PublicApiError what="Published assets" detail={published.message} />}
         {outsidePage && (
           <p className="py-10">
@@ -131,32 +135,35 @@ export default async function CatalogPage({
           </p>
         )}
         {items.length === 0 && !outsidePage && (
-          <section className="grid justify-items-start gap-3 border-t border-border-subtle py-14">
-            <h2>{published.ok ? "No matching assets" : "No matching samples"}</h2>
-            <p className="text-fg-muted">
+          <StateMessage title={published.ok ? "No matching assets" : "No matching samples"}>
+            <p>
               {filters.review === "approved" && publishedTotal === 0
                 ? "No culturally verified artwork is available yet."
                 : "Try a shorter name in Khmer or English, or choose another category."}
             </p>
-            <Link className={buttonClass("secondary", "lg")} href="/catalog">
+            <Link className={buttonClass("secondary")} href="/catalog">
               Show all assets
             </Link>
-          </section>
+          </StateMessage>
         )}
       </div>
-      <CatalogList entries={items} search={search} />
+      {items.length > 0 && (
+        <Wall summary={summary}>
+          <CatalogList entries={items} search={search} />
+        </Wall>
+      )}
       {published.ok && totalPages > 1 && !outsidePage && (
         <nav
           className="container-page flex flex-wrap items-center gap-2 pt-8"
           aria-label="Published asset pages"
         >
           {filters.page > 0 ? (
-            <Link className={buttonClass("secondary", "lg")} href={pageHref(filters.page - 1)}>
+            <Link className={buttonClass("secondary")} href={pageHref(filters.page - 1)}>
               Previous page
             </Link>
           ) : null}
           {filters.page + 1 < totalPages ? (
-            <Link className={buttonClass("secondary", "lg")} href={pageHref(filters.page + 1)}>
+            <Link className={buttonClass("secondary")} href={pageHref(filters.page + 1)}>
               Next page
             </Link>
           ) : null}

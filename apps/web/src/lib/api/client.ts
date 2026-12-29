@@ -14,7 +14,7 @@
  *
  * No business rule lives here: the server decides, this file transports.
  */
-import { validateDrawing } from "kbach-khmer";
+import { validateDrawing, type Drawing } from "kbach-khmer";
 import { API_BASE_URL } from "./config";
 import type {
   Application,
@@ -300,6 +300,16 @@ export function decodeApplication(value: unknown): Application {
   };
 }
 
+/** A preview is optional: a row stays usable when its drawing is missing or unreadable. */
+function decodePreview(value: unknown): Drawing | null {
+  if (value === null || value === undefined) return null;
+  try {
+    return validateDrawing(value);
+  } catch {
+    return null;
+  }
+}
+
 export function decodeSummary(value: unknown): ApplicationSummary {
   const v = obj(value, "list row");
   return {
@@ -311,6 +321,8 @@ export function decodeSummary(value: unknown): ApplicationSummary {
     status: statusOf(v.status),
     nameEn: optStr(v.nameEn, "name") ?? "",
     nameKm: optStr(v.nameKm, "name") ?? "",
+    color: optStr(v.color, "color") ?? "",
+    drawing: decodePreview(v.drawing),
     submittedAt: optStr(v.submittedAt, "time"),
     decidedAt: optStr(v.decidedAt, "time"),
     culturallyApprovedAt: optStr(v.culturallyApprovedAt, "time"),

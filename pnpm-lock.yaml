@@ -227,6 +227,9 @@ importers:
       '@fontsource-variable/kantumruy-pro':
         specifier: 5.3.0
         version: 5.3.0
+      '@fontsource/moul':
+        specifier: 6.0.0
+        version: 6.0.0
       '@tailwindcss/postcss':
         specifier: 4.3.5
         version: 4.3.5
@@ -489,6 +492,9 @@ packages:
 
   '@fontsource-variable/kantumruy-pro@5.3.0':
     resolution: {integrity: sha512-XOZFCa+UuZJGwm5HwtmneCN/csEcrLduWNBg1Sj2MOGMEbv9Gkrr0ZTf4GUNFFYPpLV9IGgy9lv5VXwdPGvd9Q==}
+
+  '@fontsource/moul@6.0.0':
+    resolution: {integrity: sha512-hiR8b3DFqqVAIkZCHjl4OSvRRq2m3uptDEKS0HlI0Za3S/eoCzpFDvEx53uHyRKpsECZh41hq8nEGMCnLsd50Q==}
 
   '@humanfs/core@0.19.2':
     resolution: {integrity: sha512-UhXNm+CFMWcbChXywFwkmhqjs3PRCmcSa/hfBgLIb7oQ5HNb1wS0icWsGtSAUNgefHeI+eBrA8I1fxmbHsGdvA==}
@@ -2224,6 +2230,8 @@ snapshots:
   '@fontsource-variable/geist@5.3.0': {}
 
   '@fontsource-variable/kantumruy-pro@5.3.0': {}
+
+  '@fontsource/moul@6.0.0': {}
 
   '@humanfs/core@0.19.2':
     dependencies:

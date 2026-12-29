@@ -48,6 +48,9 @@ public interface ApplicationMapper {
   @Mapping(target = "publishedRevision", source = "application.publishedRevision")
   @Mapping(target = "revision", source = "number")
   @Mapping(target = "updatedAt", source = "application.updatedAt")
+  @Mapping(
+      target = "drawing",
+      expression = "java(revision.getArtwork() == null ? null : revision.getArtwork().get(\"drawing\"))")
   ApplicationSummary toSummary(ApplicationRevision revision);
 
   /** The website's convention: "" while no purpose is chosen. */

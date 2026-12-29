@@ -3,8 +3,9 @@
  * catalog and asset-page previews, and the layout examples.
  */
 import type { CSSProperties } from "react";
-import { renderBorder, renderIcon } from "kbach-khmer";
+import { isHexColor, renderBorder, renderDrawing, renderIcon, type Drawing } from "kbach-khmer";
 import type { BorderEntry, CatalogEntry, IconEntry } from "./catalog";
+import { lineDrawing } from "./drawing-view";
 
 /** Relative luminance (WCAG) of a `#rrggbb` color, from 0 to 1. */
 export function luminance(hex: string): number {
@@ -32,6 +33,13 @@ export function stageTheme(color: string): "light" | "dark" | undefined {
   return undefined;
 }
 
+/**
+ * Browsers sample a scaled tile as if it also repeated vertically, so at a
+ * browser zoom like 90%, or in print, its lower edge can show as a faint line
+ * above it. Half a pixel off the top hides that line.
+ */
+export const TILE_EDGE: CSSProperties = { clipPath: "inset(0.5px 0 0)" };
+
 /** CSS image of one repeat tile, or of the whole icon. Vector, so any size is sharp. */
 export function artworkImage(entry: CatalogEntry, color?: string): string {
   const options = color === undefined ? {} : { color };
@@ -53,6 +61,17 @@ export function borderFill(entry: BorderEntry, color: string): CSSProperties {
   };
 }
 
+/** Any drawing at the height of its box, repeated along it or once. For Studio, before publication. */
+export function drawingFill(drawing: Drawing, repeats: boolean, color: string): CSSProperties {
+  const { dataUrl } = renderDrawing(drawing, { color: isHexColor(color) ? color : "#000000" });
+  return {
+    backgroundImage: dataUrl,
+    backgroundRepeat: repeats ? "repeat-x" : "no-repeat",
+    backgroundPosition: repeats ? "center top" : "center",
+    backgroundSize: repeats ? "auto 100%" : "contain",
+  };
+}
+
 /** An icon that fills its box. */
 export function iconFill(entry: IconEntry, color: string): CSSProperties {
   return {
@@ -63,14 +82,10 @@ export function iconFill(entry: IconEntry, color: string): CSSProperties {
   };
 }
 
-/**
- * The same artwork as a mask over the text color, so every catalog entry is
- * drawn in the page's own ink in either theme and is told apart by its form.
- */
-export function inkMask(entry: CatalogEntry): CSSProperties {
-  const image = artworkImage(entry);
-  const size = entry.kind === "icon" ? "contain" : "auto 100%";
-  const repeat = entry.kind === "icon" ? "no-repeat" : "repeat-x";
+/** An image as a mask over the text color. */
+function mask(image: string, repeats: boolean): CSSProperties {
+  const size = repeats ? "auto 100%" : "contain";
+  const repeat = repeats ? "repeat-x" : "no-repeat";
   return {
     backgroundColor: "currentColor",
     maskImage: image,
@@ -82,4 +97,41 @@ export function inkMask(entry: CatalogEntry): CSSProperties {
     maskPosition: "center",
     WebkitMaskPosition: "center",
   };
+}
+
+/**
+ * The same artwork as a mask over the text color, so a catalog entry is drawn
+ * in the page's own ink, or in one color chosen for the whole page.
+ */
+export function inkMask(entry: CatalogEntry): CSSProperties {
+  return mask(artworkImage(entry), entry.kind === "border");
+}
+
+/** The geometry of an entry, whatever its kind. */
+export function entryDrawing({ asset }: CatalogEntry): Drawing {
+  return asset.kind === "icon"
+    ? { width: asset.grid, height: asset.grid, shapes: asset.shapes }
+    : { ...asset.repeatUnit, shapes: asset.shapes };
+}
+
+/**
+ * How an entry is drawn, as a mask that lines up with `inkMask`. The box needs
+ * the class `line-art`, which adds room for lines on the artwork's edge.
+ */
+export function lineMask(entry: CatalogEntry, height: number): CSSProperties {
+  const repeats = entry.kind === "border";
+  return mask(lineDrawing(entryDrawing(entry), { repeats, height }), repeats);
+}
+
+/**
+ * The colors of an area filled with `color`. Everything on it is black or
+ * white, whichever reads better; use it with the class `art-flood`.
+ */
+export function floodStyle(color: string): CSSProperties {
+  const ink = inkOn(color);
+  return {
+    "--flood": color,
+    "--flood-ink": ink,
+    "--flood-away": ink === "#000000" ? "#ffffff" : "#000000",
+  } as CSSProperties;
 }

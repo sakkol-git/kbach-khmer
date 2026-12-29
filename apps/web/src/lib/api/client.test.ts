@@ -81,6 +81,22 @@ describe("decoding recorded responses", () => {
     expect(page.items[0]).toMatchObject({ id: "contract-gate", revision: 1, status: "published" });
   });
 
+  it("reads a row's drawing for its preview, and keeps the row without one", () => {
+    const [row] = (recorded("list") as { items: Record<string, unknown>[] }).items;
+    // Recorded before the API sent drawings with list rows.
+    expect(decodeSummary(row)).toMatchObject({ color: "", drawing: null });
+    const drawing = {
+      width: 24,
+      height: 24,
+      shapes: [{ type: "circle", cx: 12, cy: 12, r: 4 }],
+    };
+    expect(decodeSummary({ ...row, color: "#123456", drawing })).toMatchObject({
+      color: "#123456",
+      drawing,
+    });
+    expect(decodeSummary({ ...row, drawing: { width: 24, shapes: "path" } }).drawing).toBeNull();
+  });
+
   it("refuses a record whose shape changed instead of showing it half-formed", () => {
     const broken = { ...(recorded("published-app") as object), currentStatus: "archived" };
     expect(() => decodeApplication(broken)).toThrow(

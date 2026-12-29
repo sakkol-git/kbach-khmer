@@ -45,3 +45,11 @@ export function sizeFromParams(
     ? value
     : bounds.default;
 }
+
+/** Asset page URL that keeps the catalog's search terms and a color chosen there. */
+export function assetHref(assetId: string, search: string, color: string | null): string {
+  const params = new URLSearchParams(search);
+  if (color !== null && isHexColor(color)) params.set(COLOR_PARAM, color.slice(1).toLowerCase());
+  const query = params.toString();
+  return `/assets/${encodeURIComponent(assetId)}${query === "" ? "" : `?${query}`}`;
+}

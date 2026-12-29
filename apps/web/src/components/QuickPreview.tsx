@@ -2,10 +2,25 @@
 import { Label } from "./LanguagePreview";
 import Link from "next/link";
 import { useId, useRef, useState } from "react";
-import { exportBorderSvg, renderIcon } from "kbach-khmer";
+import {
+  KbachKhmerError,
+  exportBorderSvg,
+  renderIcon,
+  type HorizontalBorderAsset,
+} from "kbach-khmer";
 import { isCulturallyReviewed, type CatalogEntry } from "../lib/catalog";
 import { CopyButton } from "./CopyButton";
 import { buttonClass } from "./ui";
+
+/** A 600 px strip, or one repeat when the motif is too detailed for that. */
+function previewStrip(asset: HorizontalBorderAsset): string {
+  try {
+    return exportBorderSvg(asset, { width: 600 }).svg;
+  } catch (error) {
+    if (!(error instanceof KbachKhmerError && error.code === "EXPORT_TOO_LARGE")) throw error;
+    return exportBorderSvg(asset, { width: Math.ceil(asset.motifSize.default) }).svg;
+  }
+}
 
 export function QuickPreview({
   entry,
@@ -18,18 +33,14 @@ export function QuickPreview({
   const title = useId();
   const [svg, setSvg] = useState("");
   function preview() {
-    setSvg(
-      entry.kind === "icon"
-        ? renderIcon(entry.asset).svg
-        : exportBorderSvg(entry.asset, { width: 600 }).svg,
-    );
+    setSvg(entry.kind === "icon" ? renderIcon(entry.asset).svg : previewStrip(entry.asset));
     dialog.current?.showModal();
   }
   return (
     <>
       <button
         type="button"
-        className="relative grid size-11 flex-none cursor-pointer place-items-center rounded-full border border-border bg-bg text-fg hover:text-accent-text"
+        className="relative grid size-control flex-none cursor-pointer place-items-center rounded-control border border-border bg-bg text-fg transition-colors duration-(--duration-press) hover:border-border-control"
         onClick={preview}
         aria-label={`Preview ${entry.nameEn}`}
         title="Quick preview"
@@ -50,14 +61,14 @@ export function QuickPreview({
       <dialog
         ref={dialog}
         aria-labelledby={title}
-        className="m-auto w-[min(92vw,36rem)] rounded-xl bg-bg p-5 text-fg shadow-lg"
+        className="m-auto w-[92vw] max-w-sm rounded-panel bg-bg p-5 text-fg shadow-float"
         onClick={(e) => {
           if (e.target === dialog.current) e.currentTarget.close();
         }}
       >
         <div className="grid gap-4">
           <div className="flex items-center justify-between gap-2">
-            <h2 className="text-xl" id={title}>
+            <h2 className="text-subheading" id={title}>
               {entry.nameEn}
             </h2>
             <button
@@ -71,7 +82,7 @@ export function QuickPreview({
           <div
             role="img"
             aria-label={entry.nameEn}
-            className="grid h-48 place-items-center rounded-lg canvas-grid"
+            className="grid h-48 place-items-center canvas-grid"
           >
             {svg && (
               <div
@@ -84,12 +95,12 @@ export function QuickPreview({
               />
             )}
           </div>
-          <p className="text-sm text-fg-muted">
+          <p className="text-small text-fg-muted">
             {entry.isDevelopmentFixture ? "Geometric sample" : "Published artwork"} ·{" "}
             {isCulturallyReviewed(entry) ? "Culturally verified" : "No cultural review"}
           </p>
-          <p className="text-sm [overflow-wrap:anywhere]">
-            Reuse terms — {entry.reuseTerms || "Undecided. No reuse rights granted."}
+          <p className="text-small [overflow-wrap:anywhere]">
+            Reuse terms: {entry.reuseTerms || "Undecided. No reuse rights granted."}
           </p>
           <div className="flex flex-wrap gap-2">
             <Link
@@ -99,7 +110,7 @@ export function QuickPreview({
             >
               <Label id="Customize" />
             </Link>
-            <CopyButton text={svg} label="SVG" variant="secondary" size="md">
+            <CopyButton text={svg} label="SVG" variant="secondary" size="standard">
               Copy SVG
             </CopyButton>
           </div>

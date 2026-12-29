@@ -13,14 +13,14 @@ built on the workspace `kbach-khmer` library. See the
 
 ## Pages
 
-| Route          | What it does                                                                                                                     |
-| -------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| `/`            | Interactive invitation, sample gallery and framework-independent JavaScript example                                              |
-| `/catalog`     | Search in Khmer or English, category buttons, cultural review filters, quick previews and shareable URLs                         |
-| `/assets/[id]` | Icon and border editors, shareable color and size, code, SVG and PNG exports, creator credit and reuse terms                     |
-| `/docs`        | Install from a local tarball, quick start, API, errors, asset contract, framework examples, accessibility, fixtures and versions |
-| `/studio`      | Studio session, designer, reviewer, cultural reviewer and publisher views over the local API                                     |
-| `/studio/team` | Administrator workspace for adding members, assigning roles and disabling access in the local MEAKEA simulator                   |
+| Route          | What it does                                                                                                                                   |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`            | One border followed from its drawing to its use, in a color the visitor chooses, then the collection, the code and the record behind the piece |
+| `/catalog`     | Search in Khmer or English, category buttons, cultural review filters, and a wall with one color for every piece that shows its drawing        |
+| `/assets/[id]` | One stage with three views (finished, drawing, in use), shareable color and size, code, SVG and PNG exports, credits and reuse terms           |
+| `/docs`        | Start, borders, icons, Khmer text and accessibility guides with examples that run on the page, and `/docs/reference`                           |
+| `/studio`      | Work that needs the signed-in person, then designer, reviewer, cultural reviewer and publisher views over the local API                        |
+| `/studio/team` | Administrator workspace for adding members, assigning roles and disabling access in the local MEAKEA simulator                                 |
 
 `/catalog` and `/assets/[id]` render on every request. Fixtures come from the package without an
 API call; published assets come only from the API's public endpoints (`/api/public/assets`,
@@ -58,7 +58,7 @@ src/
   app/                 # Routes (layout, pages, not-found) and globals.css (Tailwind theme)
     catalog/           # Server-rendered catalog; CatalogControls (client) writes filters to the URL
     assets/[id]/       # Asset page and Playground (client): preview, export, code tabs
-    docs/              # Documentation page
+    docs/              # Guides, runnable examples (lib/live-example.ts) and the reference
     studio/            # Team management, design, review and publication over the API
   components/          # Header nav, theme toggle, border strip, cards, code blocks, tabs, ui.ts recipes
   lib/                 # Catalog data and filtering, code snippets, PNG export, theme, errors
@@ -178,12 +178,12 @@ generated files are not committed.
 
 ## Interaction and design guide
 
-- Keep controls in Geist, Khmer text in Kantumruy Pro and display lettering in the system serif.
-  Use the shared indigo accent for actions. The rosette and invitation flourishes are original
-  geometric interface decoration with no claim of cultural authenticity.
-- Cards show recognizable geometry. Their color helps distinguish shapes and is independent
-  of the export color. On phones, borders span the grid and icons share rows. Keep sample
-  identification, cultural review, publication and reuse terms separate.
+- The look (text roles, spacing, controls, corners, color, motion, empty states) is described once,
+  in [`design/README.md`](../../design/README.md). `pnpm design:values` fails on hand-typed values.
+- The brand mark is original geometry with no claim of cultural authenticity.
+- Catalog artwork is drawn in the page's ink, so entries are told apart by form. Borders span the
+  page; icons share rows. Keep sample identification, cultural review, publication and reuse terms
+  separate.
 - The editor keeps the last valid preview visible while someone types. Invalid color or
   motif size blocks code, link and file actions. The address retains search filters for the
   breadcrumb. **Copy link** includes only the asset path, color and size. File dimensions,
@@ -204,7 +204,7 @@ generated files are not committed.
 2. Pick a color on the homepage and open the border editor. Change the motif width, reload,
    compare the code to the preview and check SVG and PNG output. Enter an invalid color and
    confirm the preview remains visible and stale output cannot be downloaded or copied.
-3. Try the border at 360 and 1280 pixels. Compare the seams and artwork proportions with the
+3. Try the border at 360, 768 and 1440 pixels. Compare the seams and artwork proportions with the
    vanilla and Vue examples. Confirm the page itself has no horizontal scroll at 320 pixels.
 4. Upload the sample icon. Check all missing fields in one summary, then save, submit,
    request a correction, change the color and resubmit. Compare revisions, approve and

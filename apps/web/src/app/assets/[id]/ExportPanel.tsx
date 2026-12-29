@@ -1,6 +1,6 @@
 "use client";
 import { Label, useLabel } from "../../../components/LanguagePreview";
-import { useId, useRef, useState } from "react";
+import { useId, useState } from "react";
 import { exportBorderSvg, renderIcon } from "kbach-khmer";
 import { CopyButton } from "../../../components/CopyButton";
 import { FIELD, FIELD_HELP, INPUT_MONO, STATUS_ERROR, buttonClass } from "../../../components/ui";
@@ -22,13 +22,7 @@ interface Props {
 export function ExportPanel({ entry, color, size, tileHeight, invalid, copyText }: Props) {
   const id = useId();
   const label = useLabel();
-  const options = useRef<HTMLDetailsElement>(null);
-  function showOptions() {
-    if (!options.current) return;
-    options.current.open = true;
-    options.current.querySelector("input")?.focus({ preventScroll: true });
-    options.current.scrollIntoView({ block: "center" });
-  }
+  const [open, setOpen] = useState(false);
   const [format, setFormat] = useState<(typeof FORMATS)[number]>("svg");
   const [width, setWidth] = useState("1280");
   const [height, setHeight] = useState("");
@@ -76,32 +70,65 @@ export function ExportPanel({ entry, color, size, tileHeight, invalid, copyText 
   return (
     <section
       aria-label="Export"
-      className="grid min-w-0 gap-3 lg:border-t lg:border-border-subtle lg:pt-6"
+      className="export-dock lg:border-t lg:border-border-subtle lg:pt-6"
     >
-      <div className="export-dock">
-        <div className="flex items-center justify-between gap-2 lg:order-last">
-          <p className="min-w-0 text-xs text-fg-muted lg:text-sm">
-            <a href="#credits">
-              <Label id="Reuse terms" />
-            </a>
-            : {entry.reuseTerms || "No reuse rights granted"}
-          </p>
-          {(!icon || png) && (
-            <button
-              type="button"
-              onClick={showOptions}
-              className="min-h-6 shrink-0 cursor-pointer text-xs font-semibold text-link lg:hidden"
-            >
-              <Label id="Export settings" />
-            </button>
-          )}
-        </div>
-        <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] gap-2 lg:grid-cols-1">
-          <div
-            role="group"
-            aria-label="Download format"
-            className="grid grid-cols-2 gap-1.5 lg:gap-2"
-          >
+      <p className="min-w-0 text-caption text-fg-muted lg:hidden">
+        <a href="#credits">
+          <Label id="Reuse terms" />
+        </a>
+        : {entry.reuseTerms || "No reuse rights granted"}
+      </p>
+      <div className="grid grid-cols-[minmax(0,1fr)_auto_auto] gap-2 lg:grid-cols-2">
+        <button
+          type="button"
+          className={buttonClass("primary", "standard", "px-2! lg:col-span-2")}
+          disabled={!!issue || busy}
+          onClick={() => void download()}
+          aria-describedby={`${id}-status`}
+        >
+          <span>
+            <Label id="Download" /> {format.toUpperCase()}
+          </span>
+        </button>
+        <button
+          type="button"
+          className={buttonClass("secondary", "standard", "px-3!")}
+          aria-expanded={open}
+          aria-controls={`${id}-options`}
+          onClick={() => setOpen(!open)}
+        >
+          <Label id="Options" />
+        </button>
+        <CopyButton
+          disabled={invalid}
+          text={copyText}
+          label={icon ? "SVG" : "CSS"}
+          variant="secondary"
+          size="standard"
+          className="px-3!"
+        >
+          {label(icon ? "Copy SVG" : "Copy CSS")}
+        </CopyButton>
+      </div>
+      <p
+        id={`${id}-status`}
+        role="status"
+        className={issue || status?.kind === "error" ? STATUS_ERROR : FIELD_HELP}
+      >
+        {issue ??
+          status?.text ??
+          `${w} × ${h} px, ${png && !transparent ? `on ${background}` : "transparent"}, ${color}`}
+      </p>
+      <div
+        id={`${id}-options`}
+        hidden={!open}
+        className="rounded-panel border border-border p-4 text-small"
+        onChange={() => {
+          if (!busy) setStatus(null);
+        }}
+      >
+        <div className="grid gap-4">
+          <div role="group" aria-label="Download format" className="grid grid-cols-2 gap-2">
             {FORMATS.map((option) => (
               <button
                 key={option}
@@ -118,124 +145,76 @@ export function ExportPanel({ entry, color, size, tileHeight, invalid, copyText 
               </button>
             ))}
           </div>
-          <button
-            type="button"
-            className={buttonClass("primary", "lg", "px-2! lg:min-h-12!")}
-            disabled={!!issue || busy}
-            onClick={() => void download()}
-            aria-label={`${label("Download")} ${format.toUpperCase()}`}
-            aria-describedby={id}
-          >
-            <span>
-              <Label id="Download" />
-              <span className="max-lg:hidden"> {format.toUpperCase()}</span>
-            </span>
-          </button>
-          <CopyButton
-            disabled={invalid}
-            text={copyText}
-            label={icon ? "SVG" : "CSS"}
-            variant="quiet"
-            size="lg"
-            className="px-3!"
-          >
-            {label(icon ? "Copy SVG" : "Copy CSS")}
-          </CopyButton>
-        </div>
-        <p
-          id={id}
-          role="status"
-          className={issue || status?.kind === "error" ? STATUS_ERROR : FIELD_HELP}
-        >
-          {issue ??
-            status?.text ??
-            `${w} × ${h} px, ${png && !transparent ? `on ${background}` : "transparent"}, ${color}`}
-        </p>
-      </div>
-      {(!icon || png) && (
-        <details
-          ref={options}
-          className="rounded-md border border-border-subtle text-sm"
-          onChange={() => {
-            if (!busy) setStatus(null);
-          }}
-        >
-          <summary className="cursor-pointer p-3 font-semibold">
-            <Label id="Export settings" />
-          </summary>
-          <div className="grid gap-3 border-t border-border-subtle p-3">
-            {icon ? (
+          {icon && !png ? (
+            <p className="text-fg-muted">The SVG uses the size chosen above.</p>
+          ) : icon ? (
+            <label className={FIELD}>
+              PNG size (px)
+              <input
+                className={INPUT_MONO}
+                type="text"
+                inputMode="numeric"
+                aria-invalid={!!sizeIssue}
+                aria-describedby={`${id}-status`}
+                value={pngSize}
+                placeholder={String(size)}
+                onChange={(e) => setPngSize(e.target.value)}
+              />
+            </label>
+          ) : (
+            <div className="grid grid-cols-2 gap-2">
               <label className={FIELD}>
-                PNG size (px)
+                Width (px)
                 <input
                   className={INPUT_MONO}
                   type="text"
                   inputMode="numeric"
                   aria-invalid={!!sizeIssue}
-                  aria-describedby={id}
-                  value={pngSize}
-                  placeholder={String(size)}
-                  onChange={(e) => setPngSize(e.target.value)}
+                  aria-describedby={`${id}-status`}
+                  value={width}
+                  onChange={(e) => setWidth(e.target.value)}
                 />
               </label>
-            ) : (
-              <div className="grid grid-cols-2 gap-2">
-                <label className={FIELD}>
-                  Width (px)
-                  <input
-                    className={INPUT_MONO}
-                    type="text"
-                    inputMode="numeric"
-                    aria-invalid={!!sizeIssue}
-                    aria-describedby={id}
-                    value={width}
-                    onChange={(e) => setWidth(e.target.value)}
-                  />
-                </label>
-                <label className={FIELD}>
-                  Height (px)
-                  <input
-                    className={INPUT_MONO}
-                    type="text"
-                    inputMode="numeric"
-                    aria-invalid={!!sizeIssue}
-                    aria-describedby={id}
-                    placeholder={`Auto (${Math.ceil(tileHeight ?? 0)})`}
-                    value={height}
-                    onChange={(e) => setHeight(e.target.value)}
-                  />
-                </label>
-              </div>
-            )}
-            {png && (
-              <>
+              <label className={FIELD}>
+                Height (px)
+                <input
+                  className={INPUT_MONO}
+                  type="text"
+                  inputMode="numeric"
+                  aria-invalid={!!sizeIssue}
+                  aria-describedby={`${id}-status`}
+                  placeholder={`Auto (${Math.ceil(tileHeight ?? 0)})`}
+                  value={height}
+                  onChange={(e) => setHeight(e.target.value)}
+                />
+              </label>
+            </div>
+          )}
+          {png && (
+            <>
+              <label className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  checked={transparent}
+                  onChange={(e) => setTransparent(e.target.checked)}
+                />
+                Transparent background
+              </label>
+              {!transparent && (
                 <label className="flex items-center gap-2">
+                  Background
                   <input
-                    type="checkbox"
-                    checked={transparent}
-                    onChange={(e) => setTransparent(e.target.checked)}
+                    type="color"
+                    value={background}
+                    onChange={(e) => setBackground(e.target.value)}
                   />
-                  Transparent background
+                  {background}
                 </label>
-                {!transparent && (
-                  <label className="flex items-center gap-2">
-                    Background
-                    <input
-                      type="color"
-                      value={background}
-                      onChange={(e) => setBackground(e.target.value)}
-                    />
-                    {background}
-                  </label>
-                )}
-              </>
-            )}
-          </div>
-        </details>
-      )}
-      <p className="text-sm text-fg-muted">
-        By {entry.creator || "unknown creator"}. <a href="#credits">View credits</a>
-      </p>
+              )}
+            </>
+          )}
+        </div>
+      </div>
     </section>
   );
 }

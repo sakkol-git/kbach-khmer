@@ -12,8 +12,7 @@ import {
 } from "../../lib/api/client";
 import { canOpen } from "../../lib/workflow/studio";
 import { useResource } from "../../lib/workflow/useApi";
-import { Rosette } from "../Rosette";
-import { CARD, STATUS_ERROR, badgeClass, buttonClass, cx } from "../ui";
+import { STATUS_ERROR, badgeClass, buttonClass } from "../ui";
 import { EmptyState, LoadingState, ServiceError } from "./parts";
 import { StudioNav } from "./StudioNav";
 
@@ -64,54 +63,42 @@ function SimulatorLogin({
   }
 
   return (
-    <div
-      className={cx(
-        CARD,
-        "mx-auto my-4 grid w-full max-w-lg overflow-hidden md:my-12 md:grid-cols-[2fr_3fr]",
-      )}
-    >
-      <header className="relative isolate flex flex-col items-start gap-4 overflow-hidden bg-accent-subtle p-6 sm:p-9">
-        <Rosette className="absolute -right-16 -bottom-24 -z-10 size-80 text-accent-text opacity-[.07]" />
+    <div className="grid gap-x-16 gap-y-10 py-8 md:grid-cols-2 md:py-12">
+      <header className="grid content-start justify-items-start gap-4">
         <span className={badgeClass("warning")}>Local MEAKEA simulator</span>
-        <h1 className="max-w-[14ch] text-3xl">Contributor Studio</h1>
-        <p className="max-w-[34ch] text-sm text-fg-muted">
+        <h1>Contributor Studio</h1>
+        <p className="max-w-sm text-subheading text-fg-muted">
           Use a test account to design, review or publish artwork. All sign-ins stay on this
           machine.
         </p>
-        <Link href="/catalog" className="mt-auto pt-2 text-sm font-semibold">
-          Browse without signing in →
+        <Link href="/catalog" className="flex min-h-control items-center font-medium">
+          Browse without signing in
         </Link>
       </header>
-      <section aria-labelledby="select-account" className="grid min-w-0 gap-3 p-5 sm:p-8">
-        <h2 id="select-account" className="text-xl">
+      <section aria-labelledby="select-account" className="grid min-w-0 content-start gap-4">
+        <h2 id="select-account" className="text-subheading">
           Choose a test account
         </h2>
-        <p className="text-sm text-fg-muted">
+        <p className="text-small text-fg-muted">
           Each name describes a demo identity. Your assigned roles determine what you can do.
         </p>
         {ended && !error && (
           <p
             role="status"
-            className="rounded-md bg-warning-subtle px-3 py-2 text-sm text-warning-text"
+            className="rounded-control bg-warning-subtle px-3 py-2 text-small text-warning-text"
           >
             Your Studio session ended. Choose an account to sign in again.
           </p>
         )}
-        <div aria-busy={!!pending} className="grid gap-2">
+        <div aria-busy={!!pending} className="border-t border-border">
           {identities.map(({ id, displayName }) => (
             <button
               type="button"
               key={id}
               disabled={!!pending}
-              className="flex min-h-12 cursor-pointer items-center gap-3 rounded-md border border-border px-3 py-2 text-left text-sm font-medium hover:bg-fill disabled:cursor-wait disabled:opacity-60"
+              className="flex min-h-control w-full cursor-pointer items-center gap-4 border-b border-border py-3 text-left font-medium transition-colors duration-(--duration-press) hover:bg-fill disabled:cursor-wait disabled:opacity-60"
               onClick={() => void launch(id)}
             >
-              <span
-                aria-hidden="true"
-                className="grid size-7 shrink-0 place-items-center rounded-full bg-accent-subtle text-accent-text"
-              >
-                {displayName.slice(0, 1)}
-              </span>
               <span className="flex-1 wrap-anywhere">{displayName}</span>
               {pending === id ? (
                 <span role="status">Signing in…</span>
@@ -201,10 +188,10 @@ export function StudioGate({ children }: { readonly children: ReactNode }) {
       {session.refreshError && (
         <div
           role="alert"
-          className="flex flex-wrap items-center gap-2 rounded-md bg-warning-subtle px-3 py-2 text-sm text-warning-text"
+          className="flex flex-wrap items-center gap-2 rounded-control bg-warning-subtle px-3 py-2 text-small text-warning-text"
         >
           Could not recheck access. Your current screen is still open.
-          <button type="button" className={buttonClass("secondary", "sm")} onClick={refresh}>
+          <button type="button" className={buttonClass("secondary", "compact")} onClick={refresh}>
             Retry
           </button>
         </div>

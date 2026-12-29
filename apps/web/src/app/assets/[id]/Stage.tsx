@@ -1,39 +1,51 @@
 "use client";
-import { Label, useLabel } from "../../../components/LanguagePreview";
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { useHydrated } from "../../../lib/useHydrated";
-import { SELECT_QUIET, buttonClass, cx } from "../../../components/ui";
+import { useEffect, useRef, useState, ViewTransition, type ReactNode } from "react";
+import { ArtworkDrawing } from "../../../components/ArtworkDrawing";
 import { CopyButton } from "../../../components/CopyButton";
-import { stageTheme } from "../../../lib/artwork";
+import { InUseStage, layoutExamples } from "../../../components/InUse";
+import { Label, useLabel } from "../../../components/LanguagePreview";
+import { SEGMENT_ITEM, SEGMENT_TRACK, SELECT_QUIET, buttonClass, cx } from "../../../components/ui";
+import {
+  borderFill,
+  entryDrawing,
+  floodStyle,
+  iconFill,
+  inkOn,
+  stageTheme,
+} from "../../../lib/artwork";
+import { artTransition, type CatalogEntry } from "../../../lib/catalog";
+import { useHydrated } from "../../../lib/useHydrated";
 
-const BACKGROUNDS = ["auto", "grid", "light", "dark"] as const;
+const VIEWS = ["Finished", "Drawing", "In use"] as const;
+type View = (typeof VIEWS)[number];
+
+const BACKGROUNDS = ["auto", "color", "grid", "light", "dark"] as const;
 type Background = (typeof BACKGROUNDS)[number];
 
 /**
- * The artwork area: the drawing at display size, a row at actual size, and the
- * preview tools. It follows the page theme unless the artwork would disappear
- * against it, or the visitor picks a background. None of this affects exports.
+ * The workbench: one stage with three views of the same piece, finished, as a
+ * drawing and in use. Color, size and background carry across all of them, and
+ * none of the preview tools affect exports.
  */
 export function Stage({
+  entry,
   breadcrumb,
-  children,
   actual,
-  tools,
   color,
   size,
   invalid,
 }: {
+  readonly entry: CatalogEntry;
   readonly breadcrumb: ReactNode;
-  /** The artwork at display size. Also shown in the expanded view. */
-  readonly children: ReactNode;
   /** The artwork at actual size. */
   readonly actual: ReactNode;
-  readonly tools?: ReactNode;
   readonly color: string;
   readonly size: number;
   readonly invalid: boolean;
 }) {
   const label = useLabel();
+  const [view, setView] = useState<View>("Finished");
+  const [example, setExample] = useState("");
   const [background, setBackground] = useState<Background>("auto");
   const [scale, setScale] = useState(1);
   const hydrated = useHydrated();
@@ -49,54 +61,127 @@ export function Stage({
     url.searchParams.set("size", String(size));
     if (url.href !== location.href) history.replaceState(null, "", url);
   }, [color, size, invalid]);
-  const theme = background === "light" || background === "dark" ? background : stageTheme(color);
-  const surface = cx("bg-canvas", background === "grid" && "canvas-grid");
+
+  // The use examples bring their own grounds, so a filled stage would hide them.
+  const flood = background === "color" && view !== "In use";
+  const ink = flood ? inkOn(color) : color;
+  const theme = background === "light" || background === "dark" ? background : stageTheme(ink);
+  const surface = cx(
+    "bg-canvas",
+    flood && "art-flood",
+    background === "grid" && view !== "In use" && "canvas-grid",
+  );
+  const style = flood ? floodStyle(color) : undefined;
+  const examples = layoutExamples(entry, color);
+  const shown = examples.some(({ id }) => id === example) ? example : (examples[0]?.id ?? "");
+
+  const artwork =
+    view === "Drawing" ? (
+      <ArtworkDrawing
+        drawing={entryDrawing(entry)}
+        repeats={entry.kind === "border"}
+        name={entry.nameEn}
+        color={ink}
+      />
+    ) : view === "In use" ? (
+      <div className="px-gutter">
+        <InUseStage entry={entry} color={color} shown={shown} />
+      </div>
+    ) : (
+      <div
+        className={entry.kind === "border" ? "art-border" : "art-icon"}
+        role="img"
+        aria-label={`${entry.nameEn} in ${color}, enlarged`}
+        style={entry.kind === "border" ? borderFill(entry, ink) : iconFill(entry, ink)}
+      />
+    );
+
   return (
     <section
       aria-label="Artwork"
       className={cx("art-theme art-stage", surface)}
       data-theme={theme}
       data-background={background}
+      data-view={view}
+      style={style}
     >
-      <div className="pt-5">{breadcrumb}</div>
-      <div className="art-stage-main">{children}</div>
-      <div>{actual}</div>
-      <div className="-ml-2 flex flex-wrap items-center pt-3 pb-4">
-        {tools}
-        <select
-          aria-label="Preview background"
-          className={SELECT_QUIET}
-          value={background}
-          onChange={(event) => {
-            const next = BACKGROUNDS.find((option) => option === event.target.value);
-            if (next) setBackground(next);
-          }}
-        >
-          <option value="auto">{label("Background")}</option>
-          <option value="grid">Checkerboard</option>
-          <option value="light">White</option>
-          <option value="dark">Black</option>
-        </select>
-        <button
-          type="button"
-          onClick={() => {
-            setScale(1);
-            dialog.current?.showModal();
-          }}
-          className={buttonClass("ghost", "lg", "px-2! font-medium!")}
-        >
-          <Label id="Expand" />
-        </button>
-        <CopyButton
-          disabled={!href || invalid}
-          text={href}
-          label="Link"
-          size="lg"
-          className="px-2! font-medium!"
-        >
-          {label("Copy link")}
-        </CopyButton>
+      <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 pt-5">
+        {breadcrumb}
+        <div role="group" aria-label="Artwork view" className={cx(SEGMENT_TRACK, "max-sm:-ml-3")}>
+          {VIEWS.map((id) => (
+            <button
+              key={id}
+              type="button"
+              className={SEGMENT_ITEM}
+              aria-pressed={view === id}
+              onClick={() => setView(id)}
+            >
+              <Label id={id} />
+            </button>
+          ))}
+        </div>
       </div>
+      <ViewTransition name={artTransition(entry.id)} share="art" default="none">
+        <div className="art-stage-main">{artwork}</div>
+      </ViewTransition>
+      {view === "In use" ? (
+        <div className="pt-3 pb-4">
+          <div role="group" aria-label="Layout example" className={cx(SEGMENT_TRACK, "-ml-3")}>
+            {examples.map(({ id, caption }) => (
+              <button
+                key={id}
+                type="button"
+                className={SEGMENT_ITEM}
+                aria-pressed={id === shown}
+                onClick={() => setExample(id)}
+              >
+                {caption}
+              </button>
+            ))}
+          </div>
+          <p className="pt-2 text-small text-fg-muted">Layout examples with placeholder text.</p>
+        </div>
+      ) : (
+        <>
+          <div>{flood ? null : actual}</div>
+          <div className="-ml-2 flex flex-wrap items-center pt-3 pb-4">
+            <select
+              aria-label="Preview background"
+              className={SELECT_QUIET}
+              value={background}
+              onChange={(event) => {
+                const next = BACKGROUNDS.find((option) => option === event.target.value);
+                if (next) setBackground(next);
+              }}
+            >
+              <option value="auto">{label("Background")}</option>
+              <option value="color">Filled with the color</option>
+              <option value="grid">Checkerboard</option>
+              <option value="light">White</option>
+              <option value="dark">Black</option>
+            </select>
+            <button
+              type="button"
+              onClick={() => {
+                setScale(1);
+                dialog.current?.showModal();
+              }}
+              className={buttonClass("ghost", "standard", "px-2!")}
+            >
+              <Label id="Expand" />
+            </button>
+            <CopyButton
+              disabled={!href || invalid}
+              text={href}
+              label="Link"
+              size="standard"
+              className="px-2!"
+            >
+              {label("Copy link")}
+            </CopyButton>
+          </div>
+        </>
+      )}
       <dialog
         ref={dialog}
         aria-label="Expanded preview"
@@ -104,7 +189,7 @@ export function Stage({
       >
         <div className="flex h-full flex-col">
           <div className="flex flex-wrap items-center justify-between gap-3 p-4">
-            <label className="text-sm">
+            <label className="text-small">
               Zoom{" "}
               <select
                 className={SELECT_QUIET}
@@ -120,7 +205,7 @@ export function Stage({
             </label>
             <button
               type="button"
-              className={buttonClass("secondary", "lg")}
+              className={buttonClass("secondary")}
               onClick={() => dialog.current?.close()}
             >
               <Label id="Close" />
@@ -132,7 +217,7 @@ export function Stage({
             role="region"
             aria-label="Zoomed artwork"
           >
-            <div style={{ zoom: scale }}>{children}</div>
+            <div style={{ zoom: scale }}>{artwork}</div>
           </div>
         </div>
       </dialog>

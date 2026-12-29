@@ -86,7 +86,7 @@ Without the built packages the API still starts and stores files, but conversion
 submitting and publishing return `503 CONVERTER_UNAVAILABLE`. The startup log says which:
 
 ```text
-SVG converter ready: kbach-khmer-svg-import/1
+SVG converter ready: kbach-khmer-svg-import/2
 ```
 
 ## 4. Run the API
@@ -126,18 +126,18 @@ Flyway connection setting, check that they are connected to that container, and 
 database in `.env`. They also run the converter, so build the packages first (step 3).
 GitHub Actions runs the same command on pull requests and on pushes to `main`.
 
-| Test class                              | Covers                                                                                                                                                               |
-| --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `WorkflowIntegrationTests`              | Drafts, invalid vs incomplete fields, tampered artwork, the full request-changes → new revision → approve → publish sequence, public visibility, lists, errors, CORS |
-| `CulturalReviewIntegrationTests`        | No publication without a matching cultural approval, change requests, incomplete and repeated decisions, the database constraint                                     |
-| `SourceIntegrationTests`                | Server checksums, duplicate and concurrent uploads, size limits, downloads, conversion issues for curves, scripts and DOCTYPE                                        |
-| `ConcurrencyIntegrationTests`           | Simultaneous saves, publishes, reviews and creates on one version: exactly one succeeds                                                                              |
-| `PublicationRollbackIntegrationTests`   | A failure inside the publication transaction, and a library rejection, change nothing                                                                                |
-| `RendererCompatibilityIntegrationTests` | Public responses validated and rendered by the JavaScript library in Node.js                                                                                         |
-| `ConverterUnavailableIntegrationTests`  | No Node.js: clear 503, uploads and drafts still work                                                                                                                 |
-| `ProductionProfileIntegrationTests`     | The deployed settings: catalog open, Studio and API docs closed, only the configured websites allowed                                                                |
-| `ApiPropertiesTests` (no database)      | Malformed website origins are refused at startup                                                                                                                     |
-| `SvgConverterTests` (no database)       | The bridge's timeout, output limit, concurrency limit and missing modules                                                                                            |
+| Test class                              | Covers                                                                                                                                                                                                                                             |
+| --------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `WorkflowIntegrationTests`              | Drafts, invalid vs incomplete fields, tampered artwork, the full request-changes → new revision → approve → publish sequence, public visibility, lists, errors, CORS                                                                               |
+| `CulturalReviewIntegrationTests`        | No publication without a matching cultural approval, change requests, incomplete and repeated decisions, the database constraint                                                                                                                   |
+| `SourceIntegrationTests`                | Server checksums, duplicate and concurrent uploads, size limits, downloads, conversion issues for crossing outlines, scripts and DOCTYPE; curves and holes from upload to publication; artwork saved by converter version 1; previews in list rows |
+| `ConcurrencyIntegrationTests`           | Simultaneous saves, publishes, reviews and creates on one version: exactly one succeeds                                                                                                                                                            |
+| `PublicationRollbackIntegrationTests`   | A failure inside the publication transaction, and a library rejection, change nothing                                                                                                                                                              |
+| `RendererCompatibilityIntegrationTests` | Public responses validated and rendered by the JavaScript library in Node.js                                                                                                                                                                       |
+| `ConverterUnavailableIntegrationTests`  | No Node.js: clear 503, uploads and drafts still work                                                                                                                                                                                               |
+| `ProductionProfileIntegrationTests`     | The deployed settings: catalog open, Studio and API docs closed, only the configured websites allowed                                                                                                                                              |
+| `ApiPropertiesTests` (no database)      | Malformed website origins are refused at startup                                                                                                                                                                                                   |
+| `SvgConverterTests` (no database)       | The bridge's timeout, output limit, concurrency limit and missing modules                                                                                                                                                                          |
 
 `pom.xml` sets `TESTCONTAINERS_TRANSPORT_TYPE=httpclient5` for the tests, because a user-level
 `~/.testcontainers.properties` naming another transport would otherwise stop Testcontainers from
@@ -266,29 +266,29 @@ membership and role rules. Examples below use the legacy local mode.
 
 All bodies are JSON unless noted. Times are ISO 8601 UTC instants with microsecond precision.
 
-| Method | Path                                                      | Purpose                                                                          |
-| ------ | --------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| POST   | `/api/applications`                                       | Create an application; revision 1 is a draft (201)                               |
-| GET    | `/api/applications?q&kind&status&page&size`               | Working revisions, most recently changed first                                   |
-| GET    | `/api/applications/queues/review?kind&page&size`          | Submitted revisions, oldest submission first                                     |
-| GET    | `/api/applications/queues/cultural-review?kind&page&size` | Technically approved revisions without a cultural decision                       |
-| GET    | `/api/applications/queues/publish?kind&page&size`         | Revisions with both approvals, oldest technical approval first                   |
-| GET    | `/api/applications/{id}`                                  | Full record: every revision and the history                                      |
-| GET    | `/api/applications/{id}/revisions/{n}`                    | One exact revision                                                               |
-| GET    | `/api/applications/{id}/events`                           | History, in order                                                                |
-| PUT    | `/api/applications/{id}/revisions/{n}`                    | Save the working draft                                                           |
-| POST   | `/api/applications/{id}/revisions/{n}/submit`             | Save and submit the working draft                                                |
-| POST   | `/api/applications/{id}/revisions/{n}/request-changes`    | Send back with a reason                                                          |
-| POST   | `/api/applications/{id}/revisions/{n}/approve`            | Technical approval; moves to cultural review (stays private)                     |
-| POST   | `/api/applications/{id}/revisions/{n}/cultural-review`    | Record the cultural decision                                                     |
-| POST   | `/api/applications/{id}/revisions`                        | Start the next revision as a copy (201)                                          |
-| POST   | `/api/applications/{id}/revisions/{n}/publish`            | Publish exactly this revision; needs both approvals                              |
-| POST   | `/api/sources`                                            | Upload an SVG (multipart part `file`): 201 new, 200 already stored               |
-| GET    | `/api/sources/{sha256}`                                   | The exact stored bytes, as an attachment                                         |
-| GET    | `/api/sources/{sha256}/info`                              | Stored file metadata                                                             |
-| POST   | `/api/sources/{sha256}/conversions?kind=`                 | Convert the stored file; returns artwork ready to save, or issues                |
-| GET    | `/api/public/assets?q&kind&culturalReview&page&size`      | Published assets, sorted by ID. `culturalReview` is `approved` or `not-reviewed` |
-| GET    | `/api/public/assets/{id}`                                 | One published asset; 404 when unknown or unpublished                             |
+| Method | Path                                                      | Purpose                                                                                                      |
+| ------ | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| POST   | `/api/applications`                                       | Create an application; revision 1 is a draft (201)                                                           |
+| GET    | `/api/applications?q&kind&status&page&size`               | Working revisions, most recently changed first. List and queue rows carry `drawing` and `color` for previews |
+| GET    | `/api/applications/queues/review?kind&page&size`          | Submitted revisions, oldest submission first                                                                 |
+| GET    | `/api/applications/queues/cultural-review?kind&page&size` | Technically approved revisions without a cultural decision                                                   |
+| GET    | `/api/applications/queues/publish?kind&page&size`         | Revisions with both approvals, oldest technical approval first                                               |
+| GET    | `/api/applications/{id}`                                  | Full record: every revision and the history                                                                  |
+| GET    | `/api/applications/{id}/revisions/{n}`                    | One exact revision                                                                                           |
+| GET    | `/api/applications/{id}/events`                           | History, in order                                                                                            |
+| PUT    | `/api/applications/{id}/revisions/{n}`                    | Save the working draft                                                                                       |
+| POST   | `/api/applications/{id}/revisions/{n}/submit`             | Save and submit the working draft                                                                            |
+| POST   | `/api/applications/{id}/revisions/{n}/request-changes`    | Send back with a reason                                                                                      |
+| POST   | `/api/applications/{id}/revisions/{n}/approve`            | Technical approval; moves to cultural review (stays private)                                                 |
+| POST   | `/api/applications/{id}/revisions/{n}/cultural-review`    | Record the cultural decision                                                                                 |
+| POST   | `/api/applications/{id}/revisions`                        | Start the next revision as a copy (201)                                                                      |
+| POST   | `/api/applications/{id}/revisions/{n}/publish`            | Publish exactly this revision; needs both approvals                                                          |
+| POST   | `/api/sources`                                            | Upload an SVG (multipart part `file`): 201 new, 200 already stored                                           |
+| GET    | `/api/sources/{sha256}`                                   | The exact stored bytes, as an attachment                                                                     |
+| GET    | `/api/sources/{sha256}/info`                              | Stored file metadata                                                                                         |
+| POST   | `/api/sources/{sha256}/conversions?kind=`                 | Convert the stored file; returns artwork ready to save, or issues                                            |
+| GET    | `/api/public/assets?q&kind&culturalReview&page&size`      | Published assets, sorted by ID. `culturalReview` is `approved` or `not-reviewed`                             |
+| GET    | `/api/public/assets/{id}`                                 | One published asset; 404 when unknown or unpublished                                                         |
 
 Lists take `page` (from 0, at most 10000) and `size` (1–100, default 20) and return
 `{items, page, size, totalItems, totalPages}`. `q` (at most 100 characters, NFC-normalized) matches
@@ -431,7 +431,7 @@ A public entry (`GET /api/public/assets/gate-icon`):
     "review": { "status": "not-reviewed" }
   },
   "publication": {
-    "record": "gate-icon/r2", "sourceSha256": "f3aa…", "converter": "kbach-khmer-svg-import/1",
+    "record": "gate-icon/r2", "sourceSha256": "f3aa…", "converter": "kbach-khmer-svg-import/2",
     "workflowReview": { "approvedAt": "…", "scope": "Submission workflow review (visual and technical) … Not a cultural review." },
     "culturalReview": "approved",
     "culturallyReviewedOn": "2026-12-28"
@@ -552,9 +552,10 @@ unknown ID and an unpublished one give the same 404.
 - Downloads are `application/octet-stream` attachments with a sanitized file name,
   `X-Content-Type-Options: nosniff` and a sandboxing CSP. Uploaded markup is never rendered.
 - When artwork is saved or submitted, the server loads the stored bytes named by
-  `origin.source.sha256`, converts them again with `packages/svg-import` (`kbach-khmer-svg-import/1`,
+  `origin.source.sha256`, converts them again with `packages/svg-import` (`kbach-khmer-svg-import/2`,
   which applies the library's technical limits), and requires the client's drawing to equal the
-  result exactly. The saved artwork is rebuilt from the server's conversion; only the display file
+  result exactly. Artwork saved by version 1 of the converter is still accepted: version 2 gives
+  the same geometry for every file version 1 converted. The saved artwork is rebuilt from the server's conversion; only the display file
   name and import time are taken from the client. Sample (`demo-sample`) artwork is refused.
 - Database checks require a submitted revision to name a stored source file, and the artwork's
   `origin.source.sha256` to equal it.

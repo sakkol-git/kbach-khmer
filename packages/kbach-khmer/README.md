@@ -24,6 +24,7 @@ and documented design principles to digital interfaces.
 | `kbach-khmer/fixtures/dev-geometric-border` | `devGeometricBorder` — **development fixture only**               |
 | `kbach-khmer/fixtures/dev-stepped-border`   | `devSteppedBorder` — **development fixture only**                 |
 | `kbach-khmer/fixtures/dev-dotted-border`    | `devDottedBorder` — **development fixture only**                  |
+| `kbach-khmer/fixtures/dev-curved-border`    | `devCurvedBorder` — **development fixture only**                  |
 | `kbach-khmer/release-manifest.json`         | The released assets: revision, credits, reuse terms and checksums |
 
 Each released asset has its own subpath, `kbach-khmer/assets/<asset-id>`. No
@@ -140,12 +141,18 @@ workspace package, so this library still has no XML parser.
 Validates a drawing with the same shape rules and limits as asset geometry.
 Error paths start with `drawing.`.
 
+### `shapeBounds(shape) → [minX, minY, maxX, maxY]`
+
+The exact area a valid shape spans, in user units. For an outline this is where
+its curves really go, not where their control points are.
+
 ### Constants
 
 - `BORDER_SCHEMA_VERSION` — the asset schema version this engine supports (`1`).
 - `TECHNICAL_LIMITS` — provisional engineering limits: motif size 4–512 CSS
-  px, export dimensions up to 8192 px, at most 256 shapes per repeat unit and
-  256 points per polygon. These protect memory and output size. **They are not
+  px, export dimensions up to 8192 px, at most 256 shapes per repeat unit,
+  256 points per polygon, 256 contours per outline and 4096 outline segments
+  per drawing, and exported SVG files up to 5 MB. These protect memory and output size. **They are not
   cultural or design rules.** Each asset declares its own narrower motif size
   range.
 
@@ -157,6 +164,7 @@ a readable `message`:
 | `code`                       | When                                                                               |
 | ---------------------------- | ---------------------------------------------------------------------------------- |
 | `INVALID_OPTION`             | Missing, non-finite, out-of-range or wrongly typed option, or a non-object options |
+| `EXPORT_TOO_LARGE`           | `exportBorderSvg` would write a file above `TECHNICAL_LIMITS.maxExportBytes`       |
 | `UNKNOWN_OPTION`             | An option key the function does not support (e.g. `colour`)                        |
 | `INVALID_ASSET`              | Malformed asset definition                                                         |
 | `UNSUPPORTED_SCHEMA_VERSION` | An asset `schemaVersion` other than `1`                                            |
@@ -185,7 +193,7 @@ A horizontal border is plain data (`HorizontalBorderAsset`):
 | `revision`      | Identifier of this exact geometry and metadata revision                                                                                                                                                                              |
 | `label`         | Plain technical label. **Not** a reviewed Khmer or English name                                                                                                                                                                      |
 | `repeatUnit`    | `{ width, height }` in user units. A tile's viewBox is `0 0 width height`                                                                                                                                                            |
-| `shapes`        | `rect`, `polygon` or `circle` shapes inside the repeat unit, filled with the foreground color                                                                                                                                        |
+| `shapes`        | `rect`, `polygon`, `circle` or `outline` shapes inside the repeat unit, filled with the foreground color                                                                                                                             |
 | `color`         | `{ default }` — the single editable color slot, `#RRGGBB`                                                                                                                                                                            |
 | `motifSize`     | `{ default, min, max }` in CSS pixels of repeat-unit width                                                                                                                                                                           |
 | `provenance`    | `development-fixture` (test geometry), `release-snapshot` (released from a culturally approved catalog publication; always `approved`), or `catalog-publication` (published by the API from an imported file; always `not-reviewed`) |
@@ -194,6 +202,39 @@ A horizontal border is plain data (`HorizontalBorderAsset`):
 Geometry is a deliberately narrow, validated vocabulary. The library does not
 parse or sanitize arbitrary SVG; uploaded artwork is converted and validated
 by `kbach-khmer-svg-import` and the API. Shapes must lie inside the repeat unit, so tiles join edge to edge.
+
+An `outline` is made of closed contours, each a `start` point and a list of
+segments: `["L", x, y]` for a straight line, `["C", x1, y1, x2, y2, x, y]` for a
+cubic curve. `hole: true` cuts a contour out of the outline, so the page shows
+through. Curves are stored and drawn exactly, never flattened into short lines.
+Every point of a curve must lie inside the drawing area; its control points may
+lie outside. Holes must lie inside a solid contour. The direction a contour is
+drawn in does not matter.
+
+```js
+// An oval with an oval opening.
+({
+  type: "outline",
+  contours: [
+    {
+      start: [12, 6],
+      segments: [
+        ["C", 16, 0, 32, 0, 36, 6],
+        ["C", 32, 12, 16, 12, 12, 6],
+      ],
+      hole: false,
+    },
+    {
+      start: [17, 6],
+      segments: [
+        ["C", 20, 3, 28, 3, 31, 6],
+        ["C", 28, 9, 20, 9, 17, 6],
+      ],
+      hole: true,
+    },
+  ],
+});
+```
 
 ## Determinism
 

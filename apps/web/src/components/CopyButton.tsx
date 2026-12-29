@@ -23,7 +23,7 @@ export function CopyButton({
   label,
   children,
   variant = "ghost",
-  size = "sm",
+  size = "compact",
   className,
 }: CopyButtonProps) {
   const [state, setState] = useState<CopyState>("idle");

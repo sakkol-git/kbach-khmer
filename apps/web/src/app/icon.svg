@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-32 -32 64 64">
+  <style>
+    path { fill: #201e1b }
+    @media (prefers-color-scheme: dark) { path { fill: #f1eeea } }
+  </style>
+  <path d="M0 -32C-2 -27 -14 -19 0 -7C14 -19 2 -27 0 -32Z"/>
+  <path transform="rotate(45)" d="M0 -32C-2 -27 -14 -19 0 -7C14 -19 2 -27 0 -32Z"/>
+  <path transform="rotate(90)" d="M0 -32C-2 -27 -14 -19 0 -7C14 -19 2 -27 0 -32Z"/>
+  <path transform="rotate(135)" d="M0 -32C-2 -27 -14 -19 0 -7C14 -19 2 -27 0 -32Z"/>
+  <path transform="rotate(180)" d="M0 -32C-2 -27 -14 -19 0 -7C14 -19 2 -27 0 -32Z"/>
+  <path transform="rotate(225)" d="M0 -32C-2 -27 -14 -19 0 -7C14 -19 2 -27 0 -32Z"/>
+  <path transform="rotate(270)" d="M0 -32C-2 -27 -14 -19 0 -7C14 -19 2 -27 0 -32Z"/>
+  <path transform="rotate(315)" d="M0 -32C-2 -27 -14 -19 0 -7C14 -19 2 -27 0 -32Z"/>
+</svg>

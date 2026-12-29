@@ -29,8 +29,14 @@ function applyChoice(choice: ThemeChoice): void {
   } catch {
     // Storage can be blocked; the theme still applies for this page view.
   }
-  if (choice === "system") document.documentElement.removeAttribute("data-theme");
-  else document.documentElement.setAttribute("data-theme", choice);
+  const root = document.documentElement;
+  // Hold transitions, or the buttons fade after the page has already changed.
+  root.setAttribute("data-theme-switching", "");
+  if (choice === "system") root.removeAttribute("data-theme");
+  else root.setAttribute("data-theme", choice);
+  // Reading a style applies the new colors before transitions come back.
+  void getComputedStyle(root).color;
+  requestAnimationFrame(() => root.removeAttribute("data-theme-switching"));
   for (const listener of listeners) listener();
 }
 
@@ -80,12 +86,12 @@ function Icon({ choice }: { choice: ThemeChoice }) {
 export function ThemeToggle() {
   const choice = useSyncExternalStore(subscribe, readChoice, () => "system" as ThemeChoice);
   return (
-    <div className="inline-flex rounded-md bg-fill p-0.5" role="group" aria-label="Color theme">
+    <div className="inline-flex gap-1" role="group" aria-label="Color theme">
       {THEME_CHOICES.map((option) => (
         <button
           key={option}
           type="button"
-          className="grid size-7 cursor-pointer place-items-center rounded-sm border-0 bg-transparent p-0 text-fg-muted hover:text-fg aria-pressed:bg-control-selected aria-pressed:text-fg aria-pressed:shadow-sm min-[401px]:size-[30px]"
+          className="touch-area grid size-control-compact cursor-pointer place-items-center rounded-control text-fg-muted transition-colors duration-(--duration-control) hover:text-fg aria-pressed:bg-fill-active aria-pressed:text-fg"
           aria-pressed={choice === option}
           aria-label={LABELS[option]}
           title={LABELS[option]}

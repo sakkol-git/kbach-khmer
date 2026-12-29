@@ -5,7 +5,7 @@ import { buttonClass } from "./ui";
 import { API_BASE_URL } from "../lib/api/config";
 
 /**
- * Shown on public pages when the catalog API cannot answer. Published assets
+ * One quiet line on public pages when the catalog API cannot answer. Published assets
  * are then not shown at all: nothing is substituted from fixtures or caches.
  */
 export function PublicApiError({
@@ -19,20 +19,20 @@ export function PublicApiError({
   const [pending, start] = useTransition();
   return (
     <div
-      role="alert"
-      className="mb-4 flex flex-wrap items-center gap-3 rounded-lg border border-border bg-surface-raised px-4 py-2 text-sm"
+      role="status"
+      className="flex flex-wrap items-center gap-x-3 pt-4 text-small text-fg-muted"
     >
-      <strong className="text-danger-text">{what} could not be loaded</strong>
+      <span>{what} could not be loaded.</span>
       <button
         type="button"
         disabled={pending}
-        className={buttonClass("secondary", "sm")}
+        className={buttonClass("ghost", "compact", "-ml-3")}
         onClick={() => start(() => router.refresh())}
       >
         {pending ? "Retrying…" : "Try again"}
       </button>
       <details>
-        <summary>Technical details</summary>
+        <summary className="cursor-pointer">Technical details</summary>
         <span>{detail}</span>
         <span className="text-fg-muted">
           The catalog API is expected at <code>{API_BASE_URL}</code>. Reload the page to try again.
