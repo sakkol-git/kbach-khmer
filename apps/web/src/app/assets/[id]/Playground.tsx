@@ -25,6 +25,8 @@ import {
   reactSnippet,
   serverBorderReactSnippet,
   serverBorderSnippet,
+  serverBorderVueSnippet,
+  saveBorderSnippet,
   vueSnippet,
   type SnippetSettings,
 } from "../../../lib/snippets";
@@ -124,14 +126,26 @@ export function Playground({ entry, slots, initialSize, initialColor }: Playgrou
           {
             id: "js",
             label: "JavaScript",
-            fileName: "border.mjs",
+            fileName: "main.js",
             code: serverBorderSnippet(publicAssetUrl(entry.id), settings),
           },
           {
+            id: "vue",
+            label: "Vue",
+            fileName: "PageBorder.vue",
+            code: serverBorderVueSnippet(publicAssetUrl(entry.id), settings),
+          },
+          {
             id: "react",
-            label: "React (server)",
+            label: "React",
             fileName: "PageBorder.jsx",
             code: serverBorderReactSnippet(publicAssetUrl(entry.id), settings),
+          },
+          {
+            id: "node",
+            label: "Node.js",
+            fileName: "border.mjs",
+            code: saveBorderSnippet(publicAssetUrl(entry.id), settings),
           },
         ]),
   ];
@@ -287,7 +301,12 @@ export function Playground({ entry, slots, initialSize, initialColor }: Playgrou
             <p className="text-small text-fg-muted">
               Uses the settings above, so the copied code draws the border shown at actual size.
             </p>
-            {hasPackageExport(entry) ? null : <ServerCodeNote />}
+            {hasPackageExport(entry) ? null : (
+              <ServerCodeNote>
+                The Node.js script saves it as CSS instead, so your site keeps working if the server
+                is down.
+              </ServerCodeNote>
+            )}
             {invalid ? (
               <p role="status" className={STATUS_ERROR}>
                 Correct the settings above to copy code.

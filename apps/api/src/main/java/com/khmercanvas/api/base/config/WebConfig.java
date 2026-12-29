@@ -25,6 +25,14 @@ public class WebConfig implements WebMvcConfigurer {
 
   @Override
   public void addCorsMappings(CorsRegistry registry) {
+    // Any website may read the published catalog, but never with a visitor's cookies. The first
+    // matching rule applies, so this one must come before the rule for the rest of the API.
+    registry
+        .addMapping("/api/public/assets/**")
+        .allowedOrigins("*")
+        .allowedMethods("GET")
+        .allowCredentials(false)
+        .maxAge(3600);
     registry
         .addMapping("/api/**")
         .allowedOrigins(properties.cors().allowedOrigins().toArray(String[]::new))

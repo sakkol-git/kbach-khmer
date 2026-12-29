@@ -9,6 +9,8 @@ import {
   reactSnippet,
   serverBorderReactSnippet,
   serverBorderSnippet,
+  serverBorderVueSnippet,
+  saveBorderSnippet,
   serverIconSnippet,
   vueSnippet,
 } from "./snippets";
@@ -68,14 +70,19 @@ describe("code snippets", () => {
 
   it("server snippets load the piece, then draw it with the current settings", () => {
     const url = "https://api.example/api/public/assets/some-piece";
-    for (const snippet of [serverBorderSnippet, serverBorderReactSnippet]) {
+    for (const snippet of [
+      serverBorderSnippet,
+      serverBorderVueSnippet,
+      serverBorderReactSnippet,
+      saveBorderSnippet,
+    ]) {
       const code = snippet(url, settings);
       expect(code).toContain(`import { renderBorder } from "kbach-khmer";`);
       expect(code).toContain(`await fetch("${url}")`);
       expect(code).toContain(`color: "#123abc"`);
       expect(code).toContain("motifSize: 40.5");
     }
-    const icon = serverIconSnippet(url, { size: 32, color: "#123abc" });
+    const icon = serverIconSnippet(url, doorway, { size: 32, color: "#123abc" });
     expect(icon).toContain(`await fetch("${url}")`);
     expect(icon).toContain(`renderIcon(asset, { size: 32, color: "#123abc" })`);
   });

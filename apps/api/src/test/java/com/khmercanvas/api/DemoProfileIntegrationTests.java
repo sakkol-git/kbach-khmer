@@ -101,9 +101,31 @@ class DemoProfileIntegrationTests extends IntegrationTest {
         "SELECT count(*) FROM cultural_review WHERE application_id LIKE 'demo-%'", Integer.class)).isZero();
   }
 
-  /** Last: it uses up the attempts that every browser shares. */
+  /** Any website may read the catalog, but not Studio, even through a signed-in person's browser. */
   @Test
   @Order(5)
+  void otherWebsitesCannotUseASignedInPersonsStudio() {
+    Http visitor = browser();
+    Http signedIn = signIn(visitor, visitor.post(ACCESS, Map.of("code", CODE)).body(), 0);
+    Http elsewhere = signedIn.withHeader("Origin", "https://unrelated.example");
+    var catalog = elsewhere.get("/api/public/assets");
+    assertThat(catalog.status()).isEqualTo(200);
+    assertThat(catalog.header("Access-Control-Allow-Origin")).isEqualTo("*");
+    assertThat(catalog.header("Access-Control-Allow-Credentials")).isNull();
+
+    assertThat(signedIn.get("/api/applications").status()).isEqualTo(200);
+    for (String path : List.of(SESSION, "/api/applications", "/api/applications/demo-drop")) {
+      var refused = elsewhere.get(path);
+      assertThat(refused.status()).as(path).isEqualTo(403);
+      assertThat(refused.header("Access-Control-Allow-Origin")).as(path).isNull();
+    }
+    assertThat(elsewhere.post("/api/studio/logout", null).status()).isEqualTo(403);
+    assertThat(signedIn.get("/api/applications").status()).isEqualTo(200);
+  }
+
+  /** Last: it uses up the attempts that every browser shares. */
+  @Test
+  @Order(6)
   void repeatedWrongCodesAreStoppedForEveryone() {
     Http guesser = browser();
     int status = 0;

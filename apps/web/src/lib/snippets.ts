@@ -7,6 +7,15 @@ import type { BorderEntry, Exported, IconEntry } from "./catalog";
 
 export const INSTALL_COMMAND = "npm install kbach-khmer";
 
+/** The lines that put a rendered border on a page. */
+export const APPLY_BORDER = `const element = document.querySelector(".page-border");
+element.style.backgroundImage = border.backgroundImage;
+element.style.backgroundRepeat = border.backgroundRepeat;
+element.style.backgroundSize = border.backgroundSize;
+element.style.backgroundPosition = border.backgroundPosition;
+element.style.height = border.height;
+element.setAttribute("aria-hidden", "true"); // decorative`;
+
 export interface SnippetSettings {
   readonly color: string;
   readonly motifSize: number;
@@ -21,13 +30,7 @@ const border = renderBorder(${entry.exportName}, {
   motifSize: ${settings.motifSize},
 });
 
-const element = document.querySelector(".page-border");
-element.style.backgroundImage = border.backgroundImage;
-element.style.backgroundRepeat = border.backgroundRepeat;
-element.style.backgroundSize = border.backgroundSize;
-element.style.backgroundPosition = border.backgroundPosition;
-element.style.height = border.height;
-element.setAttribute("aria-hidden", "true"); // decorative
+${APPLY_BORDER}
 `;
 }
 
@@ -102,26 +105,29 @@ export interface IconSnippetSettings {
   readonly color: string;
 }
 
+/** Where the icon goes: decorative, or in a control with its own name. */
+function iconUsage(entry: IconEntry): string {
+  const action = entry.exampleAction;
+  return action === null
+    ? `// Decorative: the SVG is marked aria-hidden="true" by default.
+document.querySelector(".icon-slot").innerHTML = svg;`
+    : `// Inside a control with its own name, keep the default aria-hidden="true".
+const button = document.querySelector("button.${action.toLowerCase().replaceAll(" ", "-")}");
+button.setAttribute("aria-label", "${action}");
+button.innerHTML = svg;`;
+}
+
 /** JavaScript for an icon, with the size and color shown in the playground. */
 export function iconJavascriptSnippet(
   entry: Exported<IconEntry>,
   settings: IconSnippetSettings,
 ): string {
-  const action = entry.exampleAction;
-  const usage =
-    action === null
-      ? `// Decorative: the SVG is marked aria-hidden="true" by default.
-document.querySelector(".icon-slot").innerHTML = svg;`
-      : `// Inside a control with its own name, keep the default aria-hidden="true".
-const button = document.querySelector("button.${action.toLowerCase()}");
-button.setAttribute("aria-label", "${action}");
-button.innerHTML = svg;`;
   return `import { renderIcon } from "kbach-khmer";
 import { ${entry.exportName} } from "${entry.importPath}";
 
 const { svg } = renderIcon(${entry.exportName}, { size: ${settings.size}, color: "${settings.color}" });
 
-${usage}
+${iconUsage(entry)}
 `;
 }
 
@@ -151,23 +157,18 @@ ${note}
 
 /**
  * Code for a published piece the package does not contain: load its data from
- * the catalog server and draw it with the npm package.
- *
- * It writes a file, because the server refuses requests from pages on other
- * websites, and because a build keeps its artwork when the server is down or
- * publishes a newer revision.
+ * the catalog server, which any website may read, and draw it with the npm
+ * package.
  */
-function loadAsset(assetUrl: string): string {
+function loadAsset(assetUrl: string, indent = ""): string {
   return `const response = await fetch("${assetUrl}");
 if (!response.ok) throw new Error(\`The catalog answered HTTP \${response.status}\`);
-const { asset } = await response.json();`;
+const { asset } = await response.json();`.replace(/^/gm, indent);
 }
 
-/** Node.js script that writes a published border as a CSS file. */
+/** Browser code that draws a published border. */
 export function serverBorderSnippet(assetUrl: string, settings: SnippetSettings): string {
-  return `// Run with Node.js 22.12 or later: node border.mjs
-import { writeFile } from "node:fs/promises";
-import { renderBorder } from "kbach-khmer";
+  return `import { renderBorder } from "kbach-khmer";
 
 ${loadAsset(assetUrl)}
 
@@ -176,20 +177,56 @@ const border = renderBorder(asset, {
   motifSize: ${settings.motifSize},
 });
 
-await writeFile("border.css", \`.page-border { \${border.cssText} }\\n\`);
-// In your page: <div class="page-border" aria-hidden="true"></div>
+${APPLY_BORDER}
 `;
 }
 
-/** Next.js server component that draws a published border. */
-export function serverBorderReactSnippet(assetUrl: string, settings: SnippetSettings): string {
-  return `// A server component, for example in Next.js.
+/** Vue component that loads and draws a published border. */
+export function serverBorderVueSnippet(assetUrl: string, settings: SnippetSettings): string {
+  return `<script setup>
+import { onMounted, ref } from "vue";
 import { renderBorder } from "kbach-khmer";
 
-export async function PageBorder() {
-${loadAsset(assetUrl).replace(/^/gm, "  ")}
+const border = ref(null);
 
-  const border = renderBorder(asset, { color: "${settings.color}", motifSize: ${settings.motifSize} });
+onMounted(async () => {
+${loadAsset(assetUrl, "  ")}
+  border.value = renderBorder(asset, { color: "${settings.color}", motifSize: ${settings.motifSize} });
+});
+</script>
+
+<template>
+  <div
+    v-if="border"
+    aria-hidden="true"
+    :style="{
+      backgroundImage: border.backgroundImage,
+      backgroundRepeat: border.backgroundRepeat,
+      backgroundSize: border.backgroundSize,
+      backgroundPosition: border.backgroundPosition,
+      height: border.height,
+    }"
+  ></div>
+</template>
+`;
+}
+
+/** React component that loads and draws a published border. */
+export function serverBorderReactSnippet(assetUrl: string, settings: SnippetSettings): string {
+  return `import { useEffect, useState } from "react";
+import { renderBorder } from "kbach-khmer";
+
+async function loadBorder() {
+${loadAsset(assetUrl, "  ")}
+  return renderBorder(asset, { color: "${settings.color}", motifSize: ${settings.motifSize} });
+}
+
+export function PageBorder() {
+  const [border, setBorder] = useState(null);
+  useEffect(() => {
+    loadBorder().then(setBorder, console.error);
+  }, []);
+  if (!border) return null;
   return (
     <div
       aria-hidden="true"
@@ -206,16 +243,32 @@ ${loadAsset(assetUrl).replace(/^/gm, "  ")}
 `;
 }
 
-/** Node.js script that writes a published icon as an SVG file. */
-export function serverIconSnippet(assetUrl: string, settings: IconSnippetSettings): string {
-  return `// Run with Node.js 22.12 or later: node icon.mjs
-import { writeFile } from "node:fs/promises";
-import { renderIcon } from "kbach-khmer";
+/** Browser code that draws a published icon. */
+export function serverIconSnippet(
+  assetUrl: string,
+  entry: IconEntry,
+  settings: IconSnippetSettings,
+): string {
+  return `import { renderIcon } from "kbach-khmer";
 
 ${loadAsset(assetUrl)}
 
-const icon = renderIcon(asset, { size: ${settings.size}, color: "${settings.color}" });
+const { svg } = renderIcon(asset, { size: ${settings.size}, color: "${settings.color}" });
 
-await writeFile(icon.fileName, icon.svg);
+${iconUsage(entry)}
+`;
+}
+
+/** Node.js script that saves a published border as CSS, so a site needs no catalog server. */
+export function saveBorderSnippet(assetUrl: string, settings: SnippetSettings): string {
+  return `// Run with Node.js 22.12 or later: node border.mjs
+import { writeFile } from "node:fs/promises";
+import { renderBorder } from "kbach-khmer";
+
+${loadAsset(assetUrl)}
+
+const border = renderBorder(asset, { color: "${settings.color}", motifSize: ${settings.motifSize} });
+
+await writeFile("border.css", \`.page-border { \${border.cssText} }\\n\`);
 `;
 }

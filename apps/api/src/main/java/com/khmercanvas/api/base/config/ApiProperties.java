@@ -12,7 +12,10 @@ import java.util.List;
 public record ApiProperties(
     @DefaultValue Cors cors, @DefaultValue Converter converter, @DefaultValue Limits limits) {
 
-  /** Browser origins allowed to call /api/** (by default, the website's dev server). */
+  /**
+   * Browser origins allowed to call /api/** (by default, the website's dev server). The published
+   * catalog is the exception: any website may read it.
+   */
   public record Cors(@DefaultValue("http://localhost:3000") List<String> allowedOrigins) {
     public Cors {
       for (String origin : allowedOrigins) {

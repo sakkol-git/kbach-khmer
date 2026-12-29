@@ -138,7 +138,7 @@ GitHub Actions runs the same command on pull requests and on pushes to `main`.
 | `PublicationRollbackIntegrationTests`   | A failure inside the publication transaction, and a library rejection, change nothing                                                                                                                                                              |
 | `RendererCompatibilityIntegrationTests` | Public responses validated and rendered by the JavaScript library in Node.js                                                                                                                                                                       |
 | `ConverterUnavailableIntegrationTests`  | No Node.js: clear 503, uploads and drafts still work                                                                                                                                                                                               |
-| `ProductionProfileIntegrationTests`     | The deployed settings: catalog open, Studio and API docs closed, only the configured websites allowed                                                                                                                                              |
+| `ProductionProfileIntegrationTests`     | The deployed settings: catalog open, Studio and API docs closed, only the configured websites allowed, except to read the catalog                                                                                                                  |
 | `ApiPropertiesTests` (no database)      | Malformed website origins are refused at startup                                                                                                                                                                                                   |
 | `SvgConverterTests` (no database)       | The bridge's timeout, output limit, concurrency limit and missing modules                                                                                                                                                                          |
 
@@ -597,7 +597,9 @@ verified member UUID. Legacy records keep `local-dev`. No caller-supplied actor 
 
 ### Other limits
 
-CORS allows `http://localhost:3000` (`khmercanvas.cors.allowed-origins`) for `/api/**`. JSON
+CORS allows `http://localhost:3000` (`khmercanvas.cors.allowed-origins`) for `/api/**`. The
+published catalog, `GET /api/public/assets` and `GET /api/public/assets/{id}`, is the exception: any
+website may read it, without cookies, so developers can draw published pieces on their own sites. JSON
 bodies are limited to 2 MB and multipart requests to 300 KB.
 
 ### The website

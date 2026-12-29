@@ -6,9 +6,8 @@ import { LiveExample } from "../../components/LiveExample";
 import { NOTICE } from "../../components/ui";
 import { LIBRARY_VERSION } from "../../lib/version";
 import { DocsPage, Section } from "./parts";
-import { INSTALL_COMMAND, serverBorderSnippet } from "../../lib/snippets";
+import { APPLY_BORDER, INSTALL_COMMAND, serverBorderSnippet } from "../../lib/snippets";
 import { publicAssetUrl } from "../../lib/api/public";
-import { APPLY_BORDER } from "./snippets";
 
 export const metadata: Metadata = {
   title: "Documentation",
@@ -58,20 +57,20 @@ export default function DocsStart() {
       <Section id="catalog" title="Use a piece from the catalog">
         <p>
           The <Link href="/catalog">catalog</Link> comes live from our server. The server stores
-          each drawing as data, and the package draws it. This script loads a piece and writes it as
-          CSS. Its asset page fills in the address, color and size for you.
+          each drawing as data, and the package draws it. Any website may load the data. Each asset
+          page fills in the address, color and size for you.
         </p>
         <CodeBlock
           code={serverBorderSnippet(publicAssetUrl("your-asset-id"), {
             color: "#8b5e34",
             motifSize: 96,
           })}
-          title="border.mjs"
+          title="main.js"
           label="catalog example"
         />
         <p className="text-fg-muted">
-          Run it on your server or when you build your site. The catalog server refuses requests
-          from pages on other websites. Check the reuse terms on the asset page first.
+          This page then needs our server. To avoid that, use the Node.js script on the asset page,
+          which saves the border as CSS. Check the reuse terms there first.
         </p>
       </Section>
 

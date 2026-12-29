@@ -14,6 +14,7 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.util.List;
 
 /** The profile the deployed container runs with. */
 @ActiveProfiles(value = "production", inheritProfiles = false)
@@ -36,17 +37,35 @@ class ProductionProfileIntegrationTests extends IntegrationTest {
   }
 
   @Test
-  void allowsOnlyTheConfiguredWebsites() throws IOException, InterruptedException {
-    assertThat(statusFrom("https://one.example")).isEqualTo(200);
-    assertThat(statusFrom("https://two.example")).isEqualTo(200);
-    assertThat(statusFrom("http://localhost:3000")).isEqualTo(403);
+  void allowsOnlyTheConfiguredWebsitesBeyondTheCatalog() throws IOException, InterruptedException {
+    assertThat(from("https://one.example", "GET", "/api/studio/session").statusCode()).isEqualTo(200);
+    assertThat(from("https://two.example", "GET", "/api/studio/session").statusCode()).isEqualTo(200);
+    assertThat(from("http://localhost:3000", "GET", "/api/studio/session").statusCode()).isEqualTo(403);
   }
 
-  private int statusFrom(String origin) throws IOException, InterruptedException {
-    var request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/api/public/assets"))
+  @Test
+  void letsAnyWebsiteReadTheCatalogWithoutCookies() throws IOException, InterruptedException {
+    for (String origin : List.of("https://one.example", "https://unrelated.example")) {
+      var list = from(origin, "GET", "/api/public/assets");
+      assertThat(list.statusCode()).isEqualTo(200);
+      assertThat(list.headers().firstValue("Access-Control-Allow-Origin")).contains("*");
+      assertThat(list.headers().firstValue("Access-Control-Allow-Credentials")).isEmpty();
+      // A missing asset is readable too, so a page can tell "not published" from "refused".
+      var missing = from(origin, "GET", "/api/public/assets/not-published");
+      assertThat(missing.statusCode()).isEqualTo(404);
+      assertThat(missing.headers().firstValue("Access-Control-Allow-Origin")).contains("*");
+    }
+    for (String method : List.of("POST", "PUT", "DELETE")) {
+      assertThat(from("https://unrelated.example", method, "/api/public/assets").statusCode()).isEqualTo(403);
+    }
+  }
+
+  private HttpResponse<Void> from(String origin, String method, String path) throws IOException, InterruptedException {
+    var request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + path))
+        .method(method, HttpRequest.BodyPublishers.noBody())
         .header("Origin", origin).build();
     try (var client = HttpClient.newHttpClient()) {
-      return client.send(request, HttpResponse.BodyHandlers.discarding()).statusCode();
+      return client.send(request, HttpResponse.BodyHandlers.discarding());
     }
   }
 }

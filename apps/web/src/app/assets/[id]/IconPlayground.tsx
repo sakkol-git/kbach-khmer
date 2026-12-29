@@ -88,8 +88,8 @@ export function IconPlayground({ entry, slots, initialSize, initialColor }: Icon
           {
             id: "js",
             label: "JavaScript",
-            fileName: "icon.mjs",
-            code: serverIconSnippet(publicAssetUrl(entry.id), { size, color }),
+            fileName: "main.js",
+            code: serverIconSnippet(publicAssetUrl(entry.id), entry, { size, color }),
           },
         ]),
     {

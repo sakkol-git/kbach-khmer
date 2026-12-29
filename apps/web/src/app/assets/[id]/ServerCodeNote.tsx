@@ -1,12 +1,12 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
 
 /** How the code of a published piece works, for pieces the package does not contain. */
-export function ServerCodeNote() {
+export function ServerCodeNote({ children }: { readonly children?: ReactNode }) {
   return (
     <p className="text-small text-fg-muted">
-      The JavaScript loads this piece from the catalog server and draws it with{" "}
-      <Link href="/docs#install">kbach-khmer from npm</Link>. Run it on your server or when you
-      build your site: the catalog server refuses requests from pages on other websites.
+      Loads this piece from the catalog server and draws it with{" "}
+      <Link href="/docs#install">kbach-khmer from npm</Link>. {children}
     </p>
   );
 }
