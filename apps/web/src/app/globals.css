@@ -241,185 +241,352 @@ h3:lang(km) {
   background-repeat: no-repeat;
 }
 
+/* --------------------------------- Homepage, catalog, asset and docs pages */
+/* The gallery look: full-bleed artwork, hairlines, no shadows, square artwork
+   and tighter control corners. Only the radius and shadow tokens change, and
+   only inside .gallery; tokens.css keeps the site-wide values. */
+.gallery {
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --shadow-sm: 0 0 #0000;
+}
 @layer components {
-  .display-type {
-    font-family: Georgia, "Times New Roman", var(--font-khmer), serif;
-    font-weight: 400;
-    letter-spacing: -0.04em;
-    line-height: 1.06;
+  .home-title {
+    font-size: clamp(2.625rem, 8.2vw, 7rem);
+    font-weight: 600;
+    line-height: 0.96;
+    letter-spacing: -0.055em;
   }
-  .section-kicker {
-    color: var(--color-accent-text);
-    font-size: var(--text-xs);
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    font-weight: 650;
+  .section-title {
+    font-size: clamp(1.75rem, 3.2vw, 2.75rem);
+    font-weight: 600;
+    line-height: 1.08;
+    letter-spacing: -0.035em;
   }
-  .hero {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: clamp(1.5rem, 5vw, 5rem);
-    align-items: center;
-    padding-block: clamp(2rem, 5.5vw, 6rem);
+  .gallery-title {
+    font-size: clamp(2.5rem, 5vw, 4rem);
+    font-weight: 600;
+    line-height: 1.05;
+    letter-spacing: -0.045em;
   }
-  .hero h1 {
-    margin-block: 1rem;
-    font-size: clamp(2.75rem, 5.95vw, 5rem);
-    line-height: 0.98;
+  .asset-title,
+  .docs-title {
+    font-size: clamp(1.75rem, 2.4vw, 2rem);
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
   }
-  .hero em {
-    color: var(--color-accent-text);
-  }
-  .hero-copy {
-    max-width: 41ch;
+  .tab-line {
+    min-height: 3.5rem;
+    margin-bottom: -1px;
+    border-bottom: 2px solid transparent;
     color: var(--color-text-muted);
-    margin-bottom: 1.5rem;
-    font-size: clamp(1rem, 1.4vw, 1.2rem);
-  }
-  .demo-frame {
-    background: var(--color-surface-raised);
-    box-shadow: var(--shadow-md);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-xl);
-    overflow: hidden;
-  }
-  /* A fixed paper and ink palette keeps the example invitation legible in either theme. */
-  .stationery {
-    position: relative;
-    display: grid;
-    place-items: center;
-    background: radial-gradient(ellipse at 65% 25%, #444e9c, #202861 90%);
-    padding-block: clamp(1.8rem, 3.6vw, 4rem);
-    color: #d6b778;
-  }
-  .stationery > svg {
-    opacity: 0.65;
-  }
-  .invitation {
-    position: relative;
-    width: 76%;
-    background: #fffaf0;
-    color: #92692f;
-    border: 5px solid #fffaf0;
-    outline: 1px solid #d8b875;
-    outline-offset: -9px;
-    padding: 11px;
-    box-shadow: 0 12px 35px #0b113d66;
-  }
-  .invitation .display-type {
-    font-size: clamp(1.25rem, 2.6vw, 2.6rem);
-    color: #22294c;
-  }
-  .swatch {
-    display: grid;
-    place-items: center;
-    width: 32px;
-    height: 32px;
+    font-size: 0.9375rem;
+    font-weight: 500;
     cursor: pointer;
-    border-radius: 50%;
-    border: 2px solid transparent;
+    transition: color var(--duration-fast);
   }
-  .swatch span {
-    width: 22px;
-    height: 22px;
-    border-radius: 50%;
+  .tab-line:is(:hover, [aria-pressed="true"]) {
+    color: var(--color-text);
   }
-  .swatch:hover,
-  .swatch[aria-pressed="true"],
-  .swatch:focus-within {
-    border-color: var(--color-text);
+  .tab-line[aria-pressed="true"] {
+    border-color: currentColor;
   }
-  .color-wheel {
-    background: conic-gradient(#d55f55, #e5b039, #82ad45, #36b2b9, #5969cf, #c25390, #d55f55);
-  }
-  .asset-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 1rem;
-    list-style: none;
+
+  /* Catalog: one border per row, edge to edge. */
+  .border-rows,
+  .icon-tiles {
+    margin: 0;
     padding: 0;
+    list-style: none;
   }
-  .asset-card {
+  .border-rows {
+    border-top: 1px solid var(--color-border-subtle);
+  }
+  .border-row {
     position: relative;
-    min-width: 0;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
-    background: var(--color-surface-raised);
+    padding-block: 2rem 1.25rem;
+    border-bottom: 1px solid var(--color-border-subtle);
+  }
+  .border-row-art {
+    height: 4rem;
+    margin-bottom: 1.25rem;
+  }
+  .icon-tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
     overflow: hidden;
-    transition:
-      box-shadow 0.18s,
-      border-color 0.18s,
-      transform 0.18s;
   }
-  .asset-card:is(:hover, :focus-within) {
-    border-color: var(--color-accent-text);
-    box-shadow: var(--shadow-md);
-    transform: translateY(-2px);
-  }
-  .asset-preview {
+  /* Each tile draws its right and bottom hairline, so a short last row has no filled gap. */
+  .icon-tile {
+    position: relative;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 1rem;
+    align-content: space-between;
+    padding: 2.5rem var(--gutter) 1.25rem;
+    box-shadow:
+      1px 0 0 var(--color-border-subtle),
+      0 1px 0 var(--color-border-subtle);
+  }
+  .icon-tile-art {
+    width: clamp(7.5rem, 13vw, 11rem);
+    aspect-ratio: 1;
+    margin: 0 auto 2rem;
+  }
+  /* Browsers sample a scaled tile as if it also repeated vertically, which can
+     draw its lower edge as a faint line above it. Trimmed on large previews only. */
+  .border-row-art,
+  .art-border {
+    clip-path: inset(1.5px 0);
+  }
+  .border-row-art,
+  .icon-tile-art {
+    transition: opacity var(--duration-fast);
+  }
+  :is(.border-row, .icon-tile):hover :is(.border-row-art, .icon-tile-art) {
+    opacity: 0.82;
+  }
+
+  /* Asset page: artwork to the left edge, controls in line with the page container. */
+  .asset-top {
+    border-bottom: 1px solid var(--color-border-subtle);
+  }
+  /* Semantic colors are declared on :root, so they are derived again here to
+     follow a data-theme set on the artwork area itself. */
+  .art-theme {
+    --color-bg: var(--neutral-1);
+    --color-canvas: var(--neutral-2);
+    --color-canvas-grid: var(--neutral-4);
+    --color-fill: var(--neutral-3);
+    --color-fill-hover: var(--neutral-4);
+    --color-surface-raised: var(--neutral-1);
+    --color-border-subtle: var(--neutral-5);
+    --color-border: var(--neutral-6);
+    --color-border-control: var(--neutral-9);
+    --color-text: var(--neutral-12);
+    --color-text-muted: var(--neutral-11);
+    --color-text-link: var(--accent-11);
+    color: var(--color-text);
+  }
+  .art-stage {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto auto;
+    min-width: 0;
+  }
+  .art-theme[data-theme="light"] {
+    color-scheme: light;
+  }
+  .art-stage[data-background="light"] {
+    --color-canvas: #fff;
+  }
+  .art-stage > :not(.art-stage-main, dialog) {
+    padding-inline: var(--gutter);
+  }
+  .art-stage-main {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
     align-content: center;
-    height: 11rem;
-    padding: 1rem;
-    overflow: hidden;
-    color: var(--color-accent-text);
-    background: var(--color-accent-subtle);
+    padding-block: 2rem;
   }
-  .asset-card:nth-child(3n + 2) .asset-preview {
-    color: var(--color-warning-text);
-    background: color-mix(in srgb, var(--color-warning-subtle) 65%, var(--color-bg));
+  .art-border {
+    height: clamp(7rem, 17vw, 16rem);
   }
-  .asset-card:nth-child(3n + 3) .asset-preview {
-    color: var(--color-success-text);
-    background: var(--color-success-subtle);
+  .art-icon {
+    width: clamp(9rem, 24vw, 21rem);
+    aspect-ratio: 1;
+    margin-inline: auto;
   }
-  @media (max-width: 39.99rem) {
-    .asset-card[data-kind="border"] {
-      grid-column: span 2;
+  .asset-panel {
+    display: grid;
+    align-content: start;
+    gap: 1.5rem;
+    min-width: 0;
+    padding: 2rem var(--gutter);
+  }
+  .choice {
+    min-width: 0;
+    min-height: 2.75rem;
+    padding-inline: 0.625rem;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    font-size: var(--text-sm);
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .choice:hover {
+    border-color: var(--color-border-control);
+  }
+  .choice[aria-pressed="true"] {
+    border-color: var(--color-text);
+    outline: 1px solid var(--color-text);
+    outline-offset: -2px;
+  }
+  .color-preset {
+    height: 2.75rem;
+    border: 1px solid rgb(128 128 128 / 0.4);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+  }
+  .color-preset[aria-pressed="true"] {
+    outline: 2px solid var(--color-text);
+    outline-offset: 2px;
+  }
+
+  /* Documentation. Text keeps a reading width; code and tables use the full column. */
+  .docs-section {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+    padding-block: 3.5rem;
+    border-top: 1px solid var(--color-border-subtle);
+    /* The rule and its space sit above the heading, so links land on the heading. */
+    scroll-margin-top: -2.5rem;
+  }
+  .docs-section:first-child {
+    padding-top: 0;
+    border-top: 0;
+    scroll-margin-top: 0;
+  }
+  .docs-section:last-child {
+    padding-bottom: 0;
+  }
+  .docs-section > :is(p, ul, [role="note"]) {
+    max-width: 44rem;
+  }
+  .docs-section > h3 {
+    margin-top: 1.5rem;
+    font-size: var(--text-lg);
+    letter-spacing: -0.015em;
+  }
+  .docs-section > h3 code {
+    padding: 0;
+    background: none;
+    letter-spacing: 0;
+  }
+  .docs-section > ul:not(.docs-fixtures) {
+    display: grid;
+    gap: 0.625rem;
+    margin: 0;
+    padding-left: 1.25rem;
+    list-style: disc;
+  }
+  .docs-section li::marker {
+    color: var(--color-text-muted);
+  }
+  .docs-section > .docs-fixtures {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    border-block: 1px solid var(--color-border-subtle);
+    list-style: none;
+  }
+  .docs-fixtures > li {
+    display: grid;
+    grid-template-columns: 6rem minmax(0, 1fr);
+    align-items: center;
+    gap: 0.25rem 1.25rem;
+    padding-block: 1rem;
+  }
+  .docs-fixtures > li + li {
+    border-top: 1px solid var(--color-border-subtle);
+  }
+  .docs-fixtures code {
+    grid-column: 2;
+    justify-self: start;
+    padding: 0;
+    background: none;
+    color: var(--color-text-muted);
+    font-size: var(--text-sm);
+  }
+
+  /* Layout examples. Printed pieces stay white paper in either theme. */
+  .example-paper {
+    background: #fff;
+    color: #171717;
+    color-scheme: light;
+  }
+  .example-display {
+    font-size: clamp(2.5rem, 7vw, 6rem);
+    font-weight: 600;
+    line-height: 0.98;
+    letter-spacing: -0.05em;
+  }
+
+  @media (min-width: 48rem) {
+    .docs-fixtures > li {
+      grid-template-columns: 6rem minmax(0, 1fr) auto;
     }
-    .asset-grid {
-      gap: 0.75rem;
+    .docs-fixtures code {
+      grid-column: 3;
     }
-    .asset-preview {
-      height: 9rem;
+    .border-row {
+      padding-top: 3rem;
     }
-    .demo-frame figcaption {
-      justify-content: center;
+    .border-row-art {
+      height: 6rem;
     }
   }
-  @media (min-width: 50rem) {
-    .hero {
-      grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.1fr);
+  @media (min-width: 64rem) {
+    .border-row-art {
+      height: 8rem;
+      margin-bottom: 1.75rem;
     }
-    .asset-grid {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 1.25rem;
+    .border-rows[data-dense] {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .border-rows[data-dense] .border-row {
+      min-width: 0;
+      padding-top: 2.25rem;
+    }
+    .border-rows[data-dense] .border-row:nth-child(odd) {
+      border-right: 1px solid var(--color-border-subtle);
+    }
+    .border-rows[data-dense] .border-row-art {
+      height: 5rem;
+      margin-bottom: 1.25rem;
+    }
+    .asset-top {
+      --page-inset: max(var(--gutter), calc((100% - var(--container-xl)) / 2 + var(--gutter)));
+      display: grid;
+      grid-template-columns: var(--page-inset) minmax(0, 1fr) 22rem var(--page-inset);
+    }
+    .art-stage {
+      grid-column: 1 / 3;
+      grid-template-columns: subgrid;
+      /* Fills the window below the header and stays there while the controls scroll. */
+      position: sticky;
+      top: 4rem;
+      min-height: 34rem;
+      max-height: calc(100dvh - 4rem);
+    }
+    .art-stage > :not(.art-stage-main, dialog) {
+      grid-column: 2;
+      padding-inline: 0 var(--gutter);
+    }
+    .art-stage-main {
+      grid-column: 1 / -1;
+    }
+    .asset-panel {
+      grid-column: 3;
+      padding-inline: 2rem 0;
     }
   }
+}
+/* Khmer text never takes the tight Latin tracking or line height. */
+:is(.section-title, .gallery-title, .asset-title) :lang(km) {
+  letter-spacing: 0;
+  line-height: var(--leading-khmer-snug);
 }
 
-.preview[data-background="light"] .preview-surface {
-  background: white;
-  color: #191919;
-}
-.preview[data-background="dark"] .preview-surface {
-  background: #131313;
-  color: white;
-}
-.preview[data-background="grid"] .preview-surface {
-  background: repeating-conic-gradient(var(--color-canvas-grid) 0 25%, var(--color-bg) 0 50%) 0 0 /
-    16px 16px;
-}
 .export-dock {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.5rem;
   min-width: 0;
   overflow-wrap: anywhere;
-}
-.export-dock select {
-  width: auto;
 }
 @media (max-width: 63.99rem) {
   .export-dock {
@@ -465,11 +632,6 @@ main :where(p, h1, h2, h3, dd) {
 }
 dialog::backdrop {
   background: #10132373;
-}
-@media (max-width: 39.99rem) {
-  .asset-card[data-kind="icon"]:first-child:has(+ [data-kind="border"]) {
-    grid-column: span 2;
-  }
 }
 @media (max-height: 42rem) {
   .export-dock {

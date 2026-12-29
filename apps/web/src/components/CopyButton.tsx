@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { buttonClass, type ButtonVariant } from "./ui";
+import { buttonClass, type ButtonSize, type ButtonVariant } from "./ui";
 
 interface CopyButtonProps {
   readonly text: string;
@@ -11,7 +11,7 @@ interface CopyButtonProps {
   /** Visible text when idle. Defaults to "Copy", with `label` as the accessible name. */
   readonly children?: string;
   readonly variant?: ButtonVariant;
-  readonly size?: "md" | "sm";
+  readonly size?: ButtonSize;
   readonly className?: string;
 }
 

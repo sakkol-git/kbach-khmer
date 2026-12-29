@@ -12,6 +12,7 @@ import {
   filtersFromParams,
   filtersToSearch,
   findEntry,
+  listsFixtures,
   normalizeQuery,
   reviewCounts,
   withoutFixtureIds,
@@ -272,6 +273,14 @@ describe("published pages and fixture IDs", () => {
     const colliding = { id: fixture.id, from: "api" };
     const distinct = { id: "gate-icon", from: "api" };
     expect(withoutFixtureIds([colliding, distinct])).toEqual([distinct]);
+  });
+
+  it("lists fixtures once, on the last published page", () => {
+    const pagesWithFixtures = (total: number) =>
+      [0, 1, 2, 3, 8].filter((page) => listsFixtures(page, total));
+    expect(pagesWithFixtures(0)).toEqual([0]);
+    expect(pagesWithFixtures(1)).toEqual([0]);
+    expect(pagesWithFixtures(3)).toEqual([2]);
   });
 
   it("maps categories to the API's asset kinds", () => {

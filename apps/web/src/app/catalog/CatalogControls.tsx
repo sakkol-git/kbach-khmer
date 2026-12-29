@@ -10,7 +10,7 @@ import {
   type CatalogFilters,
   type ReviewFilter,
 } from "../../lib/catalog";
-import { FIELD, INPUT, SELECT, buttonClass, cx } from "../../components/ui";
+import { SELECT, SELECT_QUIET, buttonClass } from "../../components/ui";
 
 /**
  * The catalog's search form. Filters live in the URL: each change replaces
@@ -59,11 +59,11 @@ export function CatalogControls({
     filters.category !== DEFAULT_FILTERS.category ||
     filters.review !== DEFAULT_FILTERS.review;
 
-  const reviewControl = (
+  const reviewControl = (select: string) => (
     <label className="flex min-w-0 items-center gap-2 text-sm text-fg-muted">
       <Label id="Cultural review" />
       <select
-        className={cx(SELECT, "w-auto! min-w-0 text-sm!")}
+        className={select}
         value={filters.review}
         onChange={(event) =>
           go({ ...filters, query, review: event.target.value as ReviewFilter, page: 0 })
@@ -82,9 +82,9 @@ export function CatalogControls({
     </label>
   );
   return (
-    <div className="grid gap-3">
+    <div className="mt-6 sm:mt-8">
       <form
-        className="grid grid-cols-[1fr_auto] items-center gap-3 lg:grid-cols-[minmax(0,1fr)_auto_auto]"
+        className="flex flex-wrap items-center gap-x-6 border-b border-border lg:gap-x-8"
         role="search"
         aria-busy={pending}
         onSubmit={(event) => {
@@ -92,26 +92,26 @@ export function CatalogControls({
           go({ ...filters, query, page: 0 });
         }}
       >
-        <div className={cx(FIELD, "relative col-span-2 lg:col-span-1")}>
+        <div className="relative min-w-0 flex-[1_1_100%] lg:flex-1">
           <label className="sr-only" htmlFor="catalog-search">
             Search
           </label>
           <svg
-            className="absolute top-3.5 left-4 text-fg-muted"
+            className="pointer-events-none absolute top-4.5 left-0 text-fg"
             aria-hidden="true"
             width="20"
             height="20"
             fill="none"
             viewBox="0 0 24 24"
             stroke="currentColor"
-            strokeWidth="2"
+            strokeWidth="1.75"
           >
             <circle cx="10" cy="10" r="7" />
             <path d="M15 15L21 21" />
           </svg>
           <input
             id="catalog-search"
-            className={cx(INPUT, "min-h-12! bg-surface-raised pl-11!")}
+            className="h-14 w-full bg-transparent pr-2 pl-8 text-lg tracking-[-0.01em] text-fg placeholder:text-fg-muted"
             type="search"
             value={query}
             maxLength={100}
@@ -130,17 +130,13 @@ export function CatalogControls({
             Matches Khmer and English names and asset IDs.
           </span>
         </div>
-        <div className="flex flex-wrap items-center gap-1" role="group" aria-label="Category">
+        <div className="mr-auto flex gap-6 lg:mr-0" role="group" aria-label="Category">
           {[{ id: "all" as const, label: "All" }, ...CATEGORIES].map((category) => (
             <button
               type="button"
               key={category.id}
               aria-pressed={filters.category === category.id}
-              className={buttonClass(
-                "ghost",
-                "md",
-                "px-2! aria-pressed:bg-accent-subtle aria-pressed:text-accent-text sm:px-3!",
-              )}
+              className="tab-line"
               onClick={() => go({ ...filters, query, category: category.id, page: 0 })}
             >
               <Label
@@ -149,20 +145,20 @@ export function CatalogControls({
             </button>
           ))}
         </div>
-        <div className="hidden lg:block">{reviewControl}</div>
+        <div className="-mr-2 hidden lg:block">{reviewControl(SELECT_QUIET)}</div>
         <button
           type="button"
-          className={buttonClass("secondary", "sm", "min-h-10! lg:hidden")}
+          className={buttonClass("ghost", "lg", "-mr-4 lg:hidden")}
           onClick={() => sheet.current?.showModal()}
         >
           <Label id="Filters" />
-          {filters.review !== "all" ? " · 1" : ""}
+          {filters.review !== "all" ? " (1)" : ""}
         </button>
         <dialog ref={sheet} aria-label="Filters" className="filter-sheet">
           <h2 className="text-lg">
             <Label id="Filters" />
           </h2>
-          <div className="my-5">{reviewControl}</div>
+          <div className="my-5">{reviewControl(SELECT)}</div>
           <div className="flex gap-3">
             <button
               type="button"
@@ -185,7 +181,9 @@ export function CatalogControls({
         </dialog>
       </form>
       <div
-        className={pending || isFiltered ? "flex items-center justify-between text-sm" : "sr-only"}
+        className={
+          pending || isFiltered ? "flex items-center justify-between pt-3 text-sm" : "sr-only"
+        }
       >
         <p className="text-fg-muted" aria-live="polite">
           {pending

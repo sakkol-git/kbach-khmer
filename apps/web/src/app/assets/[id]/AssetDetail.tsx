@@ -2,9 +2,27 @@ import { Label } from "../../../components/LanguagePreview";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { BORDER_SCHEMA_VERSION, ICON_SCHEMA_VERSION } from "kbach-khmer";
-import { StatusBadge } from "../../../components/StatusBadge";
-import { CARD, cx } from "../../../components/ui";
-import { PURPOSE_LABEL, type CatalogEntry } from "../../../lib/catalog";
+import {
+  CATEGORY_SINGULAR,
+  PURPOSE_LABEL,
+  hasPackageExport,
+  type CatalogEntry,
+} from "../../../lib/catalog";
+import { LIBRARY_VERSION } from "../../../lib/version";
+
+/*
+ * The server-rendered parts of the public asset page, for package fixtures
+ * and for assets published through the submission workflow (from the API's
+ * public endpoint; never from studio records). The editors place them around
+ * the artwork, controls and code.
+ */
+
+/** Server-rendered parts an editor lays out. */
+export interface AssetSlots {
+  readonly breadcrumb: ReactNode;
+  readonly title: ReactNode;
+  readonly record: ReactNode;
+}
 
 function formatDate(iso: string | null): string {
   if (!iso) return "not recorded";
@@ -15,235 +33,194 @@ function formatDate(iso: string | null): string {
         " UTC";
 }
 
-const INFO_CARD = cx(CARD, "grid content-start gap-4 p-6");
-// Term/definition grid; stacks on narrow screens.
-const DL =
-  "m-0 grid grid-cols-1 gap-x-4 gap-y-1 text-sm sm:grid-cols-[minmax(7rem,auto)_1fr] sm:gap-y-3 [&_dt]:text-fg-muted [&_dd]:m-0 [&_dd]:mb-2 sm:[&_dd]:mb-0 [&_dd]:min-w-0";
-
-/**
- * Public asset page body, for package fixtures and for assets published
- * through the submission workflow (from the API's public endpoint; never
- * from studio records). `playground` is the customize-and-export area.
- */
-export function AssetDetail({
+export function AssetBreadcrumb({
   entry,
-  playground,
   catalogHref,
 }: {
   readonly entry: CatalogEntry;
   readonly catalogHref: string;
-  readonly playground: ReactNode;
 }) {
-  const { asset } = entry;
-  const provenanceNote = asset.provenance.note;
-
   return (
-    <div className="container-page pt-4 pb-20 sm:pt-8">
-      <nav aria-label="Breadcrumb">
-        <ol className="m-0 mb-3 flex list-none flex-wrap gap-2 p-0 text-sm text-fg-muted [&_li+li]:before:mr-2 [&_li+li]:before:content-['/']">
-          <li>
-            <Link href={catalogHref}>
-              <Label id="Catalog" />
-            </Link>
-          </li>
-          <li aria-current="page">{entry.nameEn}</li>
-        </ol>
-      </nav>
+    <nav aria-label="Breadcrumb">
+      <ol className="m-0 flex list-none flex-wrap gap-x-2 p-0 text-sm text-fg-muted [&_li+li]:before:mr-2 [&_li+li]:before:content-['/']">
+        <li>
+          <Link href={catalogHref} className="text-fg-muted hover:text-fg">
+            <Label id="Catalog" />
+          </Link>
+        </li>
+        <li aria-current="page">{entry.nameEn}</li>
+      </ol>
+    </nav>
+  );
+}
 
-      <header className="mb-4 grid gap-2 sm:mb-6">
-        <div className="flex flex-wrap items-baseline gap-x-4">
-          <h1 className="text-3xl sm:text-4xl">{entry.nameEn}</h1>
-          {entry.nameKm && (
-            <span lang="km" className="text-xl">
-              {entry.nameKm}
-            </span>
-          )}
-        </div>
-        <div className="flex flex-wrap items-center gap-2 text-xs text-fg-muted">
-          <span>
-            {entry.isDevelopmentFixture
-              ? "Geometric sample"
-              : entry.publication
-                ? `Published · ${entry.publication.revision}`
-                : "Library asset"}
-          </span>
-          <StatusBadge status={asset.review.status} />
-          <a href="#credits">
-            <Label id="Credits & reuse" />
-          </a>
-        </div>
-      </header>
-      {playground}
+export function AssetTitle({ entry }: { readonly entry: CatalogEntry }) {
+  const kind = CATEGORY_SINGULAR[entry.category];
+  return (
+    <header className="grid gap-1">
+      <h1 className="asset-title">{entry.nameEn}</h1>
+      {entry.nameKm && (
+        <p lang="km" className="text-xl">
+          {entry.nameKm}
+        </p>
+      )}
+      <p className="mt-2 text-sm text-fg-muted">
+        {entry.isDevelopmentFixture
+          ? `${kind}, geometric sample`
+          : entry.publication
+            ? `${kind}, published revision ${entry.publication.revision}`
+            : `${kind}, library asset`}
+      </p>
+      <p className="text-sm text-fg-muted">
+        {entry.asset.review.status === "approved" ? (
+          "Culturally verified"
+        ) : (
+          <Label id="No cultural review" />
+        )}
+      </p>
+    </header>
+  );
+}
 
-      <section className="mt-16 grid gap-6" aria-labelledby="about-title">
-        <h2 id="about-title">
-          <Label id="About this asset" />
-        </h2>
-        <div className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,380px),1fr))] gap-4">
-          <section className={INFO_CARD} aria-labelledby="names-title">
-            <h3 id="names-title" className="text-lg">
-              Description and names
-            </h3>
-            <p>{entry.summary}</p>
-            <dl className={DL}>
-              <dt>English name</dt>
-              <dd>{entry.nameEn}</dd>
-              <dt>Khmer name</dt>
-              <dd>
-                {entry.nameKm ? (
-                  <span lang="km">{entry.nameKm}</span>
-                ) : (
-                  <span className="text-fg-muted">Not assigned. No reviewed name exists.</span>
-                )}
-              </dd>
-              {entry.kind === "icon" ? (
-                <>
-                  <dt>Intended use</dt>
-                  <dd>
-                    {PURPOSE_LABEL[entry.asset.purpose]}. {entry.intendedUse}
-                  </dd>
-                </>
-              ) : null}
-              <dt>Cultural context</dt>
-              <dd>
-                {entry.culturalNotes.length > 0 ? (
-                  <ul className="m-0 pl-5">
-                    {entry.culturalNotes.map((note) => (
-                      <li key={note}>{note}</li>
-                    ))}
-                  </ul>
-                ) : (
-                  <span className="text-fg-muted">
-                    None. Cultural notes are published only for reviewed artwork, with their
-                    sources.
-                  </span>
-                )}
-              </dd>
-            </dl>
-          </section>
-
-          <section
-            id="credits"
-            className={cx(INFO_CARD, "scroll-mt-24")}
-            aria-labelledby="credits-title"
-          >
-            <h3 id="credits-title" className="text-lg">
-              Credits and reuse
-            </h3>
-            <dl className={DL}>
-              <dt>Creator</dt>
-              <dd>{entry.creator || "Not recorded"}</dd>
-              <dt>Source</dt>
-              <dd className="whitespace-pre-wrap">
-                {entry.source ?? "None. Drawn for testing; not based on a source artwork."}
-              </dd>
-              <dt>
-                <Label id="Reuse terms" />
-              </dt>
-              <dd className="whitespace-pre-wrap">
-                {entry.reuseTerms ??
-                  "Not decided. Code and artwork licensing need a project decision; nothing on this page grants reuse rights."}
-              </dd>
-            </dl>
-          </section>
-
-          <section className={INFO_CARD} aria-labelledby="review-title">
-            <h3 id="review-title" className="text-lg">
-              Review and provenance
-            </h3>
-            <dl className={DL}>
-              <dt>Status</dt>
-              <dd>
-                <StatusBadge status={asset.review.status} />
-              </dd>
-              <dt>History</dt>
-              <dd>
-                {entry.publication
-                  ? `Revision ${entry.publication.revision} was approved in the workflow on ${formatDate(entry.publication.approvedAt)} and published on ${formatDate(entry.publication.publishedAt)}. That is a workflow decision, not a cultural review of Khmer artwork.`
-                  : "No review has been recorded."}
-              </dd>
-              {entry.publication ? (
-                <>
-                  <dt>Review scope</dt>
-                  <dd>{entry.publication.reviewScope}</dd>
-                  <dt>Publication record</dt>
-                  <dd>
-                    <code>{entry.publication.record}</code>
-                  </dd>
-                  <dt>Source file</dt>
-                  <dd>
-                    SHA-256 <code className="break-all">{entry.publication.sourceSha256}</code>,
-                    converted by <code>{entry.publication.converter}</code>
-                  </dd>
-                </>
-              ) : null}
-              <dt>Provenance</dt>
-              <dd>{provenanceNote}</dd>
-            </dl>
-          </section>
-
-          <section className={INFO_CARD} aria-labelledby="tech-title">
-            <h3 id="tech-title" className="text-lg">
-              Technical details
-            </h3>
-            <dl className={DL}>
-              <dt>Asset ID</dt>
-              <dd>
-                <code>{asset.id}</code>
-              </dd>
-              <dt>Revision</dt>
-              <dd>
-                <code>{asset.revision}</code>
-              </dd>
-              <dt>Schema</dt>
-              <dd>
-                Version {asset.kind === "icon" ? ICON_SCHEMA_VERSION : BORDER_SCHEMA_VERSION},{" "}
-                <code>{asset.kind}</code>
-              </dd>
-              {asset.kind === "icon" ? (
-                <>
-                  <dt>Grid</dt>
-                  <dd>
-                    {asset.grid} × {asset.grid} units, {asset.shapes.length} shapes
-                  </dd>
-                  <dt>Size</dt>
-                  <dd>
-                    {asset.size.min}–{asset.size.max}px (default {asset.size.default}px)
-                  </dd>
-                </>
-              ) : (
-                <>
-                  <dt>Repeat unit</dt>
-                  <dd>
-                    {asset.repeatUnit.width} × {asset.repeatUnit.height} units,{" "}
-                    {asset.shapes.length} shapes
-                  </dd>
-                  <dt>Motif size</dt>
-                  <dd>
-                    {asset.motifSize.min}–{asset.motifSize.max}px (default {asset.motifSize.default}
-                    px)
-                  </dd>
-                </>
-              )}
-              <dt>Default color</dt>
-              <dd>
-                <code>{asset.color.default}</code>
-              </dd>
-              <dt>Import</dt>
-              <dd>
-                {entry.importPath ? (
-                  <code>{entry.importPath}</code>
-                ) : (
-                  <span className="text-fg-muted">
-                    No package export. Publishing on the website does not create one; download the
-                    SVG or PNG instead.
-                  </span>
-                )}
-              </dd>
-            </dl>
-          </section>
-        </div>
-      </section>
+function Row({ term, children }: { readonly term: ReactNode; readonly children: ReactNode }) {
+  return (
+    <div className="grid grid-cols-[minmax(0,2fr)_minmax(0,3fr)] gap-4 border-t border-border-subtle py-3">
+      <dt className="text-fg-muted">{term}</dt>
+      <dd className="m-0 min-w-0">{children}</dd>
     </div>
+  );
+}
+
+export function AssetRecord({ entry }: { readonly entry: CatalogEntry }) {
+  const { asset, publication } = entry;
+  return (
+    <section
+      id="credits"
+      className="grid min-w-0 content-start gap-4 text-sm"
+      aria-labelledby="record-title"
+    >
+      <h2 id="record-title">
+        <Label id="About this asset" />
+      </h2>
+      <p className="text-base">{entry.summary}</p>
+      <dl className="m-0">
+        <Row term="Khmer name">
+          {entry.nameKm ? (
+            <span lang="km">{entry.nameKm}</span>
+          ) : (
+            "Not assigned. No reviewed name exists."
+          )}
+        </Row>
+        <Row term="Creator">{entry.creator || "Not recorded"}</Row>
+        <Row term="Source">
+          <span className="whitespace-pre-wrap">
+            {entry.source ?? "None. Drawn for testing; not based on a source artwork."}
+          </span>
+        </Row>
+        <Row term={<Label id="Reuse terms" />}>
+          <span className="whitespace-pre-wrap">
+            {entry.reuseTerms ??
+              "Not decided. Code and artwork licensing need a project decision; nothing on this page grants reuse rights."}
+          </span>
+        </Row>
+        <Row term={<Label id="Cultural review" />}>
+          {asset.review.status === "approved" ? "Culturally verified" : "None recorded"}
+        </Row>
+        {publication ? (
+          <Row term="Workflow">
+            Revision {publication.revision} was approved on {formatDate(publication.approvedAt)} and
+            published on {formatDate(publication.publishedAt)}. That is a workflow decision, not a
+            cultural review of Khmer artwork.
+          </Row>
+        ) : null}
+        <Row term="Package version">
+          {hasPackageExport(entry) ? (
+            <>
+              <code>kbach-khmer {LIBRARY_VERSION}</code>, not yet on npm
+            </>
+          ) : (
+            "Not included in a package release"
+          )}
+        </Row>
+      </dl>
+      <details className="border-t border-border-subtle">
+        <summary className="flex min-h-11 cursor-pointer items-center font-medium">
+          Technical details and provenance
+        </summary>
+        <dl className="m-0">
+          <Row term="English name">{entry.nameEn}</Row>
+          {entry.kind === "icon" ? (
+            <Row term="Intended use">
+              {PURPOSE_LABEL[entry.asset.purpose]}. {entry.intendedUse}
+            </Row>
+          ) : null}
+          <Row term="Cultural context">
+            {entry.culturalNotes.length > 0 ? (
+              <ul className="m-0 pl-5">
+                {entry.culturalNotes.map((note) => (
+                  <li key={note}>{note}</li>
+                ))}
+              </ul>
+            ) : (
+              "None. Cultural notes are published only for reviewed artwork, with their sources."
+            )}
+          </Row>
+          <Row term="Provenance">{asset.provenance.note}</Row>
+          {publication ? (
+            <>
+              <Row term="Review scope">{publication.reviewScope}</Row>
+              <Row term="Publication record">
+                <code>{publication.record}</code>
+              </Row>
+              <Row term="Source file">
+                SHA-256 <code className="break-all">{publication.sourceSha256}</code>, converted by{" "}
+                <code>{publication.converter}</code>
+              </Row>
+            </>
+          ) : null}
+          <Row term="Asset ID">
+            <code>{asset.id}</code>
+          </Row>
+          <Row term="Revision">
+            <code>{asset.revision}</code>
+          </Row>
+          <Row term="Schema">
+            Version {asset.kind === "icon" ? ICON_SCHEMA_VERSION : BORDER_SCHEMA_VERSION},{" "}
+            <code>{asset.kind}</code>
+          </Row>
+          {asset.kind === "icon" ? (
+            <>
+              <Row term="Grid">
+                {asset.grid} × {asset.grid} units, {asset.shapes.length} shapes
+              </Row>
+              <Row term="Size">
+                {asset.size.min}–{asset.size.max}px (default {asset.size.default}px)
+              </Row>
+            </>
+          ) : (
+            <>
+              <Row term="Repeat unit">
+                {asset.repeatUnit.width} × {asset.repeatUnit.height} units, {asset.shapes.length}{" "}
+                shapes
+              </Row>
+              <Row term="Motif size">
+                {asset.motifSize.min}–{asset.motifSize.max}px (default {asset.motifSize.default}
+                px)
+              </Row>
+            </>
+          )}
+          <Row term="Default color">
+            <code>{asset.color.default}</code>
+          </Row>
+          <Row term="Import">
+            {entry.importPath ? (
+              <code>{entry.importPath}</code>
+            ) : (
+              "No package export. Publishing on the website does not create one; download the SVG or PNG instead."
+            )}
+          </Row>
+        </dl>
+      </details>
+    </section>
   );
 }
