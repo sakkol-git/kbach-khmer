@@ -1,51 +1,37 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { CodeTabs } from "../../../components/CodeTabs";
 import { LiveExample } from "../../../components/LiveExample";
 import { javascriptSnippet, reactSnippet, vueSnippet } from "../../../lib/snippets";
 import { liveSamples, studyEntry } from "../../../lib/study-entries";
-import { DocsPage, Section } from "../parts";
+import { DocsPage, Section, code, docsMetadata, linkTo } from "../parts";
 
-export const metadata: Metadata = {
-  title: "Borders",
-  description: "Color, size, place and export a repeating border.",
-};
+export const generateMetadata = (): Promise<Metadata> => docsMetadata("borders");
 
 export default function DocsBorders() {
+  const nav = useTranslations("docsNav.page");
+  const t = useTranslations("docs.borders");
   const first = studyEntry("kbach-angkor-border");
   if (first?.kind !== "border") throw new Error("Missing border");
   const samples = liveSamples("snail-shell-border", "kbach-angkor-border", "young-naga-border");
   const settings = { color: first.asset.color.default, motifSize: first.asset.motifSize.default };
   return (
-    <DocsPage
-      title="Borders"
-      lead="A border is one small drawing, repeated along a line. You choose its color and the width of one repeat."
-    >
-      <Section id="size" title="Color and size">
-        <p>
-          <code>color</code> is a <code>#RRGGBB</code> value. <code>motifSize</code> is the width of
-          one repeat in pixels, and the height follows. Each border has its own smallest and largest
-          size.
-        </p>
+    <DocsPage title={nav("borders")} lead={t("lead")}>
+      <Section id="size">
+        <p>{t.rich("size", { code })}</p>
         <LiveExample
           title="border.js"
           samples={samples}
           assign="border"
           code={`renderBorder(snailShellBorder, {\n  color: "#2f4b7c",\n  motifSize: 48,\n})`}
         />
-        <p>
-          For a line that ends in whole repeats, make the box a multiple of <code>motifSize</code>.
-        </p>
+        <p>{t.rich("whole", { code })}</p>
       </Section>
 
-      <Section id="place" title="Place it on a page">
-        <p>
-          The result is plain CSS, so it works with any framework. The{" "}
-          <Link href={`/assets/${first.id}`}>asset page</Link> writes this code for any piece, in
-          the color and size you choose.
-        </p>
+      <Section id="place">
+        <p>{t.rich("place", { link: linkTo(`/assets/${first.id}`) })}</p>
         <CodeTabs
-          label="Framework examples"
+          label={t("frameworks")}
           tabs={[
             {
               id: "js",
@@ -67,16 +53,11 @@ export default function DocsBorders() {
             },
           ]}
         />
-        <p className="text-fg-muted">
-          Runnable vanilla and Vue examples live in <code>examples/</code> in the repository.
-        </p>
+        <p className="text-fg-muted">{t.rich("examples", { code })}</p>
       </Section>
 
-      <Section id="export" title="Save it as a file">
-        <p>
-          <code>exportBorderSvg</code> returns a complete SVG document with exact pixel dimensions,
-          for print, slides or a design tool.
-        </p>
+      <Section id="export">
+        <p>{t.rich("export", { code })}</p>
         <LiveExample
           title="export.js"
           samples={samples}

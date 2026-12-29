@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { ClaimText } from "../../../../components/ClaimText";
+import { OriginalText } from "../../../../components/OriginalText";
 import { CANVAS, cx } from "../../../../components/ui";
 import { drawingFill, stageTheme } from "../../../../lib/artwork";
 import type { CulturalClaim } from "../../../../lib/claims";
@@ -22,35 +24,48 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const record = findStudy((await params).id)?.record;
-  return record ? { title: `${record.nameEn}, study`, description: record.summary } : {};
+  if (!record) return {};
+  const t = await getTranslations("docs.study");
+  return { title: t("title", { name: record.nameEn }), description: record.summary };
 }
 
-function rows({ record, asset }: Study): [string, ReactNode][] {
+const original = (text: string) => <OriginalText>{text}</OriginalText>;
+
+type Text = Awaited<ReturnType<typeof getTranslations<"docs.study">>>;
+
+function rows({ record, asset }: Study, t: Text): [string, ReactNode][] {
   const { drawing } = record;
   const size = asset.kind === "icon" ? asset.size : asset.motifSize;
   return [
     [
-      "Khmer name",
+      t("row.nameKm"),
       record.nameKm ? (
         <span key="km" lang="km">
           {record.nameKm}
         </span>
       ) : (
-        "Not confirmed"
+        t("notConfirmed")
       ),
     ],
-    ["Romanized", record.romanization || "Not confirmed"],
-    ["Family", record.family],
-    ["Kind", asset.kind === "icon" ? `Icon, ${asset.purpose}` : "Repeating border"],
-    ["Creator", record.creator],
-    ["Source", record.source],
-    ["Permission", record.permissionEvidence],
-    ["Reuse terms", record.reuseTerms],
-    ["Cultural review", "None. No Khmer artist or specialist has checked it."],
-    ["Drawing", `${drawing.width} × ${drawing.height} units, ${asset.shapes.length} shapes`],
-    ["Size", `${size.min}–${size.max} px. Clear from ${record.minimumSize}`],
-    ["Default color", <code key="color">{record.color}</code>],
-    ["Import", <code key="import">{record.importPath}</code>],
+    [t("row.romanized"), record.romanization || t("notConfirmed")],
+    [t("row.family"), original(record.family)],
+    [t("row.kind"), t(`kind.${asset.kind === "icon" ? asset.purpose : "border"}`)],
+    [t("row.creator"), original(record.creator)],
+    [t("row.source"), original(record.source)],
+    [t("row.permission"), original(record.permissionEvidence)],
+    [t("row.reuseTerms"), original(record.reuseTerms)],
+    [t("row.review"), t("noReview")],
+    [
+      t("row.drawing"),
+      t("drawingValue", {
+        width: drawing.width,
+        height: drawing.height,
+        shapes: asset.shapes.length,
+      }),
+    ],
+    [t("row.size"), t("sizeValue", { min: size.min, max: size.max, clear: record.minimumSize })],
+    [t("row.color"), <code key="color">{record.color}</code>],
+    [t("row.import"), <code key="import">{record.importPath}</code>],
   ];
 }
 
@@ -58,19 +73,20 @@ export default async function StudyPage({ params }: Props) {
   const study = findStudy((await params).id);
   if (!study) notFound();
   const { record, asset, drawing } = study;
+  const t = await getTranslations("docs.study");
   const isBorder = asset.kind === "horizontal-border";
   return (
-    <DocsPage title={record.nameEn} lead={record.summary}>
+    <DocsPage title={original(record.nameEn)} lead={original(record.summary)}>
       <StudyNotice />
       <div data-theme={stageTheme(record.color)} className={cx(CANVAS, "art-theme px-6 py-8")}>
         <div
           role="img"
-          aria-label={`${record.nameEn}, study drawing`}
+          aria-label={t("drawing", { name: record.nameEn })}
           className={isBorder ? "h-32" : "h-56"}
           style={drawingFill(drawing, isBorder, record.color)}
         />
       </div>
-      <Section id="sources" title="What the sources say">
+      <Section id="sources" title={t("sources")}>
         <ul>
           {record.culturalClaims.map((claim) => (
             <li key={claim.statement}>
@@ -80,22 +96,22 @@ export default async function StudyPage({ params }: Props) {
         </ul>
       </Section>
       {record.openQuestions.length > 0 ? (
-        <Section id="open-questions" title="Still to check">
+        <Section id="open-questions" title={t("openQuestions")}>
           <ul>
             {record.openQuestions.map((question) => (
-              <li key={question}>{question}</li>
+              <li key={question}>{original(question)}</li>
             ))}
           </ul>
         </Section>
       ) : null}
-      <Section id="record" title="Full record">
+      <Section id="record" title={t("record")}>
         <Table
-          label={`Record of ${record.nameEn}`}
-          columns={["Record", "Value"]}
-          rows={rows(study)}
+          label={t("recordOf", { name: record.nameEn })}
+          columns={[t("recordColumn"), t("valueColumn")]}
+          rows={rows(study, t)}
         />
         <p>
-          <Link href="/docs/studies">All ornament studies</Link>
+          <Link href="/docs/studies">{t("all")}</Link>
         </p>
       </Section>
     </DocsPage>

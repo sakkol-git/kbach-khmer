@@ -2,6 +2,8 @@
 import asset from "../../messages/km/asset.json";
 import catalog from "../../messages/km/catalog.json";
 import designer from "../../messages/km/designer.json";
+import docs from "../../messages/km/docs.json";
+import docsNav from "../../messages/km/docsNav.json";
 import errors from "../../messages/km/errors.json";
 import home from "../../messages/km/home.json";
 import review from "../../messages/km/review.json";
@@ -14,6 +16,8 @@ export default {
   asset,
   catalog,
   designer,
+  docs,
+  docsNav,
   errors,
   home,
   review,

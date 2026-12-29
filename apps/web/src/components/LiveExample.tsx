@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useId, useMemo, useState } from "react";
 import { KbachKhmerError } from "kbach-khmer";
 import { stageTheme } from "../lib/artwork";
@@ -19,27 +20,32 @@ import { STATUS_ERROR, buttonClass } from "./ui";
 
 type Outcome =
   | { readonly ok: true; readonly call: LiveCall; readonly result: LiveResult }
-  | { readonly ok: false; readonly message: string };
+  | { readonly ok: false; readonly problem: ExampleError | KbachKhmerError | null };
 
 function evaluate(source: string, samples: readonly LiveSample[]): Outcome {
   try {
     const call = parseCall(source);
     return { ok: true, call, result: runCall(call, samples) };
   } catch (error) {
-    return {
-      ok: false,
-      // The library's own words, as a developer would see them.
-      message:
-        error instanceof KbachKhmerError
-          ? `${error.code}: ${error.message}`
-          : error instanceof ExampleError
-            ? error.message
-            : "This code did not run.",
-    };
+    const known = error instanceof KbachKhmerError || error instanceof ExampleError;
+    return { ok: false, problem: known ? error : null };
   }
 }
 
+function Problem({ of }: { readonly of: ExampleError | KbachKhmerError | null }) {
+  const t = useTranslations("docsNav.live.error");
+  if (of === null) return t("failed");
+  if (of instanceof ExampleError) return t(of.key, of.values);
+  // The library's own words, as a developer would see them.
+  return (
+    <span lang="en">
+      {of.code}: {of.message}
+    </span>
+  );
+}
+
 function Result({ result, color }: { readonly result: LiveResult; readonly color: string }) {
+  const t = useTranslations("docsNav.live");
   const theme = stageTheme(color);
   const name = result.entry.nameEn;
   return (
@@ -48,21 +54,21 @@ function Result({ result, color }: { readonly result: LiveResult; readonly color
       data-theme={theme}
     >
       {result.kind === "border" ? (
-        <div role="img" aria-label={`${name}, as this code draws it`} style={result.style} />
+        <div role="img" aria-label={t("drawn", { name })} style={result.style} />
       ) : result.kind === "icon" ? (
         <div
           role="img"
-          aria-label={`${name}, as this code draws it`}
+          aria-label={t("drawn", { name })}
           className="mx-auto max-w-full bg-contain bg-center bg-no-repeat"
           style={{ width: result.size, height: result.size, backgroundImage: result.dataUrl }}
         />
       ) : (
         <>
-          <div className="overflow-x-auto px-4" tabIndex={0} role="region" aria-label="The file">
+          <div className="overflow-x-auto px-4" tabIndex={0} role="region" aria-label={t("file")}>
             {/* eslint-disable-next-line @next/next/no-img-element -- a data URL has nothing to optimize */}
             <img
               src={`data:image/svg+xml,${encodeURIComponent(result.svg)}`}
-              alt={`${name}, as this code exports it`}
+              alt={t("exported", { name })}
               width={result.width}
               height={result.height}
               className="max-w-none"
@@ -73,9 +79,7 @@ function Result({ result, color }: { readonly result: LiveResult; readonly color
           </p>
         </>
       )}
-      <p className="px-4 text-caption text-fg-muted">
-        {name}: an AI-drawn study, not reviewed by a Khmer specialist.
-      </p>
+      <p className="px-4 text-caption text-fg-muted">{t("study", { name })}</p>
     </div>
   );
 }
@@ -98,6 +102,7 @@ export function LiveExample({
   readonly after?: string;
   readonly title: string;
 }) {
+  const t = useTranslations("docsNav.live");
   const id = useId();
   const [source, setSource] = useState(code);
   const outcome = useMemo(() => evaluate(source, samples), [source, samples]);
@@ -118,7 +123,7 @@ export function LiveExample({
       {shown.ok ? <Result result={shown.result} color={color} /> : null}
       <div className={`${CODE_BAR} border-t`}>
         <label htmlFor={id}>
-          {title} <span className="text-fg">· edit the code to change the picture</span>
+          {title} <span className="text-fg">{t("edit")}</span>
         </label>
         <span className="flex">
           <button
@@ -127,9 +132,9 @@ export function LiveExample({
             disabled={source === code}
             onClick={() => setSource(code)}
           >
-            Reset
+            {t("reset")}
           </button>
-          <CopyButton text={full} disabled={!outcome.ok} label={`${title} code`} />
+          <CopyButton text={full} disabled={!outcome.ok} label={t("copy", { file: title })} />
         </span>
       </div>
       <pre className="m-0 overflow-x-auto px-4 pt-4 text-small text-fg-muted">
@@ -154,7 +159,7 @@ export function LiveExample({
           role="status"
           className={outcome.ok ? "sr-only" : `${STATUS_ERROR} px-2 pt-2`}
         >
-          {outcome.ok ? "The picture matches the code." : outcome.message}
+          {outcome.ok ? t("matches") : <Problem of={outcome.problem} />}
         </p>
       </div>
       {after ? (

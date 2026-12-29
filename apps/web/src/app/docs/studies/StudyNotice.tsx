@@ -1,15 +1,13 @@
+import { useTranslations } from "next-intl";
 import { NOTICE, cx } from "../../../components/ui";
 
 /** What a visitor must know before using any study. */
 export function StudyNotice() {
+  const t = useTranslations("docs.studies");
   return (
     <div className={cx(NOTICE, "mb-8")} role="note">
-      <strong>Not reviewed</strong>
-      <span>
-        An AI made these drawings from published names and descriptions. No Khmer artist or
-        specialist has checked them. Use them to test the library, and do not present them as
-        authentic Khmer artwork.
-      </span>
+      <strong>{t("notReviewed")}</strong>
+      <span>{t("notReviewedText")}</span>
     </div>
   );
 }

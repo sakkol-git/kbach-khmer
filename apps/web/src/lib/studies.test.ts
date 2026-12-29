@@ -15,7 +15,7 @@ describe("studies", () => {
 
   it("lists every family in the contents rail, with every study in one family", () => {
     const page = DOCS_PAGES.find(({ href }) => href === "/docs/studies");
-    expect(page?.sections).toEqual(STUDY_FAMILIES.map(({ id, title }) => ({ id, title })));
+    expect(page?.sections).toEqual(STUDY_FAMILIES.map(({ id, title }) => ({ id, name: title })));
     expect(STUDY_FAMILIES.flatMap(({ studies }) => studies)).toHaveLength(STUDIES.length);
   });
 

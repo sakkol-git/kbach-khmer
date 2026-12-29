@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { useTranslations } from "next-intl";
+import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { CANVAS, cx } from "../../../components/ui";
 import { stageTheme } from "../../../lib/artwork";
@@ -6,12 +8,16 @@ import { STUDIES, STUDY_FAMILIES, type Study } from "../../../lib/studies";
 import { DocsPage, Section } from "../parts";
 import { StudyNotice } from "./StudyNotice";
 
-export const metadata: Metadata = {
-  title: "Ornament studies",
-  description: `${STUDIES.length} AI-drawn studies of named Khmer ornaments, with sources and open questions.`,
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations();
+  return {
+    title: t("docsNav.page.studies"),
+    description: t("docs.studies.description", { count: STUDIES.length }),
+  };
+}
 
 function StudyCard({ study: { record } }: { readonly study: Study }) {
+  const t = useTranslations("docs.studies");
   const isBorder = record.kind === "horizontal-border";
   return (
     <li className="min-w-0">
@@ -32,9 +38,11 @@ function StudyCard({ study: { record } }: { readonly study: Study }) {
             }}
           />
         </span>
-        <span className="font-medium group-hover:underline">{record.nameEn}</span>
+        <span lang="en" className="font-medium group-hover:underline">
+          {record.nameEn}
+        </span>
         <span className="text-fg-muted">
-          {record.nameKm ? <span lang="km">{record.nameKm}</span> : "Khmer name not confirmed"}
+          {record.nameKm ? <span lang="km">{record.nameKm}</span> : t("noKhmerName")}
         </span>
       </Link>
     </li>
@@ -42,14 +50,13 @@ function StudyCard({ study: { record } }: { readonly study: Study }) {
 }
 
 export default function DocsStudies() {
+  const nav = useTranslations("docsNav.page");
+  const t = useTranslations("docs.studies");
   return (
-    <DocsPage
-      title="Ornament studies"
-      lead={`${STUDIES.length} drawings of named Khmer ornaments. Open one to read its sources, its full record and what still has to be checked.`}
-    >
+    <DocsPage title={nav("studies")} lead={t("lead", { count: STUDIES.length })}>
       <StudyNotice />
       {STUDY_FAMILIES.map(({ id, title, studies }) => (
-        <Section key={id} id={id} title={title}>
+        <Section key={id} id={id} title={<span lang="en">{title}</span>}>
           <ul className="m-0 grid list-none grid-cols-2 gap-x-4 gap-y-6 p-0 sm:grid-cols-3">
             {studies.map((study) => (
               <StudyCard key={study.record.id} study={study} />

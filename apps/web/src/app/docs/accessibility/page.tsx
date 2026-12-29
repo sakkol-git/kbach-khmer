@@ -1,50 +1,29 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { DocsPage, Section } from "../parts";
+import { useTranslations } from "next-intl";
+import { DocsPage, Section, code, docsMetadata, linkTo } from "../parts";
 
-export const metadata: Metadata = {
-  title: "Accessibility",
-  description: "Use borders and icons so that everyone can use the page.",
-};
+export const generateMetadata = (): Promise<Metadata> => docsMetadata("accessibility");
 
 export default function DocsAccessibility() {
+  const nav = useTranslations("docsNav.page");
+  const t = useTranslations("docs.accessibility");
   return (
-    <DocsPage
-      title="Accessibility"
-      lead="Ornament adds character. It should never be the only way to understand a page."
-    >
-      <Section id="borders" title="Borders">
+    <DocsPage title={nav("accessibility")} lead={t("lead")}>
+      <Section id="borders">
         <ul>
-          <li>
-            Borders are decorative. Hide the element with <code>aria-hidden=&quot;true&quot;</code>{" "}
-            and never put meaning only in the ornament.
-          </li>
-          <li>
-            Keep enough contrast for the ornament color against its background when it marks a
-            boundary, and keep text off the ornament.
-          </li>
-          <li>
-            The output is a static image with no motion, so it is safe for people who prefer reduced
-            motion.
-          </li>
-          <li>
-            Do not rely on the ornament alone to separate sections. Keep spacing or a plain rule as
-            well, so the layout still works if images are turned off.
-          </li>
+          <li>{t.rich("bordersHidden", { code })}</li>
+          <li>{t("bordersContrast")}</li>
+          <li>{t("bordersStatic")}</li>
+          <li>{t("bordersAlone")}</li>
         </ul>
       </Section>
 
-      <Section id="icons" title="Icons">
+      <Section id="icons">
         <ul>
-          <li>Beside visible text, leave the icon hidden. The text already says it.</li>
-          <li>
-            Alone in a button or link, give the control a name with <code>aria-label</code>.
-          </li>
-          <li>Make the control at least 44 px wide and tall, even when the icon is 16 px.</li>
-          <li>
-            Use only a functional icon to stand for an action. See{" "}
-            <Link href="/docs/icons#place">how to place one</Link>.
-          </li>
+          <li>{t("iconBeside")}</li>
+          <li>{t.rich("iconAlone", { code })}</li>
+          <li>{t("iconSize")}</li>
+          <li>{t.rich("iconFunctional", { link: linkTo("/docs/icons#place") })}</li>
         </ul>
       </Section>
     </DocsPage>

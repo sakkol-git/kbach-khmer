@@ -6,6 +6,8 @@
 import asset from "../../messages/en/asset.json";
 import catalog from "../../messages/en/catalog.json";
 import designer from "../../messages/en/designer.json";
+import docs from "../../messages/en/docs.json";
+import docsNav from "../../messages/en/docsNav.json";
 import errors from "../../messages/en/errors.json";
 import home from "../../messages/en/home.json";
 import review from "../../messages/en/review.json";
@@ -19,6 +21,8 @@ const english = {
   asset,
   catalog,
   designer,
+  docs,
+  docsNav,
   errors,
   home,
   review,

@@ -4,6 +4,7 @@
  * an object of plain values, which is all these examples need.
  */
 import { exportBorderSvg, renderBorder, renderIcon } from "kbach-khmer";
+import type { Messages } from "../i18n/messages";
 import type { BorderEntry, Exported, IconEntry } from "./catalog";
 
 /** The parts of a package export that an example needs. */
@@ -45,8 +46,18 @@ type BorderStyle = Pick<
   "backgroundImage" | "backgroundRepeat" | "backgroundSize" | "backgroundPosition" | "height"
 >;
 
-/** A mistake in the example's own text, before the library sees it. */
-export class ExampleError extends Error {}
+type ProblemKey = keyof Messages["docsNav"]["live"]["error"];
+
+/** A mistake in the example's own text, before the library sees it: `docsNav.live.error.<key>`. */
+export class ExampleError extends Error {
+  constructor(
+    readonly key: ProblemKey,
+    readonly values: Readonly<Record<string, string>> = {},
+  ) {
+    super(key);
+    this.name = "ExampleError";
+  }
+}
 
 const TOKEN =
   /\s*(?:([A-Za-z_$][\w$]*)|(-?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)|("[^"\\\n]*"|'[^'\\\n]*')|([(){}:,;]))/y;
@@ -60,11 +71,8 @@ function tokens(source: string): string[] {
     const match = TOKEN.exec(text);
     if (!match) {
       const rest = text.slice(start).trim();
-      throw new ExampleError(
-        /^["']/.test(rest)
-          ? "A text value is missing its closing quote."
-          : `Unexpected “${rest[0]}”.`,
-      );
+      if (/^["']/.test(rest)) throw new ExampleError("quote");
+      throw new ExampleError("unexpected", { found: rest.charAt(0) });
     }
     found.push(match[0].trim());
   }
@@ -78,40 +86,34 @@ export function parseCall(source: string): LiveCall {
   const expect = (wanted: string) => {
     const found = next();
     if (found !== wanted) {
-      throw new ExampleError(
-        found === undefined
-          ? `Add a “${wanted}” at the end.`
-          : `Expected “${wanted}” before “${found}”.`,
-      );
+      if (found === undefined) throw new ExampleError("addAtEnd", { wanted });
+      throw new ExampleError("expectedBefore", { wanted, found });
     }
   };
-  const word = (what: string) => {
+  const word = (kind: "function" | "ornament" | "option") => {
     const found = next();
-    if (found === undefined || !/^[A-Za-z_$]/.test(found)) {
-      throw new ExampleError(
-        `Expected ${what}${found === undefined ? "" : ` instead of “${found}”`}.`,
-      );
-    }
+    if (found === undefined) throw new ExampleError(kind);
+    if (!/^[A-Za-z_$]/.test(found)) throw new ExampleError(`${kind}Instead`, { found });
     return found;
   };
 
-  const name = word("a function name");
+  const name = word("function");
   expect("(");
-  const asset = word("the name of an ornament");
+  const asset = word("ornament");
   const options: Record<string, OptionValue> = {};
   if (list[at] === ",") {
     at += 1;
     if (list[at] !== ")") {
       expect("{");
       while (list[at] !== "}") {
-        const key = word("an option name");
+        const key = word("option");
         expect(":");
         const value = next();
-        if (value === undefined) throw new ExampleError(`Give “${key}” a value.`);
+        if (value === undefined) throw new ExampleError("noValue", { option: key });
         if (/^["']/.test(value)) options[key] = value.slice(1, -1);
         else if (value === "true" || value === "false") options[key] = value === "true";
         else if (/^[-.\d]/.test(value)) options[key] = Number(value);
-        else throw new ExampleError(`“${key}” needs a number or a text in quotes, not “${value}”.`);
+        else throw new ExampleError("badValue", { option: key, found: value });
         if (list[at] !== "}") expect(",");
       }
       expect("}");
@@ -120,7 +122,7 @@ export function parseCall(source: string): LiveCall {
   }
   expect(")");
   if (list[at] === ";") at += 1;
-  if (at < list.length) throw new ExampleError("This example runs one call only.");
+  if (at < list.length) throw new ExampleError("oneCall");
   return { name, asset, options };
 }
 
@@ -131,21 +133,20 @@ export function runCall(
 ): LiveResult {
   const entry = samples.find(({ exportName }) => exportName === asset);
   if (!entry) {
-    throw new ExampleError(
-      `This example has no ornament called “${asset}”. Try ${samples
-        .map(({ exportName }) => exportName)
-        .join(", ")}.`,
-    );
+    throw new ExampleError("noOrnament", {
+      name: asset,
+      names: samples.map(({ exportName }) => exportName).join(", "),
+    });
   }
   if (name === "renderIcon") {
-    if (entry.kind !== "icon") throw new ExampleError(`“${asset}” is a border. Use renderBorder.`);
+    if (entry.kind !== "icon") throw new ExampleError("isBorder", { name: asset });
     const { dataUrl, size } = renderIcon(entry.asset, options);
     return { kind: "icon", entry, dataUrl, size };
   }
   if (name !== "renderBorder" && name !== "exportBorderSvg") {
-    throw new ExampleError(`“${name}” is not one of the functions this example can run.`);
+    throw new ExampleError("notFunction", { name });
   }
-  if (entry.kind !== "border") throw new ExampleError(`“${asset}” is an icon. Use renderIcon.`);
+  if (entry.kind !== "border") throw new ExampleError("isIcon", { name: asset });
   if (name === "renderBorder") {
     return { kind: "border", entry, style: renderBorder(entry.asset, options) };
   }

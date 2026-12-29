@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useRef } from "react";
@@ -16,15 +17,26 @@ function isInside(pathname: string, href: string): boolean {
  * with the depth.
  */
 function Contents({ onOpen = () => undefined }: { readonly onOpen?: () => void }) {
+  const t = useTranslations("docsNav");
   const pathname = usePathname();
-  const rows = DOCS_PAGES.flatMap(({ href, title, sections }) => {
+  const rows = DOCS_PAGES.flatMap(({ href, key, sections }) => {
     const open = pathname === href;
     return [
-      { href, title, nested: false, current: open || isInside(pathname, href) },
+      {
+        href,
+        title: t(`page.${key}`),
+        nested: false,
+        current: open || isInside(pathname, href),
+      },
       ...(open
         ? sections.map((section) => ({
             href: `#${section.id}`,
-            title: section.title,
+            title:
+              section.name === undefined ? (
+                t(`section.${section.id}`)
+              ) : (
+                <span lang="en">{section.name}</span>
+              ),
             nested: true,
             current: false,
           }))
@@ -65,6 +77,7 @@ function Contents({ onOpen = () => undefined }: { readonly onOpen?: () => void }
 }
 
 export function DocsNav() {
+  const t = useTranslations("docsNav");
   const pathname = usePathname();
   const menu = useRef<HTMLDetailsElement>(null);
   const page = DOCS_PAGES.find(({ href }) => href === pathname || isInside(pathname, href));
@@ -72,9 +85,9 @@ export function DocsNav() {
     <div className="docs-nav">
       <details ref={menu} className="rounded-panel border border-border px-4 lg:hidden">
         <summary className="cursor-pointer py-3 text-small font-medium">
-          Documentation{page ? `: ${page.title}` : ""}
+          {page ? t("open", { page: t(`page.${page.key}`) }) : t("title")}
         </summary>
-        <nav aria-label="Documentation" className="pt-1 pb-4">
+        <nav aria-label={t("title")} className="pt-1 pb-4">
           <Contents
             onOpen={() => {
               if (menu.current) menu.current.open = false;
@@ -84,7 +97,7 @@ export function DocsNav() {
       </details>
       <nav className="hidden lg:block" aria-labelledby="toc-title">
         <h2 id="toc-title" className="mb-3 text-small">
-          Documentation
+          {t("title")}
         </h2>
         <Contents />
       </nav>

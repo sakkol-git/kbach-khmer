@@ -1,5 +1,26 @@
+import type { Metadata } from "next";
+import { useTranslations } from "next-intl";
+import { getTranslations } from "next-intl/server";
+import Link from "next/link";
 import type { ReactNode } from "react";
+import type { DocsPageKey, DocsSectionKey } from "./pages";
 import { LEAD, TABLE, TABLE_WRAP, TD, TH, cx } from "../../components/ui";
+
+/** For `t.rich`: names from code, and links inside a sentence. */
+export const code = (chunks: ReactNode) => <code>{chunks}</code>;
+export const strong = (chunks: ReactNode) => <strong>{chunks}</strong>;
+export const linkTo = (href: string) =>
+  function MessageLink(chunks: ReactNode) {
+    return <Link href={href}>{chunks}</Link>;
+  };
+
+/** The title and description of a guide. The first page and the studies write their own. */
+export async function docsMetadata(
+  page: Exclude<DocsPageKey, "start" | "studies">,
+): Promise<Metadata> {
+  const t = await getTranslations();
+  return { title: t(`docsNav.page.${page}`), description: t(`docs.${page}.description`) };
+}
 
 /** One documentation page: its title and lead, then its sections. */
 export function DocsPage({
@@ -8,7 +29,7 @@ export function DocsPage({
   facts,
   children,
 }: {
-  readonly title: string;
+  readonly title: ReactNode;
   readonly lead: ReactNode;
   readonly facts?: readonly (readonly [string, string])[];
   readonly children: ReactNode;
@@ -34,20 +55,21 @@ export function DocsPage({
   );
 }
 
+/** A section. Its title is in `docsNav`, unless it is given. */
 export function Section({
   id,
   title,
   children,
-}: {
-  readonly id: string;
-  readonly title: string;
-  readonly children: ReactNode;
-}) {
+}: { readonly children: ReactNode } & (
+  | { readonly id: DocsSectionKey; readonly title?: undefined }
+  | { readonly id: string; readonly title: ReactNode }
+)) {
+  const t = useTranslations("docsNav.section");
   return (
     <section id={id} className="docs-section" aria-labelledby={`${id}-title`}>
       <h2 id={`${id}-title`} className="text-heading">
         <a href={`#${id}`} className="text-inherit no-underline hover:underline">
-          {title}
+          {title ?? t(id as DocsSectionKey)}
         </a>
       </h2>
       {children}

@@ -1,9 +1,23 @@
+import { createTranslator } from "next-intl";
 import { describe, expect, it } from "vitest";
+import docsNav from "../../messages/en/docsNav.json";
 import { CATALOG, hasPackageExport } from "./catalog";
 import { ExampleError, importsFor, parseCall, runCall } from "./live-example";
 
 const samples = CATALOG.filter(hasPackageExport);
 const run = (source: string) => runCall(parseCall(source), samples);
+
+/** What an English reader sees when a call is refused. */
+function problemOf(source: string): string {
+  const t = createTranslator({ locale: "en", messages: docsNav });
+  try {
+    run(source);
+  } catch (error) {
+    if (error instanceof ExampleError) return t(`live.error.${error.key}`, error.values);
+    throw error;
+  }
+  return "";
+}
 
 describe("live docs examples", () => {
   it("reads a call with options, either quote and a trailing comma", () => {
@@ -29,8 +43,7 @@ describe("live docs examples", () => {
     ["renderIcon(devCurvedBorder)", "is a border"],
     ["", "Expected a function name"],
   ])("explains what is wrong with %s", (source, message) => {
-    expect(() => run(source)).toThrow(ExampleError);
-    expect(() => run(source)).toThrow(message);
+    expect(problemOf(source)).toContain(message);
   });
 
   it("lets the library check the options", () => {

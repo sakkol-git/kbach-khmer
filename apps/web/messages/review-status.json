@@ -8,6 +8,12 @@
   "designer": {
     "status": "draft"
   },
+  "docs": {
+    "status": "draft"
+  },
+  "docsNav": {
+    "status": "draft"
+  },
   "errors": {
     "status": "draft"
   },
