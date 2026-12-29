@@ -1,5 +1,6 @@
 import { resolve } from "node:path";
 import type { NextConfig } from "next";
+import createNextIntlPlugin from "next-intl/plugin";
 import { API_BASE_URL, DEMO_SITE, studioForwarding } from "./src/lib/api/config";
 
 // The workspace root, so the app can import the shared design tokens in
@@ -17,4 +18,6 @@ const nextConfig: NextConfig = {
   rewrites: async () => (DEMO_SITE ? studioForwarding(API_BASE_URL) : []),
 };
 
-export default nextConfig;
+const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
+
+export default withNextIntl(nextConfig);

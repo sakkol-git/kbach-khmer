@@ -1,0 +1,11 @@
+{
+  "skipToContent": "Skip to content",
+  "homeLink": "KhmerCanvas home",
+  "nav": {
+    "main": "Main",
+    "menu": "Navigation menu",
+    "catalog": "Catalog",
+    "docs": "Docs",
+    "studio": "Studio"
+  }
+}

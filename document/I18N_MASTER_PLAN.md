@@ -1,6 +1,6 @@
 # English–Khmer interface: master plan
 
-Status: phase 1 is built and waits for the documentation lead's decisions on terms (step 1.1). Phases 2 to 7 are proposals. Checked against `main` at commit 51cb24d on 2026-12-30. Paths are relative to the repository root; `web/` is short for `apps/web/src/` and `api/` for `apps/api/src/main/java/com/khmercanvas/api/`.
+Status: phase 1 is built and waits for the documentation lead's decisions on terms (step 1.1). Step 2.1 is built. The remaining steps are proposals. Checked against `main` at commit 51cb24d on 2026-12-30. Paths are relative to the repository root; `web/` is short for `apps/web/src/` and `api/` for `apps/api/src/main/java/com/khmercanvas/api/`.
 
 Labels used below: **[C]** confirmed in the repository or by a command run for this plan, **[D]** stated in official documentation, **[A]** assumption to check during implementation.
 
@@ -29,7 +29,7 @@ The work is mostly extraction. The scan from step 1.2 finds **1,362 strings in 8
 | Tests | Vitest in the `node` environment, `*.test.ts` only. No component or browser tests **[C]** | `apps/web/vitest.config.ts` |
 | Checks | `pnpm check` (includes `design:contrast` and `design:values`) and three CI jobs **[C]** | `package.json`, `.github/workflows/ci.yml` |
 | Deployment | The website runs on Vercel, and document 16 plans the API on Railway. The live site was not opened for this plan | `apps/web/README.md`, `document/16-api-integration-master-plan.md` |
-| i18n library | None installed **[C]** | `pnpm-lock.yaml` store, manifests |
+| i18n library | None before this plan; `next-intl` 4.17.5 since step 2.1 **[C]** | `apps/web/package.json` |
 
 ### How the relevant parts work
 
@@ -400,7 +400,8 @@ Run `pnpm check` after every step. Each step is one reviewable change. Khmer sta
 - **Do.** Pin the exact version, as the repository does. Wrap the config. Load messages with the English merge.
 - **Depends on.** 1.1 for the cookie decision.
 - **Accept.** `pnpm check` passes; an unknown key fails type checking; CI installs with `--frozen-lockfile`.
-- **Risks.** The plugin working with Next 16.5 Turbopack and the custom `root` is **[A]**: run both `next dev` and `next build` first. Rollback: revert the commit.
+- **Status.** Done. A temporary page showed server text, client text, Khmer and the English fallback in `next dev` and in a production build, with the custom Turbopack `root` **[C]**. A misspelled key failed type checking. No page uses the messages yet, so the website and its prerendered pages are unchanged.
+- **Risks.** `next-intl` brings `@swc/core` and `@parcel/watcher`, whose install scripts pnpm blocks with an error. `pnpm-workspace.yaml` denies both, because their prebuilt files work without the scripts. Rollback: revert the commit.
 
 #### Step 2.2 Resolve the locale on the server
 - **Objective.** Correct language in the first HTML.
@@ -640,7 +641,6 @@ The scan cannot see text from the API, the database or unusual string building. 
 
 ### Not verified for this plan
 
-- `next-intl` was not installed or built here. Its behavior with this Turbopack setup is unproven.
 - Khmer line breaking was checked only with Node's word segmenter, not in browsers.
 - The next-intl pages read do not discuss static rendering; that conclusion comes from the Next.js documentation.
 - The live website and Studio screens were not opened in a browser.
@@ -662,7 +662,7 @@ Implementation order:
 
 1. [ ] **P0** 1.1 Decisions and glossary (written; terms await approval)
 2. [x] **P0** 1.2 Hard-coded text scan
-3. [ ] **P0** 2.1 `next-intl` setup
+3. [x] **P0** 2.1 `next-intl` setup
 4. [ ] **P0** 2.4 Khmer CSS fix
 5. [ ] **P0** 2.2 Server locale
 6. [ ] **P0** 2.3 Message checks
