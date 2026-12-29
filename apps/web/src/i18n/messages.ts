@@ -11,10 +11,22 @@ import home from "../../messages/en/home.json";
 import review from "../../messages/en/review.json";
 import shell from "../../messages/en/shell.json";
 import studio from "../../messages/en/studio.json";
+import svgImport from "../../messages/en/svgImport.json";
 import workflow from "../../messages/en/workflow.json";
 import type { Locale } from "./config";
 
-const english = { asset, catalog, designer, errors, home, review, shell, studio, workflow };
+const english = {
+  asset,
+  catalog,
+  designer,
+  errors,
+  home,
+  review,
+  shell,
+  studio,
+  svgImport,
+  workflow,
+};
 
 export type Messages = typeof english;
 

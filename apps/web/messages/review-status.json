@@ -23,6 +23,9 @@
   "studio": {
     "status": "draft"
   },
+  "svgImport": {
+    "status": "draft"
+  },
   "workflow": {
     "status": "draft"
   }

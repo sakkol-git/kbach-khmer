@@ -10,6 +10,7 @@ import {
 } from "kbach-khmer-svg-import";
 import { FIELD_HELP, FIELD_LABEL, STATUS_ERROR, buttonClass, cx } from "../../../components/ui";
 import { ErrorText } from "../../../components/ErrorText";
+import { ImportFinding } from "../../../components/workflow/ImportFinding";
 import { ProblemText } from "../../../components/workflow/text";
 import {
   isApiError,
@@ -85,12 +86,12 @@ function IssueItem({ issue }: { readonly issue: ImportIssue | ImportIssueLike })
           <span className="text-caption text-fg-muted"> · {t("line", { line: issue.line })}</span>
         ) : null}
         {issue.element || issue.line ? " " : null}
-        {issue.message}
+        <ImportFinding of={issue} part="message" />
       </span>
       {issue.fix ? (
         <span className="text-fg-muted">
           <strong className="font-semibold text-fg">{t("fix")} </strong>
-          {issue.fix}
+          <ImportFinding of={issue} part="fix" />
         </span>
       ) : null}
     </li>
@@ -436,7 +437,7 @@ export function ArtworkImport({
               {notes.map((note, index) => (
                 <li key={index}>
                   {note.element ? <code className="text-caption">{note.element}</code> : null}{" "}
-                  {note.message}
+                  <ImportFinding of={note} part="message" />
                 </li>
               ))}
             </ul>

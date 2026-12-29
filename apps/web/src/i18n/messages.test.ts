@@ -21,6 +21,7 @@ import {
   type MessageFormatElement,
 } from "@formatjs/icu-messageformat-parser";
 import { createTranslator } from "next-intl";
+import type { ImportIssueCode, ImportNoteCode } from "kbach-khmer-svg-import";
 import { describe, expect, it } from "vitest";
 import type { ApiErrorCode, FieldErrorCode } from "../lib/api/client";
 import { CLAIM_KINDS } from "../lib/claims";
@@ -199,7 +200,7 @@ describe("the message files", () => {
   });
 
   it("have the text of every value the API can send", async () => {
-    const { errors, workflow } = await loadMessages("en");
+    const { errors, svgImport, workflow } = await loadMessages("en");
     const sorted = (values: readonly string[]) => [...values].sort();
     expect(sorted(Object.keys(workflow.status))).toEqual(sorted(REVISION_STATUSES));
     expect(sorted(Object.keys(workflow.role))).toEqual(sorted(STUDIO_ROLES));
@@ -208,10 +209,18 @@ describe("the message files", () => {
     // Type checking fails here when a value has no text.
     const codes: Record<ApiErrorCode, string> = errors.api;
     const fields: Record<FieldErrorCode, string> = errors.field;
+    const problems: Record<ImportIssueCode, { message: string; fix: string }> = svgImport;
+    const notes: Record<ImportNoteCode, { message: string }> = svgImport;
     const events: Record<HistoryEventKind, string> = workflow.event;
     const kinds: Record<AssetKind, string> = workflow.kind;
     expect(Object.keys(codes)).toContain("UNAVAILABLE");
-    expect([fields.REQUIRED, events.published, kinds.icon]).not.toContain(undefined);
+    expect([
+      fields.REQUIRED,
+      events.published,
+      kinds.icon,
+      problems.EMPTY.fix,
+      notes.DEFAULT_FILL.message,
+    ]).not.toContain(undefined);
   });
 });
 

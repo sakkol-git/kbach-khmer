@@ -7,6 +7,18 @@ import home from "../../messages/km/home.json";
 import review from "../../messages/km/review.json";
 import shell from "../../messages/km/shell.json";
 import studio from "../../messages/km/studio.json";
+import svgImport from "../../messages/km/svgImport.json";
 import workflow from "../../messages/km/workflow.json";
 
-export default { asset, catalog, designer, errors, home, review, shell, studio, workflow };
+export default {
+  asset,
+  catalog,
+  designer,
+  errors,
+  home,
+  review,
+  shell,
+  studio,
+  svgImport,
+  workflow,
+};

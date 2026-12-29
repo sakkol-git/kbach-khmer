@@ -1,0 +1,140 @@
+{
+  "FILE_TOO_LARGE": {
+    "message": "The file is too large.",
+    "fix": "Export without embedded previews or editor data, or simplify the drawing."
+  },
+  "NOT_UTF8": {
+    "message": "The file is not UTF-8 text.",
+    "fix": "Save or export the SVG with UTF-8 encoding."
+  },
+  "MALFORMED_XML": {
+    "message": "The file is not well-formed XML.",
+    "fix": "Export the SVG again from your drawing program."
+  },
+  "DOCTYPE": {
+    "message": "The file has a document type declaration (<!DOCTYPE …>).",
+    "fix": "Export without a DOCTYPE, or delete that line."
+  },
+  "PROCESSING_INSTRUCTION": {
+    "message": "The file has a processing instruction (<?…?>), which can load other files.",
+    "fix": "Delete that line. Only the <?xml …?> line at the very top is allowed."
+  },
+  "NOT_SVG": {
+    "message": "The file is not an SVG drawing.",
+    "fix": "Choose an SVG file exported from a drawing program."
+  },
+  "TOO_COMPLEX": {
+    "message": "The drawing has too many shapes, points or nested groups.",
+    "fix": "Merge or simplify the shapes, and ungroup nested groups."
+  },
+  "MISSING_VIEWBOX": {
+    "message": "The drawing area is unknown, because the svg element has no viewBox.",
+    "fix": "Export again with the artboard as the viewBox."
+  },
+  "INVALID_VIEWBOX": {
+    "message": "The size of the drawing area (viewBox) is not valid.",
+    "fix": "Export again so the viewBox matches the artboard, or use a smaller artboard."
+  },
+  "NOT_SQUARE": {
+    "message": "An icon needs a square drawing area.",
+    "fix": "Make the artboard square and export again, or choose “Horizontal border” if this is a repeat unit."
+  },
+  "SCRIPT": {
+    "message": "The file contains a script.",
+    "fix": "Remove the script; artwork files must not contain code."
+  },
+  "EVENT_HANDLER": {
+    "message": "An attribute in the file runs a script.",
+    "fix": "Remove that attribute."
+  },
+  "EXTERNAL_REFERENCE": {
+    "message": "The drawing links to another file or element.",
+    "fix": "Draw every shape directly in the file, in one solid color."
+  },
+  "EMBEDDED_CONTENT": {
+    "message": "The file contains a picture or other embedded content.",
+    "fix": "Trace or redraw it as vector shapes."
+  },
+  "UNSUPPORTED_ELEMENT": {
+    "message": "The file has an element that is not supported.",
+    "fix": "Use only plain filled shapes; expand or remove everything else before exporting."
+  },
+  "UNSUPPORTED_ATTRIBUTE": {
+    "message": "The file has an attribute that is not supported.",
+    "fix": "Remove it, or export a plain SVG without special effects."
+  },
+  "UNSUPPORTED_STYLE": {
+    "message": "The file has a style that is not supported.",
+    "fix": "Export with presentation attributes, and remove effects such as clipping, masks and blending."
+  },
+  "TEXT": {
+    "message": "Text is not supported: it would depend on fonts installed on each device.",
+    "fix": "Convert the text to outlines."
+  },
+  "STROKE": {
+    "message": "The shape has a stroke. Only filled shapes are supported, so the stroke would be lost.",
+    "fix": "Convert the stroke to a filled shape, then remove the stroke."
+  },
+  "TRANSPARENCY": {
+    "message": "Part of the drawing is transparent; an asset is drawn fully opaque in one color.",
+    "fix": "Set the opacity to 100 % and use a solid color."
+  },
+  "HIDDEN_CONTENT": {
+    "message": "The file has hidden content, which would not draw.",
+    "fix": "Delete hidden layers and objects before exporting, or make them visible."
+  },
+  "UNSUPPORTED_COLOR": {
+    "message": "The fill color is not supported.",
+    "fix": "Use a fixed hex color such as #8B5E34."
+  },
+  "MULTIPLE_COLORS": {
+    "message": "The drawing uses more than one color.",
+    "fix": "Give every shape the same fill color, or submit each color layer as its own asset."
+  },
+  "COMPOUND_PATH": {
+    "message": "Parts of this path cross each other and leave an opening where they overlap.",
+    "fix": "Unite the parts, or cut the opening out, then export again."
+  },
+  "SELF_INTERSECTING": {
+    "message": "The outline crosses itself, like a figure eight.",
+    "fix": "Unite the shape with itself, or redraw it as separate shapes."
+  },
+  "UNSUPPORTED_TRANSFORM": {
+    "message": "A transform in the file is not supported.",
+    "fix": "Apply the transform to the shapes before exporting."
+  },
+  "UNSUPPORTED_UNIT": {
+    "message": "A measurement in the file uses a unit that is not supported.",
+    "fix": "Export the drawing with pixels as its unit."
+  },
+  "INVALID_VALUE": {
+    "message": "A value in the file is not valid.",
+    "fix": "Export the file again from your drawing program."
+  },
+  "OUT_OF_BOUNDS": {
+    "message": "This shape reaches outside the drawing area.",
+    "fix": "Move the shape inside the artboard, or enlarge the artboard. Nothing is cropped automatically."
+  },
+  "EMPTY": {
+    "message": "The file has no visible filled shapes.",
+    "fix": "Check that the artwork is filled and not hidden, then export again."
+  },
+  "SKIPPED_INVISIBLE": {
+    "message": "A shape that draws nothing was not converted."
+  },
+  "CLOSED_AUTOMATICALLY": {
+    "message": "An open path was closed, as SVG does when it fills a path."
+  },
+  "DEFAULT_FILL": {
+    "message": "No fill color is set in the file, so SVG’s default black applies."
+  },
+  "ARC_CONVERTED": {
+    "message": "An arc, ellipse or rounded corner was stored as very close curves."
+  },
+  "IGNORED_EDITOR_DATA": {
+    "message": "Editor data was ignored; it never draws."
+  },
+  "unknown": {
+    "message": "The importer found a problem."
+  }
+}
