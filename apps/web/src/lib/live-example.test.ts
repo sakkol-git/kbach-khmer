@@ -1,7 +1,9 @@
 import { describe, expect, it } from "vitest";
+import { CATALOG, hasPackageExport } from "./catalog";
 import { ExampleError, importsFor, parseCall, runCall } from "./live-example";
 
-const run = (source: string) => runCall(parseCall(source));
+const samples = CATALOG.filter(hasPackageExport);
+const run = (source: string) => runCall(parseCall(source), samples);
 
 describe("live docs examples", () => {
   it("reads a call with options, either quote and a trailing comma", () => {
@@ -22,7 +24,7 @@ describe("live docs examples", () => {
     ["renderBorder(devCurvedBorder); alert(1)", "one call only"],
     ["fetch(devCurvedBorder)", "not one of the functions"],
     ["constructor(devCurvedBorder)", "not one of the functions"],
-    ["renderBorder(window)", "no sample called"],
+    ["renderBorder(window)", "no ornament called"],
     ["renderBorder(devBook)", "is an icon"],
     ["renderIcon(devCurvedBorder)", "is a border"],
     ["", "Expected a function name"],
@@ -49,7 +51,7 @@ describe("live docs examples", () => {
   });
 
   it("writes the imports a call needs", () => {
-    expect(importsFor(parseCall("renderIcon(devBook)"))).toBe(
+    expect(importsFor(parseCall("renderIcon(devBook)"), samples)).toBe(
       `import { renderIcon } from "kbach-khmer";\nimport { devBook } from "kbach-khmer/fixtures/dev-book";`,
     );
   });

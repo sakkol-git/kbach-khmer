@@ -10,6 +10,7 @@ import {
   runCall,
   type LiveCall,
   type LiveResult,
+  type LiveSample,
 } from "../lib/live-example";
 import { Code } from "./Code";
 import { CODE_BAR, CODE_FRAME } from "./CodeBlock";
@@ -20,10 +21,10 @@ type Outcome =
   | { readonly ok: true; readonly call: LiveCall; readonly result: LiveResult }
   | { readonly ok: false; readonly message: string };
 
-function evaluate(source: string): Outcome {
+function evaluate(source: string, samples: readonly LiveSample[]): Outcome {
   try {
     const call = parseCall(source);
-    return { ok: true, call, result: runCall(call) };
+    return { ok: true, call, result: runCall(call, samples) };
   } catch (error) {
     return {
       ok: false,
@@ -72,6 +73,9 @@ function Result({ result, color }: { readonly result: LiveResult; readonly color
           </p>
         </>
       )}
+      <p className="px-4 text-caption text-fg-muted">
+        {name}: an AI-drawn study, not reviewed by a Khmer specialist.
+      </p>
     </div>
   );
 }
@@ -79,12 +83,15 @@ function Result({ result, color }: { readonly result: LiveResult; readonly color
 /** Code to edit, with what it draws. The library runs it on the page. */
 export function LiveExample({
   code,
+  samples,
   assign,
   after = "",
   title,
 }: {
   /** One library call. */
   readonly code: string;
+  /** The package studies the code can name. Pass few: each one's drawing is sent to the browser. */
+  readonly samples: readonly LiveSample[];
   /** What the copied code calls the result, e.g. "border". */
   readonly assign: string;
   /** Lines that follow in the copied code. */
@@ -93,12 +100,12 @@ export function LiveExample({
 }) {
   const id = useId();
   const [source, setSource] = useState(code);
-  const outcome = useMemo(() => evaluate(source), [source]);
+  const outcome = useMemo(() => evaluate(source, samples), [source, samples]);
   // The last working result stays while someone is part-way through typing.
   const [last, setLast] = useState(outcome);
   if (outcome.ok && outcome !== last) setLast(outcome);
   const shown = outcome.ok ? outcome : last;
-  const imports = shown.ok ? importsFor(shown.call) : "";
+  const imports = shown.ok ? importsFor(shown.call, samples) : "";
   const color = shown.ok
     ? typeof shown.call.options.color === "string"
       ? shown.call.options.color

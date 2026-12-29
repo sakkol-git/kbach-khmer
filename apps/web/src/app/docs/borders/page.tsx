@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { CodeTabs } from "../../../components/CodeTabs";
 import { LiveExample } from "../../../components/LiveExample";
-import { findEntry, hasPackageExport } from "../../../lib/catalog";
 import { javascriptSnippet, reactSnippet, vueSnippet } from "../../../lib/snippets";
+import { liveSamples, studyEntry } from "../../../lib/study-entries";
 import { DocsPage, Section } from "../parts";
 
 export const metadata: Metadata = {
@@ -12,8 +12,9 @@ export const metadata: Metadata = {
 };
 
 export default function DocsBorders() {
-  const first = findEntry("dev-curved-border");
-  if (first?.kind !== "border" || !hasPackageExport(first)) throw new Error("Missing border");
+  const first = studyEntry("kbach-angkor-border");
+  if (first?.kind !== "border") throw new Error("Missing border");
+  const samples = liveSamples("snail-shell-border", "kbach-angkor-border", "young-naga-border");
   const settings = { color: first.asset.color.default, motifSize: first.asset.motifSize.default };
   return (
     <DocsPage
@@ -28,8 +29,9 @@ export default function DocsBorders() {
         </p>
         <LiveExample
           title="border.js"
+          samples={samples}
           assign="border"
-          code={`renderBorder(devSteppedBorder, {\n  color: "#2f4b7c",\n  motifSize: 48,\n})`}
+          code={`renderBorder(snailShellBorder, {\n  color: "#2f4b7c",\n  motifSize: 48,\n})`}
         />
         <p>
           For a line that ends in whole repeats, make the box a multiple of <code>motifSize</code>.
@@ -77,8 +79,9 @@ export default function DocsBorders() {
         </p>
         <LiveExample
           title="export.js"
+          samples={samples}
           assign="file"
-          code={`exportBorderSvg(devGeometricBorder, {\n  color: "#8b5e34",\n  width: 480,\n  height: 32,\n  motifSize: 96,\n})`}
+          code={`exportBorderSvg(kbachAngkorBorder, {\n  color: "#8b5e34",\n  width: 480,\n  motifSize: 96,\n})`}
           after={`file.svg;      // the SVG document\nfile.fileName; // a name with the asset, revision and size`}
         />
       </Section>

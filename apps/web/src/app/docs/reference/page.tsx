@@ -1,9 +1,12 @@
+import { Fragment } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BORDER_SCHEMA_VERSION, TECHNICAL_LIMITS } from "kbach-khmer";
 import { CodeBlock } from "../../../components/CodeBlock";
-import { inkMask } from "../../../lib/artwork";
+import { inheritedMask, TILE_EDGE, wallImages } from "../../../lib/artwork";
 import { CATALOG } from "../../../lib/catalog";
+import { STUDIES } from "../../../lib/studies";
+import { studyEntries } from "../../../lib/study-entries";
 import { LIBRARY_VERSION } from "../../../lib/version";
 import { DocsPage, Section, Table } from "../parts";
 
@@ -11,6 +14,9 @@ export const metadata: Metadata = {
   title: "Reference",
   description: "Every function, option, limit and error of the Kbach Khmer library.",
 };
+
+/** Studies shown beside their import paths. */
+const EXAMPLES = ["kbach-angkor-border", "young-naga-border", "romduol", "angkor-wat"];
 
 type TypeName = "string" | "number" | "array" | "object";
 
@@ -44,9 +50,10 @@ const ASSET_FIELDS = [
 ] as const;
 
 const ERRORS = `import { KbachKhmerError, renderBorder } from "kbach-khmer";
+import { kbachAngkorBorder } from "kbach-khmer/studies/kbach-angkor-border";
 
 try {
-  renderBorder(devGeometricBorder, { color: "red" });
+  renderBorder(kbachAngkorBorder, { color: "red" });
 } catch (error) {
   if (error instanceof KbachKhmerError) {
     error.code; // "INVALID_OPTION"
@@ -254,21 +261,21 @@ export default function DocsReference() {
         </p>
       </Section>
 
-      <Section id="fixtures" title="Development samples">
+      <Section id="fixtures" title="Artwork in the package">
         <p>
-          The current assets are development fixtures: simple geometric shapes drawn by the project
-          to test rendering, seams and sizes. They are <strong>not Khmer artwork</strong>, have no
-          cultural meaning, and have not been reviewed.
+          The package has {STUDIES.length} AI-drawn studies of named Khmer ornaments. No Khmer
+          specialist has reviewed them, and their reuse terms are not decided. These are a few;{" "}
+          <Link href="/docs/studies">see all {STUDIES.length}</Link>.
         </p>
         <ul className="docs-fixtures">
-          {CATALOG.map((entry) => (
-            <li key={entry.id}>
+          {studyEntries(EXAMPLES).map((entry) => (
+            <li key={entry.id} style={wallImages(entry).art}>
               <span
                 aria-hidden="true"
-                className={entry.kind === "icon" ? "size-8" : "h-6"}
-                style={inkMask(entry)}
+                className={entry.kind === "icon" ? "size-control" : "h-12"}
+                style={{ ...inheritedMask(entry.kind === "border"), ...TILE_EDGE }}
               />
-              <Link href={`/assets/${entry.id}`} className="font-medium">
+              <Link href={`/docs/studies/${entry.id}`} className="font-medium">
                 {entry.nameEn}
               </Link>
               <code>{entry.importPath}</code>
@@ -276,9 +283,21 @@ export default function DocsReference() {
           ))}
         </ul>
         <p>
+          It also has {CATALOG.length} geometric shapes for testing rendering, seams and sizes. They
+          are <strong>not Khmer artwork</strong>, and they use the MIT License:{" "}
+          {CATALOG.map((entry, index) => (
+            <Fragment key={entry.id}>
+              {index > 0 ? ", " : ""}
+              <Link href={`/assets/${entry.id}`}>{entry.exportName}</Link>
+            </Fragment>
+          ))}
+          .
+        </p>
+        <p>
           Reviewed artwork is released at its own import path, such as{" "}
           <code>kbach-khmer/assets/&lt;asset-id&gt;</code>. Its catalog page shows the import code
-          when the package contains that revision. Do not ship fixtures as Khmer ornament.
+          when the package contains that revision. Do not present a study or a test shape as
+          authentic Khmer artwork.
         </p>
       </Section>
 

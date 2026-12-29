@@ -74,7 +74,7 @@ function plural(count: number, one: string, many: string): string {
  * The catalog shows what the server has published and nothing else. It renders
  * on every request from the API's public endpoint (never from studio records),
  * so a newly published asset appears without a rebuild. The package's own
- * samples are on the homepage and in the docs.
+ * studies are on the homepage and in the docs.
  */
 export default async function CatalogPage({
   searchParams,
@@ -128,14 +128,14 @@ export default async function CatalogPage({
           <StateMessage title={unfiltered ? "Nothing published yet" : "No matching assets"}>
             <p>
               {unfiltered
-                ? "Pieces appear here when the server publishes them. The package includes samples you can try now."
+                ? "Pieces appear here when the server publishes them. The package includes ornament studies you can try now."
                 : filters.review === "approved"
                   ? "No culturally verified artwork matches."
                   : "Try a shorter name in Khmer or English, or choose another category."}
             </p>
             {unfiltered ? (
-              <Link className={buttonClass("secondary")} href="/docs/reference#fixtures">
-                See the samples
+              <Link className={buttonClass("secondary")} href="/docs/studies">
+                See the studies
               </Link>
             ) : (
               <Link className={buttonClass("secondary")} href="/catalog">

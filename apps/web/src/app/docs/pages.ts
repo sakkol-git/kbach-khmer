@@ -83,7 +83,7 @@ export const DOCS_PAGES = [
       { id: "technical-limits", title: "Technical limits" },
       { id: "errors", title: "Errors" },
       { id: "asset-contract", title: "Asset contract" },
-      { id: "fixtures", title: "Development samples" },
+      { id: "fixtures", title: "Artwork in the package" },
       { id: "versions", title: "Versions" },
     ],
   },

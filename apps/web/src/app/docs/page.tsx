@@ -8,6 +8,8 @@ import { LIBRARY_VERSION } from "../../lib/version";
 import { DocsPage, Section } from "./parts";
 import { APPLY_BORDER, INSTALL_COMMAND, serverBorderSnippet } from "../../lib/snippets";
 import { publicAssetUrl } from "../../lib/api/public";
+import { STUDIES } from "../../lib/studies";
+import { liveSamples } from "../../lib/study-entries";
 
 export const metadata: Metadata = {
   title: "Documentation",
@@ -39,12 +41,13 @@ export default function DocsStart() {
       <Section id="quick-start" title="First border">
         <p>
           <code>renderBorder</code> draws one repeat of a border and returns the CSS that repeats
-          it. Try <code>devGeometricBorder</code>, another color, or <code>motifSize: 96</code>.
+          it. Try <code>kbachAngkorBorder</code>, another color, or <code>motifSize: 96</code>.
         </p>
         <LiveExample
           title="main.js"
           assign="border"
-          code={`renderBorder(devCurvedBorder, {\n  color: "#a3312a",\n  motifSize: 72,\n})`}
+          samples={liveSamples("young-naga-border", "kbach-angkor-border", "snail-shell-border")}
+          code={`renderBorder(youngNagaBorder, {\n  color: "#a3312a",\n  motifSize: 72,\n})`}
           after={APPLY_BORDER}
         />
         <p>
@@ -79,15 +82,16 @@ export default function DocsStart() {
           <strong>Pre-release</strong>
           <span>
             The package is an early version, and it includes no reviewed Khmer artwork. The library
-            and its test samples use the MIT License. Artwork will carry its own terms.
+            and its test shapes use the MIT License. The ornament studies do not: their reuse terms
+            are not decided, so use them for demos and evaluation only.
           </span>
         </div>
         <p>
           The rendering engine, asset contract and this website work. The package contains
-          development samples and 128 unreviewed <Link href="/docs/studies">ornament studies</Link>,
-          so you can build and test before reviewed artwork arrives. Assets published through the
-          submission workflow appear in the catalog after a cultural review, but are not part of the
-          package.
+          {STUDIES.length} unreviewed <Link href="/docs/studies">ornament studies</Link> and a few
+          geometric test shapes, so you can build and test before reviewed artwork arrives. Assets
+          published through the submission workflow appear in the catalog after a cultural review,
+          but are not part of the package.
         </p>
       </Section>
     </DocsPage>

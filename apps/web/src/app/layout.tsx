@@ -41,7 +41,7 @@ export const viewport: Viewport = {
 const FOOTER_LINKS = [
   ["/catalog", "Catalog"],
   ["/docs", "Documentation"],
-  ["/docs/reference#fixtures", "About the samples"],
+  ["/docs/studies", "Ornament studies"],
 ] as const;
 
 export default function RootLayout({ children }: { children: ReactNode }) {
@@ -88,8 +88,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               <div className="grid content-start gap-3">
                 <strong className="text-subheading text-fg">KhmerCanvas</strong>
                 <p>
-                  Preview v{LIBRARY_VERSION}. Kbach Khmer includes sample borders and icons. The
-                  package is on npm as kbach-khmer.
+                  Preview v{LIBRARY_VERSION}. Kbach Khmer includes unreviewed studies of Khmer
+                  ornaments. The package is on npm as kbach-khmer.
                 </p>
               </div>
               <div className="grid content-start gap-3">

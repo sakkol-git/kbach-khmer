@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { hasPackageExport, isCulturallyReviewed, isPackageStudy } from "./catalog";
 import { wallImages } from "./artwork";
 import { STUDIES } from "./studies";
-import { homeBorder, homeCollection, studyEntry } from "./study-entries";
+import { homeBorder, homeCollection, liveSamples, studyEntry } from "./study-entries";
 
 describe("studies as catalog entries", () => {
   it("covers every study, with its import path and without a cultural review", () => {
@@ -23,5 +23,12 @@ describe("studies as catalog entries", () => {
       "--art": 'url("/docs/studies/kbach-angkor-border/drawing.svg")',
     });
     expect(new Set(pieces.map(({ id }) => id)).size).toBe(pieces.length);
+  });
+
+  it("gives a live example what it draws and refuses an unknown study", () => {
+    const [sample] = liveSamples("lotus-bud");
+    expect(sample).toMatchObject({ kind: "icon", exportName: "lotusBud" });
+    expect(sample).not.toHaveProperty("source");
+    expect(() => liveSamples("missing")).toThrow("no study missing");
   });
 });

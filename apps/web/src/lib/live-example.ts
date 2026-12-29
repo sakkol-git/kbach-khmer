@@ -4,7 +4,16 @@
  * an object of plain values, which is all these examples need.
  */
 import { exportBorderSvg, renderBorder, renderIcon } from "kbach-khmer";
-import { CATALOG, type BorderEntry, type Exported, type IconEntry } from "./catalog";
+import type { BorderEntry, Exported, IconEntry } from "./catalog";
+
+/** The parts of a package export that an example needs. */
+type Sample<Entry extends BorderEntry | IconEntry> = Pick<
+  Exported<Entry>,
+  "kind" | "nameEn" | "importPath" | "exportName" | "asset"
+>;
+
+/** A piece an example can draw. A page sends its own few, not the whole package. */
+export type LiveSample = Sample<BorderEntry> | Sample<IconEntry>;
 
 export type OptionValue = string | number | boolean;
 
@@ -15,10 +24,10 @@ export interface LiveCall {
 }
 
 export type LiveResult =
-  | { readonly kind: "border"; readonly entry: Exported<BorderEntry>; readonly style: BorderStyle }
+  | { readonly kind: "border"; readonly entry: Sample<BorderEntry>; readonly style: BorderStyle }
   | {
       readonly kind: "file";
-      readonly entry: Exported<BorderEntry>;
+      readonly entry: Sample<BorderEntry>;
       readonly svg: string;
       readonly fileName: string;
       readonly width: number;
@@ -26,7 +35,7 @@ export type LiveResult =
     }
   | {
       readonly kind: "icon";
-      readonly entry: Exported<IconEntry>;
+      readonly entry: Sample<IconEntry>;
       readonly dataUrl: string;
       readonly size: number;
     };
@@ -88,7 +97,7 @@ export function parseCall(source: string): LiveCall {
 
   const name = word("a function name");
   expect("(");
-  const asset = word("the name of a sample");
+  const asset = word("the name of an ornament");
   const options: Record<string, OptionValue> = {};
   if (list[at] === ",") {
     at += 1;
@@ -116,11 +125,14 @@ export function parseCall(source: string): LiveCall {
 }
 
 /** Calls the library as written, so its own checks and messages apply. */
-export function runCall({ name, asset, options }: LiveCall): LiveResult {
-  const entry = CATALOG.find(({ exportName }) => exportName === asset);
+export function runCall(
+  { name, asset, options }: LiveCall,
+  samples: readonly LiveSample[],
+): LiveResult {
+  const entry = samples.find(({ exportName }) => exportName === asset);
   if (!entry) {
     throw new ExampleError(
-      `There is no sample called “${asset}”. Try ${CATALOG.slice(0, 3)
+      `This example has no ornament called “${asset}”. Try ${samples
         .map(({ exportName }) => exportName)
         .join(", ")}.`,
     );
@@ -143,8 +155,8 @@ export function runCall({ name, asset, options }: LiveCall): LiveResult {
 }
 
 /** The import lines a call needs. */
-export function importsFor({ name, asset }: LiveCall): string {
-  const entry = CATALOG.find(({ exportName }) => exportName === asset);
+export function importsFor({ name, asset }: LiveCall, samples: readonly LiveSample[]): string {
+  const entry = samples.find(({ exportName }) => exportName === asset);
   return [
     `import { ${name} } from "kbach-khmer";`,
     ...(entry ? [`import { ${asset} } from "${entry.importPath}";`] : []),

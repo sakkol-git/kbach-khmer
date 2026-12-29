@@ -5,6 +5,7 @@
  */
 import type { BorderEntry, CatalogEntry, Exported, IconEntry } from "./catalog";
 import type { CulturalClaim } from "./claims";
+import type { LiveSample } from "./live-example";
 import { findStudy } from "./studies";
 
 /** The border the homepage follows. The first reviewed border should replace it. */
@@ -62,10 +63,22 @@ export function homeBorder(): Exported<BorderEntry> {
   return entry;
 }
 
-export function homeCollection(): Exported<CatalogEntry>[] {
-  return HOME_COLLECTION.map((id) => {
+export function studyEntries(ids: readonly string[]): Exported<CatalogEntry>[] {
+  return ids.map((id) => {
     const entry = studyEntry(id);
     if (!entry) throw new Error(`The package has no study ${id}.`);
     return entry;
   });
+}
+
+export function homeCollection(): Exported<CatalogEntry>[] {
+  return studyEntries(HOME_COLLECTION);
+}
+
+/** Studies for a live docs example, without the record it does not show. */
+export function liveSamples(...ids: readonly string[]): LiveSample[] {
+  return studyEntries(ids).map(
+    ({ kind, nameEn, importPath, exportName, asset }) =>
+      ({ kind, nameEn, importPath, exportName, asset }) as LiveSample,
+  );
 }
