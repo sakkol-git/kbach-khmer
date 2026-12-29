@@ -1,0 +1,33 @@
+package com.khmercanvas.api.base.config;
+
+import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.boot.context.properties.bind.DefaultValue;
+import org.springframework.util.unit.DataSize;
+
+import java.time.Duration;
+import java.util.List;
+
+/** Settings under {@code khmercanvas.*} in application.yaml. */
+@ConfigurationProperties("khmercanvas")
+public record ApiProperties(
+    @DefaultValue Cors cors, @DefaultValue Converter converter, @DefaultValue Limits limits) {
+
+  /** Browser origins allowed to call /api/** (the website's dev server). */
+  public record Cors(@DefaultValue("http://localhost:3000") List<String> allowedOrigins) {}
+
+  /** The Node.js bridge to packages/svg-import and the library. */
+  public record Converter(
+      @DefaultValue("node") String nodeCommand,
+      /** Resolved from the working directory, which is apps/api for the documented commands. */
+      @DefaultValue("node/svg-bridge.mjs") String script,
+      @DefaultValue("15s") Duration timeout,
+      @DefaultValue("2") int maxConcurrent,
+      /** How long a request waits for a free converter slot before giving up. */
+      @DefaultValue("5s") Duration queueTimeout,
+      @DefaultValue("4MB") DataSize maxOutput) {}
+
+  public record Limits(
+      /** Largest JSON request body. Artwork geometry is the large part. */
+      @DefaultValue("2MB") DataSize maxJsonBody,
+      @DefaultValue("100") int maxPageSize) {}
+}

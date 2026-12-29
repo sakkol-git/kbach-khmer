@@ -2,7 +2,9 @@
 
 **Status** — Proposed implementation direction for team discussion. This document develops the agreed library-first direction and follows the [release scope](02-first-release-scope-and-success-criteria.md) and [team plan](03-team-work-plan-and-milestones.md). Technology versions and hosting choices will be pinned when implementation begins.
 
-**Backend decision, 2026-12-07** — The backend uses Spring Boot (Java 21) instead of the previously proposed NestJS (TypeScript). `apps/api` currently holds only a startable application connected to PostgreSQL, with Flyway set up to own schema migrations; pinned versions and commands are in its [README](../apps/api/README.md). **Submission, review and publication are future work**: the descriptions of them below are a design, not implemented behaviour. The same applies to the data model, authorization and artwork storage.
+**Backend decision, 2026-12-07** — The backend uses Spring Boot (Java 21) instead of the previously proposed NestJS (TypeScript). Pinned versions and commands are in its [README](../apps/api/README.md).
+
+**Status, 2026-12-16** — `apps/api` implements submission, revision, review and publication for icons and horizontal borders, with PostgreSQL persistence (Flyway migrations V1–V5), original SVG files stored in PostgreSQL by SHA-256, and a public catalog that serves only published revisions. It reuses `packages/svg-import` and the library's validator and renderer through a bounded Node.js process, which settles the open question below of how the Java backend stays consistent with the asset contract. Published imports use the library's `catalog-publication` provenance with `review.status = "not-reviewed"`; they are not package releases. [Document 15](15-studio-meakea-pilot.md) describes the local MEAKEA simulator, Studio sessions and server-enforced roles. The public catalog remains anonymous. The live provider connection, cultural review, release snapshots, package generation and object storage remain future work.
 
 ## Architecture goal
 
@@ -123,7 +125,7 @@ examples/
   vue/                    # Proposed second-framework integration
 ```
 
-The backend is authoritative for catalog business rules and authorization. The website calls its API for administrative operations. The Java backend cannot import the library's TypeScript types and validation, so how both sides stay consistent with the asset contract is still to be decided. Extract another package only when it clarifies an actual dependency.
+The backend is authoritative for catalog business rules and authorization. The website calls its API for administrative operations. The Java backend cannot import the library's TypeScript types and validation; it runs the built packages in Node.js instead (`apps/api/node/svg-bridge.mjs`) to convert uploads and to validate and render every asset definition it publishes. Extract another package only when it clarifies an actual dependency.
 
 ## First border pilot
 
