@@ -24,9 +24,12 @@ const HERO_HEIGHT = 260;
  */
 export function HomeStory({
   entry,
+  studyCount,
   collection,
 }: {
   readonly entry: Exported<BorderEntry>;
+  /** How many studies the package has. */
+  readonly studyCount: number;
   /** The catalog entries, drawn in the same color. */
   readonly collection: ReactNode;
 }) {
@@ -101,7 +104,7 @@ export function HomeStory({
             />
           </div>
           <p className="text-small sm:ml-auto">
-            {entry.nameEn}: a geometric sample, not Khmer artwork.
+            {entry.nameEn}: an AI-drawn study, not reviewed by a Khmer specialist.
           </p>
         </div>
       </section>
@@ -128,12 +131,12 @@ export function HomeStory({
               <Label id="The collection" />
             </h2>
             <p className="text-fg-muted">
-              Geometric samples from the npm package, drawn by it on this page. Khmer artwork awaits
-              cultural review.
+              Some of the {studyCount} studies in the npm package, drawn by it on this page. An AI
+              made them, and no Khmer specialist has reviewed them.
             </p>
           </div>
-          <Link href="/catalog" className={buttonClass("secondary")}>
-            <Label id="Explore assets" />
+          <Link href="/docs/studies" className={buttonClass("secondary")}>
+            See all {studyCount} studies
           </Link>
         </div>
         <WallSurface color={color}>{collection}</WallSurface>

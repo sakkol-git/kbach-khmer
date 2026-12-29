@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { borderFill, iconFill, inkOn } from "../lib/artwork";
 import type { BorderEntry, CatalogEntry, IconEntry } from "../lib/catalog";
 import { cx } from "./ui";
@@ -34,7 +34,12 @@ function Example({
 /** A border on a page header, an invitation and a certificate, in the chosen color. */
 function borderExamples(entry: BorderEntry, color: string): UseExample[] {
   const ink = inkOn(color);
-  const strip = <div className="h-4 flex-none" style={borderFill(entry, color)} />;
+  // A flat border stays a slim band; a tall one gets room for its detail.
+  const { width, height } = entry.asset.repeatUnit;
+  const unit = { "--unit": height / width } as CSSProperties;
+  const strip = (
+    <div className="use-strip flex-none" style={{ ...unit, ...borderFill(entry, color) }} />
+  );
   return [
     {
       id: "header",
@@ -53,7 +58,7 @@ function borderExamples(entry: BorderEntry, color: string): UseExample[] {
               Workshops, talks and open studios for students and makers.
             </span>
           </div>
-          <div className="h-4 sm:h-6" style={borderFill(entry, ink)} />
+          <div className="use-strip" style={{ ...unit, ...borderFill(entry, ink) }} />
         </div>
       ),
     },

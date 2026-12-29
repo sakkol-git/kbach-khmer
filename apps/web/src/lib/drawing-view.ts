@@ -111,12 +111,12 @@ export const MAX_MARKERS = 800;
 export const LINE_MARGIN = 0.08;
 
 /**
- * One repeat unit (or a whole icon) as a line drawing: a CSS `url()` whose
- * tiles join like the artwork's. It is black, for use as a mask over any
+ * One repeat unit (or a whole icon) as a line drawing: an SVG whose tiles join
+ * like the artwork's. It is black, for use as a mask over any
  * color. `height` is about how tall the unit is shown in pixels, which sets
  * the line width.
  */
-export function lineDrawing(
+export function lineDrawingSvg(
   { width, height, shapes }: Drawing,
   { repeats, height: shown }: { readonly repeats: boolean; readonly height: number },
 ): string {
@@ -146,6 +146,10 @@ export function lineDrawing(
     (repeats
       ? line(`M0 ${-pad}V${height + pad}M${width} ${-pad}V${height + pad}`, 1, ' opacity=".5"')
       : "");
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 ${round(-pad)} ${width} ${round(height + 2 * pad)}" width="${width}" height="${round(height + 2 * pad)}" fill="none" stroke="#000">${guides}${art}${neighbors}</svg>`;
-  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 ${round(-pad)} ${width} ${round(height + 2 * pad)}" width="${width}" height="${round(height + 2 * pad)}" fill="none" stroke="#000">${guides}${art}${neighbors}</svg>`;
+}
+
+/** The same line drawing as a CSS `url()`. */
+export function lineDrawing(...args: Parameters<typeof lineDrawingSvg>): string {
+  return `url("data:image/svg+xml,${encodeURIComponent(lineDrawingSvg(...args))}")`;
 }

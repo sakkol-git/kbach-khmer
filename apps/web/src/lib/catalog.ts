@@ -151,6 +151,11 @@ export function hasPackageExport<T extends CatalogEntry>(entry: T): entry is Exp
   return entry.importPath !== null && entry.exportName !== null;
 }
 
+/** An unreviewed AI-drawn study taken from the package, not from the catalog server. */
+export function isPackageStudy(entry: CatalogEntry): boolean {
+  return entry.importPath?.startsWith("kbach-khmer/studies/") ?? false;
+}
+
 export function isBorderEntry(entry: CatalogEntry): entry is BorderEntry {
   return entry.kind === "border";
 }

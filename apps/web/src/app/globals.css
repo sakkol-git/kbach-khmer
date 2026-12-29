@@ -343,6 +343,9 @@
     height: clamp(3.5rem, calc(var(--unit) * var(--unit-width)), 14rem);
     margin-bottom: var(--space-5);
   }
+  .use-strip {
+    height: clamp(1rem, calc(var(--unit) * 3.5rem), 4.5rem);
+  }
   .wall {
     background: var(--color-bg);
   }

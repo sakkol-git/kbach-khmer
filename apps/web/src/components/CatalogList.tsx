@@ -1,7 +1,7 @@
 import { ViewTransition, type CSSProperties } from "react";
 import { QuickPreview } from "./QuickPreview";
 import { WallLink } from "./Wall";
-import { artImage, inheritedMask, lineMask } from "../lib/artwork";
+import { inheritedMask, wallImages } from "../lib/artwork";
 import {
   artTransition,
   CATEGORY_SINGULAR,
@@ -10,6 +10,7 @@ import {
   isCulturallyReviewed,
   REVIEWED_TEXT,
   isIconEntry,
+  isPackageStudy,
   type BorderEntry,
   type CatalogEntry,
   type IconEntry,
@@ -17,9 +18,6 @@ import {
 
 /** Icon sizes shown at actual size below the large drawing. */
 const ACTUAL_SIZES = [16, 24, 32] as const;
-
-/** About how tall artwork is drawn on the wall, which sets the line width of its drawing. */
-const DRAWN_HEIGHT = 120;
 
 /** The finished artwork, with its drawing on top for pointing at it or showing every drawing. */
 function Artwork({
@@ -41,7 +39,7 @@ function Artwork({
         style={unit ? ({ "--unit": unit.height / unit.width } as CSSProperties) : undefined}
       >
         <div className="piece-finished" style={inheritedMask(entry.kind === "border")} />
-        <div className="piece-drawing" style={lineMask(entry, DRAWN_HEIGHT)} />
+        <div className="piece-drawing" style={wallImages(entry).lines} />
       </div>
     </ViewTransition>
   );
@@ -53,6 +51,7 @@ function kindText(entry: CatalogEntry): string {
       ? `${CATEGORY_SINGULAR.icon}, ${PURPOSE_LABEL[entry.asset.purpose].toLowerCase()}`
       : CATEGORY_SINGULAR.border;
   if (entry.isDevelopmentFixture) return `${kind} sample`;
+  if (isPackageStudy(entry)) return `${kind}, AI-drawn study, not reviewed`;
   return isCulturallyReviewed(entry)
     ? `${kind}, ${REVIEWED_TEXT.toLowerCase()}`
     : `${kind}, no cultural review`;
@@ -83,7 +82,7 @@ function Name({ entry, search }: { readonly entry: CatalogEntry; readonly search
 
 function BorderRow({ entry, search }: { readonly entry: BorderEntry; readonly search: string }) {
   return (
-    <li className="border-row" style={artImage(entry)}>
+    <li className="border-row" style={wallImages(entry).art}>
       <Artwork
         entry={entry}
         label={`${entry.nameEn}, repeated and enlarged`}
@@ -99,7 +98,7 @@ function BorderRow({ entry, search }: { readonly entry: BorderEntry; readonly se
 
 function IconTile({ entry, search }: { readonly entry: IconEntry; readonly search: string }) {
   return (
-    <li className="icon-tile" style={artImage(entry)}>
+    <li className="icon-tile" style={wallImages(entry).art}>
       <Artwork entry={entry} label={`${entry.nameEn}, enlarged`} className="icon-tile-art" />
       <div className="mb-6 flex items-end justify-center gap-4" aria-hidden="true">
         {ACTUAL_SIZES.map((size) => (

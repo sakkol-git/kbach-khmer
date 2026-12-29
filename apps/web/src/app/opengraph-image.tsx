@@ -1,16 +1,15 @@
-import { BORDERS } from "../lib/catalog";
 import { SHARE_SIZE, shareImage } from "../lib/share-image";
+import { homeBorder } from "../lib/study-entries";
 
-export const alt = "KhmerCanvas: Khmer design for the web, above a geometric sample border";
+export const alt = "KhmerCanvas: Khmer design for the web, above an unreviewed ornament study";
 export const size = SHARE_SIZE;
 export const contentType = "image/png";
 
 export default function Image() {
-  const [entry] = BORDERS;
-  if (!entry) throw new Error("The catalog is empty.");
+  const entry = homeBorder();
   return shareImage({
     title: "Khmer design\nfor the web",
-    note: "Pre-release, geometric samples",
+    note: "Pre-release, unreviewed studies",
     entry,
     color: entry.asset.color.default,
   });

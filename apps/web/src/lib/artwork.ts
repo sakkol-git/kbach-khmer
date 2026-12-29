@@ -4,7 +4,7 @@
  */
 import type { CSSProperties } from "react";
 import { isHexColor, renderBorder, renderDrawing, renderIcon, type Drawing } from "kbach-khmer";
-import type { BorderEntry, CatalogEntry, IconEntry } from "./catalog";
+import { isPackageStudy, type BorderEntry, type CatalogEntry, type IconEntry } from "./catalog";
 import { lineDrawing } from "./drawing-view";
 
 /** Relative luminance (WCAG) of a `#rrggbb` color, from 0 to 1. */
@@ -87,7 +87,7 @@ export function iconFill(entry: IconEntry, color: string): CSSProperties {
   };
 }
 
-/** The mask of an element inside one that has an `artImage`, without sending its image again. */
+/** The mask of an element inside one that has the `art` of `wallImages`, without sending its image again. */
 export function inheritedMask(repeats: boolean): CSSProperties {
   const size = repeats ? "auto 100%" : "contain";
   const repeat = repeats ? "repeat-x" : "no-repeat";
@@ -109,9 +109,21 @@ function mask(image: string, repeats: boolean): CSSProperties {
   return { "--art": image, ...inheritedMask(repeats) } as CSSProperties;
 }
 
-/** The artwork's image alone, for elements inside this one that use `inheritedMask`. */
-export function artImage(entry: CatalogEntry): CSSProperties {
-  return { "--art": artworkImage(entry) } as CSSProperties;
+/** About how tall artwork is drawn on the wall, which sets the line width of its drawing. */
+export const WALL_HEIGHT = 120;
+
+/**
+ * A wall piece's images for elements inside it: `art` with `inheritedMask`, and
+ * `lines` as a mask of its own. A package study is loaded from its files, which
+ * browsers keep; any other piece is part of the page.
+ */
+export function wallImages(entry: CatalogEntry): { art: CSSProperties; lines: CSSProperties } {
+  const file = (name: string) => `url("/docs/studies/${entry.id}/${name}.svg")`;
+  const study = isPackageStudy(entry);
+  return {
+    art: { "--art": study ? file("drawing") : artworkImage(entry) } as CSSProperties,
+    lines: study ? mask(file("lines"), entry.kind === "border") : lineMask(entry, WALL_HEIGHT),
+  };
 }
 
 /**

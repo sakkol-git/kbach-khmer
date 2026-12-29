@@ -8,6 +8,7 @@ import {
   PURPOSE_LABEL,
   hasPackageExport,
   isCulturallyReviewed,
+  isPackageStudy,
   REVIEWED_TEXT,
   type CatalogEntry,
 } from "../../../lib/catalog";
@@ -78,7 +79,7 @@ export function AssetTitle({ entry }: { readonly entry: CatalogEntry }) {
           ? `${kind}, geometric sample`
           : entry.publication
             ? `${kind}, published revision ${entry.publication.revision}`
-            : `${kind}, library asset`}
+            : `${kind}, AI-drawn study from the package`}
       </p>
       <p className="text-small text-fg-muted">
         {isCulturallyReviewed(entry) ? REVIEWED_TEXT : <Label id="No cultural review" />}
@@ -184,6 +185,11 @@ export function AssetRecord({ entry }: { readonly entry: CatalogEntry }) {
           {hasPackageExport(entry) ? (
             <>
               <code>kbach-khmer {LIBRARY_VERSION}</code>, on npm
+              {isPackageStudy(entry) ? (
+                <>
+                  , as an <Link href={`/docs/studies/${entry.id}`}>unreviewed study</Link>
+                </>
+              ) : null}
             </>
           ) : entry.release ? (
             <>

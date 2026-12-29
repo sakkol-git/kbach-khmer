@@ -2,28 +2,20 @@ import Link from "next/link";
 import { CatalogList } from "../components/CatalogList";
 import { HomeStory } from "../components/HomeStory";
 import { Label } from "../components/LanguagePreview";
-import {
-  CATALOG,
-  findEntry,
-  hasPackageExport,
-  isCulturallyReviewed,
-  REVIEWED_TEXT,
-} from "../lib/catalog";
-
-/** The border the homepage follows. The first reviewed border should replace it. */
-const HERO_ID = "dev-curved-border";
+import { isCulturallyReviewed, REVIEWED_TEXT } from "../lib/catalog";
+import { STUDIES } from "../lib/studies";
+import { homeBorder, homeCollection } from "../lib/study-entries";
 
 export default function HomePage() {
-  const entry = findEntry(HERO_ID);
-  if (entry?.kind !== "border" || !hasPackageExport(entry)) throw new Error("Missing demo border");
+  const entry = homeBorder();
   const people = [
     ["Creator", entry.creator || "Not recorded"],
-    ["Source", entry.source ?? "None. Drawn for testing, not based on a source artwork."],
+    ["Source", entry.source ?? "Not recorded"],
     [
       "Cultural review",
       isCulturallyReviewed(entry)
         ? REVIEWED_TEXT
-        : "None yet. A sample is never presented as Khmer artwork.",
+        : "None yet. An AI drew this study, and no Khmer artist or specialist has checked it.",
     ],
     ["Reuse terms", entry.reuseTerms ?? "Not decided. No reuse rights granted."],
   ] as const;
@@ -31,7 +23,8 @@ export default function HomePage() {
     <div>
       <HomeStory
         entry={entry}
-        collection={<CatalogList entries={CATALOG.filter(({ id }) => id !== entry.id)} search="" />}
+        studyCount={STUDIES.length}
+        collection={<CatalogList entries={homeCollection()} search="" />}
       />
       <section className="border-t border-border-subtle" aria-labelledby="people-title">
         <div className="container-page grid gap-x-16 gap-y-8 py-16 lg:grid-cols-2 lg:py-24">

@@ -12,6 +12,7 @@ import {
   findEntry,
   type CatalogEntry,
 } from "../../../lib/catalog";
+import { studyEntry } from "../../../lib/study-entries";
 import {
   AssetBreadcrumb,
   AssetCredits,
@@ -32,7 +33,8 @@ interface AssetPageProps {
 /**
  * Rendered on every request. Fixtures come from the package (no API call);
  * any other ID is looked up in the API's public endpoint, uncached, so a newly
- * published asset or revision is visible on reload without a rebuild.
+ * published asset or revision is visible on reload without a rebuild. A study
+ * the API does not have, or cannot return, comes from the package.
  *
  * Not prerendered with `generateStaticParams`: Next.js then renders unknown
  * IDs as static pages too, and a request-time API lookup fails there
@@ -49,9 +51,11 @@ const lookup = cache(async (id: string): Promise<Lookup> => {
   const fixture = findEntry(id);
   if (fixture) return { kind: "found", entry: fixture };
   try {
-    const entry = await getPublicAsset(id);
+    const entry = (await getPublicAsset(id)) ?? studyEntry(id);
     return entry ? { kind: "found", entry } : { kind: "missing" };
   } catch (error) {
+    const study = studyEntry(id);
+    if (study) return { kind: "found", entry: study };
     return {
       kind: "error",
       message: isApiError(error) ? error.message : "The API answered unexpectedly.",
