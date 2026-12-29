@@ -6,8 +6,9 @@ import { readFileSync } from "node:fs";
 import { renderIcon } from "kbach-khmer";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { hasPackageExport, isCulturallyReviewed } from "../catalog";
+import { ApiError } from "./client";
 import { API_BASE_URL } from "./config";
-import { getPublicAsset, listPublicAssets, publicEntry } from "./public";
+import { getPublicAsset, listPublicAssets, publicEntry, publicFailure } from "./public";
 
 const recorded = JSON.parse(
   readFileSync(new URL("./recorded/public-asset.json", import.meta.url), "utf8"),
@@ -165,6 +166,19 @@ describe("public requests", () => {
       const fetchMock = stub(answer(1, date));
       expect((await listPublicAssets({ page: 0, size: 24 })).totalItems).toBe(2);
       expect(fetchMock.mock.calls[1]?.[1]).toMatchObject({ cache: "no-store" });
+    });
+  });
+});
+
+describe("publicFailure", () => {
+  it("shows the API's sentence, but not the text of an unexpected error", () => {
+    expect(publicFailure(new ApiError("UNAVAILABLE", "Not reached."))).toEqual({
+      code: "UNAVAILABLE",
+      message: "Not reached.",
+    });
+    expect(publicFailure(new TypeError("x is undefined"))).toEqual({
+      code: "BAD_RESPONSE",
+      message: "The API answered unexpectedly.",
     });
   });
 });

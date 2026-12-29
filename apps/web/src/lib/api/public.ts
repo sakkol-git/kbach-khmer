@@ -16,7 +16,7 @@ import {
 } from "kbach-khmer";
 import type { CatalogEntry, PublicationInfo } from "../catalog";
 import { RELEASED_ASSETS, type ReleasedAsset } from "../version";
-import { ApiError, apiUrl, decodeClaim } from "./client";
+import { ApiError, apiUrl, decodeClaim, isApiError } from "./client";
 import { API_BASE_URL } from "./config";
 
 type Json = Record<string, unknown>;
@@ -224,4 +224,11 @@ export async function getPublicAsset(id: string): Promise<CatalogEntry | null> {
   if (status === 404) return null;
   if (status !== 200) throw failure(status, body);
   return publicEntry(body);
+}
+
+/** What a public page may say about a failed request. An unexpected error keeps its own text out. */
+export function publicFailure(error: unknown): Pick<ApiError, "code" | "message"> {
+  return isApiError(error)
+    ? { code: error.code, message: error.message }
+    : { code: "BAD_RESPONSE", message: "The API answered unexpectedly." };
 }

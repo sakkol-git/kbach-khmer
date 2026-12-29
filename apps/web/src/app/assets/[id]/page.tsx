@@ -6,8 +6,8 @@ import { Suspense, cache } from "react";
 import { ClientMessages } from "../../../components/ClientMessages";
 import { PublicApiError } from "../../../components/PublicApiError";
 import { StatePage } from "../../../components/StateMessage";
-import { isApiError, type ApiErrorCode } from "../../../lib/api/client";
-import { getPublicAsset } from "../../../lib/api/public";
+import type { ApiErrorCode } from "../../../lib/api/client";
+import { getPublicAsset, publicFailure } from "../../../lib/api/public";
 import {
   displayName,
   filtersFromParams,
@@ -61,9 +61,7 @@ const lookup = cache(async (id: string): Promise<Lookup> => {
   } catch (error) {
     const study = studyEntry(id);
     if (study) return { kind: "found", entry: study };
-    return isApiError(error)
-      ? { kind: "error", code: error.code, message: error.message }
-      : { kind: "error", code: "BAD_RESPONSE", message: String(error) };
+    return { kind: "error", ...publicFailure(error) };
   }
 });
 

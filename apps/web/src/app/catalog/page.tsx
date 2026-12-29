@@ -6,8 +6,8 @@ import { Pagination } from "../../components/Pagination";
 import { PublicApiError } from "../../components/PublicApiError";
 import { StateMessage } from "../../components/StateMessage";
 import { buttonClass } from "../../components/ui";
-import { isApiError, type ApiErrorCode } from "../../lib/api/client";
-import { listPublicAssets, type PublicPage } from "../../lib/api/public";
+import type { ApiErrorCode } from "../../lib/api/client";
+import { listPublicAssets, publicFailure, type PublicPage } from "../../lib/api/public";
 import {
   CATEGORY_KIND,
   filtersFromParams,
@@ -61,9 +61,7 @@ async function loadPublished(filters: CatalogFilters): Promise<Published> {
     ]);
     return { ok: true, page, all: all.totalItems, approved: approved.totalItems };
   } catch (error) {
-    return isApiError(error)
-      ? { ok: false, code: error.code, message: error.message }
-      : { ok: false, code: "BAD_RESPONSE", message: String(error) };
+    return { ok: false, ...publicFailure(error) };
   }
 }
 

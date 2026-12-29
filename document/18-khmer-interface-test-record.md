@@ -15,7 +15,7 @@
 ## How it was tested
 
 - **Program.** `next dev` with Khmer on, the real API in simulator mode and a new, empty PostgreSQL database. All data was synthetic.
-- **Comparison.** A build of `main` from before the translation ran beside it with the same API. Scripts read the visible text, labels and page titles of both.
+- **Comparison.** A build of `main` from before the translation ran beside it with the same API. Scripts read the visible text, labels and page titles of both. At the end, the finished English build was compared again on 153 addresses.
 - **Browser.** Chrome 156 inside the Claude desktop app, on macOS.
 
 ## Matrix
@@ -27,7 +27,7 @@
 | Every public, documentation and Studio route, and a 404 | Pass | 38 Studio pages across seven sign-in states and 17 public addresses. The only English left in Khmer is names, records, code and identifiers |
 | English compared with the site before translation | Pass, with the changes below | |
 | Refresh, second tab, deep links with filters or `?color=` | Pass | Second tab and refresh checked in step 3.1. A full browser restart was not tested |
-| Sign in and out | Pass in simulator mode | Language unchanged. Demo mode was not tested |
+| Sign in and out | Pass in simulator mode | Language unchanged. With the demo setting on, the public pages and sign-in screen were read in Khmer, but not with an API in demo mode |
 | First visit with `km`, `en`, `fr`, and an unknown cookie | Pass | Khmer, English, English, and the cookie ignored |
 | No JavaScript, Khmer cookie | Pass | The server sends Khmer HTML |
 | Missing Khmer message, setting off | Pass | Unit tests, and the build with the setting off |
@@ -55,7 +55,7 @@
 - Safari, Firefox and real phones.
 - A screen reader with a Khmer voice.
 - The button of the file chooser: the browser writes it in its own language ("Choose File").
-- The demo website and the MEAKEA provider.
+- An API in demo mode and the MEAKEA provider.
 
 ## Before release
 
