@@ -3,7 +3,14 @@
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
-import { borderFill, entryDrawing, floodStyle, inkOn, lineMask } from "../lib/artwork";
+import {
+  DEFAULT_COLOR,
+  borderFill,
+  entryDrawing,
+  floodStyle,
+  inkOn,
+  lineMask,
+} from "../lib/artwork";
 import { displayName, type BorderEntry, type Exported } from "../lib/catalog";
 import { playgroundHref } from "../lib/playground-link";
 import { INSTALL_COMMAND, javascriptSnippet } from "../lib/snippets";
@@ -38,7 +45,7 @@ export function HomeStory({
   const catalog = useTranslations("catalog");
   const describe = useDrawingSummary();
   const { name } = displayName(entry, useLocale());
-  const [color, setColor] = useState(entry.asset.color.default.toLowerCase());
+  const [color, setColor] = useState(DEFAULT_COLOR);
   const code = javascriptSnippet(entry, { color, motifSize: entry.asset.motifSize.default });
   return (
     <>

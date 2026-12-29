@@ -1,4 +1,5 @@
 import { useTranslations } from "next-intl";
+import { DEFAULT_COLOR } from "../lib/artwork";
 import { cx } from "./ui";
 
 /** Starting points for trying a color. Plain names: they carry no cultural meaning. */
@@ -7,7 +8,7 @@ const PRESETS = [
   ["red", "#a3312a"],
   ["gold", "#b7862b"],
   ["blue", "#2f4b7c"],
-  ["green", "#326453"],
+  ["green", DEFAULT_COLOR],
   ["black", "#262626"],
 ] as const;
 

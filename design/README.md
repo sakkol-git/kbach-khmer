@@ -59,6 +59,8 @@ Seven roles. In the website they are the classes `text-display` to `text-caption
 - Danger, success and warning colors mean status and nothing else. Give a status a word or a sign
   as well as a color. A state that waits for someone uses an outlined badge.
 - Show artwork on `--color-canvas`, never on a status color.
+- Artwork starts in green, `DEFAULT_COLOR` in `lib/artwork.ts`, wherever a visitor can change its
+  color. Docs show each asset's own default.
 - No interface color claims a cultural meaning. Such a claim needs the documentation lead's
   confirmation and a source first (document 06).
 - Use the semantic tokens in components, not the scale steps. Steps: 1–2 backgrounds, 3–5 fills,
