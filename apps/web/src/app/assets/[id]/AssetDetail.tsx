@@ -180,7 +180,7 @@ export function AssetRecord({ entry }: { readonly entry: CatalogEntry }) {
         <Row term="Package version">
           {hasPackageExport(entry) ? (
             <>
-              <code>kbach-khmer {LIBRARY_VERSION}</code>, not yet on npm
+              <code>kbach-khmer {LIBRARY_VERSION}</code>, on npm
             </>
           ) : entry.release ? (
             <>

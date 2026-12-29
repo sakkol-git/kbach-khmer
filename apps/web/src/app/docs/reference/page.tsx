@@ -287,7 +287,7 @@ export default function DocsReference() {
           label="Version details"
           columns={["Part", "Version"]}
           rows={[
-            ["Library", `kbach-khmer ${LIBRARY_VERSION} (unpublished)`],
+            ["Library", `kbach-khmer ${LIBRARY_VERSION} (on npm)`],
             ["Asset schema", `Version ${BORDER_SCHEMA_VERSION}`],
             ["Node.js", "22.12 or later"],
             ["Module format", "ESM with TypeScript declarations"],

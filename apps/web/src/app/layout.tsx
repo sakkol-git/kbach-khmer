@@ -89,7 +89,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                 <strong className="text-subheading text-fg">KhmerCanvas</strong>
                 <p>
                   Preview v{LIBRARY_VERSION}. Kbach Khmer includes sample borders and icons. The
-                  package is not yet on npm.
+                  package is on npm as kbach-khmer.
                 </p>
               </div>
               <div className="grid content-start gap-3">

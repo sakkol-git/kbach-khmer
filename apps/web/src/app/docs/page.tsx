@@ -14,20 +14,13 @@ export const metadata: Metadata = {
 };
 
 const FACTS = [
-  ["Package", `kbach-khmer ${LIBRARY_VERSION}, unpublished`],
+  ["Package", `kbach-khmer ${LIBRARY_VERSION}, on npm`],
   ["Asset schema", `Version ${BORDER_SCHEMA_VERSION}`],
   ["Node.js", "22.12 or later"],
   ["Modules", "ESM, with TypeScript types"],
 ] as const;
 
-const INSTALL = `# In a clone of this repository
-pnpm install
-pnpm --filter kbach-khmer build
-cd packages/kbach-khmer
-pnpm pack --pack-destination /tmp
-
-# In your project
-npm install /tmp/kbach-khmer-${LIBRARY_VERSION}.tgz`;
+const INSTALL = "npm install kbach-khmer";
 
 export default function DocsStart() {
   return (
@@ -37,11 +30,8 @@ export default function DocsStart() {
       facts={FACTS}
     >
       <Section id="install" title="Install">
-        <p>
-          The package is not on npm yet, so build it from this repository and install the file. You
-          need Node.js 22.12 or later.
-        </p>
-        <CodeBlock code={INSTALL} title="Terminal" label="install commands" />
+        <p>Install the package from npm. You need Node.js 22.12 or later.</p>
+        <CodeBlock code={INSTALL} title="Terminal" label="install command" />
         <p className="text-fg-muted">
           The package is ESM-only, ships TypeScript declarations and has no runtime dependencies.
         </p>
@@ -69,8 +59,8 @@ export default function DocsStart() {
         <div className={NOTICE} role="note">
           <strong>Pre-release</strong>
           <span>
-            The package is not published to npm yet, and it includes no reviewed Khmer artwork. The
-            library and its test samples use the MIT License. Artwork will carry its own terms.
+            The package is an early version, and it includes no reviewed Khmer artwork. The library
+            and its test samples use the MIT License. Artwork will carry its own terms.
           </span>
         </div>
         <p>
