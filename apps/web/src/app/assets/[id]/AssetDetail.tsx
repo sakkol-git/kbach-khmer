@@ -8,6 +8,7 @@ import {
   PURPOSE_LABEL,
   hasPackageExport,
   isCulturallyReviewed,
+  REVIEWED_TEXT,
   type CatalogEntry,
 } from "../../../lib/catalog";
 import { LIBRARY_VERSION } from "../../../lib/version";
@@ -78,7 +79,7 @@ export function AssetTitle({ entry }: { readonly entry: CatalogEntry }) {
             : `${kind}, library asset`}
       </p>
       <p className="text-small text-fg-muted">
-        {isCulturallyReviewed(entry) ? "Culturally verified" : <Label id="No cultural review" />}
+        {isCulturallyReviewed(entry) ? REVIEWED_TEXT : <Label id="No cultural review" />}
       </p>
     </header>
   );
@@ -88,7 +89,7 @@ export function AssetTitle({ entry }: { readonly entry: CatalogEntry }) {
 function reviewText(entry: CatalogEntry): string {
   if (!isCulturallyReviewed(entry)) return "None recorded";
   const date = entry.publication?.culturallyReviewedOn;
-  return date ? `Culturally verified on ${date}` : "Culturally verified";
+  return date ? `${REVIEWED_TEXT} (${date})` : REVIEWED_TEXT;
 }
 
 function Row({ term, children }: { readonly term: ReactNode; readonly children: ReactNode }) {

@@ -8,6 +8,7 @@ import {
   PURPOSE_LABEL,
   isBorderEntry,
   isCulturallyReviewed,
+  REVIEWED_TEXT,
   isIconEntry,
   type BorderEntry,
   type CatalogEntry,
@@ -53,7 +54,7 @@ function kindText(entry: CatalogEntry): string {
       : CATEGORY_SINGULAR.border;
   if (entry.isDevelopmentFixture) return `${kind} sample`;
   return isCulturallyReviewed(entry)
-    ? `${kind}, culturally verified`
+    ? `${kind}, ${REVIEWED_TEXT.toLowerCase()}`
     : `${kind}, no cultural review`;
 }
 

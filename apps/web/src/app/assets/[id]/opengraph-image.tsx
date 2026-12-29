@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { getPublicAsset } from "../../../lib/api/public";
-import { findEntry, isCulturallyReviewed } from "../../../lib/catalog";
+import { findEntry, isCulturallyReviewed, REVIEWED_TEXT } from "../../../lib/catalog";
 import { SHARE_SIZE, shareImage } from "../../../lib/share-image";
 
 export const alt = "The artwork of this KhmerCanvas asset";
@@ -17,7 +17,7 @@ export default async function Image({ params }: { readonly params: Promise<{ id:
     note: entry.isDevelopmentFixture
       ? "Geometric sample"
       : isCulturallyReviewed(entry)
-        ? "Culturally verified"
+        ? REVIEWED_TEXT
         : "No cultural review",
     entry,
     color: entry.asset.color.default,

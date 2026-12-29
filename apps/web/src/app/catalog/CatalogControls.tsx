@@ -6,10 +6,12 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import {
   CATEGORIES,
   DEFAULT_FILTERS,
+  REVIEWED_TEXT,
   filtersToSearch,
   type CatalogFilters,
   type ReviewFilter,
 } from "../../lib/catalog";
+import { DEMO_SITE } from "../../lib/api/config";
 import { SELECT, SELECT_QUIET, buttonClass } from "../../components/ui";
 
 /**
@@ -71,7 +73,7 @@ export function CatalogControls({
       >
         <option value="all">Any{counts && ` (${counts.all})`}</option>
         <option value="approved">
-          {label("Verified")}
+          {DEMO_SITE ? REVIEWED_TEXT : label("Verified")}
           {counts && ` (${counts.approved})`}
         </option>
         <option value="not-reviewed">
@@ -191,7 +193,7 @@ export function CatalogControls({
             : filters.review === "all"
               ? ""
               : filters.review === "approved"
-                ? "Culturally verified"
+                ? REVIEWED_TEXT
                 : "No cultural review"}
         </p>
         {isFiltered ? (

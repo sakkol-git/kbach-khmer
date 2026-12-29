@@ -2,7 +2,13 @@ import Link from "next/link";
 import { CatalogList } from "../components/CatalogList";
 import { HomeStory } from "../components/HomeStory";
 import { Label } from "../components/LanguagePreview";
-import { CATALOG, findEntry, hasPackageExport, isCulturallyReviewed } from "../lib/catalog";
+import {
+  CATALOG,
+  findEntry,
+  hasPackageExport,
+  isCulturallyReviewed,
+  REVIEWED_TEXT,
+} from "../lib/catalog";
 
 /** The border the homepage follows. The first reviewed border should replace it. */
 const HERO_ID = "dev-curved-border";
@@ -16,7 +22,7 @@ export default function HomePage() {
     [
       "Cultural review",
       isCulturallyReviewed(entry)
-        ? "Culturally verified"
+        ? REVIEWED_TEXT
         : "None yet. A sample is never presented as Khmer artwork.",
     ],
     ["Reuse terms", entry.reuseTerms ?? "Not decided. No reuse rights granted."],

@@ -57,3 +57,10 @@ it("forwards an area's own address without a slash at the end", () => {
   // `:path*` also matches nothing, and Vercel then keeps the slash before it.
   expect(rules.filter((rule) => rule.source.includes("*"))).toEqual([]);
 });
+
+it("calls a recorded review a verification only outside a demo site", async () => {
+  expect((await import("../catalog")).REVIEWED_TEXT).toBe("Culturally verified");
+  vi.resetModules();
+  vi.stubEnv("NEXT_PUBLIC_KHMERCANVAS_DEMO", "true");
+  expect((await import("../catalog")).REVIEWED_TEXT).toBe("Test review only");
+});

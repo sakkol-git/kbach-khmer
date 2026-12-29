@@ -20,6 +20,7 @@
  * with `renderIcon`. Code that needs the asset geometry checks `kind` first.
  */
 import type { HorizontalBorderAsset, IconAsset, IconPurpose } from "kbach-khmer";
+import { DEMO_SITE } from "./api/config";
 import type { CulturalClaim } from "./claims";
 import { devBook } from "kbach-khmer/fixtures/dev-book";
 import { devDoorway } from "kbach-khmer/fixtures/dev-doorway";
@@ -48,6 +49,12 @@ export type ReviewFilter = "all" | "approved" | "not-reviewed";
 export function isCulturallyReviewed(entry: CatalogEntry): boolean {
   return entry.asset.review.status === "approved" || !!entry.publication?.culturallyReviewedOn;
 }
+
+/**
+ * What the site says about a recorded cultural approval. On a demo site anyone
+ * with the code can record one, so it is never called a verification.
+ */
+export const REVIEWED_TEXT = DEMO_SITE ? "Test review only" : "Culturally verified";
 
 function reviewOf(entry: CatalogEntry): Exclude<ReviewFilter, "all"> {
   return isCulturallyReviewed(entry) ? "approved" : "not-reviewed";
