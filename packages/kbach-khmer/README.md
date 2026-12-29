@@ -18,16 +18,16 @@ and documented design principles to digital interfaces.
 
 ## Entry points
 
-| Import path                                 | Contents                                                    |
-| ------------------------------------------- | ----------------------------------------------------------- |
-| `kbach-khmer`                               | Public API: rendering, export, validation, errors and types |
-| `kbach-khmer/fixtures/dev-geometric-border` | `devGeometricBorder` — **development fixture only**         |
-| `kbach-khmer/fixtures/dev-stepped-border`   | `devSteppedBorder` — **development fixture only**           |
-| `kbach-khmer/fixtures/dev-dotted-border`    | `devDottedBorder` — **development fixture only**            |
+| Import path                                 | Contents                                                          |
+| ------------------------------------------- | ----------------------------------------------------------------- |
+| `kbach-khmer`                               | Public API: rendering, export, validation, errors and types       |
+| `kbach-khmer/fixtures/dev-geometric-border` | `devGeometricBorder` — **development fixture only**               |
+| `kbach-khmer/fixtures/dev-stepped-border`   | `devSteppedBorder` — **development fixture only**                 |
+| `kbach-khmer/fixtures/dev-dotted-border`    | `devDottedBorder` — **development fixture only**                  |
+| `kbach-khmer/release-manifest.json`         | The released assets: revision, credits, reuse terms and checksums |
 
-Approved assets will be published at their own subpaths (planned:
-`kbach-khmer/assets/<asset-id>`) once reviewed catalog snapshots exist. Other
-paths inside the package are not importable.
+Each released asset has its own subpath, `kbach-khmer/assets/<asset-id>`. No
+asset has been released yet. Other paths inside the package are not importable.
 
 ## Usage
 
@@ -177,19 +177,19 @@ try {
 
 A horizontal border is plain data (`HorizontalBorderAsset`):
 
-| Field           | Meaning                                                                                                                                                                                |
-| --------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `schemaVersion` | `1`                                                                                                                                                                                    |
-| `kind`          | `"horizontal-border"`                                                                                                                                                                  |
-| `id`            | Stable lowercase kebab-case identifier, kept across revisions                                                                                                                          |
-| `revision`      | Identifier of this exact geometry and metadata revision                                                                                                                                |
-| `label`         | Plain technical label. **Not** a reviewed Khmer or English name                                                                                                                        |
-| `repeatUnit`    | `{ width, height }` in user units. A tile's viewBox is `0 0 width height`                                                                                                              |
-| `shapes`        | `rect`, `polygon` or `circle` shapes inside the repeat unit, filled with the foreground color                                                                                          |
-| `color`         | `{ default }` — the single editable color slot, `#RRGGBB`                                                                                                                              |
-| `motifSize`     | `{ default, min, max }` in CSS pixels of repeat-unit width                                                                                                                             |
-| `provenance`    | `development-fixture` (test geometry), `release-snapshot` (reserved for approved assets), or `catalog-publication` (published by the API from an imported file; always `not-reviewed`) |
-| `review`        | `{ status: "not-reviewed" \| "approved" }`. Fixtures must be `not-reviewed`                                                                                                            |
+| Field           | Meaning                                                                                                                                                                                                                              |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `schemaVersion` | `1`                                                                                                                                                                                                                                  |
+| `kind`          | `"horizontal-border"`                                                                                                                                                                                                                |
+| `id`            | Stable lowercase kebab-case identifier, kept across revisions                                                                                                                                                                        |
+| `revision`      | Identifier of this exact geometry and metadata revision                                                                                                                                                                              |
+| `label`         | Plain technical label. **Not** a reviewed Khmer or English name                                                                                                                                                                      |
+| `repeatUnit`    | `{ width, height }` in user units. A tile's viewBox is `0 0 width height`                                                                                                                                                            |
+| `shapes`        | `rect`, `polygon` or `circle` shapes inside the repeat unit, filled with the foreground color                                                                                                                                        |
+| `color`         | `{ default }` — the single editable color slot, `#RRGGBB`                                                                                                                                                                            |
+| `motifSize`     | `{ default, min, max }` in CSS pixels of repeat-unit width                                                                                                                                                                           |
+| `provenance`    | `development-fixture` (test geometry), `release-snapshot` (released from a culturally approved catalog publication; always `approved`), or `catalog-publication` (published by the API from an imported file; always `not-reviewed`) |
+| `review`        | `{ status: "not-reviewed" \| "approved" }`. Fixtures must be `not-reviewed`                                                                                                                                                          |
 
 Geometry is a deliberately narrow, validated vocabulary. The library does not
 parse or sanitize arbitrary SVG; uploaded artwork is converted and validated
@@ -200,6 +200,41 @@ by `kbach-khmer-svg-import` and the API. Shapes must lie inside the repeat unit,
 The same asset revision and options always produce byte-identical output.
 Numbers are rounded to at most four decimal places, with no exponent notation.
 No random IDs are generated, so several borders can share a page.
+
+## Releasing artwork
+
+`pnpm release:assets` copies artwork from the public catalog into this package.
+It takes only published assets with a recorded cultural approval. It needs a
+running API, but no sign-in. It never commits anything or contacts npm.
+
+```bash
+pnpm release:assets --api http://localhost:8085 --version 0.1.0 --dry-run
+```
+
+1. Run it with `--dry-run` to see the changes, then again without it.
+2. It writes `src/assets/<id>.ts`, `release-manifest.json`, and the version and
+   exports in `package.json`. The same catalog always gives the same files.
+3. Run `pnpm check`, then review the files in a pull request.
+
+| Option         | Effect                                              |
+| -------------- | --------------------------------------------------- |
+| `--only a,b`   | Take only these assets. The others stay as released |
+| `--remove a,b` | Leave these released assets out from now on         |
+| `--dry-run`    | Show the changes and write nothing                  |
+
+Rules:
+
+- A changed set of assets needs a higher version.
+- A released revision never changes. New artwork needs a new catalog revision.
+- An asset that leaves the catalog stays in the package until `--remove` names
+  it. Versions that people already installed keep it.
+- The command warns when reuse terms are undecided. Decide them before
+  publishing to npm.
+- **Never release test shapes.** The command cannot tell test artwork from real
+  artwork, so check every asset in the pull request.
+
+`pnpm verify:release` rehearses a release in a temporary folder with synthetic
+shapes. Add `--api <url>` to rehearse with a running catalog.
 
 ## Licensing
 

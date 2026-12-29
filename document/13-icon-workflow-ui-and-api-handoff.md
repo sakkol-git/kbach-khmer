@@ -37,7 +37,7 @@ One asset has many revisions. Only the latest revision is the working one.
 
 The asset also records `publishedRevision` (number or `null`). Visitors always get that revision, even while a later revision is a draft, submitted or approved.
 
-**Workflow approval is not cultural review.** The library's `review.status` records cultural review of Khmer artwork and stays `"not-reviewed"` for demonstration content, with `provenance.kind = "development-fixture"`. The library itself rejects any other combination for fixtures. A real release path (`release-snapshot` provenance, `review.status = "approved"`) needs a separate, recorded cultural review. Since 2026-12-29 Studio records that review and requires it before publication. The package release path remains future work.
+**Workflow approval is not cultural review.** The library's `review.status` records cultural review of Khmer artwork and stays `"not-reviewed"` for demonstration content, with `provenance.kind = "development-fixture"`. The library itself rejects any other combination for fixtures. A real release path (`release-snapshot` provenance, `review.status = "approved"`) needs a separate, recorded cultural review. Since 2026-12-29 Studio records that review and requires it before publication. A script now copies approved publications into the package (see the [library README](../packages/kbach-khmer/README.md#releasing-artwork)).
 
 ## Operations
 
@@ -243,4 +243,4 @@ Connected on 2026-12-08. The website no longer keeps workflow records in the bro
 
 **Verified again** on 2026-12-29 with a horizontal border in simulator mode and a production build of the website: missing details, technical approval, publication unavailable before the cultural decision, an incomplete decision refused, a cultural change request, approval of revision 2, publication, the catalog filter, the public review date and a role change in Team access. The designer's correction and its technical approval were sent through the API rather than the screens.
 
-**Remaining:** the live sign-in connection; separate cultural claims; a release path into the package; hosting.
+**Remaining:** the live sign-in connection; separate cultural claims; publication to npm; hosting.

@@ -139,6 +139,11 @@ export function AssetRecord({ entry }: { readonly entry: CatalogEntry }) {
             <>
               <code>kbach-khmer {LIBRARY_VERSION}</code>, not yet on npm
             </>
+          ) : entry.release ? (
+            <>
+              This revision is not in the package yet. The package contains revision{" "}
+              {entry.release.revision}, since version {entry.release.since}.
+            </>
           ) : (
             "Not included in a package release"
           )}
@@ -217,7 +222,7 @@ export function AssetRecord({ entry }: { readonly entry: CatalogEntry }) {
             {entry.importPath ? (
               <code>{entry.importPath}</code>
             ) : (
-              "No package export. Publishing on the website does not create one; download the SVG or PNG instead."
+              "No package export for this revision. Download the SVG or PNG instead."
             )}
           </Row>
         </dl>

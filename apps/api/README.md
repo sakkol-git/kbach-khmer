@@ -601,8 +601,9 @@ a database, do not edit it; add the next one. Hibernate is set to `validate`.
 
 - Confirm the real MEAKEA launch, revocation and gateway contract before any live connection.
 - Separate cultural claims, each with its own source, scope and decision, instead of one notes field.
-- The `release-snapshot` path that turns culturally approved assets into package exports.
 - Object storage for source files if they outgrow the database.
 - Deployment configuration (the API is for local development only).
 
-The installed library never calls this API at render time.
+The installed library never calls this API at render time. `pnpm release:assets` reads the public
+endpoints to copy culturally approved assets into the package; see the
+[library README](../../packages/kbach-khmer/README.md#releasing-artwork).

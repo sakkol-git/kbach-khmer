@@ -171,8 +171,9 @@ generated files are not committed.
   artwork is saved, and any disagreement with the preview is shown. Uploaded markup is never
   inserted into the page. A failed replacement keeps the previous artwork. Designer guide:
   [document 14](../../document/14-svg-import-designer-guide.md); samples in `public/samples/`.
-- **Package exports.** API-published assets have no package export, so their pages show no
-  import example; SVG, PNG, CSS and the HTML example use the published geometry.
+- **Package exports.** An asset page shows import code only when the package contains exactly the
+  published revision, according to `kbach-khmer/release-manifest.json`. Otherwise it names the
+  revision the package has, or says that there is none. Rebuild the site after a package release.
 - **Licensing** is not decided. The site states that nothing on it grants reuse rights.
 
 ## Interaction and design guide

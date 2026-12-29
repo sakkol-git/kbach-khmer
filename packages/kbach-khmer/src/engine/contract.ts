@@ -63,19 +63,20 @@ export type AssetProvenance =
     }
   | {
       /**
-       * Generated from an approved catalog release snapshot. Reserved for the
-       * future publishing workflow; no such assets exist yet.
+       * Released in the package from a culturally approved catalog
+       * publication, by `scripts/release-assets.mjs`.
        */
       readonly kind: "release-snapshot";
+      /** The first package version with this revision, e.g. `kbach-khmer@0.1.0`. */
       readonly releaseManifest: string;
       readonly note: string;
     }
   | {
       /**
        * Published to the website catalog by the API after the submission
-       * workflow's review. Not part of any package release, and not a
-       * cultural review: assets with this provenance are always
-       * `"not-reviewed"`.
+       * workflow's reviews. Not part of any package release. The catalog
+       * records the cultural review beside the definition, so assets with
+       * this provenance are always `"not-reviewed"`.
        */
       readonly kind: "catalog-publication";
       /** The publication record: `<application id>/r<revision number>`. */

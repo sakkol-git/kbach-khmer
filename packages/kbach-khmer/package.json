@@ -37,10 +37,12 @@
       "types": "./dist/fixtures/dev-woven-tile.d.ts",
       "import": "./dist/fixtures/dev-woven-tile.js"
     },
+    "./release-manifest.json": "./release-manifest.json",
     "./package.json": "./package.json"
   },
   "files": [
     "dist",
+    "release-manifest.json",
     "README.md"
   ],
   "scripts": {

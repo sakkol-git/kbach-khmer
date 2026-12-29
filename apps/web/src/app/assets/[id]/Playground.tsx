@@ -305,7 +305,7 @@ export function Playground({ entry, slots, initialSize, initialColor }: Playgrou
             <p className="text-sm text-fg-muted">
               {hasPackageExport(entry)
                 ? "Uses the settings above, so the copied code draws the border shown at actual size."
-                : "This border has no package export, so there is no import example. Use the CSS or the downloads."}
+                : "This revision is not in the package, so there is no import example. Use the CSS or the downloads."}
             </p>
             {invalid ? (
               <p role="status" className={STATUS_ERROR}>
