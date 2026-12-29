@@ -3868,5 +3868,760 @@
     ],
     "culturalReview": "not-reviewed",
     "purpose": "decorative"
+  },
+  {
+    "id": "kouprey",
+    "revision": "study-1",
+    "kind": "icon",
+    "nameEn": "Kouprey",
+    "nameKm": "គោព្រៃ",
+    "romanization": "Ko Prey",
+    "aliases": ["bos sauveli", "forest ox", "national animal"],
+    "family": "National symbols",
+    "summary": "The wild forest ox standing in profile, with wide horns that fray near the tips and pale lower legs. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+    "creator": "Claude (AI), for the KhmerCanvas project",
+    "contributors": [],
+    "source": "New drawing, not traced or copied. Reference for the form: general descriptions of the species, such as https://en.wikipedia.org/wiki/Kouprey",
+    "reuseTerms": "Not decided. Demo and evaluation use only.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+    "minimumSize": "24 px",
+    "culturalClaims": [
+      {
+        "kind": "documented",
+        "statement": "The kouprey (គោព្រៃ) is a national symbol of Cambodia, set by the Royal Decree of 21 March 2005.",
+        "source": "Fresh News, report on the Royal Decree of 21 March 2005 (Khmer): https://plus.freshnews.com.kh/knowledge/424559-2026-04-13-18-54-43",
+        "scope": "The species, not this drawing. The decree itself was not read, only this report of it."
+      },
+      {
+        "kind": "project-choice",
+        "statement": "The curls on the shoulder and haunch are decoration and carry no claimed meaning.",
+        "source": "Designer's own decision for this drawing, 29 December 2026.",
+        "scope": "This drawing only"
+      }
+    ],
+    "openQuestions": [
+      "The horns and dewlap were drawn from general knowledge of the species, without a checked reference photo."
+    ],
+    "culturalReview": "not-reviewed",
+    "purpose": "decorative"
+  },
+  {
+    "id": "giant-ibis",
+    "revision": "study-1",
+    "kind": "icon",
+    "nameEn": "Giant ibis",
+    "nameKm": "ត្រយ៉ង",
+    "romanization": "Troyong",
+    "aliases": ["national bird", "thaumatibis gigantea"],
+    "family": "National symbols",
+    "summary": "The large wading bird in profile, with a long down-curved bill and a wing drawn as a leaf of feathers. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+    "creator": "Claude (AI), for the KhmerCanvas project",
+    "contributors": [],
+    "source": "New drawing, not traced or copied. Reference for the form: an illustration at https://en.wikipedia.org/wiki/Giant_ibis",
+    "reuseTerms": "Not decided. Demo and evaluation use only.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+    "minimumSize": "24 px",
+    "culturalClaims": [
+      {
+        "kind": "documented",
+        "statement": "The giant ibis (ត្រយ៉ង) is a national symbol of Cambodia, set by the Royal Decree of 21 March 2005.",
+        "source": "Fresh News, report on the Royal Decree of 21 March 2005 (Khmer): https://plus.freshnews.com.kh/knowledge/424559-2026-04-13-18-54-43",
+        "scope": "The species, not this drawing. The decree itself was not read, only this report of it."
+      },
+      {
+        "kind": "documented",
+        "statement": "The bird is dark grey with pale red legs and a down-curved bill, and is about 104 cm long.",
+        "source": "Fresh News, report on the Royal Decree of 21 March 2005 (Khmer): https://plus.freshnews.com.kh/knowledge/424559-2026-04-13-18-54-43",
+        "scope": "General description of the species"
+      },
+      {
+        "kind": "project-choice",
+        "statement": "One color replaces the grey body and red legs.",
+        "source": "Designer's own decision for this drawing, 29 December 2026.",
+        "scope": "This drawing only"
+      }
+    ],
+    "openQuestions": ["A Khmer artist should check the proportions and the added kbach curls."],
+    "culturalReview": "not-reviewed",
+    "purpose": "decorative"
+  },
+  {
+    "id": "royal-turtle",
+    "revision": "study-1",
+    "kind": "icon",
+    "nameEn": "Royal turtle",
+    "nameKm": "អណ្ដើកសរសៃ",
+    "romanization": "Andaek Sarsai",
+    "aliases": ["national reptile", "batagur affinis", "អណ្ដើកហ្លួង"],
+    "family": "National symbols",
+    "summary": "The river turtle seen from above, with a paneled shell, an upturned snout and four claws on each foot. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+    "creator": "Claude (AI), for the KhmerCanvas project",
+    "contributors": [],
+    "source": "New drawing, not traced or copied. Reference for the form: descriptions of the species, such as https://en.wikipedia.org/wiki/Southern_river_terrapin",
+    "reuseTerms": "Not decided. Demo and evaluation use only.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+    "minimumSize": "32 px",
+    "culturalClaims": [
+      {
+        "kind": "documented",
+        "statement": "The royal turtle (អណ្ដើកសរសៃ) is a national symbol of Cambodia, set by the Royal Decree of 21 March 2005.",
+        "source": "Fresh News, report on the Royal Decree of 21 March 2005 (Khmer): https://plus.freshnews.com.kh/knowledge/424559-2026-04-13-18-54-43",
+        "scope": "The species, not this drawing. The decree itself was not read, only this report of it."
+      },
+      {
+        "kind": "documented",
+        "statement": "The turtle has pale eyes and an upturned nose.",
+        "source": "Fresh News, report on the Royal Decree of 21 March 2005 (Khmer): https://plus.freshnews.com.kh/knowledge/424559-2026-04-13-18-54-43",
+        "scope": "General description of the species"
+      },
+      {
+        "kind": "project-choice",
+        "statement": "The shell panels are simplified into a regular pattern with small diamonds inside.",
+        "source": "Designer's own decision for this drawing, 29 December 2026.",
+        "scope": "This drawing only"
+      }
+    ],
+    "openQuestions": [
+      "The report names the species Batagur baska, while other sources use Batagur affinis. A biologist should confirm which one is meant."
+    ],
+    "culturalReview": "not-reviewed",
+    "purpose": "decorative"
+  },
+  {
+    "id": "giant-barb",
+    "revision": "study-1",
+    "kind": "icon",
+    "nameEn": "Giant barb",
+    "nameKm": "ត្រីគល់រាំង",
+    "romanization": "Trey Kol Reang",
+    "aliases": ["national fish", "catlocarpio siamensis"],
+    "family": "National symbols",
+    "summary": "The great Mekong fish in profile, with a very large head and rows of big scales. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+    "creator": "Claude (AI), for the KhmerCanvas project",
+    "contributors": [],
+    "source": "New drawing, not traced or copied. Reference for the form: a photograph at https://en.wikipedia.org/wiki/Giant_barb",
+    "reuseTerms": "Not decided. Demo and evaluation use only.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+    "minimumSize": "24 px",
+    "culturalClaims": [
+      {
+        "kind": "documented",
+        "statement": "The giant barb (ត្រីគល់រាំង) is a national symbol of Cambodia, set by the Royal Decree of 21 March 2005.",
+        "source": "Fresh News, report on the Royal Decree of 21 March 2005 (Khmer): https://plus.freshnews.com.kh/knowledge/424559-2026-04-13-18-54-43",
+        "scope": "The species, not this drawing. The decree itself was not read, only this report of it."
+      },
+      {
+        "kind": "project-choice",
+        "statement": "The fins are drawn as flame-like points to match the other studies.",
+        "source": "Designer's own decision for this drawing, 29 December 2026.",
+        "scope": "This drawing only"
+      }
+    ],
+    "openQuestions": ["A Khmer artist should check the proportions and the added kbach curls."],
+    "culturalReview": "not-reviewed",
+    "purpose": "decorative"
+  },
+  {
+    "id": "sugar-palm",
+    "revision": "study-1",
+    "kind": "icon",
+    "nameEn": "Sugar palm",
+    "nameKm": "ដើមត្នោត",
+    "romanization": "Daem Tnaot",
+    "aliases": ["national tree", "palmyra", "borassus", "ត្នោត"],
+    "family": "National symbols",
+    "summary": "A straight ringed trunk under a round crown of fan leaves, with a cluster of fruit. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+    "creator": "Claude (AI), for the KhmerCanvas project",
+    "contributors": [],
+    "source": "New drawing, not traced or copied. Reference for the form: the general form of Borassus flabellifer",
+    "reuseTerms": "Not decided. Demo and evaluation use only.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+    "minimumSize": "24 px",
+    "culturalClaims": [
+      {
+        "kind": "documented",
+        "statement": "The sugar palm (ដើមត្នោត) is a national symbol of Cambodia, set by the Royal Decree of 21 March 2005.",
+        "source": "Fresh News, report on the Royal Decree of 21 March 2005 (Khmer): https://plus.freshnews.com.kh/knowledge/424559-2026-04-13-18-54-43",
+        "scope": "The species, not this drawing. The decree itself was not read, only this report of it."
+      },
+      {
+        "kind": "project-choice",
+        "statement": "Seven fan leaves are shown so that the crown stays clear at small sizes.",
+        "source": "Designer's own decision for this drawing, 29 December 2026.",
+        "scope": "This drawing only"
+      }
+    ],
+    "openQuestions": [],
+    "culturalReview": "not-reviewed",
+    "purpose": "decorative"
+  },
+  {
+    "id": "romduol",
+    "revision": "study-1",
+    "kind": "icon",
+    "nameEn": "Romduol flower",
+    "nameKm": "ផ្ការំដួល",
+    "romanization": "Phka Romduol",
+    "aliases": ["rumduol", "national flower", "រំដួល"],
+    "family": "National symbols",
+    "summary": "The flower from the front, with three thick outer petals, three small inner petals and three leaves behind. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+    "creator": "Claude (AI), for the KhmerCanvas project",
+    "contributors": [],
+    "source": "New drawing, not traced or copied. Reference for the form: descriptions of the flower, such as https://en.wikipedia.org/wiki/Romduol",
+    "reuseTerms": "Not decided. Demo and evaluation use only.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+    "minimumSize": "24 px",
+    "culturalClaims": [
+      {
+        "kind": "documented",
+        "statement": "The romduol flower (ផ្ការំដួល) is a national symbol of Cambodia, set by the Royal Decree of 21 March 2005.",
+        "source": "Fresh News, report on the Royal Decree of 21 March 2005 (Khmer): https://plus.freshnews.com.kh/knowledge/424559-2026-04-13-18-54-43",
+        "scope": "The species, not this drawing. The decree itself was not read, only this report of it."
+      },
+      {
+        "kind": "project-choice",
+        "statement": "The three leaves behind the petals were added to give a balanced outline.",
+        "source": "Designer's own decision for this drawing, 29 December 2026.",
+        "scope": "This drawing only"
+      }
+    ],
+    "openQuestions": [
+      "The report names the species Mitrella mesnyi, while Wikipedia uses Sphaerocoryne affinis. A botanist should confirm the species and the petal shape."
+    ],
+    "culturalReview": "not-reviewed",
+    "purpose": "decorative"
+  },
+  {
+    "id": "chicken-egg-banana",
+    "revision": "study-1",
+    "kind": "icon",
+    "nameEn": "Chicken-egg banana",
+    "nameKm": "ចេកពងមាន់",
+    "romanization": "Chek Pong Moan",
+    "aliases": ["national fruit", "banana", "pong moan"],
+    "family": "National symbols",
+    "summary": "A hand of short, plump bananas hanging from one stem. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+    "creator": "Claude (AI), for the KhmerCanvas project",
+    "contributors": [],
+    "source": "New drawing, not traced or copied. Reference for the form: the general form of a hand of short bananas",
+    "reuseTerms": "Not decided. Demo and evaluation use only.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+    "minimumSize": "24 px",
+    "culturalClaims": [
+      {
+        "kind": "documented",
+        "statement": "The chicken-egg banana (ចេកពងមាន់) is a national symbol of Cambodia, set by the Royal Decree of 21 March 2005.",
+        "source": "Fresh News, report on the Royal Decree of 21 March 2005 (Khmer): https://plus.freshnews.com.kh/knowledge/424559-2026-04-13-18-54-43",
+        "scope": "The species, not this drawing. The decree itself was not read, only this report of it."
+      },
+      {
+        "kind": "project-choice",
+        "statement": "Six fruits are shown. A real hand has more.",
+        "source": "Designer's own decision for this drawing, 29 December 2026.",
+        "scope": "This drawing only"
+      }
+    ],
+    "openQuestions": ["The exact shape of this variety should be compared with real fruit."],
+    "culturalReview": "not-reviewed",
+    "purpose": "decorative"
+  },
+  {
+    "id": "angkor-wat",
+    "revision": "study-1",
+    "kind": "icon",
+    "nameEn": "Angkor Wat",
+    "nameKm": "អង្គរវត្ត",
+    "romanization": "Angkor Wat",
+    "aliases": ["temple", "angkor", "prasat", "flag"],
+    "family": "National symbols",
+    "summary": "The temple from the front, with five lotus-bud towers above two pillared galleries and entrance steps. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+    "creator": "Claude (AI), for the KhmerCanvas project",
+    "contributors": [],
+    "source": "New drawing, not traced or copied. Reference for the form: the general front view of the temple, https://en.wikipedia.org/wiki/Angkor_Wat",
+    "reuseTerms": "Not decided. Demo and evaluation use only.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+    "minimumSize": "48 px",
+    "culturalClaims": [
+      {
+        "kind": "documented",
+        "statement": "The flag of Cambodia shows Angkor Wat in white in the center of its red band.",
+        "source": "Wikipedia, Flag of Cambodia: https://en.wikipedia.org/wiki/Flag_of_Cambodia",
+        "scope": "The flag, not this drawing"
+      },
+      {
+        "kind": "documented",
+        "statement": "Angkor has been on the UNESCO World Heritage List since 1992.",
+        "source": "UNESCO World Heritage Centre, Angkor: https://whc.unesco.org/en/list/668",
+        "scope": "The whole Angkor site"
+      },
+      {
+        "kind": "project-choice",
+        "statement": "Tower tiers, columns and steps are reduced in number. This is not the drawing used on the national flag.",
+        "source": "Designer's own decision for this drawing, 29 December 2026.",
+        "scope": "This drawing only"
+      }
+    ],
+    "openQuestions": [
+      "Is a national symbol suitable for everyday interface use? The Ministry of Culture and Fine Arts should be asked."
+    ],
+    "culturalReview": "not-reviewed",
+    "purpose": "decorative"
+  },
+  {
+    "id": "apsara-dancer",
+    "revision": "study-1",
+    "kind": "icon",
+    "nameEn": "Apsara dancer",
+    "nameKm": "អប្សរា",
+    "romanization": "Apsara",
+    "aliases": ["apsara", "royal ballet", "dance"],
+    "family": "Living heritage",
+    "summary": "A dancer facing forward in a tall crown and long pleated skirt, with one hand raised and both hands bent back. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+    "creator": "Claude (AI), for the KhmerCanvas project",
+    "contributors": [],
+    "source": "New drawing, not traced or copied. Reference for the form: general descriptions of the costume at https://en.wikipedia.org/wiki/Royal_Ballet_of_Cambodia",
+    "reuseTerms": "Not decided. Demo and evaluation use only.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+    "minimumSize": "48 px",
+    "culturalClaims": [
+      {
+        "kind": "documented",
+        "statement": "The Royal Ballet of Cambodia is on the UNESCO list of intangible cultural heritage.",
+        "source": "UNESCO, Royal ballet of Cambodia: https://ich.unesco.org/en/RL/royal-ballet-of-cambodia-00060",
+        "scope": "The dance tradition, not this drawing"
+      },
+      {
+        "kind": "project-choice",
+        "statement": "The crown, collar, belt and gesture are simplified. The gesture is not a named dance position.",
+        "source": "Designer's own decision for this drawing, 29 December 2026.",
+        "scope": "This drawing only"
+      }
+    ],
+    "openQuestions": [
+      "A classical dance teacher should check the hand gesture, the crown and the costume."
+    ],
+    "culturalReview": "not-reviewed",
+    "purpose": "decorative"
+  },
+  {
+    "id": "chapei",
+    "revision": "study-1",
+    "kind": "icon",
+    "nameEn": "Chapei Dang Veng",
+    "nameKm": "ចាប៉ីដងវែង",
+    "romanization": "Chapei Dang Veng",
+    "aliases": ["chapey", "lute", "music", "ចាប៉ី"],
+    "family": "Living heritage",
+    "summary": "The long-necked lute with a rounded body, two strings and a bent-back head with pegs. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+    "creator": "Claude (AI), for the KhmerCanvas project",
+    "contributors": [],
+    "source": "New drawing, not traced or copied. Reference for the form: a historical photograph at https://en.wikipedia.org/wiki/Chapei_dang_veng",
+    "reuseTerms": "Not decided. Demo and evaluation use only.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+    "minimumSize": "32 px",
+    "culturalClaims": [
+      {
+        "kind": "documented",
+        "statement": "Chapei Dang Veng is on the UNESCO list of heritage in need of urgent safeguarding.",
+        "source": "UNESCO, Chapei Dang Veng: https://ich.unesco.org/en/USL/chapei-dang-veng-01165",
+        "scope": "The music tradition, not this drawing"
+      },
+      {
+        "kind": "documented",
+        "statement": "The instrument is a two-stringed, long-necked lute with 12 frets.",
+        "source": "Wikipedia, Chapei dang veng: https://en.wikipedia.org/wiki/Chapei_dang_veng",
+        "scope": "General description of the instrument"
+      },
+      {
+        "kind": "project-choice",
+        "statement": "Fewer frets are drawn than on a real chapei, and the two round flowers on the body are invented.",
+        "source": "Designer's own decision for this drawing, 29 December 2026.",
+        "scope": "This drawing only"
+      }
+    ],
+    "openQuestions": ["A chapei player or maker should check the body, bridge and peg positions."],
+    "culturalReview": "not-reviewed",
+    "purpose": "decorative"
+  },
+  {
+    "id": "lkhon-khol-mask",
+    "revision": "study-1",
+    "kind": "icon",
+    "nameEn": "Lkhon Khol mask",
+    "nameKm": "ល្ខោនខោល",
+    "romanization": "Lkhon Khol",
+    "aliases": ["lakhon khol", "hanuman", "mask", "masked dance"],
+    "family": "Living heritage",
+    "summary": "A monkey mask from the masked dance, with round eyes, bared teeth and a tiered crown. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+    "creator": "Claude (AI), for the KhmerCanvas project",
+    "contributors": [],
+    "source": "New drawing, not traced or copied. Reference for the form: the characters described at https://en.wikipedia.org/wiki/Lakhon_Khol",
+    "reuseTerms": "Not decided. Demo and evaluation use only.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+    "minimumSize": "32 px",
+    "culturalClaims": [
+      {
+        "kind": "documented",
+        "statement": "In Lkhon Khol Wat Svay Andet, men perform wearing masks to a traditional orchestra and recitation, to honor guardian spirits.",
+        "source": "UNESCO, Lkhon Khol Wat Svay Andet: https://ich.unesco.org/en/USL/lkhon-khol-wat-svay-andet-01374",
+        "scope": "One community near Phnom Penh"
+      },
+      {
+        "kind": "documented",
+        "statement": "Hanuman, commander of the monkey army, is one of the characters.",
+        "source": "Wikipedia, Lakhon Khol: https://en.wikipedia.org/wiki/Lakhon_Khol",
+        "scope": "The character, not this drawing"
+      },
+      {
+        "kind": "project-choice",
+        "statement": "The face, crown and side flames are a general interpretation and do not copy a real mask.",
+        "source": "Designer's own decision for this drawing, 29 December 2026.",
+        "scope": "This drawing only"
+      }
+    ],
+    "openQuestions": [
+      "ល្ខោនខោល names the dance. A checked Khmer name for the mask is still needed.",
+      "These masks have a ritual role. The Wat Svay Andet community should be asked how they may be shown."
+    ],
+    "culturalReview": "not-reviewed",
+    "purpose": "decorative"
+  },
+  {
+    "id": "krama",
+    "revision": "study-1",
+    "kind": "icon",
+    "nameEn": "Krama",
+    "nameKm": "ក្រមា",
+    "romanization": "Krama",
+    "aliases": ["scarf", "kroma", "textile"],
+    "family": "Living heritage",
+    "summary": "The checked cotton scarf tied in a loose knot, with fringed ends. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+    "creator": "Claude (AI), for the KhmerCanvas project",
+    "contributors": [],
+    "source": "New drawing, not traced or copied. Reference for the form: the general form described at https://en.wikipedia.org/wiki/Krama",
+    "reuseTerms": "Not decided. Demo and evaluation use only.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+    "minimumSize": "32 px",
+    "culturalClaims": [
+      {
+        "kind": "documented",
+        "statement": "The krama is a Cambodian cloth with many uses. Most have a checked pattern, traditionally in red or blue.",
+        "source": "Wikipedia, Krama: https://en.wikipedia.org/wiki/Krama",
+        "scope": "General description of the cloth"
+      },
+      {
+        "kind": "documented",
+        "statement": "Some Cambodians avoid a red and white checked krama because the Khmer Rouge wore it.",
+        "source": "Wikipedia, Krama: https://en.wikipedia.org/wiki/Krama",
+        "scope": "Present-day feeling as the article describes it"
+      },
+      {
+        "kind": "project-choice",
+        "statement": "Blue is the default color for that reason.",
+        "source": "Designer's own decision for this drawing, 29 December 2026.",
+        "scope": "This drawing only"
+      }
+    ],
+    "openQuestions": ["A Khmer artist should check the check size and the way the cloth is tied."],
+    "culturalReview": "not-reviewed",
+    "purpose": "decorative"
+  },
+  {
+    "id": "musical-kite",
+    "revision": "study-1",
+    "kind": "icon",
+    "nameEn": "Khleng Ek",
+    "nameKm": "ខ្លែងឯក",
+    "romanization": "Khleng Ek",
+    "aliases": ["kite", "khlaeng ek", "ek"],
+    "family": "Living heritage",
+    "summary": "The musical kite, with a large upper wing, a small lower wing, three tails and a sounding bow across the top. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+    "creator": "Claude (AI), for the KhmerCanvas project",
+    "contributors": [],
+    "source": "New drawing, not traced or copied. Reference for the form: descriptions at https://angkordatabase.asia/publications/of-kites-and-people-in-cambodia",
+    "reuseTerms": "Not decided. Demo and evaluation use only.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+    "minimumSize": "32 px",
+    "culturalClaims": [
+      {
+        "kind": "documented",
+        "statement": "A small bow-like device called an ek is attached to the kite and hums in the wind.",
+        "source": "Cambodianess, Khlaeng Ek: https://www.cambodianess.com/article/khlaeng-ek-a-cambodian-kite-that-sings-above-the-rice-fields",
+        "scope": "How the article describes this kite"
+      },
+      {
+        "kind": "project-choice",
+        "statement": "The wing patterns, flower and number of tails are invented.",
+        "source": "Designer's own decision for this drawing, 29 December 2026.",
+        "scope": "This drawing only"
+      }
+    ],
+    "openQuestions": [
+      "No clear reference photo was found. A kite maker should check the outline, the ek and the tails."
+    ],
+    "culturalReview": "not-reviewed",
+    "purpose": "decorative"
+  },
+  {
+    "id": "racing-boat",
+    "revision": "study-1",
+    "kind": "icon",
+    "nameEn": "Racing boat",
+    "nameKm": "ទូក",
+    "romanization": "Touk",
+    "aliases": ["water festival", "bon om touk", "naga boat"],
+    "family": "Living heritage",
+    "summary": "A long boat with a raised, curled prow, a row of paddlers, a standing steersman and water below. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+    "creator": "Claude (AI), for the KhmerCanvas project",
+    "contributors": [],
+    "source": "New drawing, not traced or copied. Reference for the form: an old postcard at https://en.wikipedia.org/wiki/Bon_Om_Touk",
+    "reuseTerms": "Not decided. Demo and evaluation use only.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+    "minimumSize": "48 px",
+    "culturalClaims": [
+      {
+        "kind": "documented",
+        "statement": "Boat racing is one of the main ceremonies of the Water Festival, Bon Om Touk (បុណ្យអុំទូក).",
+        "source": "Wikipedia, Bon Om Touk: https://en.wikipedia.org/wiki/Bon_Om_Touk",
+        "scope": "The festival in general"
+      },
+      {
+        "kind": "project-choice",
+        "statement": "Seven paddlers stand for a much larger crew. The painted eye and prow flames are decoration.",
+        "source": "Designer's own decision for this drawing, 29 December 2026.",
+        "scope": "This drawing only"
+      }
+    ],
+    "openQuestions": [
+      "ទូក is the general word for a boat. A specific name for a racing boat is still needed."
+    ],
+    "culturalReview": "not-reviewed",
+    "purpose": "decorative"
+  },
+  {
+    "id": "sacred-goose",
+    "revision": "study-1",
+    "kind": "icon",
+    "nameEn": "Sacred goose",
+    "nameKm": "ហង្ស",
+    "romanization": "Hong",
+    "aliases": ["hamsa", "goose", "hansa", "swan"],
+    "family": "Mythical figures",
+    "summary": "The sacred goose in profile, with a curved neck, flame-like tail feathers and a sprig of flowers in its bill. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+    "creator": "Claude (AI), for the KhmerCanvas project",
+    "contributors": [],
+    "source": "New drawing, not traced or copied. Reference for the form: the general form of the hamsa in Southeast Asian ornament",
+    "reuseTerms": "Not decided. Demo and evaluation use only.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+    "minimumSize": "24 px",
+    "culturalClaims": [
+      {
+        "kind": "documented",
+        "statement": "The hamsa is a sacred bird and the mount of Brahma.",
+        "source": "National Museum of Cambodia visitor site, glossary: https://www.cambodiamuseum.info/en_khmer_art_history/glossary.html",
+        "scope": "The figure in general, not this drawing"
+      },
+      {
+        "kind": "project-choice",
+        "statement": "The flower sprig, the crest and the wing curl are decorative choices.",
+        "source": "Designer's own decision for this drawing, 29 December 2026.",
+        "scope": "This drawing only"
+      }
+    ],
+    "openQuestions": [
+      "The Khmer spelling and the usual tail form should be checked by a specialist."
+    ],
+    "culturalReview": "not-reviewed",
+    "purpose": "decorative"
+  },
+  {
+    "id": "guardian-lion",
+    "revision": "study-1",
+    "kind": "icon",
+    "nameEn": "Guardian lion",
+    "nameKm": "សិង្ហ",
+    "romanization": "Singha",
+    "aliases": ["singh", "lion", "temple guardian"],
+    "family": "Mythical figures",
+    "summary": "A seated temple lion in profile, with open jaws, a mane of flames and a raised tail, on a plain base. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+    "creator": "Claude (AI), for the KhmerCanvas project",
+    "contributors": [],
+    "source": "New drawing, not traced or copied. Reference for the form: the general form of Khmer stone lions, such as https://www.metmuseum.org/art/collection/search/38449",
+    "reuseTerms": "Not decided. Demo and evaluation use only.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+    "minimumSize": "24 px",
+    "culturalClaims": [
+      {
+        "kind": "documented",
+        "statement": "Guardian lions stood beside the main approaches to the sanctuary of most Khmer temples.",
+        "source": "The Metropolitan Museum of Art, Guardian Lion: https://www.metmuseum.org/art/collection/search/38449",
+        "scope": "Angkor-period temples"
+      },
+      {
+        "kind": "project-choice",
+        "statement": "The flame mane, chest lines and haunch curl are simplified for a one-color icon.",
+        "source": "Designer's own decision for this drawing, 29 December 2026.",
+        "scope": "This drawing only"
+      }
+    ],
+    "openQuestions": [
+      "Angkor Database spells the name សិង្គ. The spelling សិង្ហ used here needs a specialist’s confirmation."
+    ],
+    "culturalReview": "not-reviewed",
+    "purpose": "decorative"
+  },
+  {
+    "id": "baysey",
+    "revision": "study-1",
+    "kind": "icon",
+    "nameEn": "Baysey",
+    "nameKm": "បាយសី",
+    "romanization": "Baysey",
+    "aliases": ["bai sei", "baisri", "offering"],
+    "family": "Ceremony objects",
+    "summary": "A five-tier offering of folded banana leaves with an egg and a lit candle at the top, on a footed tray. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+    "creator": "Claude (AI), for the KhmerCanvas project",
+    "contributors": [],
+    "source": "New drawing, not traced or copied. Reference for the form: a photograph at https://en.wikipedia.org/wiki/Baisri",
+    "reuseTerms": "Not decided. Demo and evaluation use only.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+    "minimumSize": "32 px",
+    "culturalClaims": [
+      {
+        "kind": "documented",
+        "statement": "Baysey (បាយសី) are ceremonial offerings made in different numbers of tiers.",
+        "source": "Thmey Thmey, article on baysey (Khmer): https://thmeythmey.com/detail/69851",
+        "scope": "Present-day practice as the article describes it"
+      },
+      {
+        "kind": "project-choice",
+        "statement": "Five tiers, the egg, the candle and the tray were chosen for a clear outline.",
+        "source": "Designer's own decision for this drawing, 29 December 2026.",
+        "scope": "This drawing only"
+      }
+    ],
+    "openQuestions": [
+      "Which number of tiers suits general use? The number can depend on the ceremony."
+    ],
+    "culturalReview": "not-reviewed",
+    "purpose": "decorative"
+  },
+  {
+    "id": "popil",
+    "revision": "study-1",
+    "kind": "icon",
+    "nameEn": "Popil",
+    "nameKm": "ពពិល",
+    "romanization": "Popil",
+    "aliases": ["babil", "candle holder", "wedding"],
+    "family": "Ceremony objects",
+    "summary": "A leaf-shaped metal candle holder with a handle and a burning candle above its point. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+    "creator": "Claude (AI), for the KhmerCanvas project",
+    "contributors": [],
+    "source": "New drawing, not traced or copied. Reference for the form: descriptions at https://en.wikipedia.org/wiki/Popil and https://intocambodia.org/content/traditional-khmer-wedding",
+    "reuseTerms": "Not decided. Demo and evaluation use only.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+    "minimumSize": "24 px",
+    "culturalClaims": [
+      {
+        "kind": "documented",
+        "statement": "Popil are often made of metal and shaped like betel or banyan leaves.",
+        "source": "Wikipedia, Popil: https://en.wikipedia.org/wiki/Popil",
+        "scope": "General description of the object"
+      },
+      {
+        "kind": "documented",
+        "statement": "In the wedding rite the popil is passed around the couple three times. It is described as a pair of metal plates with handles and lit candles.",
+        "source": "IntoCambodia, Traditional Khmer Wedding: https://intocambodia.org/content/traditional-khmer-wedding",
+        "scope": "The wedding rite as the article describes it"
+      },
+      {
+        "kind": "project-choice",
+        "statement": "One popil is shown, not the pair. The nested leaves on the plate are invented.",
+        "source": "Designer's own decision for this drawing, 29 December 2026.",
+        "scope": "This drawing only"
+      }
+    ],
+    "openQuestions": [
+      "An achar or wedding specialist should check where the candle sits on the plate."
+    ],
+    "culturalReview": "not-reviewed",
+    "purpose": "decorative"
+  },
+  {
+    "id": "ox-cart",
+    "revision": "study-1",
+    "kind": "icon",
+    "nameEn": "Ox cart",
+    "nameKm": "រទេះគោ",
+    "romanization": "Rateh Ko",
+    "aliases": ["oxcart", "rateh", "bullock cart", "រទេះ"],
+    "family": "Traditional life",
+    "summary": "The wooden cart from the side, with a sixteen-spoke wheel, a woven cover and a shaft that sweeps up to a point. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+    "creator": "Claude (AI), for the KhmerCanvas project",
+    "contributors": [],
+    "source": "New drawing, not traced or copied. Reference for the form: descriptions at https://intocambodia.org/content/khmer-ox-cart",
+    "reuseTerms": "Not decided. Demo and evaluation use only.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+    "minimumSize": "32 px",
+    "culturalClaims": [
+      {
+        "kind": "documented",
+        "statement": "Oxen and carts appear in the bas-reliefs of the Bayon temple at Angkor.",
+        "source": "ISEAS Library, photographs by Dorothy Pelzer: https://sealionplus.iseas.edu.sg/nodes/view/10000",
+        "scope": "The carved carts, not this drawing"
+      },
+      {
+        "kind": "documented",
+        "statement": "A typical cart has two wooden wheels with 16 spokes.",
+        "source": "IntoCambodia, Khmer Ox Cart: https://intocambodia.org/content/khmer-ox-cart",
+        "scope": "General description of the cart"
+      },
+      {
+        "kind": "project-choice",
+        "statement": "The curled front ornament is an invention, and only one wheel is visible.",
+        "source": "Designer's own decision for this drawing, 29 December 2026.",
+        "scope": "This drawing only"
+      }
+    ],
+    "openQuestions": [
+      "No source was found that describes the curve of the shaft. A cart maker should check it."
+    ],
+    "culturalReview": "not-reviewed",
+    "purpose": "decorative"
+  },
+  {
+    "id": "fishing-basket",
+    "revision": "study-1",
+    "kind": "icon",
+    "nameEn": "Angrut fishing basket",
+    "nameKm": "អង្រុត",
+    "romanization": "Angrut",
+    "aliases": ["fish trap", "plunge basket", "bamboo"],
+    "family": "Traditional life",
+    "summary": "The cone-shaped bamboo plunge basket, narrow at the top and wide at the bottom, with three woven bands. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+    "creator": "Claude (AI), for the KhmerCanvas project",
+    "contributors": [],
+    "source": "New drawing, not traced or copied. Reference for the form: the description at https://thmeythmey25.com/detail/90605",
+    "reuseTerms": "Not decided. Demo and evaluation use only.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+    "minimumSize": "48 px",
+    "culturalClaims": [
+      {
+        "kind": "documented",
+        "statement": "The angrut is made of round bamboo splints in a cone, small at the mouth and wide below, and is pushed down over fish in ponds and shallow lakes.",
+        "source": "Thmey Thmey, article on fishing tools (Khmer): https://thmeythmey25.com/detail/90605",
+        "scope": "General description of the tool"
+      },
+      {
+        "kind": "project-choice",
+        "statement": "Fifteen splints and three bands were chosen to stay clear at small sizes.",
+        "source": "Designer's own decision for this drawing, 29 December 2026.",
+        "scope": "This drawing only"
+      }
+    ],
+    "openQuestions": ["A Khmer artist should check the proportions and the weaving of the bands."],
+    "culturalReview": "not-reviewed",
+    "purpose": "decorative"
   }
 ]

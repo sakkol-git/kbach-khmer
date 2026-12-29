@@ -9,11 +9,14 @@ import type { Drawing, HorizontalBorderAsset, IconAsset } from "kbach-khmer";
 import records from "kbach-khmer/studies.json";
 import { algaeBorder } from "kbach-khmer/studies/algae-border";
 import { amalaka } from "kbach-khmer/studies/amalaka";
+import { angkorWat } from "kbach-khmer/studies/angkor-wat";
 import { angkunhFlower } from "kbach-khmer/studies/angkunh-flower";
+import { apsaraDancer } from "kbach-khmer/studies/apsara-dancer";
 import { arrowheadFlower } from "kbach-khmer/studies/arrowhead-flower";
 import { balloonVineFruit } from "kbach-khmer/studies/balloon-vine-fruit";
 import { bambooHuskBorder } from "kbach-khmer/studies/bamboo-husk-border";
 import { barringtoniaFlower } from "kbach-khmer/studies/barringtonia-flower";
+import { baysey } from "kbach-khmer/studies/baysey";
 import { bodhiLeaf } from "kbach-khmer/studies/bodhi-leaf";
 import { buffaloTeethBorder } from "kbach-khmer/studies/buffalo-teeth-border";
 import { candleFlameBorder } from "kbach-khmer/studies/candle-flame-border";
@@ -22,7 +25,9 @@ import { cassiaFlower } from "kbach-khmer/studies/cassia-flower";
 import { celestialDancer } from "kbach-khmer/studies/celestial-dancer";
 import { chanFlowerBorder } from "kbach-khmer/studies/chan-flower-border";
 import { chanLanternBorder } from "kbach-khmer/studies/chan-lantern-border";
+import { chapei } from "kbach-khmer/studies/chapei";
 import { checkeredBorder } from "kbach-khmer/studies/checkered-border";
+import { chickenEggBanana } from "kbach-khmer/studies/chicken-egg-banana";
 import { chiliFlower } from "kbach-khmer/studies/chili-flower";
 import { cottonFlower } from "kbach-khmer/studies/cotton-flower";
 import { crocodileBanner } from "kbach-khmer/studies/crocodile-banner";
@@ -35,11 +40,15 @@ import { embroideredScreenBorder } from "kbach-khmer/studies/embroidered-screen-
 import { entwinedNagaBorder } from "kbach-khmer/studies/entwined-naga-border";
 import { fishEggBorder } from "kbach-khmer/studies/fish-egg-border";
 import { fishTeethBorder } from "kbach-khmer/studies/fish-teeth-border";
+import { fishingBasket } from "kbach-khmer/studies/fishing-basket";
 import { fishtailPalm } from "kbach-khmer/studies/fishtail-palm";
 import { flowerMound } from "kbach-khmer/studies/flower-mound";
 import { gardeniaFlower } from "kbach-khmer/studies/gardenia-flower";
 import { garuda } from "kbach-khmer/studies/garuda";
+import { giantBarb } from "kbach-khmer/studies/giant-barb";
+import { giantIbis } from "kbach-khmer/studies/giant-ibis";
 import { gooseTailBorder } from "kbach-khmer/studies/goose-tail-border";
+import { guardianLion } from "kbach-khmer/studies/guardian-lion";
 import { hangsa } from "kbach-khmer/studies/hangsa";
 import { hemBorder } from "kbach-khmer/studies/hem-border";
 import { hibiscusFlower } from "kbach-khmer/studies/hibiscus-flower";
@@ -53,7 +62,10 @@ import { kalasa } from "kbach-khmer/studies/kalasa";
 import { kapokFlower } from "kbach-khmer/studies/kapok-flower";
 import { kbachAngkorBorder } from "kbach-khmer/studies/kbach-angkor-border";
 import { knokFlower } from "kbach-khmer/studies/knok-flower";
+import { kouprey } from "kbach-khmer/studies/kouprey";
+import { krama } from "kbach-khmer/studies/krama";
 import { leafCrestedNaga } from "kbach-khmer/studies/leaf-crested-naga";
+import { lkhonKholMask } from "kbach-khmer/studies/lkhon-khol-mask";
 import { lotusBud } from "kbach-khmer/studies/lotus-bud";
 import { lotusPetalBorder } from "kbach-khmer/studies/lotus-petal-border";
 import { lotusPetalSide } from "kbach-khmer/studies/lotus-petal-side";
@@ -64,11 +76,13 @@ import { mirrorFacetBorder } from "kbach-khmer/studies/mirror-facet-border";
 import { morningStar } from "kbach-khmer/studies/morning-star";
 import { motifStripeBorder } from "kbach-khmer/studies/motif-stripe-border";
 import { mulberryFlower } from "kbach-khmer/studies/mulberry-flower";
+import { musicalKite } from "kbach-khmer/studies/musical-kite";
 import { nagaBackBorder } from "kbach-khmer/studies/naga-back-border";
 import { nagaHead } from "kbach-khmer/studies/naga-head";
 import { nagaScaleBorder } from "kbach-khmer/studies/naga-scale-border";
 import { nilabaddhaMonkey } from "kbach-khmer/studies/nilabaddha-monkey";
 import { orangeBlossom } from "kbach-khmer/studies/orange-blossom";
+import { oxCart } from "kbach-khmer/studies/ox-cart";
 import { passionFlower } from "kbach-khmer/studies/passion-flower";
 import { peacockWingBorder } from "kbach-khmer/studies/peacock-wing-border";
 import { pepperFlower } from "kbach-khmer/studies/pepper-flower";
@@ -79,13 +93,18 @@ import { phniVoaBorder } from "kbach-khmer/studies/phni-voa-border";
 import { plainStripeBorder } from "kbach-khmer/studies/plain-stripe-border";
 import { pomegranateFlower } from "kbach-khmer/studies/pomegranate-flower";
 import { popechChangvaFlower } from "kbach-khmer/studies/popech-changva-flower";
+import { popil } from "kbach-khmer/studies/popil";
 import { pumpkinFlower } from "kbach-khmer/studies/pumpkin-flower";
+import { racingBoat } from "kbach-khmer/studies/racing-boat";
 import { rahu } from "kbach-khmer/studies/rahu";
+import { romduol } from "kbach-khmer/studies/romduol";
 import { romyolFlowerBorder } from "kbach-khmer/studies/romyol-flower-border";
 import { roofFinial } from "kbach-khmer/studies/roof-finial";
 import { roofSerpentBorder } from "kbach-khmer/studies/roof-serpent-border";
 import { roosterEyeBorder } from "kbach-khmer/studies/rooster-eye-border";
 import { royalLion } from "kbach-khmer/studies/royal-lion";
+import { royalTurtle } from "kbach-khmer/studies/royal-turtle";
+import { sacredGoose } from "kbach-khmer/studies/sacred-goose";
 import { sarpeusotUmbel } from "kbach-khmer/studies/sarpeusot-umbel";
 import { sawTeethBorder } from "kbach-khmer/studies/saw-teeth-border";
 import { scatteredMotifBorder } from "kbach-khmer/studies/scattered-motif-border";
@@ -97,6 +116,7 @@ import { snailShellBorder } from "kbach-khmer/studies/snail-shell-border";
 import { spider } from "kbach-khmer/studies/spider";
 import { stamenBorder } from "kbach-khmer/studies/stamen-border";
 import { stupa } from "kbach-khmer/studies/stupa";
+import { sugarPalm } from "kbach-khmer/studies/sugar-palm";
 import { sugarcaneNodeBorder } from "kbach-khmer/studies/sugarcane-node-border";
 import { temple } from "kbach-khmer/studies/temple";
 import { thornAppleFlower } from "kbach-khmer/studies/thorn-apple-flower";
@@ -225,6 +245,26 @@ const DEFINITIONS: readonly (HorizontalBorderAsset | IconAsset)[] = [
   makara,
   kalaFace,
   rahu,
+  kouprey,
+  giantIbis,
+  royalTurtle,
+  giantBarb,
+  sugarPalm,
+  romduol,
+  chickenEggBanana,
+  angkorWat,
+  apsaraDancer,
+  chapei,
+  lkhonKholMask,
+  krama,
+  musicalKite,
+  racingBoat,
+  sacredGoose,
+  guardianLion,
+  baysey,
+  popil,
+  oxCart,
+  fishingBasket,
 ];
 
 export type StudyRecord = (typeof records.studies)[number];

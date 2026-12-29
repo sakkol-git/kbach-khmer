@@ -1,6 +1,6 @@
 # Studies
 
-108 drawings of named Khmer ornaments, made by an AI to test the whole path from an SVG file to the
+128 drawings of named Khmer ornaments and national or heritage objects, made by an AI to test the whole path from an SVG file to the
 catalog and the package. **No Khmer artist or specialist has reviewed them.**
 
 - `<id>.svg` is the drawing: one color, filled shapes only. A border file holds one repeat unit.
@@ -135,3 +135,22 @@ Each question below needs a Khmer specialist or proofreader.
 - `makara` (មករ): The source lists the figure but not one fixed form. A specialist should confirm the form and where it is suitable.
 - `kala-face` (ក្បាលខាប): ក្បាលខាប was read as the kala face. A specialist should confirm that they are the same. The source lists the figure but not one fixed form. A specialist should confirm the form and where it is suitable.
 - `rahu` (រាហូ): The source lists the figure but not one fixed form. A specialist should confirm the form and where it is suitable. The figure may need rules for respectful use. A specialist should advise.
+- `kouprey` (គោព្រៃ): The horns and dewlap were drawn from general knowledge of the species, without a checked reference photo.
+- `giant-ibis` (ត្រយ៉ង): A Khmer artist should check the proportions and the added kbach curls.
+- `royal-turtle` (អណ្ដើកសរសៃ): The report names the species Batagur baska, while other sources use Batagur affinis. A biologist should confirm which one is meant.
+- `giant-barb` (ត្រីគល់រាំង): A Khmer artist should check the proportions and the added kbach curls.
+- `romduol` (ផ្ការំដួល): The report names the species Mitrella mesnyi, while Wikipedia uses Sphaerocoryne affinis. A botanist should confirm the species and the petal shape.
+- `chicken-egg-banana` (ចេកពងមាន់): The exact shape of this variety should be compared with real fruit.
+- `angkor-wat` (អង្គរវត្ត): Is a national symbol suitable for everyday interface use? The Ministry of Culture and Fine Arts should be asked.
+- `apsara-dancer` (អប្សរា): A classical dance teacher should check the hand gesture, the crown and the costume.
+- `chapei` (ចាប៉ីដងវែង): A chapei player or maker should check the body, bridge and peg positions.
+- `lkhon-khol-mask` (ល្ខោនខោល): ល្ខោនខោល names the dance. A checked Khmer name for the mask is still needed. These masks have a ritual role. The Wat Svay Andet community should be asked how they may be shown.
+- `krama` (ក្រមា): A Khmer artist should check the check size and the way the cloth is tied.
+- `musical-kite` (ខ្លែងឯក): No clear reference photo was found. A kite maker should check the outline, the ek and the tails.
+- `racing-boat` (ទូក): ទូក is the general word for a boat. A specific name for a racing boat is still needed.
+- `sacred-goose` (ហង្ស): The Khmer spelling and the usual tail form should be checked by a specialist.
+- `guardian-lion` (សិង្ហ): Angkor Database spells the name សិង្គ. The spelling សិង្ហ used here needs a specialist’s confirmation.
+- `baysey` (បាយសី): Which number of tiers suits general use? The number can depend on the ceremony.
+- `popil` (ពពិល): An achar or wedding specialist should check where the candle sits on the plate.
+- `ox-cart` (រទេះគោ): No source was found that describes the curve of the shaft. A cart maker should check it.
+- `fishing-basket` (អង្រុត): A Khmer artist should check the proportions and the weaving of the bands.

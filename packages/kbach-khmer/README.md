@@ -5,7 +5,7 @@ icons as SVG and CSS, from plain, validated data. It is made for Khmer ornament
 in digital interfaces.
 
 > **Early release. It contains no reviewed Khmer artwork yet.** Inside are seven
-> geometric test samples and 108 [studies](#studies): drawings of named Khmer
+> geometric test samples and 128 [studies](#studies): drawings of named Khmer
 > ornaments made by an AI. No Khmer artist or specialist has checked them, and
 > their reuse terms are not decided. Before 1.0, a minor version may change the
 > API.
@@ -82,7 +82,7 @@ const file = exportBorderSvg(devGeometricBorder, { color: "#8B5E34", width: 1280
 ## Studies
 
 A study is a drawing made to test the library with the forms of real ornament.
-These 108 were drawn by an AI from published names and descriptions. They are new
+These 128 were drawn by an AI from published names and descriptions. They are new
 drawings, not copies of historic pieces. **Do not present them as authentic
 Khmer artwork.**
 
@@ -196,6 +196,26 @@ Khmer artwork.**
 | `makara`                    | `makara`                  | Makara                     | មករ                 | Icon   | 24 px            |
 | `kala-face`                 | `kalaFace`                | Kala face                  | ក្បាលខាប             | Icon   | 32 px            |
 | `rahu`                      | `rahu`                    | Rahu                       | រាហូ                 | Icon   | 32 px            |
+| `kouprey`                   | `kouprey`                 | Kouprey                    | គោព្រៃ               | Icon   | 24 px            |
+| `giant-ibis`                | `giantIbis`               | Giant ibis                 | ត្រយ៉ង                | Icon   | 24 px            |
+| `royal-turtle`              | `royalTurtle`             | Royal turtle               | អណ្ដើកសរសៃ           | Icon   | 32 px            |
+| `giant-barb`                | `giantBarb`               | Giant barb                 | ត្រីគល់រាំង             | Icon   | 24 px            |
+| `sugar-palm`                | `sugarPalm`               | Sugar palm                 | ដើមត្នោត             | Icon   | 24 px            |
+| `romduol`                   | `romduol`                 | Romduol flower             | ផ្ការំដួល              | Icon   | 24 px            |
+| `chicken-egg-banana`        | `chickenEggBanana`        | Chicken-egg banana         | ចេកពងមាន់            | Icon   | 24 px            |
+| `angkor-wat`                | `angkorWat`               | Angkor Wat                 | អង្គរវត្ត             | Icon   | 48 px            |
+| `apsara-dancer`             | `apsaraDancer`            | Apsara dancer              | អប្សរា               | Icon   | 48 px            |
+| `chapei`                    | `chapei`                  | Chapei Dang Veng           | ចាប៉ីដងវែង            | Icon   | 32 px            |
+| `lkhon-khol-mask`           | `lkhonKholMask`           | Lkhon Khol mask            | ល្ខោនខោល             | Icon   | 32 px            |
+| `krama`                     | `krama`                   | Krama                      | ក្រមា                | Icon   | 32 px            |
+| `musical-kite`              | `musicalKite`             | Khleng Ek                  | ខ្លែងឯក              | Icon   | 32 px            |
+| `racing-boat`               | `racingBoat`              | Racing boat                | ទូក                  | Icon   | 48 px            |
+| `sacred-goose`              | `sacredGoose`             | Sacred goose               | ហង្ស                 | Icon   | 24 px            |
+| `guardian-lion`             | `guardianLion`            | Guardian lion              | សិង្ហ                 | Icon   | 24 px            |
+| `baysey`                    | `baysey`                  | Baysey                     | បាយសី                | Icon   | 32 px            |
+| `popil`                     | `popil`                   | Popil                      | ពពិល                 | Icon   | 24 px            |
+| `ox-cart`                   | `oxCart`                  | Ox cart                    | រទេះគោ              | Icon   | 32 px            |
+| `fishing-basket`            | `fishingBasket`           | Angrut fishing basket      | អង្រុត                | Icon   | 48 px            |
 
 ```js
 import { renderBorder } from "kbach-khmer";
@@ -466,7 +486,7 @@ released piece will carry its own terms, listed in `release-manifest.json`.
 
 ### 0.2.0
 
-- Added 108 studies of named Khmer ornaments at `kbach-khmer/studies/<id>`, with
+- Added 128 studies of named Khmer ornaments at `kbach-khmer/studies/<id>`, with
   their records in `kbach-khmer/studies.json`. An AI drew them, and no specialist
   has reviewed them.
 

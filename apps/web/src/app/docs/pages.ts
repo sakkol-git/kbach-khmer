@@ -58,6 +58,10 @@ export const DOCS_PAGES = [
       { id: "animal-figures", title: "Animal figures" },
       { id: "pidan-motifs", title: "Pidan motifs" },
       { id: "temple-tops", title: "Temple tops" },
+      { id: "national-symbols", title: "National symbols" },
+      { id: "living-heritage", title: "Living heritage" },
+      { id: "ceremony-objects", title: "Ceremony objects" },
+      { id: "traditional-life", title: "Traditional life" },
     ],
   },
   {

@@ -5,7 +5,7 @@ import { STUDIES, STUDY_FAMILIES, findStudy, studyFromSource } from "./studies";
 
 describe("studies", () => {
   it("pairs every record with its own drawing", () => {
-    expect(STUDIES).toHaveLength(108);
+    expect(STUDIES).toHaveLength(128);
     for (const { record, asset, drawing } of STUDIES) {
       expect(asset.id).toBe(record.id);
       expect(asset.review.status).toBe("not-reviewed");

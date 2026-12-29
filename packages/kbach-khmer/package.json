@@ -488,6 +488,86 @@
       "types": "./dist/studies/rahu.d.ts",
       "import": "./dist/studies/rahu.js"
     },
+    "./studies/kouprey": {
+      "types": "./dist/studies/kouprey.d.ts",
+      "import": "./dist/studies/kouprey.js"
+    },
+    "./studies/giant-ibis": {
+      "types": "./dist/studies/giant-ibis.d.ts",
+      "import": "./dist/studies/giant-ibis.js"
+    },
+    "./studies/royal-turtle": {
+      "types": "./dist/studies/royal-turtle.d.ts",
+      "import": "./dist/studies/royal-turtle.js"
+    },
+    "./studies/giant-barb": {
+      "types": "./dist/studies/giant-barb.d.ts",
+      "import": "./dist/studies/giant-barb.js"
+    },
+    "./studies/sugar-palm": {
+      "types": "./dist/studies/sugar-palm.d.ts",
+      "import": "./dist/studies/sugar-palm.js"
+    },
+    "./studies/romduol": {
+      "types": "./dist/studies/romduol.d.ts",
+      "import": "./dist/studies/romduol.js"
+    },
+    "./studies/chicken-egg-banana": {
+      "types": "./dist/studies/chicken-egg-banana.d.ts",
+      "import": "./dist/studies/chicken-egg-banana.js"
+    },
+    "./studies/angkor-wat": {
+      "types": "./dist/studies/angkor-wat.d.ts",
+      "import": "./dist/studies/angkor-wat.js"
+    },
+    "./studies/apsara-dancer": {
+      "types": "./dist/studies/apsara-dancer.d.ts",
+      "import": "./dist/studies/apsara-dancer.js"
+    },
+    "./studies/chapei": {
+      "types": "./dist/studies/chapei.d.ts",
+      "import": "./dist/studies/chapei.js"
+    },
+    "./studies/lkhon-khol-mask": {
+      "types": "./dist/studies/lkhon-khol-mask.d.ts",
+      "import": "./dist/studies/lkhon-khol-mask.js"
+    },
+    "./studies/krama": {
+      "types": "./dist/studies/krama.d.ts",
+      "import": "./dist/studies/krama.js"
+    },
+    "./studies/musical-kite": {
+      "types": "./dist/studies/musical-kite.d.ts",
+      "import": "./dist/studies/musical-kite.js"
+    },
+    "./studies/racing-boat": {
+      "types": "./dist/studies/racing-boat.d.ts",
+      "import": "./dist/studies/racing-boat.js"
+    },
+    "./studies/sacred-goose": {
+      "types": "./dist/studies/sacred-goose.d.ts",
+      "import": "./dist/studies/sacred-goose.js"
+    },
+    "./studies/guardian-lion": {
+      "types": "./dist/studies/guardian-lion.d.ts",
+      "import": "./dist/studies/guardian-lion.js"
+    },
+    "./studies/baysey": {
+      "types": "./dist/studies/baysey.d.ts",
+      "import": "./dist/studies/baysey.js"
+    },
+    "./studies/popil": {
+      "types": "./dist/studies/popil.d.ts",
+      "import": "./dist/studies/popil.js"
+    },
+    "./studies/ox-cart": {
+      "types": "./dist/studies/ox-cart.d.ts",
+      "import": "./dist/studies/ox-cart.js"
+    },
+    "./studies/fishing-basket": {
+      "types": "./dist/studies/fishing-basket.d.ts",
+      "import": "./dist/studies/fishing-basket.js"
+    },
     "./studies.json": "./studies.json",
     "./release-manifest.json": "./release-manifest.json",
     "./package.json": "./package.json"
