@@ -39,6 +39,18 @@ export const CATEGORY_SINGULAR: Record<CategoryId, string> = { border: "Border",
 
 export type ReviewFilter = "all" | "approved" | "not-reviewed";
 
+/**
+ * Whether a cultural approval is recorded: in the definition for assets of a
+ * package release, beside it for assets the API publishes.
+ */
+export function isCulturallyReviewed(entry: CatalogEntry): boolean {
+  return entry.asset.review.status === "approved" || !!entry.publication?.culturallyReviewedOn;
+}
+
+function reviewOf(entry: CatalogEntry): Exclude<ReviewFilter, "all"> {
+  return isCulturallyReviewed(entry) ? "approved" : "not-reviewed";
+}
+
 interface EntryBase {
   /** Stable asset identifier, also the URL segment. */
   readonly id: string;
@@ -65,7 +77,7 @@ interface EntryBase {
   readonly isDevelopmentFixture: boolean;
   /**
    * Set for an asset published through the submission workflow and served by
-   * the API; `null` for package assets. Never reviewed Khmer artwork.
+   * the API; `null` for package assets.
    */
   readonly publication: PublicationInfo | null;
 }
@@ -83,6 +95,8 @@ export interface PublicationInfo {
   readonly approvedAt: string | null;
   /** What the workflow review covered, in the API's words. */
   readonly reviewScope: string;
+  /** Date of the recorded cultural approval, or `null` without one. */
+  readonly culturallyReviewedOn: string | null;
 }
 
 /** A border: one repeat unit tiled along a line. */
@@ -303,7 +317,7 @@ export function filterCatalog(
   const query = normalizeQuery(filters.query);
   return entries.filter((entry) => {
     if (filters.category !== "all" && entry.category !== filters.category) return false;
-    if (filters.review !== "all" && entry.asset.review.status !== filters.review) return false;
+    if (filters.review !== "all" && reviewOf(entry) !== filters.review) return false;
     if (query === "") return true;
     const haystack = [entry.nameKm ?? "", entry.nameEn, entry.id, ...entry.aliases].map(
       normalizeQuery,
@@ -348,7 +362,7 @@ export function reviewCounts(
 ): Record<ReviewFilter, number> {
   const matching = filterCatalog(entries, { ...filters, review: "all" });
   const count = (status: ReviewFilter) =>
-    matching.filter((entry) => entry.asset.review.status === status).length;
+    matching.filter((entry) => reviewOf(entry) === status).length;
   return {
     all: matching.length,
     approved: count("approved"),

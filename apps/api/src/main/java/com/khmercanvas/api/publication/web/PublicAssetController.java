@@ -20,14 +20,15 @@ public class PublicAssetController {
 
   private final PublicAssetService assets;
 
-  /** Sorted by ID. */
+  /** Sorted by ID. {@code culturalReview} is "approved" or "not-reviewed". */
   @GetMapping
   public PageResponse<PublicAssetResponse> list(
       @RequestParam(required = false) String q,
       @RequestParam(required = false) AssetType kind,
+      @RequestParam(required = false) String culturalReview,
       @RequestParam(defaultValue = "0") int page,
       @RequestParam(defaultValue = "" + PageQuery.DEFAULT_SIZE) int size) {
-    return assets.list(q, kind, page, size);
+    return assets.list(q, kind, culturalReview, page, size);
   }
 
   /** 404 for an unknown ID and for one with nothing published, alike. */

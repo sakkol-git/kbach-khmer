@@ -24,7 +24,8 @@ Open [Studio](http://localhost:3000/studio) and use separate browser profiles fo
 | Dara | Designer | Upload a sample, save a draft and submit it |
 | Bopha | Second designer | Verify that Dara's drafts and files are private |
 | Rotha | Reviewer | Request changes or approve another designer's submitted revision |
-| Vicheka | Publisher | Release the exact approved revision |
+| Chanthy | Cultural reviewer | Record a cultural decision on a technically approved revision |
+| Vicheka | Publisher | Release a revision that has both approvals |
 | Sokha | Administrator | Open [Team access](http://localhost:3000/studio/team), grant or disable access and assign roles |
 | Guest | No membership | Confirm denial, then grant access from the admin screen |
 
@@ -44,17 +45,18 @@ With no mode specified, Studio is disabled and the catalog stays open. For legac
 ## What the database protects
 
 - Flyway V4 creates membership and membership history. Simulator startup inserts missing demo members without replacing grants. V5 keeps one SVG byte sequence per SHA-256 and separate upload metadata for each uploader. Existing source ownership is backfilled.
-- Designer lists are filtered by immutable creator before pagination. Reviewers see submitted work from others. Publishers can inspect approved and published records. Access to a review task ends when the revision leaves the review queue.
+- Designer lists are filtered by immutable creator before pagination. Reviewers see submitted work from others. Cultural reviewers see technically approved work from others that has no cultural decision. Publishers can inspect approved and published records. Access to a review task ends when the revision leaves the review queue.
 - Source bytes and metadata require an upload grant or a relevant workflow task. Conversion and attachment require the designer's own upload. Knowing a hash alone gives no permission.
-- Workflow events retain the acting role and stable member UUID. Existing history keeps its original audit identity. Approval remains a technical and visual decision. Cultural assessment and npm releases are separate.
+- Workflow events retain the acting role and stable member UUID. Existing history keeps its original audit identity. The reviewer's approval remains a technical and visual decision. Flyway V6 stores the cultural decision separately, and publication requires it. npm releases are separate.
 - Private unsaved edits are scoped to the member and browser tab. Close the tab after using a shared device. Session storage is a recovery aid. Save important changes to PostgreSQL.
 
 ## Demonstrate one icon
 
 1. As Dara, import [the sample icon](../packages/svg-import/samples/icon-supported.svg). Enter a unique ID, a working name, a purpose, credit, source and terms identifying it as a test. Submit revision 1.
 2. As Bopha, verify the draft is absent. As Rotha, request a change with a reason. Dara creates and submits revision 2. Rotha approves that revision.
-3. Check the signed-out [catalog](http://localhost:3000/catalog). The icon is still private. As Vicheka, publish revision 2. Open its public page in a signed-out browser, customize it and download SVG and PNG.
-4. As Sokha, grant Guest a role. Sign in as Guest in another profile. Disable Guest and refresh the guest page. Confirm access ends and anonymous catalog access continues.
+3. As Vicheka, confirm that the revision cannot be published yet. As Chanthy, record a cultural approval with a reviewer name, date and evidence. Mark all three as test data.
+4. Check the signed-out [catalog](http://localhost:3000/catalog). The icon is still private. As Vicheka, publish revision 2. Open its public page in a signed-out browser, customize it and download SVG and PNG.
+5. As Sokha, grant Guest a role. Sign in as Guest in another profile. Disable Guest and refresh the guest page. Confirm access ends and anonymous catalog access continues.
 
 Run `./mvnw verify` from `apps/api` with Docker available. The tests use disposable PostgreSQL containers. Run `pnpm check` from the repository root for web, package, build and consumer verification.
 

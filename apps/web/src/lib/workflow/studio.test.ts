@@ -20,6 +20,9 @@ describe("Studio navigation", () => {
     expect(canOpen(author, "/studio/team")).toBe(false);
     expect(canOpen(author, "/studio/designer-private")).toBe(false);
     expect(canOpen(session("REVIEWER"), "/studio/review/icon/2")).toBe(true);
+    expect(canOpen(session("REVIEWER"), "/studio/cultural-review/icon")).toBe(false);
+    expect(canOpen(session("CULTURAL_REVIEWER"), "/studio/cultural-review/icon")).toBe(true);
+    expect(canOpen(session("CULTURAL_REVIEWER"), "/studio/review/icon/2")).toBe(false);
   });
 
   it("does not implicitly grant workflow access to an administrator", () => {
@@ -34,7 +37,7 @@ describe("Studio navigation", () => {
     const signedOut = session();
     expect(canOpen(signedOut, "/studio")).toBe(false);
     expect(visibleViews({ ...signedOut, mode: "disabled" })).toEqual([]);
-    expect(visibleViews({ ...signedOut, mode: "local" })).toHaveLength(3);
+    expect(visibleViews({ ...signedOut, mode: "local" })).toHaveLength(4);
     expect(canOpen({ ...signedOut, mode: "local" }, "/studio/team")).toBe(false);
   });
 });

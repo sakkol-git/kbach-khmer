@@ -54,6 +54,10 @@ export function publicEntry(value: unknown): CatalogEntry {
     converter: text(publication.converter, "converter"),
     approvedAt: text(review.approvedAt, "approval time") || null,
     reviewScope: text(review.scope, "review scope"),
+    culturallyReviewedOn:
+      publication.culturalReview === "approved"
+        ? text(publication.culturallyReviewedOn, "cultural review date")
+        : null,
   };
   const base = {
     id,
@@ -106,6 +110,7 @@ export function publicEntry(value: unknown): CatalogEntry {
 export interface PublicQuery {
   readonly q?: string | undefined;
   readonly kind?: "icon" | "horizontal-border" | undefined;
+  readonly culturalReview?: "approved" | "not-reviewed" | undefined;
   readonly page?: number | undefined;
   readonly size?: number | undefined;
 }
@@ -165,6 +170,7 @@ export async function listPublicAssets(
     apiUrl("/api/public/assets", {
       q: query.q,
       kind: query.kind,
+      culturalReview: query.culturalReview,
       page: query.page,
       size: query.size,
     }),

@@ -173,6 +173,7 @@ class WorkflowIntegrationTests extends IntegrationTest {
 
     app = flow.submit(id, 2, version(app), fields("icon", v2));
     app = flow.approve(id, 2, version(app));
+    app = flow.approveCulturally(id, 2, version(app));
     assertThat(flow.ok(http.get("/api/applications/queues/publish")).toString()).contains(id);
     assertThat(http.get("/api/public/assets/" + id).status()).isEqualTo(404);
 
@@ -186,13 +187,13 @@ class WorkflowIntegrationTests extends IntegrationTest {
     assertThat(kinds)
         .containsExactly(
             "created", "saved", "submitted", "changes-requested", "revision-started",
-            "artwork-replaced", "submitted", "approved", "published");
+            "artwork-replaced", "submitted", "approved", "culturally-approved", "published");
     JsonNode events = flow.ok(http.get("/api/applications/" + id + "/events"));
     assertThat(events.get(3).get("comment").asString()).isEqualTo("Make the circle smaller, please.");
     assertThat(events.get(3).at("/by/role").asString()).isEqualTo("reviewer");
     assertThat(events.get(7).get("artworkKey").asString())
         .isEqualTo("sha256:" + v2.at("/artwork/origin/source/sha256").asString());
-    assertThat(events.get(8).at("/by/role").asString()).isEqualTo("publisher");
+    assertThat(events.get(9).at("/by/role").asString()).isEqualTo("publisher");
 
     JsonNode r1 = flow.ok(http.get("/api/applications/" + id + "/revisions/1"));
     assertThat(r1.get("status").asString()).isEqualTo("changes-requested");
@@ -208,7 +209,7 @@ class WorkflowIntegrationTests extends IntegrationTest {
     assertThat(record.get("event_type")).isEqualTo("APPROVED");
     assertThat(record.get("source_sha256")).isEqualTo(v2.at("/artwork/origin/source/sha256").asString());
     assertThat(record.get("review_note")).isEqualTo("Private approval note.");
-    assertThat((String) record.get("review_scope")).contains("Not a cultural review");
+    assertThat((String) record.get("review_scope")).contains("cultural review is recorded separately");
   }
 
   @Test
@@ -228,7 +229,7 @@ class WorkflowIntegrationTests extends IntegrationTest {
     assertThat(entry.at("/asset/provenance/kind").asString()).isEqualTo("catalog-publication");
     assertThat(entry.at("/asset/provenance/publication").asString()).isEqualTo(icon + "/r1");
     assertThat(entry.at("/asset/review/status").asString()).isEqualTo("not-reviewed");
-    assertThat(entry.at("/publication/culturalReview").asString()).isEqualTo("not-reviewed");
+    assertThat(entry.at("/publication/culturalReview").asString()).isEqualTo("approved");
     assertThat(entry.has("culturalNotes")).isFalse();
     assertThat(entry.has("history")).isFalse();
     assertThat(entry.has("revisions")).isFalse();
@@ -252,6 +253,7 @@ class WorkflowIntegrationTests extends IntegrationTest {
     JsonNode v2 = flow.artwork(Workflow.icon(uniqueId("p4"), 3), "icon");
     app = flow.submit(icon, 2, version(app), with(fields("icon", v2), "nameEn", "Renamed gate"));
     app = flow.approve(icon, 2, version(app));
+    app = flow.approveCulturally(icon, 2, version(app));
     JsonNode stillOld = flow.ok(http.get("/api/public/assets/" + icon));
     assertThat(stillOld.get("revision").asString()).isEqualTo("r1");
     assertThat(stillOld.get("nameEn").asString()).isEqualTo("Test gate");
@@ -272,6 +274,7 @@ class WorkflowIntegrationTests extends IntegrationTest {
     JsonNode conversion = flow.artwork(Workflow.border(uniqueId("tw")), "horizontal-border");
     app = flow.submit(id, 1, version(app), fields("horizontal-border", conversion));
     app = flow.approve(id, 1, version(app));
+    app = flow.approveCulturally(id, 1, version(app));
     long before = version(app);
     app = flow.publish(id, 1, before);
 

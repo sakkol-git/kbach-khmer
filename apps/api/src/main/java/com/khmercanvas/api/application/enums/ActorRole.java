@@ -8,6 +8,7 @@ import com.khmercanvas.api.base.support.ApiEnum;
 public enum ActorRole implements ApiEnum {
   DESIGNER,
   REVIEWER,
+  CULTURAL_REVIEWER,
   PUBLISHER;
 
   /** The website's name for this value, used in JSON and query parameters. */

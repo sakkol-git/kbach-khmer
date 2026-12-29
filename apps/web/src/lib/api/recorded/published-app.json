@@ -1,13 +1,13 @@
 {
   "id": "contract-gate",
   "kind": "icon",
-  "version": 4,
+  "version": 5,
   "publishedRevision": 1,
   "currentRevision": 1,
   "currentStatus": "published",
-  "createdAt": "2026-12-08T12:57:05.288548Z",
+  "createdAt": "2026-12-29T10:18:03.068540Z",
   "createdBy": "local-dev",
-  "updatedAt": "2026-12-08T12:57:15.143738Z",
+  "updatedAt": "2026-12-29T10:18:03.439725Z",
   "updatedBy": "local-dev",
   "revisions": [
     {
@@ -35,7 +35,7 @@
               "converter": "kbach-khmer-svg-import/1",
               "mediaType": "image/svg+xml",
               "byteLength": 530,
-              "importedAt": "2026-12-08T12:57:05.275Z"
+              "importedAt": "2026-12-29T10:18:03.039Z"
             }
           },
           "drawing": {
@@ -81,19 +81,41 @@
           }
         }
       },
-      "createdAt": "2026-12-08T12:57:05.292667Z",
-      "updatedAt": "2026-12-08T12:57:15.143827Z",
-      "submittedAt": "2026-12-08T12:57:15.054851Z",
-      "decidedAt": "2026-12-08T12:57:15.067018Z",
-      "publishedAt": "2026-12-08T12:57:15.075538Z"
+      "createdAt": "2026-12-29T10:18:03.083707Z",
+      "updatedAt": "2026-12-29T10:18:03.439983Z",
+      "submittedAt": "2026-12-29T10:18:03.271131Z",
+      "decidedAt": "2026-12-29T10:18:03.287206Z",
+      "culturallyApprovedAt": "2026-12-29T10:18:03.311499Z",
+      "publishedAt": "2026-12-29T10:18:03.333697Z",
+      "culturalReview": {
+        "decision": "approved",
+        "reviewerName": "Test cultural reviewer",
+        "reviewedOn": "2026-12-28",
+        "evidence": "Recorded for contract tests.",
+        "note": null,
+        "recordedBy": "local-dev",
+        "recordedAt": "2026-12-29T10:18:03.311499Z"
+      }
     }
   ],
   "history": [
     {
-      "id": 2,
+      "id": 1,
       "kind": "created",
       "revision": 1,
-      "at": "2026-12-08T12:57:05.288222Z",
+      "at": "2026-12-29T10:18:03.063159Z",
+      "by": {
+        "role": "designer",
+        "name": "local-dev"
+      },
+      "comment": null,
+      "artworkKey": null
+    },
+    {
+      "id": 2,
+      "kind": "saved",
+      "revision": 1,
+      "at": "2026-12-29T10:18:03.178764Z",
       "by": {
         "role": "designer",
         "name": "local-dev"
@@ -103,21 +125,9 @@
     },
     {
       "id": 3,
-      "kind": "saved",
-      "revision": 1,
-      "at": "2026-12-08T12:57:14.910977Z",
-      "by": {
-        "role": "designer",
-        "name": "local-dev"
-      },
-      "comment": null,
-      "artworkKey": null
-    },
-    {
-      "id": 4,
       "kind": "submitted",
       "revision": 1,
-      "at": "2026-12-08T12:57:15.054851Z",
+      "at": "2026-12-29T10:18:03.271131Z",
       "by": {
         "role": "designer",
         "name": "local-dev"
@@ -126,10 +136,10 @@
       "artworkKey": "sha256:f3aac616b9e178a04ba74f64ad8111475d7c99ca53d255904fa1c1ef7024fd28"
     },
     {
-      "id": 5,
+      "id": 4,
       "kind": "approved",
       "revision": 1,
-      "at": "2026-12-08T12:57:15.067018Z",
+      "at": "2026-12-29T10:18:03.287206Z",
       "by": {
         "role": "reviewer",
         "name": "local-dev"
@@ -138,10 +148,22 @@
       "artworkKey": "sha256:f3aac616b9e178a04ba74f64ad8111475d7c99ca53d255904fa1c1ef7024fd28"
     },
     {
+      "id": 5,
+      "kind": "culturally-approved",
+      "revision": 1,
+      "at": "2026-12-29T10:18:03.311499Z",
+      "by": {
+        "role": "cultural-reviewer",
+        "name": "local-dev"
+      },
+      "comment": null,
+      "artworkKey": "sha256:f3aac616b9e178a04ba74f64ad8111475d7c99ca53d255904fa1c1ef7024fd28"
+    },
+    {
       "id": 6,
       "kind": "published",
       "revision": 1,
-      "at": "2026-12-08T12:57:15.075538Z",
+      "at": "2026-12-29T10:18:03.333697Z",
       "by": {
         "role": "publisher",
         "name": "local-dev"

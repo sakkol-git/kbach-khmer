@@ -206,6 +206,22 @@ async function publishFlow(id, kind, first, second) {
     200,
     "approve r2",
   );
+  const blocked = await call("POST", `/api/applications/${id}/revisions/2/publish`, {
+    expectedVersion: app.version,
+  });
+  expectStatus(blocked, 409, "publish without a cultural approval");
+  ok(blocked.body.code === "INVALID_STATE", "INVALID_STATE without a cultural approval");
+  app = expectStatus(
+    await call("POST", `/api/applications/${id}/revisions/2/cultural-review`, {
+      expectedVersion: app.version,
+      decision: "approved",
+      reviewerName: "Smoke test (not a real reviewer)",
+      reviewedOn: new Date().toISOString().slice(0, 10),
+      evidence: "Synthetic smoke test data.",
+    }),
+    200,
+    "record cultural approval",
+  );
   expectStatus(await call("GET", `/api/public/assets/${id}`), 404, "approved is not public");
 
   const beforePublish = app.version;

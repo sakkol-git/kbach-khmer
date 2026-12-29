@@ -1,10 +1,14 @@
 package com.khmercanvas.api.publication.model;
 
+import com.khmercanvas.api.application.model.CulturalReview;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
 import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
@@ -60,13 +64,18 @@ public class CatalogPublication {
   @Column(name = "approved_at", nullable = false, updatable = false)
   private Instant approvedAt;
 
-  /** What the approval covered. States plainly that it was not a cultural review. */
+  /** What the technical approval covered. The cultural approval is a separate record. */
   @Column(name = "review_scope", nullable = false, updatable = false, length = 500)
   private String reviewScope;
 
   /** The reviewer's approval note. Private: never in public responses. */
   @Column(name = "review_note", updatable = false, length = 2000)
   private String reviewNote;
+
+  /** The cultural approval this publication rests on; null only for records older than the rule. */
+  @ManyToOne(fetch = FetchType.LAZY)
+  @JoinColumn(name = "cultural_review_id", updatable = false)
+  private CulturalReview culturalReview;
 
   /** The library asset definition, as validated by the library at publication. */
   @JdbcTypeCode(SqlTypes.JSON)

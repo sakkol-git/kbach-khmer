@@ -39,6 +39,7 @@ class PublicationRollbackIntegrationTests extends IntegrationTest {
     app = flow.startRevision(id, 1, version(app));
     app = flow.submit(id, 2, version(app), fields("icon", flow.artwork(Workflow.icon(uniqueId("rb2"), 3), "icon")));
     app = flow.approve(id, 2, version(app));
+    app = flow.approveCulturally(id, 2, version(app));
   }
 
   @Test
@@ -52,9 +53,10 @@ class PublicationRollbackIntegrationTests extends IntegrationTest {
             id);
     jdbc.update(
         "insert into catalog_publication (application_id, revision_number, published_at, published_by, source_sha256,"
-            + " converter, approval_event_id, approved_at, review_scope, asset_definition)"
-            + " select application_id, 2, now(), 'test', source_sha256, 'test', ?, now(), 'test', '{}'::jsonb"
-            + " from application_revision where application_id = ? and number = 2",
+            + " converter, approval_event_id, approved_at, review_scope, asset_definition, cultural_review_id)"
+            + " select application_id, 2, now(), 'test', source_sha256, 'test', ?, now(), 'test', '{}'::jsonb,"
+            + " (select id from cultural_review c where c.application_id = r.application_id and c.revision_number = 2)"
+            + " from application_revision r where application_id = ? and number = 2",
         approval,
         id);
 

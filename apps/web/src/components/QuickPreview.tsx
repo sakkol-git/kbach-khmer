@@ -3,7 +3,7 @@ import { Label } from "./LanguagePreview";
 import Link from "next/link";
 import { useId, useRef, useState } from "react";
 import { exportBorderSvg, renderIcon } from "kbach-khmer";
-import type { CatalogEntry } from "../lib/catalog";
+import { isCulturallyReviewed, type CatalogEntry } from "../lib/catalog";
 import { CopyButton } from "./CopyButton";
 import { buttonClass } from "./ui";
 
@@ -86,9 +86,7 @@ export function QuickPreview({
           </div>
           <p className="text-sm text-fg-muted">
             {entry.isDevelopmentFixture ? "Geometric sample" : "Published artwork"} ·{" "}
-            {entry.asset.review.status === "approved"
-              ? "Culturally verified"
-              : "No cultural review"}
+            {isCulturallyReviewed(entry) ? "Culturally verified" : "No cultural review"}
           </p>
           <p className="text-sm [overflow-wrap:anywhere]">
             Reuse terms — {entry.reuseTerms || "Undecided. No reuse rights granted."}

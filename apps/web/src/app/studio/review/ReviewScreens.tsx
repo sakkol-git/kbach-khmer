@@ -31,10 +31,10 @@ import { useStudio } from "../../../components/workflow/StudioGate";
 import { applicationsApi } from "../../../lib/api/client";
 import {
   KIND_LABEL,
-  STATUS_LABEL,
   artworkKey,
   getRevision,
   latestRevision,
+  statusText,
   targetOf,
   type Application,
   type Artwork,
@@ -112,8 +112,8 @@ export function ReviewQueue() {
       ) : queue.data.items.length === 0 ? (
         <EmptyState title={kind ? "Nothing of this type to review" : "Nothing to review"}>
           <p>
-            When a designer submits a revision, it appears here. Approved revisions move to the
-            publisher.
+            When a designer submits a revision, it appears here. Approved revisions move to cultural
+            review.
           </p>
           <Link href="/studio" className={buttonClass("secondary")}>
             Studio overview
@@ -139,7 +139,7 @@ export function ReviewQueue() {
                   <div className="flex flex-wrap items-center gap-2 text-xs text-fg-muted">
                     <span className="font-mono">{row.id}</span>
                     <span>{KIND_LABEL[row.kind]}</span>
-                    <WorkflowStatusBadge status={row.status} />
+                    <WorkflowStatusBadge of={row} />
                     <span>Submitted {formatTime(row.submittedAt)}</span>
                     {row.revision > 1 ? <span>· resubmission</span> : null}
                     {row.publishedRevision !== null ? (
@@ -184,7 +184,7 @@ function describeArtwork(artwork: Artwork | null): string {
 }
 
 /** What changed since the previous revision, so the reviewer can check the correction. */
-function ChangesSince({
+export function ChangesSince({
   asset,
   previous,
   current,
@@ -369,9 +369,7 @@ export function ReviewAsset({
         {revision.number !== latest.number ? (
           <p className="text-sm">
             The designer has since started revision {latest.number} (
-            {latest.status === "draft"
-              ? "a private draft"
-              : STATUS_LABEL[latest.status].toLowerCase()}
+            {latest.status === "draft" ? "a private draft" : statusText(latest).toLowerCase()}
             ). This page still shows revision {revision.number}.
           </p>
         ) : null}
@@ -391,7 +389,7 @@ export function ReviewAsset({
           <strong>
             ✓{" "}
             {done === "approved"
-              ? `Revision ${revision.number} approved. It moves to the publisher and stays private until published.`
+              ? `Revision ${revision.number} approved. It moves to cultural review and stays private until published.`
               : `Changes requested on revision ${revision.number}. The designer will see your reason.`}
           </strong>
           <Link href="/studio/review" className="w-fit">
@@ -402,7 +400,7 @@ export function ReviewAsset({
 
       {record.stale && !error?.stale ? (
         <StaleNotice
-          message={`Someone acted on this submission elsewhere (now revision ${record.live.currentRevision}: ${STATUS_LABEL[record.live.currentStatus].toLowerCase()}). This page still shows what you opened, and a decision from it will be refused.`}
+          message={`Someone acted on this submission elsewhere (now revision ${record.live.currentRevision}: ${statusText(latestRevision(record.live)).toLowerCase()}). This page still shows what you opened, and a decision from it will be refused.`}
           onRefresh={() => void record.reload()}
         />
       ) : null}
@@ -491,8 +489,8 @@ export function ReviewAsset({
             </button>
           </div>
           <p className={FIELD_HELP}>
-            Approval is a visual and technical workflow decision. It does not mark the artwork as
-            culturally reviewed Khmer artwork.
+            Approval is a visual and technical decision. A cultural reviewer must also approve this
+            revision before it can be published.
           </p>
           {error?.stale ? (
             <StaleNotice

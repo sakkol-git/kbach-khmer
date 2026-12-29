@@ -10,6 +10,7 @@ import {
   latestChangeRequest,
   latestRevision,
   nextActor,
+  statusText,
   suggestId,
   targetOf,
   type Application,
@@ -46,11 +47,16 @@ describe("workflow helpers on a recorded API record", () => {
   });
 
   it("names whose step comes next", () => {
-    expect(nextActor("draft")).toBe("designer");
-    expect(nextActor("changes-requested")).toBe("designer");
-    expect(nextActor("submitted")).toBe("reviewer");
-    expect(nextActor("approved")).toBe("publisher");
-    expect(nextActor("published")).toBeNull();
+    expect(nextActor({ status: "draft" })).toBe("designer");
+    expect(nextActor({ status: "changes-requested" })).toBe("designer");
+    expect(nextActor({ status: "submitted" })).toBe("reviewer");
+    const approved = { status: "approved", culturallyApprovedAt: null } as const;
+    const cleared = { status: "approved", culturallyApprovedAt: "2026-12-29T10:00:00Z" } as const;
+    expect(nextActor(approved)).toBe("cultural-reviewer");
+    expect(statusText(approved)).toBe("Awaiting cultural review");
+    expect(nextActor(cleared)).toBe("publisher");
+    expect(statusText(cleared)).toBe("Ready to publish");
+    expect(nextActor({ status: "published" })).toBeNull();
   });
 });
 
