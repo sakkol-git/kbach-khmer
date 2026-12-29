@@ -24,6 +24,8 @@ const EXCEPTED_FILES: Record<string, string> = {
   "app/assets/[id]/opengraph-image.tsx":
     "Draws a share image. Social sites fetch it without a cookie, so it has one language.",
   "app/opengraph-image.tsx": "Draws a share image, like the one for an asset.",
+  "app/docs/pages.ts":
+    "Titles are keys of `docsNav`. The other names are ornament families and functions.",
   "lib/api/client.ts": "Errors for developers; the interface shows `errors.api.*` and marks them.",
   "lib/api/public.ts": "Errors for developers, like `client.ts`.",
   "lib/catalog.ts":
@@ -34,6 +36,8 @@ const EXCEPTED_FILES: Record<string, string> = {
   "lib/studies.ts": "Errors for developers.",
   "i18n/config.ts": "Names each language in that language, the same in every translation.",
   "lib/snippets.ts": "Generates code samples, which stay in English.",
+  "lib/workflow/importArtwork.ts":
+    "Writes one finding in the SVG importer's words; the text for its code is in `svgImport`.",
   "lib/theme.ts": "Holds an inline script, not text.",
 };
 
@@ -64,7 +68,6 @@ const TEXT_NAMES = new Set([
   "summary",
   "text",
   "title",
-  "what",
 ]);
 
 /** Elements whose content is code. */
@@ -147,7 +150,8 @@ export function findHardcodedText(fileName: string, source: string): Finding[] {
     }
     if (ts.isJsxAttribute(node)) {
       const name = nameOf(node);
-      if (name === "className" || name === "class") return;
+      // `also` lists message files.
+      if (name === "className" || name === "class" || name === "also") return;
       if (node.initializer) visit(node.initializer, TEXT_NAMES.has(name) ? "shown" : "argument");
       return;
     }
@@ -158,6 +162,8 @@ export function findHardcodedText(fileName: string, source: string): Finding[] {
     }
     if (ts.isCallExpression(node) || ts.isNewExpression(node)) {
       if (CLASS_HELPERS.has(node.expression.getText(file))) return;
+      // For developers and logs. The interface shows a text for the error's code.
+      if (ts.isNewExpression(node) && /Error$/.test(node.expression.getText(file))) return;
       visit(node.expression, "other");
       for (const argument of node.arguments ?? []) visit(argument, "argument");
       return;

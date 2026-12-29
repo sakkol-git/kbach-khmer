@@ -8,13 +8,29 @@
  * reported" are testable without a browser.
  */
 import type { Drawing } from "kbach-khmer";
-import type { ImportResult } from "kbach-khmer-svg-import";
+import { IMPORT_LIMITS, type ImportResult } from "kbach-khmer-svg-import";
 import type { ServerConversion } from "../api/client";
 import type { Artwork, AssetFields } from "./model";
 
 /** Canonical comparison of two drawings (same area, same shapes in the same order). */
 export function sameDrawing(a: Drawing, b: Drawing): boolean {
   return JSON.stringify(a) === JSON.stringify(b);
+}
+
+/** The importer's answer for a file that is too large to read into the page. */
+export function fileTooLarge(byteLength: number): ImportResult {
+  return {
+    ok: false,
+    issues: [
+      {
+        code: "FILE_TOO_LARGE",
+        message: `The file is ${Math.ceil(byteLength / 1024)} KB; the limit is ${IMPORT_LIMITS.maxBytes / 1024} KB.`,
+        fix: "Export without embedded previews or editor data (for example “Plain SVG” or “Optimized SVG”), or simplify the drawing.",
+      },
+    ],
+    notes: [],
+    details: { viewBox: null, colors: [], byteLength },
+  };
 }
 
 /** How the two conversions differ. The text is `designer.import.disagree.<key>`. */

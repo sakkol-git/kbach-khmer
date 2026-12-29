@@ -341,7 +341,7 @@ function DraftMessage({ of, revision }: { readonly of: Message; readonly revisio
     case "failed":
       return (
         <>
-          {t(`${of.action}${of.failure.kind === "stale" ? "Stale" : "Failed"}`)}{" "}
+          {t(of.failure.kind === "stale" ? `${of.action}Stale` : `${of.action}Failed`)}{" "}
           <FailureText of={of.failure} />
         </>
       );

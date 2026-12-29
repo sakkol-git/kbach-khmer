@@ -1,11 +1,1 @@
-{
-  "app/assets/[id]/page.tsx": 1,
-  "app/catalog/page.tsx": 1,
-  "app/docs/borders/page.tsx": 1,
-  "app/docs/pages.ts": 22,
-  "app/studio/designer/ArtworkImport.tsx": 2,
-  "app/studio/designer/DesignerScreens.tsx": 2,
-  "components/workflow/StudioGate.tsx": 1,
-  "lib/workflow/model.ts": 1,
-  "lib/workflow/write.ts": 1
-}
+{}

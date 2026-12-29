@@ -21,7 +21,11 @@ import {
   type StoredSource,
 } from "../../../lib/api/client";
 import { sha256Hex } from "../../../lib/workflow/hash";
-import { conversionDisagreement, type Disagreement } from "../../../lib/workflow/importArtwork";
+import {
+  conversionDisagreement,
+  fileTooLarge,
+  type Disagreement,
+} from "../../../lib/workflow/importArtwork";
 import type { Artwork, AssetFields, AssetKind, FieldProblem } from "../../../lib/workflow/model";
 
 interface ChosenFile {
@@ -54,21 +58,6 @@ interface Attempt {
   readonly failure: Failure | null;
   /** True when the server's artwork was put into the draft. */
   readonly applied: boolean;
-}
-
-function tooLarge(byteLength: number): ImportResult {
-  return {
-    ok: false,
-    issues: [
-      {
-        code: "FILE_TOO_LARGE",
-        message: `The file is ${Math.ceil(byteLength / 1024)} KB; the limit is ${IMPORT_LIMITS.maxBytes / 1024} KB.`,
-        fix: "Export without embedded previews or editor data (for example “Plain SVG” or “Optimized SVG”), or simplify the drawing.",
-      },
-    ],
-    notes: [],
-    details: { viewBox: null, colors: [], byteLength },
-  };
 }
 
 function IssueItem({ issue }: { readonly issue: ImportIssue | ImportIssueLike }) {
@@ -178,7 +167,7 @@ export function ArtworkImport({
     current.current = run;
     const local =
       file.bytes.byteLength > IMPORT_LIMITS.maxBytes
-        ? tooLarge(file.bytes.byteLength)
+        ? fileTooLarge(file.bytes.byteLength)
         : importSvg(file.bytes, { kind: as });
     setAttempt({
       file,
@@ -203,7 +192,7 @@ export function ArtworkImport({
       setAttempt({
         file: { fileName: file.name, bytes: new Uint8Array(), sha256: "" },
         kind,
-        local: tooLarge(file.size),
+        local: fileTooLarge(file.size),
         phase: "failed",
         stored: null,
         server: null,
