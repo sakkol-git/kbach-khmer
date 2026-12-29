@@ -1,8 +1,23 @@
 {
   "name": "kbach-khmer",
-  "version": "0.0.0",
-  "private": true,
-  "description": "Framework-independent JavaScript library for applying reviewed Khmer ornament to digital interfaces (pre-release foundation).",
+  "version": "0.1.0",
+  "description": "Draw repeating borders and icons as SVG and CSS from plain data. Early release with geometric test samples only, no Khmer artwork yet.",
+  "keywords": [
+    "svg",
+    "border",
+    "icon",
+    "ornament",
+    "pattern",
+    "khmer"
+  ],
+  "homepage": "https://github.com/sakkol-git/kbach-khmer#readme",
+  "bugs": "https://github.com/sakkol-git/kbach-khmer/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sakkol-git/kbach-khmer.git",
+    "directory": "packages/kbach-khmer"
+  },
+  "license": "MIT",
   "type": "module",
   "sideEffects": false,
   "engines": {
@@ -54,7 +69,8 @@
     "build": "vite build && tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "prepublishOnly": "npm run test && npm run build"
   },
   "devDependencies": {
     "@types/node": "26.6.11",

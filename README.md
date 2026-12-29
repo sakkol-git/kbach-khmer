@@ -12,7 +12,7 @@ backend will manage artwork, metadata, review and publication.
 
 > **Current stage: first web client on the engineering foundation.** The library renders a
 > horizontal repeating border from a validated asset definition, and the website in `apps/web`
-> offers a catalog, playground and documentation. The only assets are three **development
+> offers a catalog, playground and documentation. The only assets are seven **development
 > fixtures** made of plain geometric test shapes. **They are not Khmer artwork and have not been
 > culturally reviewed.** Original artwork, cultural review, the backend and package publication
 > are still to come. See the
@@ -142,7 +142,7 @@ Anyone with access to the simulator can select its administrator. No live MEAKEA
   and 10).
 - **Future work.** Live provider approval and connection, object storage, deployment, a Khmer
   interface locale and package publication.
-- **Licensing.** Code and artwork licenses are **not yet decided**. No license file is included.
-  The team must make that decision explicitly. Until then, do not assume any license or reuse terms.
-- **Package name.** `kbach-khmer` is provisional and is not published. The package is marked
-  `private`.
+- **Licensing.** The library in `packages/kbach-khmer` uses the
+  [MIT License](packages/kbach-khmer/LICENSE). The rest of the repository and all artwork have no
+  license yet, so do not assume any reuse terms for them.
+- **Package.** Version 0.1.0 of `kbach-khmer` is prepared for npm, with test samples only.

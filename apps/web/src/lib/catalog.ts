@@ -5,8 +5,8 @@
  * documentation record described in document 06. Two sources feed the public
  * catalog, and the site always says which one an entry comes from:
  * - the library's development fixtures, a static list in this file. None of
- *   them is Khmer artwork, so their Khmer name, source, reuse terms and
- *   cultural claims are deliberately empty.
+ *   them is Khmer artwork, so their Khmer name, source and cultural claims
+ *   are deliberately empty.
  * - assets published through the submission workflow, read from the API's
  *   public endpoints (`lib/api/public.ts`). Their workflow approval is a
  *   visual and technical check, not a cultural review.
@@ -190,7 +190,7 @@ function fixtureRecord(asset: HorizontalBorderAsset | IconAsset, text: FixtureTe
     summary: text.summary,
     creator: asset.provenance.kind === "development-fixture" ? asset.provenance.author : "",
     source: null,
-    reuseTerms: null,
+    reuseTerms: "MIT License, as part of the kbach-khmer library.",
     culturalClaims: [],
     importPath: `kbach-khmer/fixtures/${asset.id}`,
     exportName: text.exportName,

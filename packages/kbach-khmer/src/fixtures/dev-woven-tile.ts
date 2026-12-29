@@ -3,8 +3,7 @@
  *
  * A framed square with four cells suggesting a plain weave, drawn by the
  * engineering team on a 24-unit grid to exercise the icon renderer, catalog
- * and playground. It has no Khmer name, cultural meaning, source or reuse
- * permission, and has not been reviewed. Its `purpose` is "decorative" to
+ * and playground. It has no Khmer name, cultural meaning or source, and has not been reviewed. Its `purpose` is "decorative" to
  * exercise that code path: it labels no action.
  *
  * Exposed only at `kbach-khmer/fixtures/dev-woven-tile`; never exported from
@@ -41,7 +40,7 @@ export const devWovenTile: IconAsset = {
   provenance: {
     kind: "development-fixture",
     author: "Kbach Khmer engineering (generated test geometry)",
-    note: "Simple woven-square test shape for software verification only. Not Khmer artwork; no cultural name, meaning, source or reuse permission is claimed.",
+    note: "Simple woven-square test shape for software verification only. Not Khmer artwork; no cultural name, meaning or source is claimed.",
   },
   review: { status: "not-reviewed" },
 };

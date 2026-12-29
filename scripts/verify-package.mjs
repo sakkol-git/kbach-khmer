@@ -86,6 +86,7 @@ try {
   const files = run("tar", ["-tzf", tarball], work).split("\n").filter(Boolean).sort();
   console.log(files.map((f) => `    ${f}`).join("\n"));
   const expected = [
+    "package/LICENSE",
     "package/README.md",
     ...released.flatMap(({ id }) => [
       `package/dist/assets/${id}.d.ts`,

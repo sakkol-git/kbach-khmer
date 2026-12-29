@@ -95,8 +95,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
               <div className="grid content-start gap-3">
                 <strong className="text-fg">Licensing</strong>
                 <p>
-                  Code and artwork licensing have not been decided by the project. Nothing on this
-                  site grants reuse rights.
+                  The kbach-khmer library uses the MIT License. Artwork has its own terms, shown on
+                  each asset. Nothing else on this site grants reuse rights.
                 </p>
               </div>
               <nav className="grid content-start" aria-label="Footer">

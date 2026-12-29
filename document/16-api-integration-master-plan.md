@@ -40,7 +40,7 @@ Phases 1 and 2 can run at the same time. Phase 4 can start before Phase 3 if sig
 | 1 | Is cultural approval required for every publication? | **Agreed by the engineering lead, 29 December 2026.** Yes. Document 2 keeps an asset with unresolved cultural review unpublished | Documentation lead | Phase 2 |
 | 2 | Do cultural reviewers use Studio themselves? | **Built this way, still to be confirmed.** Allow both. A team member may record the decision for an outside reviewer, with the reviewer's name, the date and a reference to the evidence. Ask the reviewer before showing their name publicly | Documentation lead | Phase 2 |
 | 3 | Which sign-in service? | Ask MEAKEA for test access now. If it is not confirmed when Phase 2 is finished, use Google sign-in with the same Studio membership list | Engineering lead | Phase 4 |
-| 4 | Code and artwork licenses, package name and npm owner | Decide together, because npm publication needs all of them | Whole team | Public npm release |
+| 4 | Code and artwork licenses, package name and npm owner | **Partly decided, 29 December 2026.** The library uses the MIT License and the name `kbach-khmer`; 0.1.0 has test samples only. Artwork terms are still open | Whole team | Public npm release |
 
 ## Phase 1. Catalog online
 

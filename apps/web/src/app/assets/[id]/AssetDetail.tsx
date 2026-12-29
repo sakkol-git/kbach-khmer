@@ -155,8 +155,7 @@ export function AssetRecord({ entry }: { readonly entry: CatalogEntry }) {
         </Row>
         <Row term={<Label id="Reuse terms" />}>
           <span className="whitespace-pre-wrap">
-            {entry.reuseTerms ??
-              "Not decided. Code and artwork licensing need a project decision; nothing on this page grants reuse rights."}
+            {entry.reuseTerms ?? "Not decided. Nothing on this page grants reuse rights."}
           </span>
         </Row>
         <Row term={<Label id="Cultural review" />}>{reviewText(entry)}</Row>

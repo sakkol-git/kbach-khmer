@@ -58,7 +58,7 @@ describe("catalog integrity", () => {
       expect(item.asset.provenance.kind).toBe("development-fixture");
       expect(item.asset.review.status).toBe("not-reviewed");
       expect(item.nameKm).toBeNull();
-      expect(item.reuseTerms).toBeNull();
+      expect(item.reuseTerms).toContain("MIT License");
       expect(item.culturalClaims).toEqual([]);
     }
   });

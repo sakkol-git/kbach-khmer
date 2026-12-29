@@ -176,7 +176,8 @@ generated files are not committed.
 - **Package exports.** An asset page shows import code only when the package contains exactly the
   published revision, according to `kbach-khmer/release-manifest.json`. Otherwise it names the
   revision the package has, or says that there is none. Rebuild the site after a package release.
-- **Licensing** is not decided. The site states that nothing on it grants reuse rights.
+- **Licensing.** The library uses the MIT License. Artwork terms are shown on each asset, and the site
+  states that it grants no other reuse rights.
 
 ## Interaction and design guide
 

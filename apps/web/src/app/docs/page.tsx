@@ -69,8 +69,8 @@ export default function DocsStart() {
         <div className={NOTICE} role="note">
           <strong>Pre-release</strong>
           <span>
-            The package is not published to npm, and its name is provisional. No reviewed Khmer
-            artwork is included yet. Licensing for code and artwork has not been decided.
+            The package is not published to npm yet, and it includes no reviewed Khmer artwork. The
+            library and its test samples use the MIT License. Artwork will carry its own terms.
           </span>
         </div>
         <p>

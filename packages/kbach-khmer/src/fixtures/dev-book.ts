@@ -3,7 +3,7 @@
  *
  * An open book seen from the front, drawn by the engineering team on a
  * 24-unit grid to exercise the icon renderer, catalog and playground. It has
- * no Khmer name, cultural meaning, source or reuse permission, and has not
+ * no Khmer name, cultural meaning or source, and has not
  * been reviewed. Its `purpose` is "functional" only to exercise that code
  * path (an icon that would label an action such as "read").
  *
@@ -58,7 +58,7 @@ export const devBook: IconAsset = {
   provenance: {
     kind: "development-fixture",
     author: "Kbach Khmer engineering (generated test geometry)",
-    note: "Simple book test shape for software verification only. Not Khmer artwork; no cultural name, meaning, source or reuse permission is claimed.",
+    note: "Simple book test shape for software verification only. Not Khmer artwork; no cultural name, meaning or source is claimed.",
   },
   review: { status: "not-reviewed" },
 };

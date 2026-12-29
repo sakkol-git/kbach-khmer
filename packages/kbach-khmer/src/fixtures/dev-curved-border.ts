@@ -3,7 +3,7 @@
  *
  * An open oval above a wavy band, created by the engineering team to exercise
  * curves, a cut-out and a curve that crosses the seam between tiles. It has no
- * Khmer name, cultural meaning, source or reuse permission, and has not been
+ * Khmer name, cultural meaning or source, and has not been
  * reviewed.
  *
  * Exposed only at `kbach-khmer/fixtures/dev-curved-border`; never exported
@@ -66,7 +66,7 @@ export const devCurvedBorder: HorizontalBorderAsset = {
   provenance: {
     kind: "development-fixture",
     author: "Kbach Khmer engineering (generated test geometry)",
-    note: "Simple curved test shape for software verification only. Not Khmer artwork; no cultural name, meaning, source or reuse permission is claimed.",
+    note: "Simple curved test shape for software verification only. Not Khmer artwork; no cultural name, meaning or source is claimed.",
   },
   review: { status: "not-reviewed" },
 };

@@ -3,7 +3,7 @@
  *
  * A stepped silhouette on a baseline, created by the engineering team to
  * exercise the renderer, catalog search and playground. It has no Khmer name,
- * cultural meaning, source or reuse permission, and has not been reviewed.
+ * cultural meaning or source, and has not been reviewed.
  *
  * Exposed only at `kbach-khmer/fixtures/dev-stepped-border`; never exported
  * from the package root.
@@ -46,7 +46,7 @@ export const devSteppedBorder: HorizontalBorderAsset = {
   provenance: {
     kind: "development-fixture",
     author: "Kbach Khmer engineering (generated test geometry)",
-    note: "Simple stepped test shape for software verification only. Not Khmer artwork; no cultural name, meaning, source or reuse permission is claimed.",
+    note: "Simple stepped test shape for software verification only. Not Khmer artwork; no cultural name, meaning or source is claimed.",
   },
   review: { status: "not-reviewed" },
 };

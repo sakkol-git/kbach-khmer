@@ -1,13 +1,12 @@
-# kbach-khmer (pre-release foundation)
+# kbach-khmer
 
-A framework-independent JavaScript library for applying reviewed Khmer ornament
-and documented design principles to digital interfaces.
+A framework-independent JavaScript library that draws repeating borders and
+icons as SVG and CSS, from plain, validated data. It is made for Khmer ornament
+in digital interfaces.
 
-> **Status: engineering foundation, version 0.0.0.** The package is not
-> published and is marked `private` to prevent accidental publication.
-> `kbach-khmer` is a provisional name. **No approved Khmer artwork is included
-> yet.** The only assets are three development fixtures made of plain geometric
-> test shapes; they are not Khmer artwork and have not been culturally reviewed.
+> **Early release. It contains no Khmer artwork yet.** The seven assets inside
+> are plain geometric test samples. They are not Khmer artwork and have not been
+> culturally reviewed. Before 1.0, a minor version may change the API.
 
 - ESM only, with TypeScript declarations.
 - No runtime dependencies. No React, Vue, DOM, network or backend dependency.
@@ -15,6 +14,12 @@ and documented design principles to digital interfaces.
 - Works in browsers, in Node.js ≥ 22.12 and during server rendering.
 - Assets are plain data bundled with the package, so rendering never contacts
   a catalog server.
+
+## Install
+
+```bash
+npm install kbach-khmer
+```
 
 ## Entry points
 
@@ -25,6 +30,9 @@ and documented design principles to digital interfaces.
 | `kbach-khmer/fixtures/dev-stepped-border`   | `devSteppedBorder` — **development fixture only**                 |
 | `kbach-khmer/fixtures/dev-dotted-border`    | `devDottedBorder` — **development fixture only**                  |
 | `kbach-khmer/fixtures/dev-curved-border`    | `devCurvedBorder` — **development fixture only**                  |
+| `kbach-khmer/fixtures/dev-doorway`          | `devDoorway` (icon): **development fixture only**                 |
+| `kbach-khmer/fixtures/dev-book`             | `devBook` (icon): **development fixture only**                    |
+| `kbach-khmer/fixtures/dev-woven-tile`       | `devWovenTile` (icon): **development fixture only**               |
 | `kbach-khmer/release-manifest.json`         | The released assets: revision, credits, reuse terms and checksums |
 
 Each released asset has its own subpath, `kbach-khmer/assets/<asset-id>`. No
@@ -116,10 +124,35 @@ deterministic `fileName`. The SVG declares the SVG namespace, `width`,
 PNG export is intentionally not part of the core library. It needs a browser
 canvas, so it lives in the website playground (`apps/web`).
 
+### `renderIcon(asset, options?) → IconRender`
+
+Renders a square icon as one standalone SVG.
+
+```js
+import { renderIcon } from "kbach-khmer";
+import { devDoorway } from "kbach-khmer/fixtures/dev-doorway";
+
+const { svg } = renderIcon(devDoorway, { size: 24, color: "#8B5E34" });
+```
+
+| Option  | Type     | Default             | Rule                                                                                             |
+| ------- | -------- | ------------------- | ------------------------------------------------------------------------------------------------ |
+| `size`  | `number` | asset default       | Whole CSS pixels, within the asset's `size.min`–`max`                                            |
+| `color` | `string` | asset default color | As for `renderBorder`                                                                            |
+| `label` | `string` | none                | Accessible name, at most 200 characters. Without it, the SVG is hidden from assistive technology |
+
+The result contains `svg`, `dataUrl` (a CSS `url("data:…")` value), `size`,
+`width`, `height`, `color`, `purpose`, `assetId`, `revision`, `mimeType` and a
+deterministic `fileName`.
+
 ### `validateBorderAsset(value) → HorizontalBorderAsset`
 
 Validates an unknown value against the asset contract and returns it typed.
 `renderBorder` and `exportBorderSvg` call it on every use.
+
+### `validateIconAsset(value) → IconAsset`
+
+The same for an icon. `renderIcon` calls it on every use.
 
 ### `isHexColor(value) → boolean`
 
@@ -249,13 +282,13 @@ It takes only published assets with a recorded cultural approval. It needs a
 running API, but no sign-in. It never commits anything or contacts npm.
 
 ```bash
-pnpm release:assets --api http://localhost:8085 --version 0.1.0 --dry-run
+pnpm release:assets --api http://localhost:8085 --version 0.2.0 --dry-run
 ```
 
 1. Run it with `--dry-run` to see the changes, then again without it.
 2. It writes `src/assets/<id>.ts`, `release-manifest.json`, and the version and
    exports in `package.json`. The same catalog always gives the same files.
-3. Run `pnpm check`, then review the files in a pull request.
+3. Run `pnpm check`, then review the changed files.
 
 | Option         | Effect                                              |
 | -------------- | --------------------------------------------------- |
@@ -272,12 +305,14 @@ Rules:
 - The command warns when reuse terms are undecided. Decide them before
   publishing to npm.
 - **Never release test shapes.** The command cannot tell test artwork from real
-  artwork, so check every asset in the pull request.
+  artwork, so check every asset before publishing.
 
 `pnpm verify:release` rehearses a release in a temporary folder with synthetic
 shapes. Add `--api <url>` to rehearse with a running catalog.
 
-## Licensing
+## License
 
-The code license and artwork reuse terms have **not yet been decided** by the
-project team. Do not redistribute until a license is recorded.
+The code and the geometric test samples use the [MIT License](LICENSE).
+
+Khmer artwork added in a later release is not covered by it. Each piece will
+carry its own reuse terms, listed in `release-manifest.json`.

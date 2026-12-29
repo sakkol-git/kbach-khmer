@@ -3,7 +3,7 @@
  *
  * Plain geometric shapes (bars, diamonds and dots) created by the engineering
  * team to exercise the renderer, tests and examples. It has no Khmer name,
- * cultural meaning, source or reuse permission, has not been reviewed, and is
+ * cultural meaning or source, has not been reviewed, and is
  * not part of any approved collection. Approved release assets will be
  * generated into `src/assets/` from reviewed catalog snapshots instead.
  *
@@ -61,7 +61,7 @@ export const devGeometricBorder: HorizontalBorderAsset = {
   provenance: {
     kind: "development-fixture",
     author: "Kbach Khmer engineering (generated test geometry)",
-    note: "Simple geometric test shapes for software verification only. Not Khmer artwork; no cultural name, meaning, source or reuse permission is claimed.",
+    note: "Simple geometric test shapes for software verification only. Not Khmer artwork; no cultural name, meaning or source is claimed.",
   },
   review: { status: "not-reviewed" },
 };

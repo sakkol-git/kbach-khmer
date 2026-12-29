@@ -4,7 +4,7 @@ import releaseManifest from "kbach-khmer/release-manifest.json";
 /** Version of the workspace library the site was built with. */
 export const LIBRARY_VERSION: string = libraryPackage.version;
 
-/** True while the library is unreleased (0.0.0 is the workspace placeholder). */
+/** True before version 1.0 (any 0.x version). */
 export const IS_PRE_RELEASE = LIBRARY_VERSION.startsWith("0.");
 
 export interface ReleasedAsset {
