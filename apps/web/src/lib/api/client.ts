@@ -2,7 +2,7 @@
  * Typed client for the KhmerCanvas API (apps/api), used by the studio screens
  * in the browser and by the public pages on the server.
  *
- * - Every request goes to {@link API_BASE_URL} with `cache: "no-store"`, so
+ * - Every request goes to {@link STUDIO_BASE_URL} with `cache: "no-store"`, so
  *   neither Next.js nor the browser serves an old copy.
  * - Responses are checked before use: a body that does not have the expected
  *   shape becomes an {@link ApiError} with code `BAD_RESPONSE` instead of
@@ -16,7 +16,7 @@
  */
 import { validateDrawing, type Drawing } from "kbach-khmer";
 import { claimKindOf, type CulturalClaim } from "../claims";
-import { API_BASE_URL } from "./config";
+import { API_BASE_URL, STUDIO_BASE_URL } from "./config";
 import type {
   Application,
   ApplicationSummary,
@@ -56,6 +56,7 @@ export type ApiErrorCode =
   | "NOT_FOUND"
   | "BAD_REQUEST"
   | "PAYLOAD_TOO_LARGE"
+  | "TOO_MANY_ATTEMPTS"
   | "UNSUPPORTED_MEDIA_TYPE"
   | "METHOD_NOT_ALLOWED"
   | "CONVERTER_UNAVAILABLE"
@@ -76,6 +77,7 @@ const SERVER_CODES = new Set<string>([
   "NOT_FOUND",
   "BAD_REQUEST",
   "PAYLOAD_TOO_LARGE",
+  "TOO_MANY_ATTEMPTS",
   "UNSUPPORTED_MEDIA_TYPE",
   "METHOD_NOT_ALLOWED",
   "CONVERTER_UNAVAILABLE",
@@ -435,8 +437,13 @@ function decodeConversion(value: unknown): ServerConversion {
 // ---------------------------------------------------------------------------
 // Transport
 
-function apiUrl(path: string, query?: Record<string, string | number | undefined>): string {
-  const url = `${API_BASE_URL}${path}`;
+/** An API address under `base`: Studio and the public catalog can use different ones. */
+function apiUrl(
+  base: string,
+  path: string,
+  query?: Record<string, string | number | undefined>,
+): string {
+  const url = `${base}${path}`;
   if (!query) return url;
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(query)) {
@@ -526,7 +533,7 @@ async function send(method: "GET" | "POST" | "PUT", path: string, options: Reque
   }
   let response: Response;
   try {
-    response = await fetch(apiUrl(path, options.query), {
+    response = await fetch(apiUrl(STUDIO_BASE_URL, path, options.query), {
       method,
       credentials: "include",
       headers,
@@ -714,9 +721,17 @@ export interface StudioMember extends StudioIdentity {
 }
 
 export interface StudioSession {
-  readonly mode: "local" | "simulator" | "disabled";
+  /** `demo` is the simulator on a public test server, behind a shared access code. */
+  readonly mode: "local" | "simulator" | "demo" | "disabled";
   readonly member: StudioMember | null;
   readonly identities: readonly StudioIdentity[];
+  /** This browser must send the demo's access code before it can choose an account. */
+  readonly codeRequired?: boolean;
+}
+
+/** Modes in which people sign in with a test account. */
+export function hasTestAccounts({ mode }: Pick<StudioSession, "mode">): boolean {
+  return mode === "simulator" || mode === "demo";
 }
 
 function decodeIdentity(value: unknown): StudioIdentity {
@@ -737,20 +752,27 @@ function decodeMember(value: unknown): StudioMember {
 
 function decodeSession(value: unknown, signal?: AbortSignal): StudioSession {
   const v = obj(value, "Studio session");
-  if (v.mode !== "local" && v.mode !== "simulator" && v.mode !== "disabled") bad("Studio mode");
+  const { mode } = v;
+  if (mode !== "local" && mode !== "simulator" && mode !== "demo" && mode !== "disabled") {
+    return bad("Studio mode");
+  }
   const identities = arr(v.identities, "demo accounts").map(decodeIdentity);
   const member = v.member == null ? null : decodeMember(v.member);
-  if (member && (v.mode !== "simulator" || !member.active)) bad("Studio session");
+  if (member && (!hasTestAccounts({ mode }) || !member.active)) bad("Studio session");
   const token = optStr(v.csrfToken, "session protection token");
-  if (v.mode === "simulator" && !token) bad("session protection token");
+  if (hasTestAccounts({ mode }) && !token) bad("session protection token");
   signal?.throwIfAborted();
   csrfToken = token;
-  return { mode: v.mode, identities, member };
+  return { mode, identities, member, codeRequired: v.codeRequired === true };
 }
 
 export const studioApi = {
   session(signal?: AbortSignal) {
     return call("GET", "/api/studio/session", (v) => decodeSession(v, signal), { signal });
+  },
+  /** Unlock a demo's test accounts for this browser. */
+  enterDemo(code: string) {
+    return call("POST", "/api/studio/demo/access", decodeSession, { json: { code } });
   },
   async signIn(userId: string) {
     const ticket = await call(

@@ -92,7 +92,7 @@ Three things would break Studio if it were simply switched on:
 | --- | --- |
 | 4a. One address | Send the browser's `/api` requests through the website to the API, so cookies stay on one site. Test sign-in, sign-out, uploads and downloads this way |
 | 4b. Converter | Build the container from the repository root and add Node.js and the two packages. Railway's root directory, Dockerfile path and watch paths must change with it. Measure memory during conversions and reset the limit |
-| 4c. Sign-in | Add a `live` Studio mode beside the simulator and connect the service from decision 3. Link each external identity to one Studio member. Never grant access from an email address alone. The simulator must still be refused in production |
+| 4c. Sign-in | Add a `live` Studio mode beside the simulator and connect the service from decision 3. Link each external identity to one Studio member. Never grant access from an email address alone. The simulator must still be refused in production. Its public demo mode has its own profile and access code, and is refused there too |
 | 4d. Operations | Create the first administrator once from a host setting. Limit repeated sign-in attempts and uploads. Record failed sign-ins without storing codes or tokens |
 | 4e. Withdrawal | Let a publisher withdraw a published asset with a reason, as document 6 requires. Keep its history and list the package releases that contain it |
 

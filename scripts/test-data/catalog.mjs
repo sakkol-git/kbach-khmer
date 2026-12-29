@@ -104,10 +104,14 @@ export function testIcon(revision = "r1", fields = {}) {
 }
 
 /** Serve `items()` like the public list, one asset per page to exercise paging. */
-export async function serveCatalog(items) {
+export async function serveCatalog(items, mode = "disabled") {
   const server = createServer((request, response) => {
     const { pathname, searchParams } = new URL(request.url, "http://localhost");
     response.setHeader("Content-Type", "application/json");
+    if (pathname === "/api/studio/session") {
+      response.end(JSON.stringify({ mode }));
+      return;
+    }
     if (pathname !== "/api/public/assets") {
       response.statusCode = 404;
       response.end("{}");

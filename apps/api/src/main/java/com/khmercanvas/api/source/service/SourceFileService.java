@@ -66,14 +66,20 @@ public class SourceFileService {
     if (part == null) throw new ApiException(ErrorCode.BAD_REQUEST, "Send the file in a part named \"file\".");
     // Checked before reading or parsing anything. Spring's multipart limit also applies.
     if (part.getSize() > MAX_BYTES) throw tooLarge(part.getSize());
-    byte[] bytes = readBounded(part);
+    return store(part.getOriginalFilename(), readBounded(part));
+  }
+
+  @Transactional
+  public Upload store(String fileName, byte[] bytes) {
+    access.require(DESIGNER);
+    if (bytes.length > MAX_BYTES) throw tooLarge(bytes.length);
     if (bytes.length == 0) throw ApiException.field("file", "The file is empty.");
     requireSvgText(bytes);
 
     String sha256 = sha256(bytes);
     String actor = access.actor();
     Instant now = time.now();
-    String name = safeFileName(part.getOriginalFilename());
+    String name = safeFileName(fileName);
     sources.insertIfAbsent(sha256, bytes.length, MEDIA_TYPE, name, bytes, now, actor);
     int inserted = sources.recordUpload(sha256, actor, name, now);
     return new Upload(inserted == 1, sources.findUpload(sha256, actor).orElseThrow());

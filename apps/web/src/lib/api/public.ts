@@ -174,7 +174,7 @@ export async function listPublicAssets(
   signal?: AbortSignal,
 ): Promise<PublicPage> {
   const { status, body } = await getJson(
-    apiUrl("/api/public/assets", {
+    apiUrl(API_BASE_URL, "/api/public/assets", {
       q: query.q,
       kind: query.kind,
       culturalReview: query.culturalReview,
@@ -200,7 +200,9 @@ export async function listPublicAssets(
 
 /** The published asset, or `null` when the API knows no published asset with this ID. */
 export async function getPublicAsset(id: string): Promise<CatalogEntry | null> {
-  const { status, body } = await getJson(apiUrl(`/api/public/assets/${encodeURIComponent(id)}`));
+  const { status, body } = await getJson(
+    apiUrl(API_BASE_URL, `/api/public/assets/${encodeURIComponent(id)}`),
+  );
   if (status === 404) return null;
   if (status !== 200) throw failure(status, body);
   return publicEntry(body);

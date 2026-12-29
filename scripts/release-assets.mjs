@@ -23,8 +23,28 @@ import { ReleaseError, assetSource, packageJsonFor, planRelease } from "./lib/re
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
+/**
+ * Anyone with a demo's access code can record a cultural approval there, so
+ * nothing from a demo may enter the package.
+ */
+async function refuseDemo(api) {
+  const url = new URL("/api/studio/session", api);
+  const response = await fetch(url, {
+    headers: { Accept: "application/json" },
+    signal: AbortSignal.timeout(20_000),
+  }).catch(() => {
+    throw new ReleaseError(`The catalog at ${url.origin} could not be reached.`);
+  });
+  if (!response.ok) throw new ReleaseError(`The catalog answered HTTP ${response.status}.`);
+  const session = await response.json().catch(() => null);
+  if (session?.mode === "demo") {
+    throw new ReleaseError("This is a demo catalog. Its reviews are test records.");
+  }
+}
+
 /** Every culturally approved asset, from all pages of the public list. */
 async function readCatalog(api) {
+  await refuseDemo(api);
   const items = [];
   for (let page = 0; ; page += 1) {
     const url = new URL("/api/public/assets", api);

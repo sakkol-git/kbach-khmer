@@ -107,6 +107,10 @@ try {
   const [libraryCopy, secondCopy] = dirs;
   const [major, minor] = JSON.parse(releaseFiles(libraryCopy)["package.json"]).version.split(".");
   const version = `${major}.${Number(minor) + 1}.0`;
+  const demo = await serveCatalog(() => items, "demo");
+  await assert.rejects(releaseInto(libraryCopy, demo.url, version), /demo catalog/);
+  await demo.close();
+  ok("a demo catalog is refused");
   console.log((await releaseInto(libraryCopy, api, version)).stdout.trimEnd());
   await releaseInto(secondCopy, api, version);
   const files = releaseFiles(libraryCopy);

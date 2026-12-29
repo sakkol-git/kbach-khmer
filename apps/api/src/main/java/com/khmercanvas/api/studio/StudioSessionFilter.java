@@ -31,8 +31,9 @@ final class StudioSessionFilter extends OncePerRequestFilter {
   @Override
   protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
       throws IOException, ServletException {
-    if (!StudioSecurity.LOOPBACK.contains(request.getServerName())
-        || !StudioSecurity.LOOPBACK.contains(request.getRemoteAddr())) {
+    if (settings.loopbackOnly()
+        && (!StudioSecurity.LOOPBACK.contains(request.getServerName())
+            || !StudioSecurity.LOOPBACK.contains(request.getRemoteAddr()))) {
       response.setStatus(HttpServletResponse.SC_FORBIDDEN);
       return;
     }
