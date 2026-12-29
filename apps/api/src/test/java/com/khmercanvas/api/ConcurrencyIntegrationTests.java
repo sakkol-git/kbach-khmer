@@ -52,7 +52,8 @@ class ConcurrencyIntegrationTests extends IntegrationTest {
     String id = uniqueId("race-pub");
     JsonNode app = flow.create(id, "icon");
     app = flow.submit(id, 1, version(app), fields("icon", flow.artwork(Workflow.icon(uniqueId("rp"), 5), "icon")));
-    long v = version(flow.approve(id, 1, version(app)));
+    app = flow.approve(id, 1, version(app));
+    long v = version(flow.approveCulturally(id, 1, version(app)));
 
     List<Http.Response> responses = race(i -> http.post(path(id, 1) + "/publish", Map.of("expectedVersion", v)));
 

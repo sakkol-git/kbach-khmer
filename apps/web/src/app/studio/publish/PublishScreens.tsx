@@ -18,10 +18,10 @@ import {
 import { applicationsApi } from "../../../lib/api/client";
 import {
   KIND_LABEL,
-  STATUS_LABEL,
   approvalOf,
   getRevision,
   latestRevision,
+  statusText,
   targetOf,
   type AssetKind,
 } from "../../../lib/workflow/model";
@@ -43,7 +43,9 @@ export function PublishQueue() {
     <div className="grid gap-6">
       <header className="grid gap-2">
         <h1>Publish queue</h1>
-        <p className="text-fg-muted">Approved revisions that are not public yet.</p>
+        <p className="text-fg-muted">
+          Technically and culturally approved revisions that are not public yet.
+        </p>
       </header>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <KindFilter
@@ -67,7 +69,7 @@ export function PublishQueue() {
         <ServiceError error={queue.error} onRetry={queue.refresh} what="the publish queue" />
       ) : queue.data.items.length === 0 ? (
         <EmptyState title={kind ? "Nothing of this type to publish" : "Nothing ready to publish"}>
-          <p>Revisions appear here after a reviewer approves them.</p>
+          <p>Revisions appear here after both the technical and the cultural approval.</p>
           <Link href="/catalog" className={buttonClass("secondary")}>
             Browse the catalog
           </Link>
@@ -92,8 +94,10 @@ export function PublishQueue() {
                   <div className="flex flex-wrap items-center gap-2 text-xs text-fg-muted">
                     <span className="font-mono">{row.id}</span>
                     <span>{KIND_LABEL[row.kind]}</span>
-                    <WorkflowStatusBadge status={row.status} />
-                    {row.decidedAt ? <span>Approved {formatTime(row.decidedAt)}</span> : null}
+                    <WorkflowStatusBadge of={row} />
+                    {row.culturallyApprovedAt ? (
+                      <span>Culturally approved {formatTime(row.culturallyApprovedAt)}</span>
+                    ) : null}
                     {row.publishedRevision !== null ? (
                       <span>· replaces public revision {row.publishedRevision}</span>
                     ) : null}
@@ -146,7 +150,8 @@ export function PublishAsset({ id }: { readonly id: string }) {
       : [...app.revisions].reverse().find((r) => r.status === "approved")?.number;
   const revision = getRevision(app, approvedNumber ?? latest.number) ?? latest;
   const approval = approvalOf(app, revision.number);
-  const publishable = revision.status === "approved";
+  const publishable = revision.status === "approved" && revision.culturallyApprovedAt !== null;
+  const cultural = revision.culturalReview;
 
   async function publish() {
     if (busy.current) return;
@@ -197,6 +202,12 @@ export function PublishAsset({ id }: { readonly id: string }) {
             {approval.comment ? ` Note: “${approval.comment}”` : ""}
           </p>
         ) : null}
+        {cultural?.decision === "approved" ? (
+          <p className="text-sm">
+            <strong>Cultural approval:</strong> {cultural.reviewerName}, {cultural.reviewedOn}.
+            Evidence: {cultural.evidence}
+          </p>
+        ) : null}
         {app.publishedRevision !== null && app.publishedRevision !== revision.number ? (
           <p className="text-sm text-fg-muted">
             Visitors currently see revision {app.publishedRevision}. Publishing replaces it.
@@ -205,9 +216,7 @@ export function PublishAsset({ id }: { readonly id: string }) {
         {latest.number !== revision.number ? (
           <p className="text-sm text-fg-muted">
             The designer has started revision {latest.number} (
-            {latest.status === "draft"
-              ? "a private draft"
-              : STATUS_LABEL[latest.status].toLowerCase()}
+            {latest.status === "draft" ? "a private draft" : statusText(latest).toLowerCase()}
             ); it is not part of this publication.
           </p>
         ) : null}
@@ -237,7 +246,7 @@ export function PublishAsset({ id }: { readonly id: string }) {
 
       {record.stale && !error?.stale ? (
         <StaleNotice
-          message={`Someone acted on this submission elsewhere (now revision ${record.live.currentRevision}: ${STATUS_LABEL[record.live.currentStatus].toLowerCase()}). This page still shows what you opened, and publishing from it will be refused.`}
+          message={`Someone acted on this submission elsewhere (now revision ${record.live.currentRevision}: ${statusText(latestRevision(record.live)).toLowerCase()}). This page still shows what you opened, and publishing from it will be refused.`}
           onRefresh={() => void record.reload()}
         />
       ) : null}
@@ -255,8 +264,8 @@ export function PublishAsset({ id }: { readonly id: string }) {
           </button>
           <p className={FIELD_HELP}>
             Publishes exactly revision {revision.number} as shown above. Visitors can then find it
-            without signing in. Publishing does not add the asset to the npm package and does not
-            mark it as culturally reviewed.
+            without signing in and see that it was culturally reviewed. Publishing does not add the
+            asset to the npm package.
           </p>
           {error?.stale ? (
             <StaleNotice
@@ -276,8 +285,8 @@ export function PublishAsset({ id }: { readonly id: string }) {
         <section className={cx(CARD, "grid gap-2 p-4 sm:p-5")}>
           <h2 className="text-lg">Nothing to publish</h2>
           <p className="text-sm">
-            Revision {revision.number} is {STATUS_LABEL[revision.status].toLowerCase()}. Only an
-            approved revision can be published.
+            Revision {revision.number} is {statusText(revision).toLowerCase()}. Only a technically
+            and culturally approved revision can be published.
           </p>
         </section>
       ) : null}

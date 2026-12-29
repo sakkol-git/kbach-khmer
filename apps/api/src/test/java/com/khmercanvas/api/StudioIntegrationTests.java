@@ -31,6 +31,7 @@ class StudioIntegrationTests extends IntegrationTest {
   private static final String MEMBERS = "/api/studio/members";
   private static final String APPLICATIONS = "/api/applications";
   private static final String REVIEW = APPLICATIONS + "/queues/review";
+  private static final String CULTURE = APPLICATIONS + "/queues/cultural-review";
   private static final String PUBLISH = APPLICATIONS + "/queues/publish";
   private static final String CSRF = "X-CSRF-TOKEN";
 
@@ -40,6 +41,7 @@ class StudioIntegrationTests extends IntegrationTest {
   private String admin;
   private String unassigned;
   private String secondDesigner;
+  private String culturalReviewer;
 
   @BeforeEach
   void simulatorIdentities() {
@@ -53,6 +55,7 @@ class StudioIntegrationTests extends IntegrationTest {
     admin = identities.at("/3/id").asString();
     unassigned = identities.at("/4/id").asString();
     secondDesigner = identities.at("/5/id").asString();
+    culturalReviewer = identities.at("/6/id").asString();
   }
 
   @Test
@@ -61,7 +64,7 @@ class StudioIntegrationTests extends IntegrationTest {
         .withHeader("X-Meakea-Client-Role", "CLIENT")
         .withHeader("X-Meakea-User-Id", admin);
     assertThat(visitor.get("/api/public/assets").status()).isEqualTo(200);
-    for (String path : List.of(APPLICATIONS, REVIEW, PUBLISH, MEMBERS, "/api/sources/" + "a".repeat(64))) {
+    for (String path : List.of(APPLICATIONS, REVIEW, CULTURE, PUBLISH, MEMBERS, "/api/sources/" + "a".repeat(64))) {
       assertThat(visitor.get(path).status()).as(path).isEqualTo(401);
     }
     var docs = http.get("/v3/api-docs");
@@ -220,7 +223,7 @@ class StudioIntegrationTests extends IntegrationTest {
     Http artist = login(secondDesigner);
     String name = artist.get(SESSION).body().at("/member/displayName").asString();
     try {
-      setMembership(manager, secondDesigner, membership(name, true, "DESIGNER", "REVIEWER"));
+      setMembership(manager, secondDesigner, membership(name, true, "DESIGNER", "REVIEWER", "CULTURAL_REVIEWER"));
       Http dual = login(secondDesigner);
       Workflow flow = new Workflow(dual);
       String id = uniqueId("self-review");
@@ -232,6 +235,11 @@ class StudioIntegrationTests extends IntegrationTest {
       assertThat(dual.post(path(id, 1) + "/approve", decision).status()).isEqualTo(403);
       assertThat(dual.post(path(id, 1) + "/request-changes",
           Map.of("expectedVersion", version(submitted), "reason", "Try a different color.")).status()).isEqualTo(403);
+
+      var approved = new Workflow(login(reviewer)).approve(id, 1, version(submitted));
+      assertThat(dual.get(CULTURE).body().toString()).doesNotContain(id);
+      assertThat(dual.post(path(id, 1) + "/cultural-review", Workflow.culturalDecision(version(approved))).status())
+          .isEqualTo(403);
     } finally {
       setMembership(manager, secondDesigner, membership(name, true, "DESIGNER"));
     }
@@ -274,20 +282,40 @@ class StudioIntegrationTests extends IntegrationTest {
     assertThat(critic.get(APPLICATIONS + "/" + id).status()).isEqualTo(404);
     assertThat(http.get(publicPath).status()).isEqualTo(404);
     assertThat(critic.post(path(id, 2) + "/publish", publish).status()).isEqualTo(403);
+
+    // Only a cultural reviewer can unlock publication, and only while the decision is open.
+    var early = editor.post(path(id, 2) + "/publish", publish);
+    assertThat(early.status()).isEqualTo(409);
+    assertThat(early.body().get("message").asString()).contains("no recorded cultural approval");
+    Http elder = login(culturalReviewer);
+    assertThat(elder.get(REVIEW).status()).isEqualTo(403);
+    assertThat(critic.get(CULTURE).status()).isEqualTo(403);
+    for (Http other : List.of(artist, critic, editor)) {
+      assertThat(other.post(path(id, 2) + "/cultural-review", Workflow.culturalDecision(version(approved))).status())
+          .isEqualTo(403);
+    }
+    assertThat(design.ok(elder.get(CULTURE)).toString()).contains(id);
+    assertThat(elder.get(sourcePath(revised)).status()).isEqualTo(200);
+    var cleared = new Workflow(elder).approveCulturally(id, 2, version(approved));
+    assertThat(elder.get(APPLICATIONS + "/" + id).status()).isEqualTo(404);
+    assertThat(elder.get(sourcePath(revised)).status()).isEqualTo(404);
+    publish = Map.of("expectedVersion", version(cleared));
+    assertThat(elder.post(path(id, 2) + "/publish", publish).status()).isEqualTo(403);
     assertThat(editor.get(sourcePath(revised)).status()).isEqualTo(200);
     assertThat(editor.post(path(id, 1) + "/publish", publish).status()).isEqualTo(409);
-    var released = new Workflow(editor).publish(id, 2, version(approved));
+    var released = new Workflow(editor).publish(id, 2, version(cleared));
     assertThat(released.get("updatedBy").asString()).isEqualTo(publisher);
 
     var entry = design.ok(http.get(publicPath));
     assertThat(entry.get("revision").asString()).isEqualTo("r2");
-    assertThat(entry.toString()).doesNotContain(designer, reviewer, publisher, "/api/sources", "Private approval note");
+    assertThat(entry.toString()).doesNotContain(designer, reviewer, culturalReviewer, publisher, "/api/sources", "Private approval note");
     assertThat(http.get(sourcePath(revised)).status()).isEqualTo(401);
     var events = design.ok(artist.get(APPLICATIONS + "/" + id + "/events"));
     for (var event : events) {
       String actor = switch (event.at("/by/role").asString()) {
         case "designer" -> designer;
         case "reviewer" -> reviewer;
+        case "cultural-reviewer" -> culturalReviewer;
         case "publisher" -> publisher;
         default -> throw new AssertionError(event);
       };

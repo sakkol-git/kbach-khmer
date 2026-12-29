@@ -3,9 +3,11 @@ package com.khmercanvas.api.application.dto;
 import com.khmercanvas.api.application.enums.ActorRole;
 import com.khmercanvas.api.application.enums.ApplicationStatus;
 import com.khmercanvas.api.application.enums.AssetType;
+import com.khmercanvas.api.application.enums.CulturalDecision;
 import com.khmercanvas.api.application.enums.EventType;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 
 /**
@@ -27,7 +29,10 @@ public record ApplicationResponse(
     List<Revision> revisions,
     List<Event> history) {
 
-  /** One revision. {@code fields.purpose} is "" when unset. */
+  /**
+   * One revision. {@code fields.purpose} is "" when unset; {@code culturalReview} is null until a
+   * decision is recorded.
+   */
   public record Revision(
       int number,
       ApplicationStatus status,
@@ -36,7 +41,19 @@ public record ApplicationResponse(
       Instant updatedAt,
       Instant submittedAt,
       Instant decidedAt,
-      Instant publishedAt) {}
+      Instant culturallyApprovedAt,
+      Instant publishedAt,
+      CulturalReview culturalReview) {}
+
+  /** The recorded cultural decision on a revision. {@code recordedBy} is an audit ID. */
+  public record CulturalReview(
+      CulturalDecision decision,
+      String reviewerName,
+      LocalDate reviewedOn,
+      String evidence,
+      String note,
+      String recordedBy,
+      Instant recordedAt) {}
 
   /**
    * One history entry. {@code by.role} records the action's role and {@code by.name} the audit ID.

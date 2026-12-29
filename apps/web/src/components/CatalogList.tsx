@@ -5,6 +5,7 @@ import {
   CATEGORY_SINGULAR,
   PURPOSE_LABEL,
   isBorderEntry,
+  isCulturallyReviewed,
   isIconEntry,
   type BorderEntry,
   type CatalogEntry,
@@ -23,7 +24,7 @@ function kindText(entry: CatalogEntry): string {
       ? `${CATEGORY_SINGULAR.icon}, ${PURPOSE_LABEL[entry.asset.purpose].toLowerCase()}`
       : CATEGORY_SINGULAR.border;
   if (entry.isDevelopmentFixture) return `${kind} sample`;
-  return entry.asset.review.status === "approved"
+  return isCulturallyReviewed(entry)
     ? `${kind}, culturally verified`
     : `${kind}, no cultural review`;
 }

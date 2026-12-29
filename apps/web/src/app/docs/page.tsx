@@ -86,7 +86,7 @@ const ASSET_FIELDS = [
   [
     "provenance",
     "object",
-    "development-fixture, release-snapshot for approved assets, or catalog-publication for assets published by the API (always not-reviewed)",
+    "development-fixture, release-snapshot for approved assets, or catalog-publication for assets published by the API (always not-reviewed here; the catalog records their cultural review)",
   ],
   ["review", "object", "{ status: not-reviewed | approved }"],
 ] as const;
@@ -188,8 +188,8 @@ export default function DocsPage() {
           <p>
             The rendering engine, asset contract and this website work. The package contains
             development fixtures only, so you can build and test integrations before reviewed
-            artwork arrives. Assets published through the local submission workflow appear in the
-            catalog but are not part of the package and are not culturally reviewed.
+            artwork arrives. Assets published through the submission workflow appear in the catalog
+            after a cultural review, but are not part of the package.
           </p>
         </Section>
 

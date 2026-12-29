@@ -17,4 +17,5 @@ public record ApplicationSummary(
     String nameKm,
     Instant submittedAt,
     Instant decidedAt,
+    Instant culturallyApprovedAt,
     Instant updatedAt) {}

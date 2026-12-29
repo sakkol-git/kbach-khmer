@@ -15,6 +15,7 @@ import { useResource } from "../../lib/workflow/useApi";
 const ACTION: Record<WorkflowRole, string> = {
   designer: "View submissions",
   reviewer: "Open the review queue",
+  "cultural-reviewer": "Open the cultural review queue",
   publisher: "Open the publish queue",
 };
 
@@ -38,6 +39,9 @@ export function StudioHome() {
         } else if (id === "reviewer") {
           const queue = await applicationsApi.reviewQueue(one, signal);
           totals.reviewer = `${queue.totalItems} awaiting review`;
+        } else if (id === "cultural-reviewer") {
+          const queue = await applicationsApi.culturalQueue(one, signal);
+          totals[id] = `${queue.totalItems} awaiting cultural review`;
         } else {
           const [queue, published] = await Promise.all([
             applicationsApi.publishQueue(one, signal),

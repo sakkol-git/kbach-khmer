@@ -6,10 +6,12 @@ import static com.khmercanvas.api.studio.StudioRole.PUBLISHER;
 import com.khmercanvas.api.application.dto.ApplicationResponse;
 import com.khmercanvas.api.application.dto.RevisionRequests;
 import com.khmercanvas.api.application.enums.ActorRole;
+import com.khmercanvas.api.application.enums.CulturalDecision;
 import com.khmercanvas.api.application.enums.EventType;
 import com.khmercanvas.api.application.model.Application;
 import com.khmercanvas.api.application.model.ApplicationEvent;
 import com.khmercanvas.api.application.model.ApplicationRevision;
+import com.khmercanvas.api.application.model.CulturalReview;
 import com.khmercanvas.api.application.repository.ApplicationRepository;
 import com.khmercanvas.api.application.service.ApplicationChanges;
 import com.khmercanvas.api.application.service.ApplicationPermissions;
@@ -35,7 +37,7 @@ import java.util.Objects;
  *
  * <ol>
  *   <li>Read the application and check the client's version, the revision, its status and that its
- *       approval covers exactly its artwork. Build the library asset definition.
+ *       technical and cultural approvals cover exactly its artwork. Build the library asset definition.
  *   <li>Validate and render that definition with the library itself (Node.js, outside any
  *       transaction).
  *   <li>In one transaction, with the application row locked: check everything again, mark the
@@ -53,7 +55,7 @@ import java.util.Objects;
 public class PublicationService {
 
   static final String REVIEW_SCOPE =
-      "Submission workflow review (visual and technical) in the local development API. Not a cultural review.";
+      "Visual and technical review of the submission. The cultural review is recorded separately.";
 
   private final ApplicationRepository applications;
   private final CatalogPublicationRepository publications;
@@ -102,7 +104,8 @@ public class PublicationService {
         expected,
         number,
         (application, revision) -> {
-          ApplicationEvent approval = requirePublishable(application, revision);
+          Approvals approvals = requirePublishable(application, revision);
+          ApplicationEvent approval = approvals.technical();
           // Approved revisions cannot change, but compare anyway: what was validated is what is stored.
           if (!Objects.equals(revision.getSourceSha256(), prepared.sourceSha256())) {
             throw new ApiException(ErrorCode.STALE, "The revision changed while it was being published. Try again.");
@@ -129,6 +132,7 @@ public class PublicationService {
                   .approvedAt(approval.getOccurredAt())
                   .reviewScope(REVIEW_SCOPE)
                   .reviewNote(approval.getComment())
+                  .culturalReview(approvals.cultural())
                   .assetDefinition(prepared.asset())
                   .build());
           application.addEvent(
@@ -147,8 +151,10 @@ public class PublicationService {
     return converter.checkAsset(asset);
   }
 
-  /** The revision is approved and its approval covers exactly its artwork; returns the approval. */
-  private static ApplicationEvent requirePublishable(Application application, ApplicationRevision revision) {
+  private record Approvals(ApplicationEvent technical, CulturalReview cultural) {}
+
+  /** The revision has a technical and a cultural approval of exactly its artwork; returns both. */
+  private static Approvals requirePublishable(Application application, ApplicationRevision revision) {
     LifecycleRules.requireStatus(revision, "publish", APPROVED);
     ApplicationEvent approval =
         application.getEvents().stream()
@@ -167,6 +173,20 @@ public class PublicationService {
     if (revision.getSourceSha256() == null || revision.getArtwork() == null) {
       throw new ApiException(ErrorCode.INVALID_STATE, "Revision " + revision.getNumber() + " has no artwork.");
     }
-    return approval;
+    CulturalReview cultural =
+        application
+            .culturalReview(revision.getNumber())
+            .filter(review -> review.getDecision() == CulturalDecision.APPROVED)
+            .orElseThrow(
+                () ->
+                    new ApiException(
+                        ErrorCode.INVALID_STATE,
+                        "Revision " + revision.getNumber() + " has no recorded cultural approval, so it cannot be published."));
+    if (!revision.getSourceSha256().equals(cultural.getSourceSha256())) {
+      throw new ApiException(
+          ErrorCode.INVALID_STATE,
+          "Revision " + revision.getNumber() + "'s artwork differs from what was culturally approved. It needs a new review.");
+    }
+    return new Approvals(approval, cultural);
   }
 }

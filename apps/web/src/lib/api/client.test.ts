@@ -49,7 +49,7 @@ describe("decoding recorded responses", () => {
     expect(app).toMatchObject({
       id: "contract-gate",
       kind: "icon",
-      version: 4,
+      version: 5,
       publishedRevision: 1,
       currentRevision: 1,
       currentStatus: "published",
@@ -60,8 +60,14 @@ describe("decoding recorded responses", () => {
       "saved",
       "submitted",
       "approved",
+      "culturally-approved",
       "published",
     ]);
+    expect(app.revisions[0]?.culturalReview).toMatchObject({
+      decision: "approved",
+      reviewerName: "Test cultural reviewer",
+      reviewedOn: "2026-12-28",
+    });
     // The audit identity is the API's local development identity, not a person.
     expect(new Set(app.history.map((event) => event.by.name))).toEqual(new Set(["local-dev"]));
     const artwork = app.revisions[0]?.fields.artwork;

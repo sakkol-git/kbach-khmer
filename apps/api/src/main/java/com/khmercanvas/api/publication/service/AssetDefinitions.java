@@ -13,8 +13,9 @@ import java.util.Map;
  * being published: an {@code IconAsset} or a {@code HorizontalBorderAsset} whose provenance is a
  * {@code catalog-publication} and whose library review status is "not-reviewed".
  *
- * <p>The workflow approval is a visual and technical review in this API, not a cultural review, so
- * it is never turned into the library's "approved" status. Nothing here names an npm release or
+ * <p>The library reserves "approved" for assets in a package release, so a definition served by the
+ * API stays "not-reviewed" even though publication requires a cultural approval. The catalog
+ * sends that decision beside the definition. Nothing here names an npm release or
  * an import path: published assets are served by the API, not shipped in the package.
  */
 final class AssetDefinitions {
@@ -55,8 +56,8 @@ final class AssetDefinitions {
     provenance.put(
         "note",
         "Converted from the stored SVG source file by kbach-khmer-svg-import/1 and published by the"
-            + " local development API after a visual and technical workflow review. Not a cultural"
-            + " review; reuse terms as stated by the submitter.");
+            + " catalog API. The catalog records the cultural review separately; reuse terms as"
+            + " stated by the submitter.");
     asset.put("provenance", provenance);
     asset.put("review", Map.of("status", "not-reviewed"));
     return asset;

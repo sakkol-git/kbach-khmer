@@ -46,7 +46,8 @@ class LocalMeakea implements AutoCloseable {
       new Persona("d096f26b-f199-310f-8e29-dab7cbbcaddd", "Vicheka · Publisher", StudioRole.PUBLISHER),
       new Persona("3de6bd83-a68a-3702-8e46-461d6e2f7cf9", "Sokha · Administrator", StudioRole.ADMIN),
       new Persona("ddb828b9-891e-3b96-a83a-059c8f142ba6", "Guest · Unassigned", null),
-      new Persona("9c107a62-3bb3-3234-bed1-4f275851ecc2", "Bopha · Second designer", StudioRole.DESIGNER));
+      new Persona("9c107a62-3bb3-3234-bed1-4f275851ecc2", "Bopha · Second designer", StudioRole.DESIGNER),
+      new Persona("5b0f6f0e-5d0c-3f0b-9a57-2f6d1c1f7a43", "Chanthy · Cultural reviewer", StudioRole.CULTURAL_REVIEWER));
 
   private static final String APP_ID = "khmercanvas-local";
   private final String key = UUID.randomUUID().toString();

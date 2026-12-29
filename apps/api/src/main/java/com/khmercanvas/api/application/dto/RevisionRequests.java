@@ -19,6 +19,21 @@ public final class RevisionRequests {
   public record Approve(Long expectedVersion, String note) {}
 
   /**
+   * Cultural reviewer: record the decision on an approved revision. {@code decision} is "approved"
+   * or "changes-requested". {@code reviewerName} is the person who made the judgement, who can
+   * differ from the member recording it. {@code reviewedOn} is an ISO date. {@code evidence} says
+   * where the decision can be checked and is required to approve; {@code note} is required to
+   * request changes.
+   */
+  public record CulturalReview(
+      Long expectedVersion,
+      String decision,
+      String reviewerName,
+      String reviewedOn,
+      String evidence,
+      String note) {}
+
+  /**
    * Designer: start the next revision by copying revision {@code from}, which must be the working
    * revision and either changes-requested or published.
    */

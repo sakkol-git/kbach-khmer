@@ -17,10 +17,12 @@ import java.util.stream.Collectors;
  *
  * <pre>
  *   draft --submit--> submitted --approve--> approved --publish--> published --(later publish)--> superseded
- *                         |
- *                         +--request changes--> changes-requested
+ *                         |                      |
+ *                         +--request changes-----+--> changes-requested
  *   changes-requested or published --start revision--> new draft (copy of its fields)
  * </pre>
+ *
+ * An approved revision needs a recorded cultural approval before it can be published.
  */
 public final class LifecycleRules {
 

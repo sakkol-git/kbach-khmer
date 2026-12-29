@@ -4,6 +4,7 @@ import static com.khmercanvas.api.application.enums.ApplicationStatus.APPROVED;
 import static com.khmercanvas.api.application.enums.ApplicationStatus.PUBLISHED;
 import static com.khmercanvas.api.application.enums.ApplicationStatus.SUBMITTED;
 import static com.khmercanvas.api.base.config.AuditingConfig.LOCAL_AUDITOR;
+import static com.khmercanvas.api.studio.StudioRole.CULTURAL_REVIEWER;
 import static com.khmercanvas.api.studio.StudioRole.DESIGNER;
 import static com.khmercanvas.api.studio.StudioRole.PUBLISHER;
 import static com.khmercanvas.api.studio.StudioRole.REVIEWER;
@@ -41,6 +42,11 @@ public class ApplicationPermissions {
           cb.notEqual(creator, LOCAL_AUDITOR),
           switch (role) {
             case REVIEWER -> cb.and(cb.notEqual(creator, actor), cb.equal(stage, SUBMITTED));
+            case CULTURAL_REVIEWER ->
+                cb.and(
+                    cb.notEqual(creator, actor),
+                    cb.equal(stage, APPROVED),
+                    cb.isNull(revision.get("culturallyApprovedAt")));
             case PUBLISHER -> stage.in(PUBLICATION_STAGES);
             default -> cb.disjunction();
           });
@@ -49,7 +55,10 @@ public class ApplicationPermissions {
 
   /** The whole revision history is context for the currently authorized task. */
   public boolean canRead(Application application) {
-    return canActAs(DESIGNER, application) || canActAs(REVIEWER, application) || canActAs(PUBLISHER, application);
+    return canActAs(DESIGNER, application)
+        || canActAs(REVIEWER, application)
+        || canActAs(CULTURAL_REVIEWER, application)
+        || canActAs(PUBLISHER, application);
   }
 
   /** Check the action's specific role even if another role would allow reading the same record. */
@@ -66,6 +75,7 @@ public class ApplicationPermissions {
     return switch (role) {
       case DESIGNER -> owner;
       case REVIEWER -> !owner && application.currentRevision().getStatus() == SUBMITTED;
+      case CULTURAL_REVIEWER -> !owner && application.currentRevision().awaitsCulturalReview();
       case PUBLISHER -> PUBLICATION_STAGES.contains(application.currentRevision().getStatus());
       default -> false;
     };

@@ -3,15 +3,16 @@
     {
       "id": "contract-gate",
       "kind": "icon",
-      "version": 4,
+      "version": 5,
       "publishedRevision": 1,
       "revision": 1,
       "status": "published",
       "nameEn": "Contract gate",
       "nameKm": "",
-      "submittedAt": "2026-12-08T12:57:15.054851Z",
-      "decidedAt": "2026-12-08T12:57:15.067018Z",
-      "updatedAt": "2026-12-08T12:57:15.143738Z"
+      "submittedAt": "2026-12-29T10:18:03.271131Z",
+      "decidedAt": "2026-12-29T10:18:03.287206Z",
+      "culturallyApprovedAt": "2026-12-29T10:18:03.311499Z",
+      "updatedAt": "2026-12-29T10:18:03.439725Z"
     }
   ],
   "page": 0,

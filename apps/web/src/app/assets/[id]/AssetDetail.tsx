@@ -6,6 +6,7 @@ import {
   CATEGORY_SINGULAR,
   PURPOSE_LABEL,
   hasPackageExport,
+  isCulturallyReviewed,
   type CatalogEntry,
 } from "../../../lib/catalog";
 import { LIBRARY_VERSION } from "../../../lib/version";
@@ -72,11 +73,7 @@ export function AssetTitle({ entry }: { readonly entry: CatalogEntry }) {
             : `${kind}, library asset`}
       </p>
       <p className="text-sm text-fg-muted">
-        {entry.asset.review.status === "approved" ? (
-          "Culturally verified"
-        ) : (
-          <Label id="No cultural review" />
-        )}
+        {isCulturallyReviewed(entry) ? "Culturally verified" : <Label id="No cultural review" />}
       </p>
     </header>
   );
@@ -124,13 +121,17 @@ export function AssetRecord({ entry }: { readonly entry: CatalogEntry }) {
           </span>
         </Row>
         <Row term={<Label id="Cultural review" />}>
-          {asset.review.status === "approved" ? "Culturally verified" : "None recorded"}
+          {publication?.culturallyReviewedOn
+            ? `Culturally verified on ${publication.culturallyReviewedOn}`
+            : isCulturallyReviewed(entry)
+              ? "Culturally verified"
+              : "None recorded"}
         </Row>
         {publication ? (
           <Row term="Workflow">
-            Revision {publication.revision} was approved on {formatDate(publication.approvedAt)} and
-            published on {formatDate(publication.publishedAt)}. That is a workflow decision, not a
-            cultural review of Khmer artwork.
+            Revision {publication.revision} passed visual and technical review on{" "}
+            {formatDate(publication.approvedAt)} and was published on{" "}
+            {formatDate(publication.publishedAt)}.
           </Row>
         ) : null}
         <Row term="Package version">

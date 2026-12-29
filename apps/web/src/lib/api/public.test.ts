@@ -5,6 +5,7 @@
 import { readFileSync } from "node:fs";
 import { renderIcon } from "kbach-khmer";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { DEFAULT_FILTERS, isCulturallyReviewed, reviewCounts } from "../catalog";
 import { API_BASE_URL } from "./config";
 import { getPublicAsset, listPublicAssets, publicEntry } from "./public";
 
@@ -34,6 +35,22 @@ describe("publicEntry", () => {
     expect(entry.asset.review.status).toBe("not-reviewed");
     // The library renders exactly the published geometry.
     expect(renderIcon(entry.kind === "icon" ? entry.asset : (null as never)).svg).toContain("<svg");
+  });
+
+  it("shows a cultural approval only when the API recorded one", () => {
+    const entry = publicEntry(recorded);
+    expect(entry.publication?.culturallyReviewedOn).toBe("2026-12-28");
+    expect(isCulturallyReviewed(entry)).toBe(true);
+    expect(JSON.stringify(recorded)).not.toMatch(/Test cultural reviewer|Recorded for contract/);
+
+    const publication = { ...(recorded.publication as object), culturalReview: "not-reviewed" };
+    const older = publicEntry({ ...recorded, publication });
+    expect(isCulturallyReviewed(older)).toBe(false);
+    expect(reviewCounts([entry, older], DEFAULT_FILTERS)).toEqual({
+      all: 2,
+      approved: 1,
+      "not-reviewed": 1,
+    });
   });
 
   it("carries no workflow records to visitors", () => {
