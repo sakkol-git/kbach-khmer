@@ -17,6 +17,8 @@
     "format:check": "prettier --check .",
     "test": "pnpm --filter kbach-khmer --filter kbach-khmer-svg-import --filter web test && node --test \"scripts/**/*.test.mjs\"",
     "release:assets": "pnpm --filter kbach-khmer build && node scripts/release-assets.mjs",
+    "build:studies": "pnpm build:packages && node scripts/build-studies.mjs",
+    "submit:studies": "node scripts/submit-studies.mjs",
     "verify:package": "node scripts/verify-package.mjs",
     "verify:release": "node scripts/rehearse-release.mjs",
     "design:contrast": "node design/check-contrast.mjs",

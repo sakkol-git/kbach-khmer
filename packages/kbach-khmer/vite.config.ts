@@ -6,6 +6,11 @@ const manifest = JSON.parse(
   readFileSync(new URL("./release-manifest.json", import.meta.url), "utf8"),
 ) as { assets: { id: string }[] };
 
+// Unreviewed study drawings that scripts/build-studies.mjs generates.
+const { studies } = JSON.parse(
+  readFileSync(new URL("./studies.json", import.meta.url), "utf8"),
+) as { studies: { id: string }[] };
+
 // Library mode builds JavaScript only. Type declarations are emitted separately
 // by `tsc -p tsconfig.build.json` (see the package `build` script).
 export default defineConfig({
@@ -28,6 +33,7 @@ export default defineConfig({
         ...Object.fromEntries(
           manifest.assets.map(({ id }) => [`assets/${id}`, `src/assets/${id}.ts`]),
         ),
+        ...Object.fromEntries(studies.map(({ id }) => [`studies/${id}`, `src/studies/${id}.ts`])),
       },
       formats: ["es"],
       fileName: (_format, entryName) => `${entryName}.js`,

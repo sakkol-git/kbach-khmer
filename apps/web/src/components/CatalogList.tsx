@@ -1,7 +1,7 @@
 import { ViewTransition, type CSSProperties } from "react";
 import { QuickPreview } from "./QuickPreview";
 import { WallLink } from "./Wall";
-import { inkMask, lineMask } from "../lib/artwork";
+import { artImage, inheritedMask, lineMask } from "../lib/artwork";
 import {
   artTransition,
   CATEGORY_SINGULAR,
@@ -40,7 +40,7 @@ function Artwork({
         aria-label={label}
         style={unit ? ({ "--unit": unit.height / unit.width } as CSSProperties) : undefined}
       >
-        <div className="piece-finished" style={inkMask(entry)} />
+        <div className="piece-finished" style={inheritedMask(entry.kind === "border")} />
         <div className="piece-drawing" style={lineMask(entry, DRAWN_HEIGHT)} />
       </div>
     </ViewTransition>
@@ -83,7 +83,7 @@ function Name({ entry, search }: { readonly entry: CatalogEntry; readonly search
 
 function BorderRow({ entry, search }: { readonly entry: BorderEntry; readonly search: string }) {
   return (
-    <li className="border-row">
+    <li className="border-row" style={artImage(entry)}>
       <Artwork
         entry={entry}
         label={`${entry.nameEn}, repeated and enlarged`}
@@ -99,11 +99,11 @@ function BorderRow({ entry, search }: { readonly entry: BorderEntry; readonly se
 
 function IconTile({ entry, search }: { readonly entry: IconEntry; readonly search: string }) {
   return (
-    <li className="icon-tile">
+    <li className="icon-tile" style={artImage(entry)}>
       <Artwork entry={entry} label={`${entry.nameEn}, enlarged`} className="icon-tile-art" />
       <div className="mb-6 flex items-end justify-center gap-4" aria-hidden="true">
         {ACTUAL_SIZES.map((size) => (
-          <span key={size} style={{ width: size, height: size, ...inkMask(entry) }} />
+          <span key={size} style={{ width: size, height: size, ...inheritedMask(false) }} />
         ))}
       </div>
       <div className="flex items-center justify-between gap-4">

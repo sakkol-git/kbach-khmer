@@ -687,7 +687,7 @@
   .docs-toc .nested a {
     padding-left: var(--space-8);
   }
-  .docs-toc a[aria-current="page"] {
+  .docs-toc a[aria-current] {
     color: var(--color-text);
     font-weight: var(--weight-medium);
   }

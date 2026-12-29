@@ -1,7 +1,7 @@
 {
   "name": "kbach-khmer",
-  "version": "0.1.1",
-  "description": "Draw repeating borders and icons as SVG and CSS from plain data. Early release with geometric test samples only, no Khmer artwork yet.",
+  "version": "0.2.0",
+  "description": "Draw repeating borders and icons as SVG and CSS from plain data. Early release with geometric test samples and AI-drawn studies of Khmer ornament that no specialist has reviewed.",
   "keywords": [
     "svg",
     "border",
@@ -56,12 +56,446 @@
       "types": "./dist/fixtures/dev-woven-tile.d.ts",
       "import": "./dist/fixtures/dev-woven-tile.js"
     },
+    "./studies/phni-tes-border": {
+      "types": "./dist/studies/phni-tes-border.d.ts",
+      "import": "./dist/studies/phni-tes-border.js"
+    },
+    "./studies/phni-phleung-border": {
+      "types": "./dist/studies/phni-phleung-border.d.ts",
+      "import": "./dist/studies/phni-phleung-border.js"
+    },
+    "./studies/lotus-petal-border": {
+      "types": "./dist/studies/lotus-petal-border.d.ts",
+      "import": "./dist/studies/lotus-petal-border.js"
+    },
+    "./studies/chan-flower-border": {
+      "types": "./dist/studies/chan-flower-border.d.ts",
+      "import": "./dist/studies/chan-flower-border.js"
+    },
+    "./studies/goose-tail-border": {
+      "types": "./dist/studies/goose-tail-border.d.ts",
+      "import": "./dist/studies/goose-tail-border.js"
+    },
+    "./studies/romyol-flower-border": {
+      "types": "./dist/studies/romyol-flower-border.d.ts",
+      "import": "./dist/studies/romyol-flower-border.js"
+    },
+    "./studies/naga-back-border": {
+      "types": "./dist/studies/naga-back-border.d.ts",
+      "import": "./dist/studies/naga-back-border.js"
+    },
+    "./studies/naga-head": {
+      "types": "./dist/studies/naga-head.d.ts",
+      "import": "./dist/studies/naga-head.js"
+    },
+    "./studies/garuda": {
+      "types": "./dist/studies/garuda.d.ts",
+      "import": "./dist/studies/garuda.js"
+    },
+    "./studies/bodhi-leaf": {
+      "types": "./dist/studies/bodhi-leaf.d.ts",
+      "import": "./dist/studies/bodhi-leaf.js"
+    },
+    "./studies/kbach-angkor-border": {
+      "types": "./dist/studies/kbach-angkor-border.d.ts",
+      "import": "./dist/studies/kbach-angkor-border.js"
+    },
+    "./studies/phni-voa-border": {
+      "types": "./dist/studies/phni-voa-border.d.ts",
+      "import": "./dist/studies/phni-voa-border.js"
+    },
+    "./studies/lotus-petal-side": {
+      "types": "./dist/studies/lotus-petal-side.d.ts",
+      "import": "./dist/studies/lotus-petal-side.js"
+    },
+    "./studies/snail-shell-border": {
+      "types": "./dist/studies/snail-shell-border.d.ts",
+      "import": "./dist/studies/snail-shell-border.js"
+    },
+    "./studies/fish-teeth-border": {
+      "types": "./dist/studies/fish-teeth-border.d.ts",
+      "import": "./dist/studies/fish-teeth-border.js"
+    },
+    "./studies/buffalo-teeth-border": {
+      "types": "./dist/studies/buffalo-teeth-border.d.ts",
+      "import": "./dist/studies/buffalo-teeth-border.js"
+    },
+    "./studies/saw-teeth-border": {
+      "types": "./dist/studies/saw-teeth-border.d.ts",
+      "import": "./dist/studies/saw-teeth-border.js"
+    },
+    "./studies/fish-egg-border": {
+      "types": "./dist/studies/fish-egg-border.d.ts",
+      "import": "./dist/studies/fish-egg-border.js"
+    },
+    "./studies/stamen-border": {
+      "types": "./dist/studies/stamen-border.d.ts",
+      "import": "./dist/studies/stamen-border.js"
+    },
+    "./studies/bamboo-husk-border": {
+      "types": "./dist/studies/bamboo-husk-border.d.ts",
+      "import": "./dist/studies/bamboo-husk-border.js"
+    },
+    "./studies/sugarcane-node-border": {
+      "types": "./dist/studies/sugarcane-node-border.d.ts",
+      "import": "./dist/studies/sugarcane-node-border.js"
+    },
+    "./studies/diamond-border": {
+      "types": "./dist/studies/diamond-border.d.ts",
+      "import": "./dist/studies/diamond-border.js"
+    },
+    "./studies/dok-chan-angkor-border": {
+      "types": "./dist/studies/dok-chan-angkor-border.d.ts",
+      "import": "./dist/studies/dok-chan-angkor-border.js"
+    },
+    "./studies/scattered-stars-border": {
+      "types": "./dist/studies/scattered-stars-border.d.ts",
+      "import": "./dist/studies/scattered-stars-border.js"
+    },
+    "./studies/chan-lantern-border": {
+      "types": "./dist/studies/chan-lantern-border.d.ts",
+      "import": "./dist/studies/chan-lantern-border.js"
+    },
+    "./studies/mirror-facet-border": {
+      "types": "./dist/studies/mirror-facet-border.d.ts",
+      "import": "./dist/studies/mirror-facet-border.js"
+    },
+    "./studies/checkered-border": {
+      "types": "./dist/studies/checkered-border.d.ts",
+      "import": "./dist/studies/checkered-border.js"
+    },
+    "./studies/jasmine-net-border": {
+      "types": "./dist/studies/jasmine-net-border.d.ts",
+      "import": "./dist/studies/jasmine-net-border.js"
+    },
+    "./studies/water-ripple-border": {
+      "types": "./dist/studies/water-ripple-border.d.ts",
+      "import": "./dist/studies/water-ripple-border.js"
+    },
+    "./studies/rooster-eye-border": {
+      "types": "./dist/studies/rooster-eye-border.d.ts",
+      "import": "./dist/studies/rooster-eye-border.js"
+    },
+    "./studies/embroidered-screen-border": {
+      "types": "./dist/studies/embroidered-screen-border.d.ts",
+      "import": "./dist/studies/embroidered-screen-border.js"
+    },
+    "./studies/jewelled-tiara-border": {
+      "types": "./dist/studies/jewelled-tiara-border.d.ts",
+      "import": "./dist/studies/jewelled-tiara-border.js"
+    },
+    "./studies/peacock-wing-border": {
+      "types": "./dist/studies/peacock-wing-border.d.ts",
+      "import": "./dist/studies/peacock-wing-border.js"
+    },
+    "./studies/young-naga-border": {
+      "types": "./dist/studies/young-naga-border.d.ts",
+      "import": "./dist/studies/young-naga-border.js"
+    },
+    "./studies/sedge-border": {
+      "types": "./dist/studies/sedge-border.d.ts",
+      "import": "./dist/studies/sedge-border.js"
+    },
+    "./studies/algae-border": {
+      "types": "./dist/studies/algae-border.d.ts",
+      "import": "./dist/studies/algae-border.js"
+    },
+    "./studies/vine-flower-border": {
+      "types": "./dist/studies/vine-flower-border.d.ts",
+      "import": "./dist/studies/vine-flower-border.js"
+    },
+    "./studies/vine-leaf-border": {
+      "types": "./dist/studies/vine-leaf-border.d.ts",
+      "import": "./dist/studies/vine-leaf-border.js"
+    },
+    "./studies/phni-stem-border": {
+      "types": "./dist/studies/phni-stem-border.d.ts",
+      "import": "./dist/studies/phni-stem-border.js"
+    },
+    "./studies/candle-flame-border": {
+      "types": "./dist/studies/candle-flame-border.d.ts",
+      "import": "./dist/studies/candle-flame-border.js"
+    },
+    "./studies/silk-lantern-border": {
+      "types": "./dist/studies/silk-lantern-border.d.ts",
+      "import": "./dist/studies/silk-lantern-border.js"
+    },
+    "./studies/naga-scale-border": {
+      "types": "./dist/studies/naga-scale-border.d.ts",
+      "import": "./dist/studies/naga-scale-border.js"
+    },
+    "./studies/scattered-motif-border": {
+      "types": "./dist/studies/scattered-motif-border.d.ts",
+      "import": "./dist/studies/scattered-motif-border.js"
+    },
+    "./studies/hem-border": {
+      "types": "./dist/studies/hem-border.d.ts",
+      "import": "./dist/studies/hem-border.js"
+    },
+    "./studies/plain-stripe-border": {
+      "types": "./dist/studies/plain-stripe-border.d.ts",
+      "import": "./dist/studies/plain-stripe-border.js"
+    },
+    "./studies/motif-stripe-border": {
+      "types": "./dist/studies/motif-stripe-border.d.ts",
+      "import": "./dist/studies/motif-stripe-border.js"
+    },
+    "./studies/dot-row-border": {
+      "types": "./dist/studies/dot-row-border.d.ts",
+      "import": "./dist/studies/dot-row-border.js"
+    },
+    "./studies/entwined-naga-border": {
+      "types": "./dist/studies/entwined-naga-border.d.ts",
+      "import": "./dist/studies/entwined-naga-border.js"
+    },
+    "./studies/roof-serpent-border": {
+      "types": "./dist/studies/roof-serpent-border.d.ts",
+      "import": "./dist/studies/roof-serpent-border.js"
+    },
+    "./studies/water-chestnut-flower": {
+      "types": "./dist/studies/water-chestnut-flower.d.ts",
+      "import": "./dist/studies/water-chestnut-flower.js"
+    },
+    "./studies/kapok-flower": {
+      "types": "./dist/studies/kapok-flower.d.ts",
+      "import": "./dist/studies/kapok-flower.js"
+    },
+    "./studies/cassia-flower": {
+      "types": "./dist/studies/cassia-flower.d.ts",
+      "import": "./dist/studies/cassia-flower.js"
+    },
+    "./studies/barringtonia-flower": {
+      "types": "./dist/studies/barringtonia-flower.d.ts",
+      "import": "./dist/studies/barringtonia-flower.js"
+    },
+    "./studies/pumpkin-flower": {
+      "types": "./dist/studies/pumpkin-flower.d.ts",
+      "import": "./dist/studies/pumpkin-flower.js"
+    },
+    "./studies/angkunh-flower": {
+      "types": "./dist/studies/angkunh-flower.d.ts",
+      "import": "./dist/studies/angkunh-flower.js"
+    },
+    "./studies/fishtail-palm": {
+      "types": "./dist/studies/fishtail-palm.d.ts",
+      "import": "./dist/studies/fishtail-palm.js"
+    },
+    "./studies/pepper-flower": {
+      "types": "./dist/studies/pepper-flower.d.ts",
+      "import": "./dist/studies/pepper-flower.js"
+    },
+    "./studies/thorn-apple-flower": {
+      "types": "./dist/studies/thorn-apple-flower.d.ts",
+      "import": "./dist/studies/thorn-apple-flower.js"
+    },
+    "./studies/thorn-apple-variant": {
+      "types": "./dist/studies/thorn-apple-variant.d.ts",
+      "import": "./dist/studies/thorn-apple-variant.js"
+    },
+    "./studies/mulberry-flower": {
+      "types": "./dist/studies/mulberry-flower.d.ts",
+      "import": "./dist/studies/mulberry-flower.js"
+    },
+    "./studies/kadamba-flower": {
+      "types": "./dist/studies/kadamba-flower.d.ts",
+      "import": "./dist/studies/kadamba-flower.js"
+    },
+    "./studies/morning-star": {
+      "types": "./dist/studies/morning-star.d.ts",
+      "import": "./dist/studies/morning-star.js"
+    },
+    "./studies/voodoo-lily": {
+      "types": "./dist/studies/voodoo-lily.d.ts",
+      "import": "./dist/studies/voodoo-lily.js"
+    },
+    "./studies/elephant-trunk-flower": {
+      "types": "./dist/studies/elephant-trunk-flower.d.ts",
+      "import": "./dist/studies/elephant-trunk-flower.js"
+    },
+    "./studies/caper-flower": {
+      "types": "./dist/studies/caper-flower.d.ts",
+      "import": "./dist/studies/caper-flower.js"
+    },
+    "./studies/orange-blossom": {
+      "types": "./dist/studies/orange-blossom.d.ts",
+      "import": "./dist/studies/orange-blossom.js"
+    },
+    "./studies/cotton-flower": {
+      "types": "./dist/studies/cotton-flower.d.ts",
+      "import": "./dist/studies/cotton-flower.js"
+    },
+    "./studies/popech-changva-flower": {
+      "types": "./dist/studies/popech-changva-flower.d.ts",
+      "import": "./dist/studies/popech-changva-flower.js"
+    },
+    "./studies/mangosteen-flower": {
+      "types": "./dist/studies/mangosteen-flower.d.ts",
+      "import": "./dist/studies/mangosteen-flower.js"
+    },
+    "./studies/wishing-tree": {
+      "types": "./dist/studies/wishing-tree.d.ts",
+      "import": "./dist/studies/wishing-tree.js"
+    },
+    "./studies/passion-flower": {
+      "types": "./dist/studies/passion-flower.d.ts",
+      "import": "./dist/studies/passion-flower.js"
+    },
+    "./studies/jasmine-flower": {
+      "types": "./dist/studies/jasmine-flower.d.ts",
+      "import": "./dist/studies/jasmine-flower.js"
+    },
+    "./studies/hollyhock-flower": {
+      "types": "./dist/studies/hollyhock-flower.d.ts",
+      "import": "./dist/studies/hollyhock-flower.js"
+    },
+    "./studies/tuberose-flower": {
+      "types": "./dist/studies/tuberose-flower.d.ts",
+      "import": "./dist/studies/tuberose-flower.js"
+    },
+    "./studies/knok-flower": {
+      "types": "./dist/studies/knok-flower.d.ts",
+      "import": "./dist/studies/knok-flower.js"
+    },
+    "./studies/sarpeusot-umbel": {
+      "types": "./dist/studies/sarpeusot-umbel.d.ts",
+      "import": "./dist/studies/sarpeusot-umbel.js"
+    },
+    "./studies/hibiscus-flower": {
+      "types": "./dist/studies/hibiscus-flower.d.ts",
+      "import": "./dist/studies/hibiscus-flower.js"
+    },
+    "./studies/arrowhead-flower": {
+      "types": "./dist/studies/arrowhead-flower.d.ts",
+      "import": "./dist/studies/arrowhead-flower.js"
+    },
+    "./studies/chili-flower": {
+      "types": "./dist/studies/chili-flower.d.ts",
+      "import": "./dist/studies/chili-flower.js"
+    },
+    "./studies/gardenia-flower": {
+      "types": "./dist/studies/gardenia-flower.d.ts",
+      "import": "./dist/studies/gardenia-flower.js"
+    },
+    "./studies/umbellifer-flower": {
+      "types": "./dist/studies/umbellifer-flower.d.ts",
+      "import": "./dist/studies/umbellifer-flower.js"
+    },
+    "./studies/luffa-flower": {
+      "types": "./dist/studies/luffa-flower.d.ts",
+      "import": "./dist/studies/luffa-flower.js"
+    },
+    "./studies/balloon-vine-fruit": {
+      "types": "./dist/studies/balloon-vine-fruit.d.ts",
+      "import": "./dist/studies/balloon-vine-fruit.js"
+    },
+    "./studies/pomegranate-flower": {
+      "types": "./dist/studies/pomegranate-flower.d.ts",
+      "import": "./dist/studies/pomegranate-flower.js"
+    },
+    "./studies/spider": {
+      "types": "./dist/studies/spider.d.ts",
+      "import": "./dist/studies/spider.js"
+    },
+    "./studies/turtle": {
+      "types": "./dist/studies/turtle.d.ts",
+      "import": "./dist/studies/turtle.js"
+    },
+    "./studies/elephant": {
+      "types": "./dist/studies/elephant.d.ts",
+      "import": "./dist/studies/elephant.js"
+    },
+    "./studies/hangsa": {
+      "types": "./dist/studies/hangsa.d.ts",
+      "import": "./dist/studies/hangsa.js"
+    },
+    "./studies/celestial-dancer": {
+      "types": "./dist/studies/celestial-dancer.d.ts",
+      "import": "./dist/studies/celestial-dancer.js"
+    },
+    "./studies/nilabaddha-monkey": {
+      "types": "./dist/studies/nilabaddha-monkey.d.ts",
+      "import": "./dist/studies/nilabaddha-monkey.js"
+    },
+    "./studies/royal-lion": {
+      "types": "./dist/studies/royal-lion.d.ts",
+      "import": "./dist/studies/royal-lion.js"
+    },
+    "./studies/trading-ship": {
+      "types": "./dist/studies/trading-ship.d.ts",
+      "import": "./dist/studies/trading-ship.js"
+    },
+    "./studies/stupa": {
+      "types": "./dist/studies/stupa.d.ts",
+      "import": "./dist/studies/stupa.js"
+    },
+    "./studies/flower-mound": {
+      "types": "./dist/studies/flower-mound.d.ts",
+      "import": "./dist/studies/flower-mound.js"
+    },
+    "./studies/temple": {
+      "types": "./dist/studies/temple.d.ts",
+      "import": "./dist/studies/temple.js"
+    },
+    "./studies/crocodile-banner": {
+      "types": "./dist/studies/crocodile-banner.d.ts",
+      "import": "./dist/studies/crocodile-banner.js"
+    },
+    "./studies/roof-finial": {
+      "types": "./dist/studies/roof-finial.d.ts",
+      "import": "./dist/studies/roof-finial.js"
+    },
+    "./studies/leaf-crested-naga": {
+      "types": "./dist/studies/leaf-crested-naga.d.ts",
+      "import": "./dist/studies/leaf-crested-naga.js"
+    },
+    "./studies/lotus-bud": {
+      "types": "./dist/studies/lotus-bud.d.ts",
+      "import": "./dist/studies/lotus-bud.js"
+    },
+    "./studies/shoot": {
+      "types": "./dist/studies/shoot.d.ts",
+      "import": "./dist/studies/shoot.js"
+    },
+    "./studies/amalaka": {
+      "types": "./dist/studies/amalaka.d.ts",
+      "import": "./dist/studies/amalaka.js"
+    },
+    "./studies/kalasa": {
+      "types": "./dist/studies/kalasa.d.ts",
+      "import": "./dist/studies/kalasa.js"
+    },
+    "./studies/trident": {
+      "types": "./dist/studies/trident.d.ts",
+      "import": "./dist/studies/trident.js"
+    },
+    "./studies/vajra": {
+      "types": "./dist/studies/vajra.d.ts",
+      "import": "./dist/studies/vajra.js"
+    },
+    "./studies/triratna": {
+      "types": "./dist/studies/triratna.d.ts",
+      "import": "./dist/studies/triratna.js"
+    },
+    "./studies/makara": {
+      "types": "./dist/studies/makara.d.ts",
+      "import": "./dist/studies/makara.js"
+    },
+    "./studies/kala-face": {
+      "types": "./dist/studies/kala-face.d.ts",
+      "import": "./dist/studies/kala-face.js"
+    },
+    "./studies/rahu": {
+      "types": "./dist/studies/rahu.d.ts",
+      "import": "./dist/studies/rahu.js"
+    },
+    "./studies.json": "./studies.json",
     "./release-manifest.json": "./release-manifest.json",
     "./package.json": "./package.json"
   },
   "files": [
     "dist",
     "release-manifest.json",
+    "studies.json",
     "README.md"
   ],
   "scripts": {

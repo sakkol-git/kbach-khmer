@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="72" viewBox="0 0 48 72">
+  <title>Plain stripe border</title>
+  <desc>Upright stripes of different widths, without motifs. AI-drawn study, not reviewed by a Khmer artist or specialist.</desc>
+  <g fill="#2f4b7c" fill-rule="evenodd">
+    <path d="M0 0L48 0L48 3L0 3L0 0Z"/>
+    <path d="M2 6.03L6.99 6.01L6.96 66C5.89 66 4.83 66 3.76 66C3.19 66 2.54 66.06 2 65.94L2 6.03Z"/>
+    <path d="M9 6.03L10.59 6.01L10.56 66C10.05 66 9.48 66.05 9 65.95L9 6.03Z"/>
+    <path d="M13 6.03L22.99 6.01L22.96 66C20.66 66 18.36 66 16.06 66C15.08 66 13.92 66.15 13 65.94L13 6.03Z"/>
+    <path d="M25.4 6.03L26.99 6.01L26.96 66C26.45 66 25.88 66.05 25.4 65.95L25.4 6.03Z"/>
+    <path d="M29.4 6.03L34.39 6.01L34.36 66C33.29 66 32.23 66 31.16 66C30.59 66 29.94 66.06 29.4 65.94L29.4 6.03Z"/>
+    <path d="M36.8 6.03L38.39 6.01L38.36 66C37.85 66 37.28 66.05 36.8 65.95L36.8 6.03Z"/>
+    <path d="M40.8 6.03L45.59 6.01L45.56 66C44.53 66 43.49 66 42.46 66C41.92 66 41.31 66.05 40.8 65.94L40.8 6.03Z"/>
+    <path d="M0 69L48 69L48 72L0 72L0 69Z"/>
+  </g>
+</svg>

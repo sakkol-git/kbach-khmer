@@ -11,6 +11,7 @@ import {
   REVIEWED_TEXT,
   type CatalogEntry,
 } from "../../../lib/catalog";
+import { studyFromSource } from "../../../lib/studies";
 import { LIBRARY_VERSION } from "../../../lib/version";
 
 /*
@@ -130,6 +131,7 @@ export function AssetCredits({ entry }: { readonly entry: CatalogEntry }) {
 
 export function AssetRecord({ entry }: { readonly entry: CatalogEntry }) {
   const { asset, publication } = entry;
+  const study = studyFromSource(publication?.sourceSha256);
   return (
     <section
       id="credits"
@@ -187,6 +189,11 @@ export function AssetRecord({ entry }: { readonly entry: CatalogEntry }) {
             <>
               This revision is not in the package yet. The package contains revision{" "}
               {entry.release.revision}, since version {entry.release.since}.
+            </>
+          ) : study ? (
+            <>
+              Included as an <Link href={`/docs/studies/${study.id}`}>unreviewed study</Link>:{" "}
+              <code>{study.importPath}</code>
             </>
           ) : (
             "Not included in a package release"

@@ -84,9 +84,10 @@ export default function DocsStart() {
         </div>
         <p>
           The rendering engine, asset contract and this website work. The package contains
-          development samples only, so you can build and test before reviewed artwork arrives.
-          Assets published through the submission workflow appear in the catalog after a cultural
-          review, but are not part of the package.
+          development samples and 108 unreviewed <Link href="/docs/studies">ornament studies</Link>,
+          so you can build and test before reviewed artwork arrives. Assets published through the
+          submission workflow appear in the catalog after a cultural review, but are not part of the
+          package.
         </p>
       </Section>
     </DocsPage>

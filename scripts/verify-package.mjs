@@ -8,9 +8,9 @@
  * 3. Install the tarball into a temporary consumer project OUTSIDE the
  *    workspace with npm, so no workspace link or source alias is involved.
  * 4. In a bare Node.js process with browser/network globals made to throw,
- *    import the root, every fixture and every released asset, render borders
- *    and icons, and check restricted exports. Released assets must match the
- *    checksums in the manifest.
+ *    import the root, every fixture, study and released asset, render borders
+ *    and icons, and check restricted exports. Released assets and studies must
+ *    match their recorded checksums, and studies must say they are unreviewed.
  * 5. Type-check a TypeScript consumer against the packed declarations using
  *    `moduleResolution: "nodenext"`.
  *
@@ -46,6 +46,7 @@ const keep = options.keep || options.work !== undefined;
 const { assets: released } = JSON.parse(
   readFileSync(join(pkgDir, "release-manifest.json"), "utf8"),
 );
+const { studies } = JSON.parse(readFileSync(join(pkgDir, "studies.json"), "utf8"));
 
 function run(cmd, args, cwd, options = {}) {
   console.log(`$ ${cmd} ${args.join(" ")}  (in ${cwd})`);
@@ -118,8 +119,13 @@ try {
     "package/dist/fixtures/dev-woven-tile.js",
     "package/dist/index.d.ts",
     "package/dist/index.js",
+    ...studies.flatMap(({ id }) => [
+      `package/dist/studies/${id}.d.ts`,
+      `package/dist/studies/${id}.js`,
+    ]),
     "package/package.json",
     "package/release-manifest.json",
+    "package/studies.json",
   ].sort();
   check(
     JSON.stringify(files) === JSON.stringify(expected),
@@ -200,6 +206,20 @@ for (const entry of manifest.assets) {
   assert.ok(isIcon ? lib.renderIcon(asset).svg : lib.renderBorder(asset).cssText);
 }
 console.log("  ✓ " + manifest.assets.length + " released assets import, match the manifest and render");
+
+const { default: { studies } } = await import("kbach-khmer/studies.json", { with: { type: "json" } });
+for (const entry of studies) {
+  const { [entry.exportName]: asset, ...rest } = await import(entry.importPath);
+  assert.deepEqual(Object.keys(rest), [], entry.id + " exports only " + entry.exportName);
+  const isIcon = entry.kind === "icon";
+  assert.equal((isIcon ? lib.validateIconAsset : lib.validateBorderAsset)(asset), asset);
+  assert.equal(asset.provenance.kind, "development-fixture");
+  assert.equal(asset.review.status, "not-reviewed");
+  assert.equal(entry.culturalReview, "not-reviewed");
+  assert.equal(createHash("sha256").update(canonicalJson(asset)).digest("hex"), entry.definitionSha256);
+  assert.ok(isIcon ? lib.renderIcon(asset).svg : lib.renderBorder(asset).cssText);
+}
+console.log("  ✓ " + studies.length + " studies import, match their records, render and say they are unreviewed");
 
 assert.deepEqual(Object.keys(lib).sort(), [
   "BORDER_SCHEMA_VERSION", "ICON_SCHEMA_VERSION", "KbachKhmerError", "TECHNICAL_LIMITS",

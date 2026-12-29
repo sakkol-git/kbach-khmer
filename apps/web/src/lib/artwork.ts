@@ -87,14 +87,14 @@ export function iconFill(entry: IconEntry, color: string): CSSProperties {
   };
 }
 
-/** An image as a mask over the text color. */
-function mask(image: string, repeats: boolean): CSSProperties {
+/** The mask of an element inside one that has an `artImage`, without sending its image again. */
+export function inheritedMask(repeats: boolean): CSSProperties {
   const size = repeats ? "auto 100%" : "contain";
   const repeat = repeats ? "repeat-x" : "no-repeat";
   return {
     backgroundColor: "currentColor",
-    maskImage: image,
-    WebkitMaskImage: image,
+    maskImage: "var(--art)",
+    WebkitMaskImage: "var(--art)",
     maskSize: size,
     WebkitMaskSize: size,
     maskRepeat: repeat,
@@ -102,6 +102,16 @@ function mask(image: string, repeats: boolean): CSSProperties {
     maskPosition: "center",
     WebkitMaskPosition: "center",
   };
+}
+
+/** An image as a mask over the text color. The page holds the image once, in `--art`. */
+function mask(image: string, repeats: boolean): CSSProperties {
+  return { "--art": image, ...inheritedMask(repeats) } as CSSProperties;
+}
+
+/** The artwork's image alone, for elements inside this one that use `inheritedMask`. */
+export function artImage(entry: CatalogEntry): CSSProperties {
+  return { "--art": artworkImage(entry) } as CSSProperties;
 }
 
 /**

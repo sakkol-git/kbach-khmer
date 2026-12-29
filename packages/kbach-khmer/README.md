@@ -4,9 +4,11 @@ A framework-independent JavaScript library that draws repeating borders and
 icons as SVG and CSS, from plain, validated data. It is made for Khmer ornament
 in digital interfaces.
 
-> **Early release. It contains no Khmer artwork yet.** The seven assets inside
-> are plain geometric test samples. They are not Khmer artwork and have not been
-> culturally reviewed. Before 1.0, a minor version may change the API.
+> **Early release. It contains no reviewed Khmer artwork yet.** Inside are seven
+> geometric test samples and 108 [studies](#studies): drawings of named Khmer
+> ornaments made by an AI. No Khmer artist or specialist has checked them, and
+> their reuse terms are not decided. Before 1.0, a minor version may change the
+> API.
 
 - ESM only, with TypeScript declarations.
 - No runtime dependencies. No React, Vue, DOM, network or backend dependency.
@@ -33,6 +35,8 @@ npm install kbach-khmer
 | `kbach-khmer/fixtures/dev-doorway`          | `devDoorway` (icon): **development fixture only**                 |
 | `kbach-khmer/fixtures/dev-book`             | `devBook` (icon): **development fixture only**                    |
 | `kbach-khmer/fixtures/dev-woven-tile`       | `devWovenTile` (icon): **development fixture only**               |
+| `kbach-khmer/studies/<study-id>`            | One [study](#studies): **not reviewed**                           |
+| `kbach-khmer/studies.json`                  | The full record of every study                                    |
 | `kbach-khmer/release-manifest.json`         | The released assets: revision, credits, reuse terms and checksums |
 
 Each released asset has its own subpath, `kbach-khmer/assets/<asset-id>`. No
@@ -74,6 +78,141 @@ const file = exportBorderSvg(devGeometricBorder, { color: "#8B5E34", width: 1280
 // file.fileName  — "dev-geometric-border_dev-1_1280x16.svg"
 // file.mimeType  — "image/svg+xml"
 ```
+
+## Studies
+
+A study is a drawing made to test the library with the forms of real ornament.
+These 108 were drawn by an AI from published names and descriptions. They are new
+drawings, not copies of historic pieces. **Do not present them as authentic
+Khmer artwork.**
+
+| Study                       | Export                    | Name                       | Khmer name          | Kind   | Smallest size    |
+| --------------------------- | ------------------------- | -------------------------- | ------------------- | ------ | ---------------- |
+| `phni-tes-border`           | `phniTesBorder`           | Phni Tes border            | ក្បាច់ភ្ញីទេស           | Border | 64 px per repeat |
+| `phni-phleung-border`       | `phniPhleungBorder`       | Phni Phleung border        | ក្បាច់ភ្ញីភ្លើង          | Border | 48 px per repeat |
+| `lotus-petal-border`        | `lotusPetalBorder`        | Lotus petal border         | ក្បាច់ត្របកឈូក          | Border | 48 px per repeat |
+| `chan-flower-border`        | `chanFlowerBorder`        | Chan flower border         | ក្បាច់ផ្កាចន្ទន៍         | Border | 64 px per repeat |
+| `goose-tail-border`         | `gooseTailBorder`         | Goose tail border          | កន្ទុយហង្ស             | Border | 64 px per repeat |
+| `romyol-flower-border`      | `romyolFlowerBorder`      | Romyol flower border       | ក្បាច់ផ្ការំយោល         | Border | 64 px per repeat |
+| `naga-back-border`          | `nagaBackBorder`          | Naga's back border         | Not confirmed       | Border | 48 px per repeat |
+| `naga-head`                 | `nagaHead`                | Naga head                  | ក្បាលនាគ             | Icon   | 24 px            |
+| `garuda`                    | `garuda`                  | Garuda                     | គ្រុឌ                 | Icon   | 32 px            |
+| `bodhi-leaf`                | `bodhiLeaf`               | Bodhi leaf                 | ស្លឹកឈើ               | Icon   | 24 px            |
+| `kbach-angkor-border`       | `kbachAngkorBorder`       | Kbach Angkor border        | ក្បាច់អង្គរ            | Border | 64 px per repeat |
+| `phni-voa-border`           | `phniVoaBorder`           | Phni Voa border            | ក្បាច់ភ្ញីវល្លិ           | Border | 96 px per repeat |
+| `lotus-petal-side`          | `lotusPetalSide`          | Lotus petal, side view     | Not confirmed       | Icon   | 24 px            |
+| `snail-shell-border`        | `snailShellBorder`        | Snail shell border         | ក្បាច់គូទខ្យង           | Border | 48 px per repeat |
+| `fish-teeth-border`         | `fishTeethBorder`         | Fish teeth border          | ក្បាច់ធ្មេញត្រី          | Border | 48 px per repeat |
+| `buffalo-teeth-border`      | `buffaloTeethBorder`      | Buffalo teeth border       | ក្បាច់ធ្មេញក្របី         | Border | 48 px per repeat |
+| `saw-teeth-border`          | `sawTeethBorder`          | Saw teeth border           | ធ្មេញរណា             | Border | 48 px per repeat |
+| `fish-egg-border`           | `fishEggBorder`           | Fish egg border            | ក្បាច់ពងត្រី            | Border | 48 px per repeat |
+| `stamen-border`             | `stamenBorder`            | Stamen border              | ក្បាច់កេសរ            | Border | 64 px per repeat |
+| `bamboo-husk-border`        | `bambooHuskBorder`        | Bamboo husk border         | សំបកទំពាំង             | Border | 48 px per repeat |
+| `sugarcane-node-border`     | `sugarcaneNodeBorder`     | Sugarcane node border      | ថ្នាំងអំពៅ             | Border | 48 px per repeat |
+| `diamond-border`            | `diamondBorder`           | Diamond border             | ច័ក្កច័ន               | Border | 48 px per repeat |
+| `dok-chan-angkor-border`    | `dokChanAngkorBorder`     | Dok Chan Angkor border     | ក្បាច់ដកចាន់អង្គរ       | Border | 64 px per repeat |
+| `scattered-stars-border`    | `scatteredStarsBorder`    | Scattered stars border     | ក្បាច់រាយផ្កាយ         | Border | 64 px per repeat |
+| `chan-lantern-border`       | `chanLanternBorder`       | Chan flower lantern border | ក្បាច់គោមផ្កាចន្ទន៍      | Border | 64 px per repeat |
+| `mirror-facet-border`       | `mirrorFacetBorder`       | Mirror facet border        | ក្បាច់ក្រឡាកញ្ចក់        | Border | 48 px per repeat |
+| `checkered-border`          | `checkeredBorder`         | Checkered border           | ក្បាច់ប្រចាំយាម         | Border | 64 px per repeat |
+| `jasmine-net-border`        | `jasmineNetBorder`        | Jasmine net border         | ក្បាច់ក្រឡាផ្កាម្លិះ      | Border | 64 px per repeat |
+| `water-ripple-border`       | `waterRippleBorder`       | Water ripple border        | ក្បាច់រលកទឹក           | Border | 48 px per repeat |
+| `rooster-eye-border`        | `roosterEyeBorder`        | Rooster's eye border       | ក្បាច់ភ្នែកមាន់         | Border | 48 px per repeat |
+| `embroidered-screen-border` | `embroideredScreenBorder` | Embroidered screen border  | ក្បាច់ភុតតាន           | Border | 64 px per repeat |
+| `jewelled-tiara-border`     | `jewelledTiaraBorder`     | Jewelled tiara border      | ក្បាច់មណីពន្ធ           | Border | 64 px per repeat |
+| `peacock-wing-border`       | `peacockWingBorder`       | Peacock wing border        | ក្បាច់គ្រីបក្ងោក         | Border | 48 px per repeat |
+| `young-naga-border`         | `youngNagaBorder`         | Young naga border          | ក្បាច់កូននាគ           | Border | 64 px per repeat |
+| `sedge-border`              | `sedgeBorder`             | Sedge border               | ក្បាច់ផ្កាកក់           | Border | 64 px per repeat |
+| `algae-border`              | `algaeBorder`             | Algae border               | ក្បាច់ផ្កាសារ៉ាយ        | Border | 64 px per repeat |
+| `vine-flower-border`        | `vineFlowerBorder`        | Flowering vine border      | ក្បាច់ភ្ញីវល្លិក្លាយ       | Border | 96 px per repeat |
+| `vine-leaf-border`          | `vineLeafBorder`          | Vine leaf border           | ក្បាច់ភ្ញីវល្លិទេស        | Border | 64 px per repeat |
+| `phni-stem-border`          | `phniStemBorder`          | Phni stem border           | ក្បាច់ទងភ្ញី            | Border | 64 px per repeat |
+| `candle-flame-border`       | `candleFlameBorder`       | Candle flame border        | ក្បាច់ភ្ញីទៀន           | Border | 64 px per repeat |
+| `silk-lantern-border`       | `silkLanternBorder`       | Silk lantern border        | គោម                 | Border | 48 px per repeat |
+| `naga-scale-border`         | `nagaScaleBorder`         | Naga scale border          | ក្បាច់ស្រកានាគ         | Border | 48 px per repeat |
+| `scattered-motif-border`    | `scatteredMotifBorder`    | Scattered motif border     | បន្តក់                | Border | 48 px per repeat |
+| `hem-border`                | `hemBorder`               | Silk hem border            | រងជើង               | Border | 48 px per repeat |
+| `plain-stripe-border`       | `plainStripeBorder`       | Plain stripe border        | អន្លូញ                | Border | 48 px per repeat |
+| `motif-stripe-border`       | `motifStripeBorder`       | Motif stripe border        | ខ្ទង់                 | Border | 48 px per repeat |
+| `dot-row-border`            | `dotRowBorder`            | Dot row border             | ក្បាច់ជួរចុច            | Border | 48 px per repeat |
+| `entwined-naga-border`      | `entwinedNagaBorder`      | Entwined naga border       | ក្បាច់នាគព័ន្ធ          | Border | 48 px per repeat |
+| `roof-serpent-border`       | `roofSerpentBorder`       | Roof serpent border        | ដងក្តារ              | Border | 48 px per repeat |
+| `water-chestnut-flower`     | `waterChestnutFlower`     | Water chestnut flower      | ក្បាច់ក្រចាប់           | Icon   | 32 px            |
+| `kapok-flower`              | `kapokFlower`             | Kapok flower               | ក្បាច់ផ្ការកា          | Icon   | 32 px            |
+| `cassia-flower`             | `cassiaFlower`            | Cassia flower              | ក្បាច់ផ្កាដង្ហិគ         | Icon   | 32 px            |
+| `barringtonia-flower`       | `barringtoniaFlower`      | Barringtonia flower        | ក្បាច់ផ្ការាំង          | Icon   | 48 px            |
+| `pumpkin-flower`            | `pumpkinFlower`           | Pumpkin flower             | ក្បាច់ផ្ការពៅ          | Icon   | 24 px            |
+| `angkunh-flower`            | `angkunhFlower`           | Angkunh flower             | ក្បាច់ផ្កាអង្គុញ         | Icon   | 48 px            |
+| `fishtail-palm`             | `fishtailPalm`            | Fishtail palm              | ក្បាច់ផ្ការទន្សៃ        | Icon   | 24 px            |
+| `pepper-flower`             | `pepperFlower`            | Pepper flower              | ក្បាច់ផ្កាម្រេច         | Icon   | 32 px            |
+| `thorn-apple-flower`        | `thornAppleFlower`        | Thorn apple flower         | ក្បាច់ហូតែង            | Icon   | 24 px            |
+| `thorn-apple-variant`       | `thornAppleVariant`       | Thorn apple variant        | ក្បាច់ហួតែងក្លាយ        | Icon   | 24 px            |
+| `mulberry-flower`           | `mulberryFlower`          | Mulberry flower            | ផ្កាមន               | Icon   | 32 px            |
+| `kadamba-flower`            | `kadambaFlower`           | Kadamba flower             | ផ្កាក្ទម្ព             | Icon   | 48 px            |
+| `morning-star`              | `morningStar`             | Morning star               | ផ្កាព្រឹក              | Icon   | 24 px            |
+| `voodoo-lily`               | `voodooLily`              | River voodoo lily          | ក្បាច់ផ្កាទាល់          | Icon   | 24 px            |
+| `elephant-trunk-flower`     | `elephantTrunkFlower`     | Elephant trunk flower      | ក្បាច់ផ្កាប្រមោយដំរី      | Icon   | 32 px            |
+| `caper-flower`              | `caperFlower`             | Caper flower               | ក្បាច់ផ្កាផ្កុលកញ្ចុំ       | Icon   | 32 px            |
+| `orange-blossom`            | `orangeBlossom`           | Orange blossom             | ក្បាច់ផ្កាក្រូច          | Icon   | 24 px            |
+| `cotton-flower`             | `cottonFlower`            | Cotton flower              | ក្បាច់ផ្កាកប្បាស        | Icon   | 24 px            |
+| `popech-changva-flower`     | `popechChangvaFlower`     | Popech Changva flower      | ក្បាច់ផ្កាពពេចចង្វា     | Icon   | 24 px            |
+| `mangosteen-flower`         | `mangosteenFlower`        | Mangosteen flower          | ក្បាច់ផ្កាមង្ឈុត         | Icon   | 24 px            |
+| `wishing-tree`              | `wishingTree`             | Wishing tree               | ក្បាច់ផ្កាកល្បព្រឹក្ស      | Icon   | 48 px            |
+| `passion-flower`            | `passionFlower`           | Passion flower             | ក្បាច់ផ្ការ័ក           | Icon   | 48 px            |
+| `jasmine-flower`            | `jasmineFlower`           | Jasmine flower             | ក្បាច់ផ្កាម្លិះ          | Icon   | 24 px            |
+| `hollyhock-flower`          | `hollyhockFlower`         | Hollyhock flower           | ក្បាច់ផ្កាបារិច្ឆត្តកព្រឹក្ស | Icon   | 24 px            |
+| `tuberose-flower`           | `tuberoseFlower`          | Tuberose flower            | ក្បាច់ផ្កាម្លិះផ្កុល       | Icon   | 48 px            |
+| `knok-flower`               | `knokFlower`              | Knok flower                | ក្បាច់ក្នក             | Icon   | 24 px            |
+| `sarpeusot-umbel`           | `sarpeusotUmbel`          | Sarpeusot umbel            | ក្បាច់សារពើសូត្រ        | Icon   | 48 px            |
+| `hibiscus-flower`           | `hibiscusFlower`          | Hibiscus flower            | ក្បាច់ផ្កាមាលតី         | Icon   | 24 px            |
+| `arrowhead-flower`          | `arrowheadFlower`         | Arrowhead flower           | ក្បាច់ផ្កាកណ្តៀង        | Icon   | 24 px            |
+| `chili-flower`              | `chiliFlower`             | Chili flower               | ក្បាច់ផ្កាម្ទេស         | Icon   | 24 px            |
+| `gardenia-flower`           | `gardeniaFlower`          | Gardenia flower            | ក្បាច់ផ្កាមាលតីក្លាយ     | Icon   | 24 px            |
+| `umbellifer-flower`         | `umbelliferFlower`        | Umbel flower               | ក្បាច់ផ្ការោយ          | Icon   | 48 px            |
+| `luffa-flower`              | `luffaFlower`             | Luffa flower               | ក្បាច់ផ្កាននោង         | Icon   | 24 px            |
+| `balloon-vine-fruit`        | `balloonVineFruit`        | Balloon vine fruit         | ក្បាច់ផ្លែពោះអំបែង      | Icon   | 24 px            |
+| `pomegranate-flower`        | `pomegranateFlower`       | Pomegranate flower         | ផ្កាទទឹម              | Icon   | 24 px            |
+| `spider`                    | `spider`                  | Spider                     | ពីងពាង               | Icon   | 24 px            |
+| `turtle`                    | `turtle`                  | Turtle                     | អណ្ដើក               | Icon   | 24 px            |
+| `elephant`                  | `elephant`                | Elephant                   | ដំរី                  | Icon   | 24 px            |
+| `hangsa`                    | `hangsa`                  | Hangsa, the great swan     | ក្បាច់មហាហង្ស          | Icon   | 24 px            |
+| `celestial-dancer`          | `celestialDancer`         | Celestial dancer           | ក្បាច់ទេពរបាំ          | Icon   | 32 px            |
+| `nilabaddha-monkey`         | `nilabaddhaMonkey`        | Nilabaddha the monkey      | ក្បាច់នីលព័ទ្ធ           | Icon   | 32 px            |
+| `royal-lion`                | `royalLion`               | Royal lion                 | ក្បាច់រាជសីហ៍           | Icon   | 24 px            |
+| `trading-ship`              | `tradingShip`             | Ship                       | Not confirmed       | Icon   | 24 px            |
+| `stupa`                     | `stupa`                   | Stupa                      | ស្តូបិ                 | Icon   | 24 px            |
+| `flower-mound`              | `flowerMound`             | Flower mound               | Not confirmed       | Icon   | 48 px            |
+| `temple`                    | `temple`                  | Temple                     | Not confirmed       | Icon   | 24 px            |
+| `crocodile-banner`          | `crocodileBanner`         | Crocodile banner           | Not confirmed       | Icon   | 24 px            |
+| `roof-finial`               | `roofFinial`              | Roof finial                | ជហ្វា                | Icon   | 24 px            |
+| `leaf-crested-naga`         | `leafCrestedNaga`         | Leaf-crested naga          | នាគសន្លឹក             | Icon   | 24 px            |
+| `lotus-bud`                 | `lotusBud`                | Lotus bud top              | ផ្កាឈូក               | Icon   | 24 px            |
+| `shoot`                     | `shoot`                   | Shoot-shaped top           | ក្បាច់កំពូលរាងពន្លក      | Icon   | 24 px            |
+| `amalaka`                   | `amalaka`                 | Amalaka                    | អាមលក               | Icon   | 24 px            |
+| `kalasa`                    | `kalasa`                  | Kalasa                     | កលស                 | Icon   | 24 px            |
+| `trident`                   | `trident`                 | Trident                    | ត្រីសូល៍                | Icon   | 24 px            |
+| `vajra`                     | `vajra`                   | Vajra                      | វជ្រ                 | Icon   | 24 px            |
+| `triratna`                  | `triratna`                | Triratna                   | ត្រីរត្ន               | Icon   | 24 px            |
+| `makara`                    | `makara`                  | Makara                     | មករ                 | Icon   | 24 px            |
+| `kala-face`                 | `kalaFace`                | Kala face                  | ក្បាលខាប             | Icon   | 32 px            |
+| `rahu`                      | `rahu`                    | Rahu                       | រាហូ                 | Icon   | 32 px            |
+
+```js
+import { renderBorder } from "kbach-khmer";
+import { lotusPetalBorder } from "kbach-khmer/studies/lotus-petal-border";
+
+const border = renderBorder(lotusPetalBorder, { motifSize: 96 });
+```
+
+`kbach-khmer/studies.json` has the record of each study: names, family, summary,
+creator, source, reuse terms, permission, cultural statements with their sources
+and scope, open questions, smallest size, colors and checksums. Khmer names come
+from the sources given there or from the project's own list, and a specialist
+still has to confirm them.
+
+To change a study, edit its SVG file or its record in `artwork/studies/`, then
+run `pnpm build:studies`. A study never becomes a released asset by itself: the
+piece has to pass a real cultural review in Studio first.
 
 ## API
 
@@ -223,19 +362,19 @@ try {
 
 A horizontal border is plain data (`HorizontalBorderAsset`):
 
-| Field           | Meaning                                                                                                                                                                                                                              |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `schemaVersion` | `1`                                                                                                                                                                                                                                  |
-| `kind`          | `"horizontal-border"`                                                                                                                                                                                                                |
-| `id`            | Stable lowercase kebab-case identifier, kept across revisions                                                                                                                                                                        |
-| `revision`      | Identifier of this exact geometry and metadata revision                                                                                                                                                                              |
-| `label`         | Plain technical label. **Not** a reviewed Khmer or English name                                                                                                                                                                      |
-| `repeatUnit`    | `{ width, height }` in user units. A tile's viewBox is `0 0 width height`                                                                                                                                                            |
-| `shapes`        | `rect`, `polygon`, `circle` or `outline` shapes inside the repeat unit, filled with the foreground color                                                                                                                             |
-| `color`         | `{ default }` — the single editable color slot, `#RRGGBB`                                                                                                                                                                            |
-| `motifSize`     | `{ default, min, max }` in CSS pixels of repeat-unit width                                                                                                                                                                           |
-| `provenance`    | `development-fixture` (test geometry), `release-snapshot` (released from a culturally approved catalog publication; always `approved`), or `catalog-publication` (published by the API from an imported file; always `not-reviewed`) |
-| `review`        | `{ status: "not-reviewed" \| "approved" }`. Fixtures must be `not-reviewed`                                                                                                                                                          |
+| Field           | Meaning                                                                                                                                                                                                                                          |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `schemaVersion` | `1`                                                                                                                                                                                                                                              |
+| `kind`          | `"horizontal-border"`                                                                                                                                                                                                                            |
+| `id`            | Stable lowercase kebab-case identifier, kept across revisions                                                                                                                                                                                    |
+| `revision`      | Identifier of this exact geometry and metadata revision                                                                                                                                                                                          |
+| `label`         | Plain technical label. **Not** a reviewed Khmer or English name                                                                                                                                                                                  |
+| `repeatUnit`    | `{ width, height }` in user units. A tile's viewBox is `0 0 width height`                                                                                                                                                                        |
+| `shapes`        | `rect`, `polygon`, `circle` or `outline` shapes inside the repeat unit, filled with the foreground color                                                                                                                                         |
+| `color`         | `{ default }` — the single editable color slot, `#RRGGBB`                                                                                                                                                                                        |
+| `motifSize`     | `{ default, min, max }` in CSS pixels of repeat-unit width                                                                                                                                                                                       |
+| `provenance`    | `development-fixture` (test geometry and studies), `release-snapshot` (released from a culturally approved catalog publication; always `approved`), or `catalog-publication` (published by the API from an imported file; always `not-reviewed`) |
+| `review`        | `{ status: "not-reviewed" \| "approved" }`. Fixtures must be `not-reviewed`                                                                                                                                                                      |
 
 Geometry is a deliberately narrow, validated vocabulary. The library does not
 parse or sanitize arbitrary SVG; uploaded artwork is converted and validated
@@ -287,7 +426,7 @@ It takes only published assets with a recorded cultural approval. It needs a
 running API, but no sign-in. It never commits anything or contacts npm.
 
 ```bash
-pnpm release:assets --api http://localhost:8085 --version 0.2.0 --dry-run
+pnpm release:assets --api http://localhost:8085 --version 0.3.0 --dry-run
 ```
 
 1. Run it with `--dry-run` to see the changes, then again without it.
@@ -319,10 +458,17 @@ shapes. Add `--api <url>` to rehearse with a running catalog.
 
 The code and the geometric test samples use the [MIT License](LICENSE).
 
-Khmer artwork added in a later release is not covered by it. Each piece will
-carry its own reuse terms, listed in `release-manifest.json`.
+The studies and any Khmer artwork added later are not covered by it. Reuse terms
+for the studies are not decided, so use them only for demos and evaluation. Each
+released piece will carry its own terms, listed in `release-manifest.json`.
 
 ## Changes
+
+### 0.2.0
+
+- Added 108 studies of named Khmer ornaments at `kbach-khmer/studies/<id>`, with
+  their records in `kbach-khmer/studies.json`. An AI drew them, and no specialist
+  has reviewed them.
 
 ### 0.1.1
 

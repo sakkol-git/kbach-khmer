@@ -51,5 +51,8 @@ describe("artwork images", () => {
     expect(borderFill(border, "#a3312a").backgroundRepeat).toBe("repeat-x");
     expect(inkMask(border).maskRepeat).toBe("repeat-x");
     expect(inkMask(icon).maskRepeat).toBe("no-repeat");
+    const { maskImage, WebkitMaskImage, ...rest } = inkMask(icon);
+    expect([maskImage, WebkitMaskImage]).toEqual(["var(--art)", "var(--art)"]);
+    expect(rest).toMatchObject({ "--art": artworkImage(icon) });
   });
 });
