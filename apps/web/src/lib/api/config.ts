@@ -16,8 +16,8 @@ export const API_BASE_URL = (
 
 /**
  * A demo site: `NEXT_PUBLIC_KHMERCANVAS_DEMO=true`, for an API that runs with
- * its `demo` profile. Every page says that its content is test data, and Studio
- * is reached through this website.
+ * its `demo` profile. Its reviews are called test reviews, never verifications,
+ * and Studio is reached through this website.
  */
 export const DEMO_SITE = process.env.NEXT_PUBLIC_KHMERCANVAS_DEMO === "true";
 

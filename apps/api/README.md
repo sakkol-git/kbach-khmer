@@ -657,9 +657,9 @@ It needs the variables of [step 7](#7-deploy-the-public-catalog) and one more:
 
 - **Memory:** give the container 1 GB. It used about 450 MB while converting files.
 - **Database:** use one of its own, never the production database.
-- **Website:** build it with `NEXT_PUBLIC_KHMERCANVAS_DEMO=true`. It then marks every page as a demo
-  and forwards Studio's requests to the API, because browsers keep the sign-in cookie within one
-  site. Only the address in `KHMERCANVAS_ALLOWED_ORIGINS` can sign in, so preview addresses cannot.
+- **Website:** build it with `NEXT_PUBLIC_KHMERCANVAS_DEMO=true`. It then calls recorded reviews
+  test reviews and forwards Studio's requests to the API, because browsers keep the sign-in cookie
+  within one site. Only the address in `KHMERCANVAS_ALLOWED_ORIGINS` can sign in, so preview addresses cannot.
 - **Samples:** the first start adds four geometric samples, from draft to waiting for cultural
   review. None is culturally approved or published.
 - **Wrong codes:** ten in a minute, from everyone together, block all attempts until a minute has
