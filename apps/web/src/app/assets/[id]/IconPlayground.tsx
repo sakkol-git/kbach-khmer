@@ -10,7 +10,13 @@ import { isHexColor, renderIcon, type IconRender } from "kbach-khmer";
 import { CodeTabs, type CodeTab } from "../../../components/CodeTabs";
 import { FIELD_HELP, FIELD_LABEL, STATUS_ERROR, buttonClass } from "../../../components/ui";
 import { hasPackageExport, type IconEntry } from "../../../lib/catalog";
-import { iconAccessibilitySnippet, iconJavascriptSnippet } from "../../../lib/snippets";
+import {
+  iconAccessibilitySnippet,
+  iconJavascriptSnippet,
+  serverIconSnippet,
+} from "../../../lib/snippets";
+import { publicAssetUrl } from "../../../lib/api/public";
+import { ServerCodeNote } from "./ServerCodeNote";
 
 import { ICON_SIZE_PRESETS } from "../../../lib/playground-link";
 
@@ -67,7 +73,7 @@ export function IconPlayground({ entry, slots, initialSize, initialColor }: Icon
   );
   const render = renders.get(size) ?? renderIcon(asset, { size, color });
 
-  // A package import example only exists for assets the package exports.
+  // Assets outside the package are loaded from the catalog server instead of imported.
   const tabs: CodeTab[] = [
     ...(hasPackageExport(entry)
       ? [
@@ -78,7 +84,14 @@ export function IconPlayground({ entry, slots, initialSize, initialColor }: Icon
             code: iconJavascriptSnippet(entry, { size, color }),
           },
         ]
-      : []),
+      : [
+          {
+            id: "js",
+            label: "JavaScript",
+            fileName: "icon.mjs",
+            code: serverIconSnippet(publicAssetUrl(entry.id), { size, color }),
+          },
+        ]),
     {
       id: "a11y",
       label: "Accessible HTML",
@@ -212,12 +225,7 @@ export function IconPlayground({ entry, slots, initialSize, initialColor }: Icon
             <h2 id={`${ids}-code`}>
               <Label id="Code" />
             </h2>
-            {hasPackageExport(entry) ? null : (
-              <p className="text-small text-fg-muted">
-                This revision is not in the package, so there is no import example. Use the SVG
-                markup or the downloads.
-              </p>
-            )}
+            {hasPackageExport(entry) ? null : <ServerCodeNote />}
             <p className="text-small text-fg-muted">
               Uses the size and color above. The HTML example shows the icon hidden from assistive
               technology next to visible text, and alone in a button that carries the accessible

@@ -48,11 +48,12 @@ export function AssetBreadcrumb({
     <nav aria-label="Breadcrumb">
       <ol className="m-0 flex list-none flex-wrap gap-x-2 p-0 text-small text-fg-muted [&_li+li]:before:mr-2 [&_li+li]:before:content-['/']">
         <li>
+          {/* The package's samples are listed in the docs, not in the catalog. */}
           <Link
-            href={catalogHref}
+            href={entry.isDevelopmentFixture ? "/docs/reference#fixtures" : catalogHref}
             className="text-fg-muted no-underline hover:text-fg hover:underline"
           >
-            <Label id="Catalog" />
+            {entry.isDevelopmentFixture ? "Samples" : <Label id="Catalog" />}
           </Link>
         </li>
         <li aria-current="page">{entry.nameEn}</li>

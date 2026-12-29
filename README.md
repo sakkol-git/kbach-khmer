@@ -127,7 +127,7 @@ To run the Studio pilot locally, follow these steps.
 1. Start PostgreSQL and the API in simulator mode (`apps/api/README.md`, steps 1–4). It listens on
    http://localhost:8085.
 2. Run `pnpm dev:web` and open http://localhost:3000/studio (designer, reviewer and publisher
-   views) and http://localhost:3000/catalog (published assets and fixtures).
+   views) and http://localhost:3000/catalog (published assets only).
 
 The public catalog, customization, exports and JavaScript package work without signing in.
 Studio is closed by default. The [local MEAKEA pilot](document/15-studio-meakea-pilot.md)

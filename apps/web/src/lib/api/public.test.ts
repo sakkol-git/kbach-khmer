@@ -5,7 +5,7 @@
 import { readFileSync } from "node:fs";
 import { renderIcon } from "kbach-khmer";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { DEFAULT_FILTERS, hasPackageExport, isCulturallyReviewed, reviewCounts } from "../catalog";
+import { hasPackageExport, isCulturallyReviewed } from "../catalog";
 import { API_BASE_URL } from "./config";
 import { getPublicAsset, listPublicAssets, publicEntry } from "./public";
 
@@ -67,11 +67,6 @@ describe("publicEntry", () => {
     const publication = { ...(recorded.publication as object), culturalReview: "not-reviewed" };
     const older = publicEntry({ ...recorded, publication });
     expect(isCulturallyReviewed(older)).toBe(false);
-    expect(reviewCounts([entry, older], DEFAULT_FILTERS)).toEqual({
-      all: 2,
-      approved: 1,
-      "not-reviewed": 1,
-    });
   });
 
   it("shows accepted claims only, and none from an older API", () => {

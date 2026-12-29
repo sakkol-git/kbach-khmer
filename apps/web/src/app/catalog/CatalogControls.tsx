@@ -16,8 +16,8 @@ import { SELECT, SELECT_QUIET, buttonClass } from "../../components/ui";
 
 /**
  * The catalog's search form. Filters live in the URL: each change replaces
- * the query string, and the server renders the matching fixtures and asks
- * the API for the matching published assets. Typing is debounced.
+ * the query string, and the server asks the API for the matching published
+ * assets. Typing is debounced.
  */
 export function CatalogControls({
   filters,

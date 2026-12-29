@@ -6,6 +6,8 @@ import { LiveExample } from "../../components/LiveExample";
 import { NOTICE } from "../../components/ui";
 import { LIBRARY_VERSION } from "../../lib/version";
 import { DocsPage, Section } from "./parts";
+import { INSTALL_COMMAND, serverBorderSnippet } from "../../lib/snippets";
+import { publicAssetUrl } from "../../lib/api/public";
 import { APPLY_BORDER } from "./snippets";
 
 export const metadata: Metadata = {
@@ -20,8 +22,6 @@ const FACTS = [
   ["Modules", "ESM, with TypeScript types"],
 ] as const;
 
-const INSTALL = "npm install kbach-khmer";
-
 export default function DocsStart() {
   return (
     <DocsPage
@@ -31,7 +31,7 @@ export default function DocsStart() {
     >
       <Section id="install" title="Install">
         <p>Install the package from npm. You need Node.js 22.12 or later.</p>
-        <CodeBlock code={INSTALL} title="Terminal" label="install command" />
+        <CodeBlock code={INSTALL_COMMAND} title="Terminal" label="install command" />
         <p className="text-fg-muted">
           The package is ESM-only, ships TypeScript declarations and has no runtime dependencies.
         </p>
@@ -52,6 +52,26 @@ export default function DocsStart() {
           The library never touches your page by itself, so you apply the values. Next:{" "}
           <Link href="/docs/borders">more about borders</Link> or{" "}
           <Link href="/docs/icons">icons</Link>.
+        </p>
+      </Section>
+
+      <Section id="catalog" title="Use a piece from the catalog">
+        <p>
+          The <Link href="/catalog">catalog</Link> comes live from our server. The server stores
+          each drawing as data, and the package draws it. This script loads a piece and writes it as
+          CSS. Its asset page fills in the address, color and size for you.
+        </p>
+        <CodeBlock
+          code={serverBorderSnippet(publicAssetUrl("your-asset-id"), {
+            color: "#8b5e34",
+            motifSize: 96,
+          })}
+          title="border.mjs"
+          label="catalog example"
+        />
+        <p className="text-fg-muted">
+          Run it on your server or when you build your site. The catalog server refuses requests
+          from pages on other websites. Check the reuse terms on the asset page first.
         </p>
       </Section>
 

@@ -7,13 +7,9 @@ import { buttonClass } from "../../components/ui";
 import { isApiError } from "../../lib/api/client";
 import { listPublicAssets, type PublicPage } from "../../lib/api/public";
 import {
-  CATALOG,
   CATEGORY_KIND,
-  filterCatalog,
   filtersFromParams,
   filtersToSearch,
-  listsFixtures,
-  reviewCounts,
   withoutFixtureIds,
   type CatalogFilters,
 } from "../../lib/catalog";
@@ -24,7 +20,7 @@ import { Wall } from "../../components/Wall";
 export const metadata: Metadata = {
   title: "Catalog",
   description:
-    "Browse KhmerCanvas assets (first collection: Kbach Khmer): development fixtures and assets published through the submission workflow after a cultural review.",
+    "Browse KhmerCanvas assets (first collection: Kbach Khmer), published through the submission workflow after a cultural review.",
 };
 
 /** Published assets per page. */
@@ -75,9 +71,10 @@ function plural(count: number, one: string, many: string): string {
 }
 
 /**
- * The catalog renders on every request: fixtures come from the package,
- * published assets from the API's public endpoint (never from studio
- * records), so a newly published asset appears without a rebuild.
+ * The catalog shows what the server has published and nothing else. It renders
+ * on every request from the API's public endpoint (never from studio records),
+ * so a newly published asset appears without a rebuild. The package's own
+ * samples are on the homepage and in the docs.
  */
 export default async function CatalogPage({
   searchParams,
@@ -86,38 +83,31 @@ export default async function CatalogPage({
 }) {
   const filters = filtersFromParams(toParams(await searchParams));
   const published = await loadPublished(filters);
-  const fixtures = filterCatalog(CATALOG, filters);
-  const fixtureCounts = reviewCounts(CATALOG, filters);
 
   // The API already applied the review filter to this page.
-  const publishedItems = published.ok ? withoutFixtureIds(published.page.items) : [];
-  const publishedTotal = published.ok ? published.page.totalItems : 0;
+  const items = published.ok ? withoutFixtureIds(published.page.items) : [];
+  const total = published.ok ? published.page.totalItems : 0;
   const counts = published.ok
     ? {
-        all: fixtureCounts.all + published.all,
-        approved: fixtureCounts.approved + published.approved,
-        "not-reviewed": fixtureCounts["not-reviewed"] + published.all - published.approved,
+        all: published.all,
+        approved: published.approved,
+        "not-reviewed": published.all - published.approved,
       }
     : null;
   const totalPages = published.ok ? published.page.totalPages : 0;
 
   const search = filtersToSearch(filters);
-  // Without published pages to follow (API down), the fixtures are the whole list.
-  const showFixtures = !published.ok || listsFixtures(filters.page, totalPages);
-  const items = showFixtures ? [...publishedItems, ...fixtures] : publishedItems;
+  const unfiltered = published.ok && filtersToSearch({ ...filters, page: 0 }) === "";
   const outsidePage = published.ok && filters.page > 0 && filters.page >= totalPages;
   const pageHref = (page: number) => `/catalog${filtersToSearch({ ...filters, page })}`;
   const summary = (
     <>
       <p role="status">
-        {published.ok
-          ? plural(publishedTotal + fixtures.length, "result", "results")
-          : plural(fixtures.length, "sample", "samples")}
+        {plural(total, "result", "results")}
         {totalPages > 1 && !outsidePage ? `, page ${filters.page + 1} of ${totalPages}` : ""}
       </p>
       <p>
-        Samples are geometric tests, not reviewed Khmer artwork.{" "}
-        <Link href="/docs/reference#fixtures">About samples</Link>
+        Live from the catalog server. <Link href="/docs#catalog">Use a piece with the package</Link>
       </p>
     </>
   );
@@ -128,22 +118,30 @@ export default async function CatalogPage({
           <Label id="Catalog" />
         </h1>
         <CatalogControls filters={filters} counts={counts} />
-        {!published.ok && <PublicApiError what="Published assets" detail={published.message} />}
+        {!published.ok && <PublicApiError what="The catalog" detail={published.message} />}
         {outsidePage && (
           <p className="py-10">
             This page is out of range. <Link href={pageHref(0)}>Go to the first page</Link>
           </p>
         )}
-        {items.length === 0 && !outsidePage && (
-          <StateMessage title={published.ok ? "No matching assets" : "No matching samples"}>
+        {published.ok && items.length === 0 && !outsidePage && (
+          <StateMessage title={unfiltered ? "Nothing published yet" : "No matching assets"}>
             <p>
-              {filters.review === "approved" && publishedTotal === 0
-                ? "No culturally verified artwork is available yet."
-                : "Try a shorter name in Khmer or English, or choose another category."}
+              {unfiltered
+                ? "Pieces appear here when the server publishes them. The package includes samples you can try now."
+                : filters.review === "approved"
+                  ? "No culturally verified artwork matches."
+                  : "Try a shorter name in Khmer or English, or choose another category."}
             </p>
-            <Link className={buttonClass("secondary")} href="/catalog">
-              Show all assets
-            </Link>
+            {unfiltered ? (
+              <Link className={buttonClass("secondary")} href="/docs/reference#fixtures">
+                See the samples
+              </Link>
+            ) : (
+              <Link className={buttonClass("secondary")} href="/catalog">
+                Show all assets
+              </Link>
+            )}
           </StateMessage>
         )}
       </div>

@@ -56,10 +56,6 @@ export function isCulturallyReviewed(entry: CatalogEntry): boolean {
  */
 export const REVIEWED_TEXT = DEMO_SITE ? "Test review only" : "Culturally verified";
 
-function reviewOf(entry: CatalogEntry): Exclude<ReviewFilter, "all"> {
-  return isCulturallyReviewed(entry) ? "approved" : "not-reviewed";
-}
-
 interface EntryBase {
   /** Stable asset identifier, also the URL segment. */
   readonly id: string;
@@ -67,8 +63,6 @@ interface EntryBase {
   readonly nameKm: string | null;
   /** English display name (for fixtures, a technical label). */
   readonly nameEn: string;
-  /** Extra searchable spellings, kept separately from the reviewed names. */
-  readonly aliases: readonly string[];
   readonly summary: string;
   readonly creator: string;
   /** Source record, or `null` when there is none. */
@@ -178,7 +172,6 @@ interface FixtureText {
   readonly exportName: string;
   readonly nameEn: string;
   readonly summary: string;
-  readonly aliases: readonly string[];
 }
 
 function fixtureRecord(asset: HorizontalBorderAsset | IconAsset, text: FixtureText) {
@@ -186,7 +179,6 @@ function fixtureRecord(asset: HorizontalBorderAsset | IconAsset, text: FixtureTe
     id: asset.id,
     nameKm: null,
     nameEn: text.nameEn,
-    aliases: text.aliases,
     summary: text.summary,
     creator: asset.provenance.kind === "development-fixture" ? asset.provenance.author : "",
     source: null,
@@ -226,35 +218,30 @@ export const CATALOG: readonly Exported<CatalogEntry>[] = [
     nameEn: "Geometric test border",
     summary:
       "Top and bottom rules with diamonds and dots. Half-diamonds at each edge join across tiles, which makes seams easy to spot.",
-    aliases: ["diamond", "geometric", "fixture"],
   }),
   borderFixture(devSteppedBorder, {
     exportName: "devSteppedBorder",
     nameEn: "Stepped test border",
     summary:
       "A symmetric stepped silhouette on a baseline. Useful for checking straight edges and proportions at small sizes.",
-    aliases: ["stepped", "steps", "fixture"],
   }),
   borderFixture(devDottedBorder, {
     exportName: "devDottedBorder",
     nameEn: "Dotted test border",
     summary:
       "Alternating large and small dots between two thin rules. Useful for checking circles and fine detail.",
-    aliases: ["dots", "dotted", "fixture"],
   }),
   borderFixture(devCurvedBorder, {
     exportName: "devCurvedBorder",
     nameEn: "Curved test border",
     summary:
       "An open oval above a wavy band. Useful for checking curves, a cut-out and a smooth join between tiles.",
-    aliases: ["curve", "curved", "wave", "oval", "fixture"],
   }),
   iconFixture(devDoorway, {
     exportName: "devDoorway",
     nameEn: "Doorway test icon",
     summary:
       "A stepped doorway outline with a pointed opening, standing on a threshold. Useful for checking diagonals and a solid silhouette at 16 px.",
-    aliases: ["doorway", "door", "gate", "icon", "fixture"],
     intendedUse:
       "Test of a functional icon, such as one labelling an “Open” or “Enter” action. A functional icon needs an accessible name where it is used.",
     exampleAction: "Open",
@@ -264,7 +251,6 @@ export const CATALOG: readonly Exported<CatalogEntry>[] = [
     nameEn: "Book test icon",
     summary:
       "An open book with two pages and a cover edge. Useful for checking thin gaps and slanted edges at small sizes.",
-    aliases: ["book", "read", "icon", "fixture"],
     intendedUse:
       "Test of a functional icon, such as one labelling a “Read” or “Guide” link. A functional icon needs an accessible name where it is used.",
     exampleAction: "Read",
@@ -274,7 +260,6 @@ export const CATALOG: readonly Exported<CatalogEntry>[] = [
     nameEn: "Woven tile test icon",
     summary:
       "A framed square with solid and striped cells. Useful for checking fine parallel lines, which blur first at small sizes.",
-    aliases: ["woven", "weave", "tile", "pattern", "icon", "fixture"],
     intendedUse:
       "Test of a decorative icon: it labels no action and is hidden from assistive technology where it is used.",
     exampleAction: null,
@@ -289,15 +274,6 @@ export const CATALOG: readonly Exported<CatalogEntry>[] = [
 export function withoutFixtureIds<T extends { readonly id: string }>(entries: readonly T[]): T[] {
   const taken = new Set(CATALOG.map((entry) => entry.id));
   return entries.filter((entry) => !taken.has(entry.id));
-}
-
-/**
- * Whether a catalog page lists the package fixtures. They follow the last
- * published asset, so paging through the catalog shows each of them once.
- * `publishedPages` is 0 when nothing published matches.
- */
-export function listsFixtures(page: number, publishedPages: number): boolean {
-  return page === Math.max(publishedPages, 1) - 1;
 }
 
 /** The API's asset kind for a catalog category. */
@@ -321,16 +297,11 @@ export function findEntry(id: string): Exported<CatalogEntry> | undefined {
   return CATALOG.find((entry) => entry.id === id);
 }
 
-/** Lowercase, Unicode-normalized form used for matching in either script. */
-export function normalizeQuery(value: string): string {
-  return value.normalize("NFC").trim().toLocaleLowerCase().replace(/\s+/g, " ");
-}
-
 export interface CatalogFilters {
   readonly query: string;
   readonly category: CategoryId | "all";
   readonly review: ReviewFilter;
-  /** Catalog page, from 0. Published assets are paged; fixtures follow the last of them. */
+  /** Catalog page, from 0. */
   readonly page: number;
 }
 
@@ -340,23 +311,6 @@ export const DEFAULT_FILTERS: CatalogFilters = {
   review: "all",
   page: 0,
 };
-
-/** Entries matching the search text (Khmer or English names, aliases, id) and filters. */
-export function filterCatalog(
-  entries: readonly CatalogEntry[],
-  filters: CatalogFilters,
-): CatalogEntry[] {
-  const query = normalizeQuery(filters.query);
-  return entries.filter((entry) => {
-    if (filters.category !== "all" && entry.category !== filters.category) return false;
-    if (filters.review !== "all" && reviewOf(entry) !== filters.review) return false;
-    if (query === "") return true;
-    const haystack = [entry.nameKm ?? "", entry.nameEn, entry.id, ...entry.aliases].map(
-      normalizeQuery,
-    );
-    return haystack.some((text) => text.includes(query));
-  });
-}
 
 /** Read filters from URL search parameters, ignoring unknown values. */
 export function filtersFromParams(params: { get(name: string): string | null }): CatalogFilters {
@@ -381,23 +335,4 @@ export function filtersToSearch(filters: CatalogFilters): string {
   if (filters.page > 0) params.set("page", String(filters.page + 1));
   const search = params.toString();
   return search === "" ? "" : `?${search}`;
-}
-
-/**
- * How many entries each review-status option would show, given the current
- * search text and category. Counts come from the catalog itself, so the
- * filter never advertises results it cannot show.
- */
-export function reviewCounts(
-  entries: readonly CatalogEntry[],
-  filters: CatalogFilters,
-): Record<ReviewFilter, number> {
-  const matching = filterCatalog(entries, { ...filters, review: "all" });
-  const count = (status: ReviewFilter) =>
-    matching.filter((entry) => reviewOf(entry) === status).length;
-  return {
-    all: matching.length,
-    approved: count("approved"),
-    "not-reviewed": count("not-reviewed"),
-  };
 }

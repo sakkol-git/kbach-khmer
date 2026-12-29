@@ -5,7 +5,7 @@ import { useState, type ReactNode } from "react";
 import { borderFill, entryDrawing, floodStyle, inkOn, lineMask } from "../lib/artwork";
 import type { BorderEntry, Exported } from "../lib/catalog";
 import { playgroundHref } from "../lib/playground-link";
-import { javascriptSnippet } from "../lib/snippets";
+import { INSTALL_COMMAND, javascriptSnippet } from "../lib/snippets";
 import { describeParts, drawingParts } from "../lib/drawing-view";
 import { CodeBlock } from "./CodeBlock";
 import { ColorPresets } from "./ColorPresets";
@@ -128,7 +128,8 @@ export function HomeStory({
               <Label id="The collection" />
             </h2>
             <p className="text-fg-muted">
-              Geometric samples for now. Khmer artwork awaits cultural review.
+              Geometric samples from the npm package, drawn by it on this page. Khmer artwork awaits
+              cultural review.
             </p>
           </div>
           <Link href="/catalog" className={buttonClass("secondary")}>
@@ -145,14 +146,17 @@ export function HomeStory({
               <Label id="The code, in your color" />
             </h2>
             <p className="max-w-[48ch] text-subheading text-fg-muted">
-              This draws the border above. The library is plain JavaScript, so it works in vanilla
-              pages, React and Vue.
+              This page draws its borders and icons with our own npm package. This code draws the
+              border above. The package also works with React and Vue.
             </p>
             <Link href="/docs#install" className={buttonClass("secondary")}>
               <Label id="Installation guide" />
             </Link>
           </div>
-          <CodeBlock code={code} title="main.js" label="JavaScript example" />
+          <div className="grid min-w-0 content-start gap-4">
+            <CodeBlock code={INSTALL_COMMAND} title="Terminal" label="install command" />
+            <CodeBlock code={code} title="main.js" label="JavaScript example" />
+          </div>
         </div>
       </section>
     </>

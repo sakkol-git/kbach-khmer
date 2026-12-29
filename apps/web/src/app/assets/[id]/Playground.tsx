@@ -23,9 +23,13 @@ import {
   cssSnippet,
   javascriptSnippet,
   reactSnippet,
+  serverBorderReactSnippet,
+  serverBorderSnippet,
   vueSnippet,
   type SnippetSettings,
 } from "../../../lib/snippets";
+import { publicAssetUrl } from "../../../lib/api/public";
+import { ServerCodeNote } from "./ServerCodeNote";
 
 const WIDTH_PRESETS = [
   { id: "full", label: "Fit width", width: null },
@@ -94,7 +98,7 @@ export function Playground({ entry, slots, initialSize, initialColor }: Playgrou
 
   const tabs: CodeTab[] = [
     { id: "css", label: "CSS", fileName: "border.css", code: cssSnippet(render) },
-    // A package import example only exists for assets the package exports.
+    // Assets outside the package are loaded from the catalog server instead of imported.
     ...(hasPackageExport(entry)
       ? [
           {
@@ -116,7 +120,20 @@ export function Playground({ entry, slots, initialSize, initialColor }: Playgrou
             code: reactSnippet(entry, settings),
           },
         ]
-      : []),
+      : [
+          {
+            id: "js",
+            label: "JavaScript",
+            fileName: "border.mjs",
+            code: serverBorderSnippet(publicAssetUrl(entry.id), settings),
+          },
+          {
+            id: "react",
+            label: "React (server)",
+            fileName: "PageBorder.jsx",
+            code: serverBorderReactSnippet(publicAssetUrl(entry.id), settings),
+          },
+        ]),
   ];
 
   function onColorText(value: string) {
@@ -268,10 +285,9 @@ export function Playground({ entry, slots, initialSize, initialColor }: Playgrou
               <Label id="Code" />
             </h2>
             <p className="text-small text-fg-muted">
-              {hasPackageExport(entry)
-                ? "Uses the settings above, so the copied code draws the border shown at actual size."
-                : "This revision is not in the package, so there is no import example. Use the CSS or the downloads."}
+              Uses the settings above, so the copied code draws the border shown at actual size.
             </p>
+            {hasPackageExport(entry) ? null : <ServerCodeNote />}
             {invalid ? (
               <p role="status" className={STATUS_ERROR}>
                 Correct the settings above to copy code.

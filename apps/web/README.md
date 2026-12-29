@@ -4,11 +4,11 @@ The KhmerCanvas website: a catalog, developer documentation and a customization 
 built on the workspace `kbach-khmer` library. See the
 [web client implementation record](../../document/12-web-client-implementation-record.md).
 
-> **Pre-release.** The catalog shows two kinds of content, labelled on every card and page:
-> **development fixtures** (geometric test shapes shipped with the package, listed in
-> `src/lib/catalog.ts`) and assets **published through the submission workflow** by the local
-> API in [`apps/api`](../api/README.md). Fixtures are not reviewed Khmer
-> artwork. A published asset shows "Culturally verified" only when the API holds a recorded cultural
+> **Pre-release.** The site shows two kinds of content, labelled on every page. The **catalog** lists
+> only assets published through the submission workflow, live from the API in
+> [`apps/api`](../api/README.md). The **homepage and docs** use the **development fixtures**
+> (geometric test shapes shipped with the package, listed in `src/lib/catalog.ts`), drawn by the
+> package itself. Fixtures are not reviewed Khmer artwork. A published asset shows "Culturally verified" only when the API holds a recorded cultural
 > approval for that revision.
 
 ## Pages
@@ -27,6 +27,8 @@ API call; published assets come only from the API's public endpoints (`/api/publ
 never the studio's records), fetched with `cache: "no-store"`, so a new publication or revision
 appears on reload without a rebuild. A fixture ID always means the fixture; the API refuses IDs
 starting with `dev-`. If the API is down, both pages say so instead of showing an empty list.
+The code on a published asset's page loads it from the API and draws it with the npm package; an
+asset the package contains is imported instead.
 
 ## Stack
 
@@ -61,7 +63,7 @@ src/
     docs/              # Guides, runnable examples (lib/live-example.ts) and the reference
     studio/            # Team management, design, review and publication over the API
   components/          # Header nav, theme toggle, border strip, cards, code blocks, tabs, ui.ts recipes
-  lib/                 # Catalog data and filtering, code snippets, PNG export, theme, errors
+  lib/                 # Package fixtures, catalog filters, code snippets, PNG export, theme, errors
     api/               # Typed API client, public-catalog mapping, recorded API responses for tests
     workflow/          # Workflow types and helpers, data hooks, write outcomes, unsaved-input copy
                        # (*.test.ts files are Vitest unit tests)

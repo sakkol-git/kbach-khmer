@@ -5,6 +5,8 @@
 import type { BorderRender } from "kbach-khmer";
 import type { BorderEntry, Exported, IconEntry } from "./catalog";
 
+export const INSTALL_COMMAND = "npm install kbach-khmer";
+
 export interface SnippetSettings {
   readonly color: string;
   readonly motifSize: number;
@@ -144,5 +146,76 @@ ${note}
 <button type="button" aria-label="${action}">
   ${svg}
 </button>
+`;
+}
+
+/**
+ * Code for a published piece the package does not contain: load its data from
+ * the catalog server and draw it with the npm package.
+ *
+ * It writes a file, because the server refuses requests from pages on other
+ * websites, and because a build keeps its artwork when the server is down or
+ * publishes a newer revision.
+ */
+function loadAsset(assetUrl: string): string {
+  return `const response = await fetch("${assetUrl}");
+if (!response.ok) throw new Error(\`The catalog answered HTTP \${response.status}\`);
+const { asset } = await response.json();`;
+}
+
+/** Node.js script that writes a published border as a CSS file. */
+export function serverBorderSnippet(assetUrl: string, settings: SnippetSettings): string {
+  return `// Run with Node.js 22.12 or later: node border.mjs
+import { writeFile } from "node:fs/promises";
+import { renderBorder } from "kbach-khmer";
+
+${loadAsset(assetUrl)}
+
+const border = renderBorder(asset, {
+  color: "${settings.color}",
+  motifSize: ${settings.motifSize},
+});
+
+await writeFile("border.css", \`.page-border { \${border.cssText} }\\n\`);
+// In your page: <div class="page-border" aria-hidden="true"></div>
+`;
+}
+
+/** Next.js server component that draws a published border. */
+export function serverBorderReactSnippet(assetUrl: string, settings: SnippetSettings): string {
+  return `// A server component, for example in Next.js.
+import { renderBorder } from "kbach-khmer";
+
+export async function PageBorder() {
+${loadAsset(assetUrl).replace(/^/gm, "  ")}
+
+  const border = renderBorder(asset, { color: "${settings.color}", motifSize: ${settings.motifSize} });
+  return (
+    <div
+      aria-hidden="true"
+      style={{
+        backgroundImage: border.backgroundImage,
+        backgroundRepeat: border.backgroundRepeat,
+        backgroundSize: border.backgroundSize,
+        backgroundPosition: border.backgroundPosition,
+        height: border.height,
+      }}
+    />
+  );
+}
+`;
+}
+
+/** Node.js script that writes a published icon as an SVG file. */
+export function serverIconSnippet(assetUrl: string, settings: IconSnippetSettings): string {
+  return `// Run with Node.js 22.12 or later: node icon.mjs
+import { writeFile } from "node:fs/promises";
+import { renderIcon } from "kbach-khmer";
+
+${loadAsset(assetUrl)}
+
+const icon = renderIcon(asset, { size: ${settings.size}, color: "${settings.color}" });
+
+await writeFile(icon.fileName, icon.svg);
 `;
 }

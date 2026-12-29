@@ -70,7 +70,6 @@ export function publicEntry(
     id,
     nameKm: text(v.nameKm, "Khmer name") || null,
     nameEn: text(v.nameEn, "name") || id,
-    aliases: [] as string[],
     summary: text(v.summary, "summary"),
     creator: text(v.creator, "creator"),
     source: text(v.source, "source") || null,
@@ -198,11 +197,14 @@ export async function listPublicAssets(
   };
 }
 
+/** Public address of one published asset, for code examples. */
+export function publicAssetUrl(id: string): string {
+  return apiUrl(API_BASE_URL, `/api/public/assets/${encodeURIComponent(id)}`);
+}
+
 /** The published asset, or `null` when the API knows no published asset with this ID. */
 export async function getPublicAsset(id: string): Promise<CatalogEntry | null> {
-  const { status, body } = await getJson(
-    apiUrl(API_BASE_URL, `/api/public/assets/${encodeURIComponent(id)}`),
-  );
+  const { status, body } = await getJson(publicAssetUrl(id));
   if (status === 404) return null;
   if (status !== 200) throw failure(status, body);
   return publicEntry(body);
