@@ -69,7 +69,11 @@ export async function generateMetadata({ params }: AssetPageProps): Promise<Meta
     return { title: name, description: found.entry.summary };
   }
   const t = await getTranslations("asset");
-  return { title: found.kind === "missing" ? t("notFound") : t("unavailable.title") };
+  // An error page must not replace the asset in search results.
+  return {
+    title: found.kind === "missing" ? t("notFound") : t("unavailable.title"),
+    robots: { index: false },
+  };
 }
 
 export default async function AssetPage({ params, searchParams }: AssetPageProps) {

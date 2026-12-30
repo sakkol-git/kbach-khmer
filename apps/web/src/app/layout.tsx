@@ -24,7 +24,6 @@ export async function generateMetadata(): Promise<Metadata> {
     description: t("description"),
     openGraph: { siteName: "KhmerCanvas", type: "website" },
     twitter: { card: "summary_large_image" },
-    robots: { index: false, follow: false },
   };
 }
 

@@ -32,7 +32,7 @@
 | The export form uses the app's own messages instead of the browser's validation bubbles. | Messages are announced in a live region, name the field and say what to do. |
 | Theme choice is stored in `localStorage` and applied by a small inline script before first paint. | There is no flash of the wrong theme, and the system theme stays the default. |
 | `eslint-config-next` is not used. The React Hooks and Next.js plugins are configured directly. `jsx-a11y` is not added. | `eslint-config-next` and `eslint-plugin-jsx-a11y` do not yet support ESLint 10. Accessibility was checked in the browser instead (W5). |
-| Pages ask search engines not to index them (`robots: noindex`). | The site is pre-release and shows only test patterns. |
+| Public pages can be indexed by search engines since 2026-12-30, with a `robots.txt` and a sitemap of the public pages and published assets. Studio pages still ask not to be indexed (`noindex`), and `robots.txt` does not block them, because a search engine must open a page to read that. **Previous position:** no page could be indexed, because the site was pre-release and showed only test patterns. | The project decided to make the public pages findable. The site no longer shows test patterns. The catalog is included although its cultural approvals are test reviews and some of its content has not been researched or reviewed yet: the site has few visitors, so the project accepts this for now. |
 | Contributor, review and publication screens are deferred. | They need `apps/api`. Recorded in document 10. |
 
 ## Verification evidence

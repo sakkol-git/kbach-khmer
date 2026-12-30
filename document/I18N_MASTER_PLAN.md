@@ -13,7 +13,7 @@ Labels used below: **[C]** confirmed in the repository or by a command run for t
 5. **Translate API failures in the website from stable codes.** Keep the API's English `message` unchanged. Only one additive API field is needed, for per-field validation codes (step 5.2).
 6. **Keep Khmer off in production until a fluent reviewer signs it off.** Document 10 already records this condition: "Add a Khmer interface locale once reviewed translations exist." One build setting, `NEXT_PUBLIC_KHMERCANVAS_KHMER_UI`, controls it and is also the rollback. While it is off, pages stay prerendered.
 
-The main cost: reading a cookie in the root layout makes every page render per request. Today `/`, the seven `/docs` pages, all 128 study pages and the fixed Studio pages are prerendered **[C]**. That is acceptable while the site is `robots: noindex`, but it is a real cost: measure it in step 2.2 before going further. Section 9 states when to choose URLs instead.
+The main cost: reading a cookie in the root layout makes every page render per request. Today `/`, the seven `/docs` pages, all 128 study pages and the fixed Studio pages are prerendered **[C]**. Search engines can index the public pages since 2026-12-30, so it is a real cost: measure it in step 2.2 before going further. Section 9 states when to choose URLs instead.
 
 The work is mostly extraction. The scan from step 1.2 finds **1,362 strings in 84 files**: about 660 in Studio, 284 in the documentation, 138 on asset pages and 280 elsewhere. The largest files are `DesignerScreens.tsx` (157), `docs/reference/page.tsx` (102), `ReviewScreens.tsx` (87) and `workflow/parts.tsx` (62).
 
@@ -70,7 +70,7 @@ The API sends no email or notification: no mail dependency or template was found
 | Approach | Fits because | Rejected or chosen because |
 |---|---|---|
 | **`next-intl` without routing** | Server and client components, ICU plurals, rich text with links, typed keys | **Chosen.** Smallest change that covers every need |
-| `next-intl` with `/[locale]` URLs | Shareable language, search indexing, static rendering per locale | Every route file moves and every hand-built path changes (`filtersToSearch`, `playground-link.ts`, `canOpen()`, `StudioNav`). No indexing benefit while `noindex` is set. Same message files, so it can follow later |
+| `next-intl` with `/[locale]` URLs | Shareable language, search indexing, static rendering per locale | Every route file moves and every hand-built path changes (`filtersToSearch`, `playground-link.ts`, `canOpen()`, `StudioNav`). Search engines can index the public pages since 2026-12-30, but only in English while Khmer is off. Same message files, so it can follow later |
 | Extend `LanguagePreview` | No dependency | Keys are English sentences, no plurals or rich text, client only, no persistence. Would mean rebuilding a library |
 | Next.js dictionaries only | Official pattern | Plain objects; plurals, typed arguments and client access would be custom code |
 
@@ -605,7 +605,7 @@ The scan cannot see text from the API, the database or unusual string building. 
 | Khmer asset summaries (`summaryKm`) | Product and API | Separate project |
 | Latin or Khmer digits | Documentation lead | Latin: matches platform defaults and technical values |
 
-**When to move to `/[locale]` URLs:** when `robots.index` in `layout.tsx` becomes `true`, when people need to share a link in a fixed language, or when response time measurements require static pages. Messages and components carry over.
+**When to move to `/[locale]` URLs:** before Khmer is switched on, if search engines should list the Khmer pages (the public pages can be indexed since 2026-12-30, and a cookie gives them only the English ones), when people need to share a link in a fixed language, or when response time measurements require static pages. Messages and components carry over.
 
 ### Rollout
 
