@@ -89,14 +89,18 @@ export function Stage({
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     if (invalid) return;
-    const url = new URL(location.href);
-    // Someone who goes back at once is already at another address.
-    if (url.pathname !== playgroundHref(entry.id)) return;
-    url.searchParams.set("color", color.slice(1));
-    url.searchParams.set("size", String(size));
-    if (duration === undefined) url.searchParams.delete("duration");
-    else url.searchParams.set("duration", String(duration));
-    if (url.href !== location.href) history.replaceState(null, "", url);
+    // Once a drag rests: Safari stops the page at 100 changes in 10 seconds.
+    const timer = setTimeout(() => {
+      const url = new URL(location.href);
+      // Someone who goes back at once is already at another address.
+      if (url.pathname !== playgroundHref(entry.id)) return;
+      url.searchParams.set("color", color.slice(1));
+      url.searchParams.set("size", String(size));
+      if (duration === undefined) url.searchParams.delete("duration");
+      else url.searchParams.set("duration", String(duration));
+      if (url.href !== location.href) history.replaceState(null, "", url);
+    }, 300);
+    return () => clearTimeout(timer);
   }, [entry.id, color, size, duration, invalid]);
 
   // The use examples bring their own grounds, so a filled stage would hide them.
