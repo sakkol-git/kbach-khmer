@@ -1,7 +1,14 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useId, useState, type CSSProperties, type PointerEvent, type ReactNode } from "react";
+import {
+  useId,
+  useRef,
+  useState,
+  type CSSProperties,
+  type PointerEvent,
+  type ReactNode,
+} from "react";
 import { cx } from "./ui";
 
 /**
@@ -38,6 +45,8 @@ export function Compare({
   const t = useTranslations("catalog.compare");
   const id = useId();
   const [split, setSplit] = useState(start);
+  /** Where a finger came down, until it moves sideways. Before that it may only scroll the page. */
+  const touched = useRef<{ readonly x: number; readonly y: number } | null>(null);
 
   function follow(event: PointerEvent<HTMLDivElement>) {
     const box = event.currentTarget.getBoundingClientRect();
@@ -68,9 +77,18 @@ export function Compare({
         onPointerDown={(event) => {
           if (event.button !== 0) return;
           event.currentTarget.setPointerCapture(event.pointerId);
-          follow(event);
+          touched.current =
+            event.pointerType === "touch" ? { x: event.clientX, y: event.clientY } : null;
+          if (!touched.current) follow(event);
         }}
         onPointerMove={(event) => {
+          if (!event.currentTarget.hasPointerCapture(event.pointerId)) return;
+          const from = touched.current;
+          if (from && Math.abs(event.clientX - from.x) <= Math.abs(event.clientY - from.y)) return;
+          touched.current = null;
+          follow(event);
+        }}
+        onPointerUp={(event) => {
           if (event.currentTarget.hasPointerCapture(event.pointerId)) follow(event);
         }}
       >
