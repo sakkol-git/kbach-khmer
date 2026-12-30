@@ -4,7 +4,14 @@ import { useId, useState } from "react";
 import { exportBorderSvg, exportPatternSvg, renderIcon, renderLoader } from "kbach-khmer";
 import { CopyButton } from "../../../components/CopyButton";
 import { OriginalText } from "../../../components/OriginalText";
-import { FIELD, FIELD_HELP, INPUT_MONO, STATUS_ERROR, buttonClass } from "../../../components/ui";
+import {
+  FIELD,
+  FIELD_HELP,
+  INPUT_MONO,
+  STATUS_ERROR,
+  buttonClass,
+  cx,
+} from "../../../components/ui";
 import type { CatalogEntry } from "../../../lib/catalog";
 import { stillLoader } from "../../../lib/loader-art";
 import { describeError, type ErrorDescription } from "../../../lib/errors";
@@ -167,13 +174,18 @@ export function ExportPanel({ entry, color, size, tileHeight, loader, invalid, c
           {sized ? t("copySvg") : t("copyCss")}
         </CopyButton>
       </div>
-      <p
-        id={`${id}-status`}
-        role="status"
-        className={issue || status?.kind === "error" ? STATUS_ERROR : FIELD_HELP}
-      >
-        {issue ?? statusText()}
-      </p>
+      <div className="flex items-start justify-between gap-4 text-caption">
+        <p
+          id={`${id}-status`}
+          role="status"
+          className={cx("min-w-0", issue || status?.kind === "error" ? STATUS_ERROR : FIELD_HELP)}
+        >
+          {issue ?? statusText()}
+        </p>
+        <a href="#code" className="flex-none text-fg">
+          {t("useInCode")}
+        </a>
+      </div>
       <div
         id={`${id}-options`}
         hidden={!open}

@@ -178,6 +178,7 @@
     "options": "ជម្រើស",
     "copySvg": "ចម្លង SVG",
     "copyCss": "ចម្លង CSS",
+    "useInCode": "ប្រើក្នុងកូដ",
     "summary": "{width} × {height} px ផ្ទៃថ្លា {color}",
     "summaryOn": "{width} × {height} px លើផ្ទៃ {background} {color}",
     "working": "កំពុងរៀបចំឯកសារ…",

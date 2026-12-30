@@ -1445,7 +1445,7 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .export-dock > [role="status"] {
+  .export-dock [role="status"] {
     max-height: 4.5em;
     overflow: auto;
   }

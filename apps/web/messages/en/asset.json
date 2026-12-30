@@ -178,6 +178,7 @@
     "options": "Options",
     "copySvg": "Copy SVG",
     "copyCss": "Copy CSS",
+    "useInCode": "Use in code",
     "summary": "{width} × {height} px, transparent, {color}",
     "summaryOn": "{width} × {height} px, on {background}, {color}",
     "working": "Preparing file…",

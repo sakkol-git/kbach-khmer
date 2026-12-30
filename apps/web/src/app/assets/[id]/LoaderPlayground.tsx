@@ -278,6 +278,7 @@ export function LoaderPlayground({
         <div className="grid container-page gap-x-16 gap-y-12 py-12 lg:grid-cols-2 lg:py-16">
           <section
             className="grid min-w-0 content-start gap-4 print:hidden"
+            id="code"
             aria-labelledby={`${ids}-code`}
           >
             <h2 id={`${ids}-code`}>{t("code.title")}</h2>
