@@ -2,7 +2,8 @@
   "start": {
     "description": "Install and use the Kbach Khmer library (pre-release).",
     "lead": "Put a border or icon on your page in a few minutes. The examples here run as you edit them.",
-    "install": "Install the package from npm. You need Node.js 22.12 or later.",
+    "noInstall": "Do you only need CSS or an SVG file? Open a piece in the <link>catalog</link>, choose its color and size, then copy or download it. There is nothing to install.",
+    "install": "To draw pieces with JavaScript, install the package from npm. You need Node.js 22.12 or later.",
     "terminal": "Terminal",
     "installLabel": "install command",
     "installNote": "The package is ESM-only, ships TypeScript declarations and has no runtime dependencies.",

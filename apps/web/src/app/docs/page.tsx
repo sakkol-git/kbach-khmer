@@ -33,6 +33,7 @@ export default function DocsStart() {
       ]}
     >
       <Section id="install">
+        <p>{t.rich("noInstall", { link: linkTo("/catalog") })}</p>
         <p>{t("install")}</p>
         <CodeBlock code={INSTALL_COMMAND} title={t("terminal")} label={t("installLabel")} />
         <p className="text-fg-muted">{t("installNote")}</p>
