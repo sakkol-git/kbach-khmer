@@ -352,6 +352,26 @@
     align-items: center;
     justify-content: space-between;
   }
+  /* One line in every language: on phones, kinds that do not fit slide sideways. */
+  .catalog-kinds {
+    display: flex;
+    gap: var(--space-6);
+    min-width: 0;
+    margin-bottom: -1px;
+    overflow-x: auto;
+    white-space: nowrap;
+    scrollbar-width: none;
+  }
+  .catalog-kinds > .tab-line {
+    flex: none;
+    margin-bottom: 0;
+  }
+  /* Inside the tab, because the sliding edge would cut a ring around it. */
+  @media (max-width: 63.99rem) {
+    .catalog-kinds > :focus-visible {
+      @apply ring-inset ring-offset-0;
+    }
+  }
   .catalog-bar {
     display: flex;
     flex-direction: column-reverse;
@@ -1072,7 +1092,7 @@
     }
     .catalog {
       display: grid;
-      grid-template-columns: 17rem minmax(0, 1fr);
+      grid-template-columns: var(--sidebar) minmax(0, 1fr);
     }
     .catalog-side {
       display: block;
@@ -1097,15 +1117,28 @@
     .catalog-bar {
       flex-direction: row-reverse;
       justify-content: space-between;
+      gap: var(--space-6);
       margin-top: var(--space-5);
     }
+    .catalog-tabs {
+      flex: none;
+    }
+    .catalog-kinds {
+      overflow: visible;
+    }
+    /* The menu lines up with the logo, and the text stays centered as on other pages. */
     .docs {
+      --page-width: 100%;
       display: grid;
-      grid-template: "nav header" auto "nav content" 1fr / 15rem minmax(0, 1fr);
+      grid-template:
+        "nav header" auto "nav content" 1fr /
+        calc(var(--sidebar) - var(--gutter)) minmax(0, 1fr);
     }
     .docs-header,
     .docs-content {
-      padding-left: var(--space-12);
+      /* Half of what the window has beyond the page width. */
+      --docs-inset: max(0px, (100% + var(--sidebar) + var(--gutter) - var(--container-xl)) / 2);
+      padding-inline: calc(var(--docs-inset) + var(--gutter) + var(--space-4)) var(--docs-inset);
       border-left: 1px solid var(--color-border-subtle);
     }
     .docs-header {
@@ -1122,7 +1155,7 @@
       top: var(--header);
       align-self: start;
       max-height: calc(100dvh - var(--header));
-      padding-block: var(--space-16) var(--space-8);
+      padding-block: var(--space-8);
       overflow-y: auto;
     }
     .rail :is(a, button) {

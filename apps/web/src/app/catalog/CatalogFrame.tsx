@@ -178,7 +178,7 @@ export function CatalogFrame({
         >
           <div
             className={cx(
-              "relative max-lg:-mx-gutter max-lg:border-t max-lg:border-border-subtle max-lg:px-gutter lg:w-64 xl:w-80",
+              "relative max-lg:-mx-gutter max-lg:border-t max-lg:border-border-subtle max-lg:px-gutter lg:w-80 lg:min-w-0",
               !searching && "max-lg:hidden",
             )}
           >
@@ -189,7 +189,7 @@ export function CatalogFrame({
             <input
               ref={field}
               id="catalog-search"
-              className="h-control w-full bg-transparent pl-8 text-body text-fg placeholder:text-fg-muted"
+              className="h-control w-full bg-transparent pl-8 text-body text-ellipsis text-fg placeholder:text-fg-muted"
               type="search"
               value={query}
               maxLength={100}
@@ -218,7 +218,7 @@ export function CatalogFrame({
             >
               <SideIcon />
             </button>
-            <div className="flex gap-6" role="group" aria-label={t("category.label")}>
+            <div className="catalog-kinds" role="group" aria-label={t("category.label")}>
               {(["all", ...CATEGORIES] as const).map((category) => (
                 <button
                   type="button"

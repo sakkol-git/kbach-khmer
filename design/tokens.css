@@ -94,6 +94,7 @@
   --container-lg: 64rem; /* 1024 */
   --container-xl: 80rem; /* 1280: page */
   --gutter: clamp(1rem, 4vw, 2.5rem);
+  --sidebar: 17rem; /* catalog options and docs menu, from the window edge */
   --header: 4rem; /* sticky header height */
   /* Breakpoints (for reference; custom properties cannot be used in media queries):
      sm 640px, md 768px, lg 1024px, xl 1280px. Test at 360, 768 and 1440px. */
