@@ -69,9 +69,10 @@ export function StudySearch({ texts, children, initial = "" }: Props & { initial
       </div>
       <Query value={query}>{children}</Query>
       {count === 0 && (
-        <StateMessage title={t("empty.noMatchTitle")}>
+        <StateMessage title={t("empty.noStudyTitle")}>
+          <p>{t("empty.noStudyText")}</p>
           <button type="button" className={buttonClass("secondary")} onClick={() => search("")}>
-            {t("empty.showAll")}
+            {t("empty.allStudies")}
           </button>
         </StateMessage>
       )}

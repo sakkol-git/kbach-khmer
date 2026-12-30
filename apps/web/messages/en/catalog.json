@@ -17,7 +17,10 @@
     "noMatchTitle": "No matching assets",
     "noVerified": "No culturally verified artwork matches.",
     "tryAnother": "Try a shorter name in Khmer or English, or choose another category.",
-    "showAll": "Show all assets"
+    "showAll": "Show all assets",
+    "noStudyTitle": "No matching studies",
+    "noStudyText": "Check the spelling, or try one short word in Khmer or English, such as “lotus” or “naga”.",
+    "allStudies": "Show all studies"
   },
   "pages": "Catalog pages",
   "loading": "Loading assets…",
