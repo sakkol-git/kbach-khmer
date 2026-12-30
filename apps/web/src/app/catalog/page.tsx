@@ -7,6 +7,7 @@ import { PublicApiError } from "../../components/PublicApiError";
 import { StateMessage } from "../../components/StateMessage";
 import { buttonClass } from "../../components/ui";
 import type { ApiErrorCode } from "../../lib/api/client";
+import { DEMO_SITE } from "../../lib/api/config";
 import { listPublicAssets, publicFailure, type PublicPage } from "../../lib/api/public";
 import {
   CATEGORIES,
@@ -14,6 +15,7 @@ import {
   filtersFromParams,
   filtersToSearch,
   isLoaderEntry,
+  shareStudyNotice,
   type CatalogFilters,
   type CategoryId,
 } from "../../lib/catalog";
@@ -110,6 +112,7 @@ export default async function CatalogPage({
 
   // The API already applied the review filter to this page.
   const items = published.ok ? published.page.items : [];
+  const quiet = shareStudyNotice(items);
   const total = published.ok ? published.page.totalItems : 0;
   const counts = published.ok
     ? {
@@ -137,7 +140,8 @@ export default async function CatalogPage({
         total={published.ok ? total : null}
         meant={meant}
         moving={items.some(isLoaderEntry)}
-        pieces={items.length > 0 && <CatalogList entries={items} search={search} />}
+        notice={quiet ? t(DEMO_SITE ? "notice.demo" : "notice.study") : null}
+        pieces={items.length > 0 && <CatalogList entries={items} search={search} quiet={quiet} />}
       >
         {items.length === 0 && (
           <div className="container-page pb-16">

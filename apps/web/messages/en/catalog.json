@@ -3,7 +3,7 @@
   "description": "Browse KhmerCanvas assets (first collection: Kbach Khmer), published through the submission workflow after a cultural review.",
   "results": "{count, plural, one {# result} other {# results}}",
   "resultsMeant": "Nothing matches “{asked}”. Showing {count, plural, one {# result} other {# results}} for “{meant}”.",
-  "usePackage": "Use a piece with the package",
+  "usePackage": "Use these pieces in code",
   "outOfRange": "This page is out of range. <link>Go to the first page</link>",
   "empty": {
     "nothingTitle": "Nothing published yet",
@@ -206,5 +206,9 @@
       "file": "Photo of the courtyard"
     }
   },
-  "loaderArt": "{name}, moving"
+  "loaderArt": "{name}, moving",
+  "notice": {
+    "study": "AI-drawn studies. No Khmer artist or specialist has reviewed them.",
+    "demo": "AI-drawn studies. No Khmer artist or specialist has reviewed them; the reviews recorded here are only tests."
+  }
 }

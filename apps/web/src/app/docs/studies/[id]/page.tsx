@@ -2,11 +2,11 @@ import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { ClaimText } from "../../../../components/ClaimText";
 import { OriginalText } from "../../../../components/OriginalText";
 import { CANVAS, cx } from "../../../../components/ui";
-import { drawingFill, stageTheme } from "../../../../lib/artwork";
+import { drawingFill, inkFill, inkTheme, shownInk } from "../../../../lib/artwork";
 import type { CulturalClaim } from "../../../../lib/claims";
 import { STUDIES, findStudy, type Study } from "../../../../lib/studies";
 import { DocsPage, Section, Table } from "../../parts";
@@ -78,12 +78,16 @@ export default async function StudyPage({ params }: Props) {
   return (
     <DocsPage title={original(record.nameEn)} lead={original(record.summary)}>
       <StudyNotice />
-      <div data-theme={stageTheme(record.color)} className={cx(CANVAS, "art-theme px-6 py-8")}>
+      <div
+        data-theme={inkTheme(record.color)}
+        className={cx(CANVAS, "art-theme px-6 py-8")}
+        style={{ "--art-ink": shownInk(record.color) } as CSSProperties}
+      >
         <div
           role="img"
           aria-label={t("drawing", { name: record.nameEn })}
           className={isBorder ? "h-32" : "h-56"}
-          style={drawingFill(drawing, isBorder ? "row" : "once", record.color)}
+          style={inkFill(drawingFill(drawing, isBorder ? "row" : "once", record.color))}
         />
       </div>
       <Section id="sources" title={t("sources")}>

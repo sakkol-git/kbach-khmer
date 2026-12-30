@@ -1,9 +1,10 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useId, useState } from "react";
+import { useId, useState, type CSSProperties } from "react";
 import { renderLoader } from "kbach-khmer";
 import { CANVAS, cx } from "../../../components/ui";
+import { shownInk } from "../../../lib/artwork";
 import type { LoaderSample } from "../../../lib/live-example";
 
 const SIZE = { square: 96, wide: 320 };
@@ -24,7 +25,14 @@ export function ProgressDemo({ samples }: { readonly samples: readonly LoaderSam
         {samples.map(({ exportName, asset }) => {
           const wide = asset.area.width > asset.area.height * 2;
           const { svg } = renderLoader(asset, { size: wide ? SIZE.wide : SIZE.square, value });
-          return <span key={exportName} dangerouslySetInnerHTML={{ __html: svg }} />;
+          return (
+            <span
+              key={exportName}
+              className="[&_path]:fill-(--loader-color)"
+              style={{ "--loader-color": shownInk(asset.color.default) } as CSSProperties}
+              dangerouslySetInnerHTML={{ __html: svg }}
+            />
+          );
         })}
       </div>
       <div className="flex min-h-control items-center gap-4 text-small">

@@ -1,9 +1,9 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useId, useMemo, useState } from "react";
+import { useId, useMemo, useState, type CSSProperties } from "react";
 import { KbachKhmerError } from "kbach-khmer";
-import { stageTheme } from "../lib/artwork";
+import { inkFill, inkTheme, shownInk } from "../lib/artwork";
 import {
   ExampleError,
   importsFor,
@@ -44,47 +44,62 @@ function Problem({ of }: { readonly of: ExampleError | KbachKhmerError | null })
   );
 }
 
+/** A picture shown once, as large as its box, in the ink the theme chooses. */
+const once = (backgroundImage: string, width: number, height: number): CSSProperties => ({
+  width,
+  height,
+  ...inkFill({
+    backgroundImage,
+    backgroundRepeat: "no-repeat",
+    backgroundPosition: "center",
+    backgroundSize: "contain",
+  }),
+});
+
 function Result({ result, color }: { readonly result: LiveResult; readonly color: string }) {
   const t = useTranslations("docsNav.live");
-  const theme = stageTheme(color);
   const name = result.entry.nameEn;
+  const ink = shownInk(color);
   return (
     <div
       className="art-theme grid min-h-40 grid-cols-[minmax(0,1fr)] content-center gap-3 bg-canvas py-6"
-      data-theme={theme}
+      data-theme={inkTheme(color)}
+      style={{ "--art-ink": ink } as CSSProperties}
     >
       {result.kind === "border" ? (
-        <div role="img" aria-label={t("drawn", { name })} style={result.style} />
+        <div role="img" aria-label={t("drawn", { name })} style={inkFill(result.style)} />
       ) : result.kind === "pattern" ? (
-        <div role="img" aria-label={t("drawn", { name })} className="h-60" style={result.style} />
+        <div
+          role="img"
+          aria-label={t("drawn", { name })}
+          className="h-60"
+          style={inkFill(result.style)}
+        />
       ) : result.kind === "icon" ? (
         <div
           role="img"
           aria-label={t("drawn", { name })}
-          className="mx-auto max-w-full bg-contain bg-center bg-no-repeat"
-          style={{ width: result.size, height: result.size, backgroundImage: result.dataUrl }}
+          className="mx-auto max-w-full"
+          style={once(result.dataUrl, result.size, result.size)}
         />
       ) : result.kind === "loader" ? (
         <div
           role="img"
           aria-label={t("drawn", { name })}
-          className="mx-auto max-w-full bg-contain bg-center bg-no-repeat"
-          style={{
-            width: result.width,
-            height: result.height,
-            backgroundImage: result.dataUrl,
-          }}
+          className="mx-auto max-w-full"
+          style={once(result.dataUrl, result.width, result.height)}
         />
       ) : (
         <>
           <div className="overflow-x-auto px-4" tabIndex={0} role="region" aria-label={t("file")}>
-            {/* eslint-disable-next-line @next/next/no-img-element -- a data URL has nothing to optimize */}
-            <img
-              src={`data:image/svg+xml,${encodeURIComponent(result.svg)}`}
-              alt={t("exported", { name })}
-              width={result.width}
-              height={result.height}
-              className="max-w-none"
+            <div
+              role="img"
+              aria-label={t("exported", { name })}
+              style={once(
+                `url("data:image/svg+xml,${encodeURIComponent(result.svg)}")`,
+                result.width,
+                result.height,
+              )}
             />
           </div>
           <p className="px-4 text-caption text-fg-muted">
@@ -92,7 +107,10 @@ function Result({ result, color }: { readonly result: LiveResult; readonly color
           </p>
         </>
       )}
-      <p className="px-4 text-caption text-fg-muted">{t("study", { name })}</p>
+      <p className="px-4 text-caption text-fg-muted">
+        {t("study", { name })}{" "}
+        {ink !== color && <span className="in-dark-theme">{t("lighter", { color })}</span>}
+      </p>
     </div>
   );
 }

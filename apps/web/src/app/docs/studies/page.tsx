@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import Link from "next/link";
+import type { CSSProperties } from "react";
 import { CANVAS, cx } from "../../../components/ui";
-import { stageTheme } from "../../../lib/artwork";
+import { inkFill, inkTheme, shownInk } from "../../../lib/artwork";
 import { STUDIES, STUDY_FAMILIES, type Study } from "../../../lib/studies";
 import { DocsPage, Section } from "../parts";
 import { StudyNotice } from "./StudyNotice";
@@ -26,16 +27,18 @@ function StudyCard({ study: { record } }: { readonly study: Study }) {
         className="group grid gap-2 text-small text-inherit no-underline"
       >
         <span
-          data-theme={stageTheme(record.color)}
+          data-theme={inkTheme(record.color)}
+          style={{ "--art-ink": shownInk(record.color) } as CSSProperties}
           className={cx(CANVAS, "art-theme grid h-36 place-items-center p-4")}
         >
           <span
-            className={cx("w-full", isBorder ? "h-16 bg-repeat-x" : "h-full bg-no-repeat")}
-            style={{
+            className={cx("w-full", isBorder ? "h-16" : "h-full")}
+            style={inkFill({
               backgroundImage: `url("/docs/studies/${record.id}/drawing.svg")`,
+              backgroundRepeat: isBorder ? "repeat-x" : "no-repeat",
               backgroundPosition: isBorder ? "center top" : "center",
               backgroundSize: isBorder ? "auto 100%" : "contain",
-            }}
+            })}
           />
         </span>
         <span lang="en" className="font-medium group-hover:underline">

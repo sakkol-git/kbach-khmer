@@ -75,6 +75,7 @@ export function CatalogFrame({
   counts,
   total,
   meant,
+  notice,
   pieces,
   moving,
   children,
@@ -88,6 +89,8 @@ export function CatalogFrame({
   readonly total: number | null;
   /** The search shown in place of the one asked for, which found nothing. */
   readonly meant: string | null;
+  /** What all pieces on this page are, when one sentence can say it. */
+  readonly notice: string | null;
   /** The pieces of this page, drawn in the chosen color. */
   readonly pieces: ReactNode;
   /** Whether some of them move, so a visitor can stop them. */
@@ -179,6 +182,7 @@ export function CatalogFrame({
       </aside>
       <div className="catalog-main">
         <h1 className="container-page pt-8 text-title">{t("title")}</h1>
+        {notice && <p className="container-page pt-2 text-small text-fg-muted">{notice}</p>}
         <form
           className="catalog-bar"
           role="search"

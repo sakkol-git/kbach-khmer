@@ -142,6 +142,30 @@ export interface LoaderEntry extends EntryBase {
 
 export type CatalogEntry = BorderEntry | PatternEntry | IconEntry | LoaderEntry;
 
+/** How a submitted piece says in its English name that it is a study. */
+const STUDY_MARK = / \(study\)$/i;
+
+/** The English name without its mark. The page says what a study is in words, where it is read once. */
+export const plainName = (nameEn: string): string => nameEn.replace(STUDY_MARK, "");
+
+/** A study an AI drew: from the package, or published with that mark and creator. */
+export function isAiStudy(entry: CatalogEntry): boolean {
+  return isPackageStudy(entry) || (STUDY_MARK.test(entry.nameEn) && /\(AI\)/.test(entry.creator));
+}
+
+/** Whether no specialist has reviewed a piece. A review on a demo site is a test, so it does not count. */
+export function isUnreviewed(entry: CatalogEntry): boolean {
+  return DEMO_SITE || !isCulturallyReviewed(entry);
+}
+
+/**
+ * Whether one notice can speak for all these pieces, so their cards stay quiet.
+ * As soon as one of them is something else, every card says what it is.
+ */
+export function shareStudyNotice(entries: readonly CatalogEntry[]): boolean {
+  return entries.length > 0 && entries.every((entry) => isAiStudy(entry) && isUnreviewed(entry));
+}
+
 /**
  * The name to show first in one language. A piece without a reviewed Khmer
  * name keeps its English one, marked as English.
@@ -152,7 +176,7 @@ export function displayName(
 ): { readonly name: string; readonly lang: Locale } {
   return locale === "km" && entry.nameKm
     ? { name: entry.nameKm, lang: "km" }
-    : { name: entry.nameEn, lang: "en" };
+    : { name: plainName(entry.nameEn), lang: "en" };
 }
 
 /** An entry the npm package exports, so an import example exists for it. */

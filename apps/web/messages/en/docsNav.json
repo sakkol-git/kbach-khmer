@@ -46,6 +46,7 @@
     "exported": "{name}, as this code exports it",
     "file": "The file",
     "study": "{name}: an AI-drawn study, not reviewed by a Khmer specialist.",
+    "lighter": "Shown lighter on the dark page. The code keeps {color}.",
     "error": {
       "failed": "This code did not run.",
       "quote": "A text value is missing its closing quote.",

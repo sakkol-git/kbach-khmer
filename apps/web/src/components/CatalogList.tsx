@@ -14,6 +14,7 @@ import {
 import {
   artTransition,
   displayName,
+  isAiStudy,
   isBorderEntry,
   isCulturallyReviewed,
   REVIEWED_KEY,
@@ -21,6 +22,7 @@ import {
   isLoaderEntry,
   isPackageStudy,
   isPatternEntry,
+  plainName,
   type BorderEntry,
   type CatalogEntry,
   type IconEntry,
@@ -77,10 +79,17 @@ function kindKey(entry: CatalogEntry) {
   return `entry.${kind}.${REVIEWED_KEY === "review.demo" ? "demo" : "verified"}` as const;
 }
 
-function Name({ entry, search }: { readonly entry: CatalogEntry; readonly search: string }) {
+interface PieceProps<T extends CatalogEntry> {
+  readonly entry: T;
+  readonly search: string;
+  /** The page already says what all its pieces are. */
+  readonly quiet: boolean;
+}
+
+function Name({ entry, search, quiet }: PieceProps<CatalogEntry>) {
   const t = useTranslations("catalog");
   const { name, lang } = displayName(entry, useLocale());
-  const other = lang === "km" ? entry.nameEn : entry.nameKm;
+  const other = lang === "km" ? plainName(entry.nameEn) : entry.nameKm;
   return (
     <div className="min-w-0">
       <h3 className="text-subheading font-medium" lang={lang}>
@@ -98,14 +107,19 @@ function Name({ entry, search }: { readonly entry: CatalogEntry; readonly search
           {other}
         </p>
       )}
-      <p className="text-small text-fg-muted">{t(kindKey(entry))}</p>
+      {!quiet && (
+        <p className="text-small text-fg-muted">
+          {isAiStudy(entry) && !isPackageStudy(entry) && `${t("preview.study")} · `}
+          {t(kindKey(entry))}
+        </p>
+      )}
     </div>
   );
 }
 
 function Preview({ entry, search }: { readonly entry: CatalogEntry; readonly search: string }) {
   const t = useTranslations("catalog");
-  const kind = isPackageStudy(entry) ? t("preview.study") : t("preview.published");
+  const kind = isAiStudy(entry) ? t("preview.study") : t("preview.published");
   const review = isCulturallyReviewed(entry) ? t(REVIEWED_KEY) : t("review.none");
   return (
     <QuickPreview
@@ -120,35 +134,35 @@ function Preview({ entry, search }: { readonly entry: CatalogEntry; readonly sea
   );
 }
 
-function BorderRow({ entry, search }: { readonly entry: BorderEntry; readonly search: string }) {
+function BorderRow({ entry, search, quiet }: PieceProps<BorderEntry>) {
   const t = useTranslations("catalog");
   const { name } = displayName(entry, useLocale());
   return (
     <li className="border-row" data-piece style={wallImages(entry)}>
       <Artwork entry={entry} label={t("borderArt", { name })} className="border-row-art" />
       <div className="container-page flex items-center justify-between gap-4">
-        <Name entry={entry} search={search} />
+        <Name entry={entry} search={search} quiet={quiet} />
         <Preview entry={entry} search={search} />
       </div>
     </li>
   );
 }
 
-function PatternTile({ entry, search }: { readonly entry: PatternEntry; readonly search: string }) {
+function PatternTile({ entry, search, quiet }: PieceProps<PatternEntry>) {
   const t = useTranslations("catalog");
   const { name } = displayName(entry, useLocale());
   return (
     <li className="pattern-tile" data-piece style={wallImages(entry)}>
       <Artwork entry={entry} label={t("patternArt", { name })} className="pattern-tile-art" />
       <div className="flex items-center justify-between gap-4 px-gutter">
-        <Name entry={entry} search={search} />
+        <Name entry={entry} search={search} quiet={quiet} />
         <Preview entry={entry} search={search} />
       </div>
     </li>
   );
 }
 
-function IconTile({ entry, search }: { readonly entry: IconEntry; readonly search: string }) {
+function IconTile({ entry, search, quiet }: PieceProps<IconEntry>) {
   const t = useTranslations("catalog");
   const { name } = displayName(entry, useLocale());
   return (
@@ -160,21 +174,21 @@ function IconTile({ entry, search }: { readonly entry: IconEntry; readonly searc
         ))}
       </div>
       <div className="flex items-center justify-between gap-4">
-        <Name entry={entry} search={search} />
+        <Name entry={entry} search={search} quiet={quiet} />
         <Preview entry={entry} search={search} />
       </div>
     </li>
   );
 }
 
-function LoaderTile({ entry, search }: { readonly entry: LoaderEntry; readonly search: string }) {
+function LoaderTile({ entry, search, quiet }: PieceProps<LoaderEntry>) {
   const t = useTranslations("catalog");
   const { name } = displayName(entry, useLocale());
   return (
     <li className="icon-tile" data-piece style={wallImages(entry)}>
       <Artwork entry={entry} label={t("loaderArt", { name })} className="loader-tile-art" />
       <div className="flex items-center justify-between gap-4">
-        <Name entry={entry} search={search} />
+        <Name entry={entry} search={search} quiet={quiet} />
         <Preview entry={entry} search={search} />
       </div>
     </li>
@@ -188,9 +202,12 @@ function LoaderTile({ entry, search }: { readonly entry: LoaderEntry; readonly s
 export function CatalogList({
   entries,
   search,
+  quiet = false,
 }: {
   readonly entries: readonly CatalogEntry[];
   readonly search: string;
+  /** The page says what all these pieces are, so each one shows only its name. */
+  readonly quiet?: boolean;
 }) {
   const borders = entries.filter(isBorderEntry);
   const patterns = entries.filter(isPatternEntry);
@@ -206,7 +223,7 @@ export function CatalogList({
           </h2>
           <ul className="border-rows">
             {borders.map((entry) => (
-              <BorderRow key={entry.id} entry={entry} search={search} />
+              <BorderRow key={entry.id} entry={entry} search={search} quiet={quiet} />
             ))}
           </ul>
         </section>
@@ -218,7 +235,7 @@ export function CatalogList({
           </h2>
           <ul className="pattern-tiles">
             {patterns.map((entry) => (
-              <PatternTile key={entry.id} entry={entry} search={search} />
+              <PatternTile key={entry.id} entry={entry} search={search} quiet={quiet} />
             ))}
           </ul>
         </section>
@@ -230,7 +247,7 @@ export function CatalogList({
           </h2>
           <ul className="icon-tiles">
             {icons.map((entry) => (
-              <IconTile key={entry.id} entry={entry} search={search} />
+              <IconTile key={entry.id} entry={entry} search={search} quiet={quiet} />
             ))}
           </ul>
         </section>
@@ -242,7 +259,7 @@ export function CatalogList({
           </h2>
           <ul className="icon-tiles">
             {loaders.map((entry) => (
-              <LoaderTile key={entry.id} entry={entry} search={search} />
+              <LoaderTile key={entry.id} entry={entry} search={search} quiet={quiet} />
             ))}
           </ul>
         </section>

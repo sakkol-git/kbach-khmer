@@ -14,8 +14,11 @@ import {
 import {
   displayName,
   hasPackageExport,
+  isAiStudy,
   isCulturallyReviewed,
   isPackageStudy,
+  isUnreviewed,
+  plainName,
   REVIEWED_KEY,
   type CatalogEntry,
 } from "../../../lib/catalog";
@@ -75,7 +78,7 @@ export function AssetTitle({ entry }: { readonly entry: CatalogEntry }) {
   const t = useTranslations("asset.heading");
   const catalog = useTranslations("catalog");
   const { name, lang } = displayName(entry, useLocale());
-  const other = lang === "km" ? entry.nameEn : entry.nameKm;
+  const other = lang === "km" ? plainName(entry.nameEn) : entry.nameKm;
   return (
     <header className="grid gap-1">
       <h1 lang={lang} className={cx("text-heading", lang === "km" && "khmer-title")}>
@@ -90,12 +93,18 @@ export function AssetTitle({ entry }: { readonly entry: CatalogEntry }) {
         </p>
       )}
       <p className="mt-2 text-small text-fg-muted">
-        {entry.publication
-          ? t(`${entry.kind}.published`, { revision: entry.publication.revision })
-          : t(`${entry.kind}.study`)}
+        {!entry.publication
+          ? t(`${entry.kind}.study`)
+          : isAiStudy(entry)
+            ? t(`${entry.kind}.drawn`)
+            : t(`${entry.kind}.published`)}
       </p>
       <p className="text-small text-fg-muted">
-        {isCulturallyReviewed(entry) ? catalog(REVIEWED_KEY) : catalog("review.none")}
+        {isAiStudy(entry) && isUnreviewed(entry)
+          ? t("unreviewed")
+          : isCulturallyReviewed(entry)
+            ? catalog(REVIEWED_KEY)
+            : catalog("review.none")}
       </p>
     </header>
   );
@@ -196,8 +205,7 @@ function PackageVersion({ entry }: { readonly entry: CatalogEntry }) {
       : t.rich("inPackage", { version, code });
   }
   if (entry.release) {
-    const { revision, since } = entry.release;
-    return t("olderInPackage", { revision, version: since });
+    return t("olderInPackage", { version: entry.release.since });
   }
   const loader = packageLoaderFromSource(entry.publication?.sourceSha256);
   if (loader) {
@@ -260,7 +268,6 @@ export function AssetRecord({ entry }: { readonly entry: CatalogEntry }) {
         {publication ? (
           <Row term={t("workflow")}>
             {t("workflowText", {
-              revision: publication.revision,
               approved: date(publication.approvedAt),
               published: date(publication.publishedAt),
             })}

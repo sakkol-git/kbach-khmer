@@ -56,10 +56,6 @@ function motifError(text: string, min: number, max: number) {
   return value < min || value > max ? "motifRange" : null;
 }
 
-function formatPx(value: number): string {
-  return Number.isInteger(value) ? String(value) : value.toFixed(2).replace(/\.?0+$/, "");
-}
-
 interface PlaygroundProps {
   readonly entry: BorderEntry | PatternEntry;
   readonly slots: AssetSlots;
@@ -195,8 +191,8 @@ export function Playground({ entry, slots, initialSize, initialColor }: Playgrou
               <div className="flex min-h-control items-center justify-between gap-3 text-small text-fg-muted">
                 <span>
                   {t("actual.tile", {
-                    width: formatPx(render.tileWidth),
-                    height: formatPx(render.tileHeight),
+                    width: Math.round(render.tileWidth),
+                    height: Math.round(render.tileHeight),
                   })}
                 </span>
                 <select

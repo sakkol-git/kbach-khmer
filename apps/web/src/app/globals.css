@@ -469,6 +469,21 @@
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
     overflow: hidden;
   }
+  /* The homepage's collection runs from edge to edge, so its titles start where
+     its pieces do. Its icons are a multiple of four, which leaves no empty tile. */
+  .collection {
+    --page-width: 100%;
+  }
+  @media (min-width: 40rem) {
+    .collection .icon-tiles {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 64rem) {
+    .collection .icon-tiles {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
   /* A pattern fills its tile from edge to edge. --tile-side: the longer side of one repeat. */
   .pattern-tiles {
     display: grid;
@@ -1314,6 +1329,14 @@ dialog::backdrop {
   .art-stage {
     print-color-adjust: exact;
     break-inside: avoid;
+  }
+  /* Paper is white, also from a dark page. Very light ink keeps its dark ground. */
+  .docs .art-theme:not([data-theme="dark"]),
+  .art-stage:not([data-theme="dark"]) {
+    color-scheme: light;
+  }
+  :is(.docs, .asset) .in-dark-theme {
+    display: none !important;
   }
   /* One asset on a sheet: the artwork, its name, then its record. */
   #credits {

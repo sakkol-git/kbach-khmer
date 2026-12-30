@@ -5,7 +5,7 @@ import { useState, type CSSProperties } from "react";
 import { ColorPresets } from "../../../components/ColorPresets";
 import { CopyButton } from "../../../components/CopyButton";
 import { CANVAS, buttonClass, cx } from "../../../components/ui";
-import { DEFAULT_COLOR, stageTheme } from "../../../lib/artwork";
+import { DEFAULT_COLOR, inkTheme, shownInk } from "../../../lib/artwork";
 
 export interface GalleryLoader {
   readonly id: string;
@@ -42,7 +42,7 @@ export function LoaderGallery({ loaders }: { readonly loaders: readonly GalleryL
             className={cx("grid min-w-0 content-start gap-2 text-small", wide && "col-span-full")}
           >
             <span
-              data-theme={stageTheme(color)}
+              data-theme={inkTheme(color)}
               role="img"
               aria-label={t("picture", { name })}
               className={cx(
@@ -50,7 +50,7 @@ export function LoaderGallery({ loaders }: { readonly loaders: readonly GalleryL
                 "art-theme grid h-36 place-items-center p-4 [&_path]:fill-(--loader-color) [&_svg]:h-auto [&_svg]:max-h-full [&_svg]:max-w-full",
                 paused && "[&_g]:[animation-play-state:paused]!",
               )}
-              style={{ "--loader-color": color } as CSSProperties}
+              style={{ "--loader-color": shownInk(color) } as CSSProperties}
               dangerouslySetInnerHTML={{ __html: svg }}
             />
             <span lang="en" className="font-medium">

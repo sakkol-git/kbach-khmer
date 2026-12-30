@@ -14,7 +14,7 @@ type StudyEntry = Exported<BorderEntry | IconEntry>;
 /** The border the homepage follows. The first reviewed border should replace it. */
 const HOME_BORDER = "kbach-angkor-border";
 
-/** The other pieces on the homepage: three borders, then icons. */
+/** The other pieces on the homepage: three borders, then icons in a multiple of four. */
 const HOME_COLLECTION = [
   "phni-tes-border",
   "young-naga-border",

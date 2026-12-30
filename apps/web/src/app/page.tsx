@@ -4,7 +4,7 @@ import { CatalogList } from "../components/CatalogList";
 import { ClientMessages } from "../components/ClientMessages";
 import { HomeStory } from "../components/HomeStory";
 import { OriginalText } from "../components/OriginalText";
-import { isCulturallyReviewed, REVIEWED_KEY } from "../lib/catalog";
+import { isCulturallyReviewed, REVIEWED_KEY, shareStudyNotice } from "../lib/catalog";
 import { STUDIES } from "../lib/studies";
 import { homeBorder, homeCollection } from "../lib/study-entries";
 
@@ -12,6 +12,7 @@ export default async function HomePage() {
   const t = await getTranslations("home.people");
   const catalog = await getTranslations("catalog");
   const entry = homeBorder();
+  const collection = homeCollection();
   const original = (text: string | null, missing: string) =>
     text ? <OriginalText>{text}</OriginalText> : missing;
   const people = [
@@ -25,7 +26,9 @@ export default async function HomePage() {
       <HomeStory
         entry={entry}
         studyCount={STUDIES.length}
-        collection={<CatalogList entries={homeCollection()} search="" />}
+        collection={
+          <CatalogList entries={collection} search="" quiet={shareStudyNotice(collection)} />
+        }
       />
       <section className="border-t border-border-subtle" aria-labelledby="people-title">
         <div className="container-page grid gap-x-16 gap-y-8 py-16 lg:grid-cols-2 lg:py-24">

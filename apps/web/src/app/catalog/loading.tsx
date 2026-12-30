@@ -19,6 +19,7 @@ export default function Loading() {
         <div className="catalog-main min-h-dvh pb-16">
           <div className="container-page pt-8">
             <div className="h-12 w-48 animate-pulse bg-fill" />
+            <div className="mt-2 h-5" />
           </div>
           <div className="catalog-bar">
             <div className="h-control" />

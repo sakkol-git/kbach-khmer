@@ -136,7 +136,10 @@ export function HomeStory({
         <InUseGrid entry={entry} color={color} />
       </section>
 
-      <section aria-labelledby="collection-title" className="border-t border-border-subtle">
+      <section
+        aria-labelledby="collection-title"
+        className="collection border-t border-border-subtle"
+      >
         <div className="container-page flex flex-wrap items-end justify-between gap-x-8 gap-y-4 pt-16 pb-8 lg:pt-24 lg:pb-10">
           <div className="grid gap-2">
             <h2 id="collection-title" className="text-title">

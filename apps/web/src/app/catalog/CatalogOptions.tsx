@@ -70,9 +70,13 @@ export function CatalogOptions({
     approved: DEMO_SITE ? t(REVIEWED_KEY) : t("filter.verified"),
     "not-reviewed": t("filter.notReviewed"),
   };
-  // A choice without pieces leads nowhere, unless it is the one being used.
+  // A choice without pieces leads nowhere, and neither does one that has them all.
   const reviews = REVIEWS.filter(
-    (option) => option === "all" || option === review || !counts || counts[option] > 0,
+    (option) =>
+      option === "all" ||
+      option === review ||
+      !counts ||
+      (counts[option] > 0 && counts[option] < counts.all),
   );
   return (
     <div className="grid gap-8">
@@ -115,12 +119,14 @@ export function CatalogOptions({
         </div>
         <ColorDots color={color} onPick={onColor} custom={t("wall.custom")} />
       </section>
-      <Choice
-        title={t("filter.review")}
-        options={reviews.map((option) => [option, reviewLabels[option]] as const)}
-        value={review}
-        onChoose={onReview}
-      />
+      {reviews.length > 1 && (
+        <Choice
+          title={t("filter.review")}
+          options={reviews.map((option) => [option, reviewLabels[option]] as const)}
+          value={review}
+          onChoose={onReview}
+        />
+      )}
       <Link href="/docs#catalog" className="w-fit text-small text-fg-muted hover:text-fg">
         {t("usePackage")}
       </Link>
