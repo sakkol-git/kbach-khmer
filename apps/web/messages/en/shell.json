@@ -18,7 +18,7 @@
   },
   "meta": {
     "title": "KhmerCanvas — Khmer design assets for digital interfaces (pre-release)",
-    "description": "Pre-release design assets for Khmer interfaces. The first collection, Kbach Khmer, covers borders and icons. The npm package includes AI-drawn ornament studies that no Khmer specialist has reviewed."
+    "description": "Khmer borders, patterns, icons and loaders to recolor, download or place with code. Pre-release: the npm package holds AI-drawn studies that no Khmer specialist has reviewed."
   },
   "footer": {
     "label": "Footer",
