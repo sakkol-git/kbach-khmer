@@ -25,7 +25,7 @@ export default function DocsIcons() {
           samples={liveSamples("lotus-bud", "hangsa", "bodhi-leaf")}
           assign="icon"
           code={`renderIcon(lotusBud, {\n  color: "#326453",\n  size: 96,\n})`}
-          after={`document.querySelector(".icon").innerHTML = icon.svg;`}
+          after={`// In your HTML: <span class="icon"></span>\ndocument.querySelector(".icon").innerHTML = icon.svg;`}
         />
       </Section>
 

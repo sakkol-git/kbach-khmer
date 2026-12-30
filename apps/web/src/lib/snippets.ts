@@ -40,12 +40,18 @@ const styleObject = (kind: Repeating, indent: string): string =>
     .map((field) => `${indent}${field}: ${kind}.${field},`)
     .join("\n");
 
+/** The element that the CSS and the JavaScript look for. Without it the copied code draws nothing. */
+const repeatElement = (kind: Repeating): string =>
+  kind === "border"
+    ? '<div class="page-border" aria-hidden="true"></div>'
+    : '<div class="page-pattern">Your content</div>';
+
 /** The lines that put a rendered border or pattern on a page. */
 export function applyLines(kind: Repeating): string {
   return [
+    `// In your HTML: ${repeatElement(kind)}`,
     `const element = document.querySelector(".page-${kind}");`,
     ...backgroundFields(kind).map((field) => `element.style.${field} = ${kind}.${field};`),
-    ...(kind === "border" ? ['element.setAttribute("aria-hidden", "true"); // decorative'] : []),
   ].join("\n");
 }
 
@@ -162,8 +168,10 @@ export function cssSnippet(render: BorderRender | PatternRender): string {
     .filter(Boolean)
     .map((declaration) => `  ${declaration};`)
     .join("\n");
+  const kind: Repeating = "height" in render ? "border" : "pattern";
   return `/* ${render.assetId} @ ${render.revision}, color ${render.color}, motif size ${render.motifSize}px */
-.page-${"height" in render ? "border" : "pattern"} {
+/* In your HTML: ${repeatElement(kind)} */
+.page-${kind} {
 ${declarations}
 }
 `;
@@ -179,8 +187,10 @@ function iconUsage(entry: IconEntry): string {
   const action = entry.exampleAction;
   return action === null
     ? `// Decorative: the SVG is marked aria-hidden="true" by default.
+// In your HTML: <span class="icon-slot"></span>
 document.querySelector(".icon-slot").innerHTML = svg;`
     : `// Inside a control with its own name, keep the default aria-hidden="true".
+// In your HTML: <button type="button" class="${action.toLowerCase().replaceAll(" ", "-")}"></button>
 const button = document.querySelector("button.${action.toLowerCase().replaceAll(" ", "-")}");
 button.setAttribute("aria-label", "${action}");
 button.innerHTML = svg;`;
@@ -330,6 +340,7 @@ function drawLoader(name: string, { size, color, duration, value }: LoaderSnippe
   label: "Loading",
 });
 
+// In your HTML: <div class="loader"></div>
 document.querySelector(".loader").innerHTML = svg;`;
 }
 

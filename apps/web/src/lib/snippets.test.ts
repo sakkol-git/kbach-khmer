@@ -39,6 +39,7 @@ describe("code snippets", () => {
     const render = renderBorder(entry.asset, settings);
     const css = cssSnippet(render);
     expect(css).toContain(".page-border {");
+    expect(css).toContain('<div class="page-border" aria-hidden="true"></div>');
     expect(css).toContain(`background-size: ${render.backgroundSize};`);
     expect(css).toContain("background-repeat: repeat-x;");
     expect(css).toContain(`background-image: ${render.backgroundImage};`);

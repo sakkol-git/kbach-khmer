@@ -15,6 +15,7 @@ export const generateMetadata = (): Promise<Metadata> => docsMetadata("loaders")
 const PROGRESS = `import { renderLoader } from "kbach-khmer";
 import { nagaLoader } from "kbach-khmer/loaders/naga-loader";
 
+// In your HTML: <div class="progress"></div>
 function showProgress(value) {
   document.querySelector(".progress").innerHTML =
     renderLoader(nagaLoader, { size: 320, value, label: "Uploading" }).svg;
@@ -38,6 +39,7 @@ function galleryLoader(loader: Loader): GalleryLoader {
 import { ${exportName} } from "${importPath}";
 
 const loader = renderLoader(${exportName}, { label: "Loading" });
+// In your HTML: <div class="loader"></div>
 document.querySelector(".loader").innerHTML = loader.svg;`,
     svg: renderLoader(asset, { size: gallerySize(loader) }).svg,
     wide: asset.area.width > asset.area.height * 4,
@@ -70,7 +72,7 @@ export default function DocsLoaders() {
           samples={loaderSamples("petal-ring-loader", "krama-loader", "lotus-bloom-loader")}
           assign="loader"
           code={`renderLoader(petalRingLoader, {\n  color: "#326453",\n  size: 96,\n  duration: 1800,\n})`}
-          after={`document.querySelector(".loader").innerHTML = loader.svg;`}
+          after={`// In your HTML: <div class="loader"></div>\ndocument.querySelector(".loader").innerHTML = loader.svg;`}
         />
         <p>{t.rich("file", { code })}</p>
       </Section>
