@@ -186,7 +186,8 @@ export function ExportPanel({ entry, color, size, tileHeight, loader, invalid, c
         >
           {issue ?? statusText()}
         </p>
-        <a href="#code" className="flex-none text-fg">
+        {/* Easier to tap than its line of text. The space around it is part of the link. */}
+        <a href="#code" className="-mt-2 -mb-3 -ml-3 flex-none pt-2 pb-3 pl-3 text-fg">
           {t("useInCode")}
         </a>
       </div>

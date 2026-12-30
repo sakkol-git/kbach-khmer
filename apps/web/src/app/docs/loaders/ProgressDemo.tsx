@@ -45,7 +45,7 @@ export function ProgressDemo({ samples }: { readonly samples: readonly LoaderSam
           min={0}
           max={100}
           value={value}
-          className="min-w-0 flex-1 accent-action"
+          className="h-control min-w-0 flex-1 accent-action"
           onChange={(event) => setValue(Number(event.target.value))}
         />
         <output htmlFor={id} className="w-12 text-right tabular-nums">
