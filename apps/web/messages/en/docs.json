@@ -12,7 +12,7 @@
     "catalogLabel": "catalog example",
     "catalogNote": "This page then needs our server. To avoid that, use the Node.js script on the asset page, which saves the border as CSS. Check the reuse terms there first.",
     "prerelease": "Pre-release",
-    "prereleaseText": "The package is an early version, and it includes no reviewed Khmer artwork. The library and its test shapes use the MIT License. The ornament studies do not: their reuse terms are not decided, so use them for demos and evaluation only.",
+    "prereleaseText": "The package is an early version, and it includes no reviewed Khmer artwork. The library code uses the MIT License. The ornament studies do not: their reuse terms are not decided, so use them for demos and evaluation only.",
     "status": "The rendering engine, asset contract and this website work. The package contains {count} unreviewed <link>ornament studies</link>, so you can build and test before reviewed artwork arrives. Assets published through the submission workflow appear in the catalog after a cultural review, but are not part of the package."
   },
   "fact": {
