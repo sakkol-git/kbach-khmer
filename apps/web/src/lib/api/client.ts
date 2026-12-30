@@ -561,6 +561,26 @@ interface RequestOptions {
 let csrfToken: string | null = null;
 export const STUDIO_ACCESS_CHANGED = "khmercanvas:studio-access-changed";
 
+/**
+ * How long a Studio screen waits for its data, in milliseconds. Only for
+ * reading: stopping a save or an upload would leave its result unknown.
+ */
+const LONGEST_READ = 15_000;
+
+const unreachable = (method: string) =>
+  new ApiError(
+    "UNAVAILABLE",
+    `The KhmerCanvas API at ${API_BASE_URL} could not be reached. Check that it is running.`,
+    { uncertain: method !== "GET" },
+  );
+
+/** The signal of a request, with the time limit for reading data. Files may take longer. */
+function signalFor(method: string, { signal, accept }: RequestOptions): AbortSignal | null {
+  if (method !== "GET" || accept) return signal ?? null;
+  const limit = AbortSignal.timeout(LONGEST_READ);
+  return signal ? AbortSignal.any([signal, limit]) : limit;
+}
+
 async function send(method: "GET" | "POST" | "PUT", path: string, options: RequestOptions = {}) {
   const headers: Record<string, string> = { Accept: options.accept ?? "application/json" };
   if (method !== "GET" && csrfToken) headers["X-CSRF-TOKEN"] = csrfToken;
@@ -579,15 +599,11 @@ async function send(method: "GET" | "POST" | "PUT", path: string, options: Reque
       headers,
       body: body ?? null,
       cache: "no-store",
-      signal: options.signal ?? null,
+      signal: signalFor(method, options),
     });
   } catch (error) {
     if (error instanceof DOMException && error.name === "AbortError") throw error;
-    throw new ApiError(
-      "UNAVAILABLE",
-      `The KhmerCanvas API at ${API_BASE_URL} could not be reached. Check that it is running.`,
-      { uncertain: method !== "GET" },
-    );
+    throw unreachable(method);
   }
   if (!response.ok) {
     if (
@@ -613,7 +629,8 @@ async function call<T>(
   let value: unknown;
   try {
     value = await response.json();
-  } catch {
+  } catch (error) {
+    if (error instanceof DOMException && error.name === "TimeoutError") throw unreachable(method);
     throw new ApiError("BAD_RESPONSE", "The API returned a response that is not JSON.", {
       status: response.status,
     });

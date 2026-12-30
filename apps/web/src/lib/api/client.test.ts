@@ -206,6 +206,24 @@ describe("errors", () => {
     expect(error).toMatchObject({ code: "BAD_RESPONSE" });
   });
 
+  it("limits the wait for a read, and never for a write", async () => {
+    const limit = vi
+      .spyOn(AbortSignal, "timeout")
+      .mockReturnValue(AbortSignal.abort(new DOMException("Too slow.", "TimeoutError")));
+    const fetchMock = vi.fn(async (_url: string, init: RequestInit) => {
+      init.signal?.throwIfAborted();
+      return json(500, {});
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    await expect(applicationsApi.get("a")).rejects.toMatchObject({
+      code: "UNAVAILABLE",
+      uncertain: false,
+    });
+    await expect(studioApi.signOut()).rejects.toBeInstanceOf(ApiError);
+    expect(fetchMock.mock.calls[1]?.[1].signal).toBeNull();
+    limit.mockRestore();
+  });
+
   it("lets a cancelled request stay cancelled", async () => {
     stubFetch(new DOMException("Aborted", "AbortError"));
     const error = await applicationsApi.get("x-y").catch((e: unknown) => e);
