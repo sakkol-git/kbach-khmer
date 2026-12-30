@@ -304,6 +304,19 @@
   .site-header {
     view-transition-name: site-header;
   }
+  /* Shown in one theme only: the visitor's choice, or the system's. */
+  :root:not([data-theme="dark"]) .in-dark-theme,
+  :root[data-theme="dark"] .in-light-theme {
+    display: none;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) .in-dark-theme {
+      display: block;
+    }
+    :root:not([data-theme]) .in-light-theme {
+      display: none;
+    }
+  }
   .tab-line {
     min-height: var(--control);
     margin-bottom: -1px;

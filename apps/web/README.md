@@ -158,7 +158,8 @@ generated files are not committed.
   [contributor rules](../../CONTRIBUTING.md#interface-text), the
   [plan](../../document/I18N_MASTER_PLAN.md) and the
   [test record](../../document/18-khmer-interface-test-record.md).
-- **Theme.** System, light and dark. The choice is stored in `localStorage` (`kbach-theme`) and
+- **Theme.** Light or dark. The site follows the system until the visitor uses the header button,
+  which shows the theme it switches to. The choice is stored in `localStorage` (`kbach-theme`) and
   applied before first paint by a small inline script.
 - **PNG export** runs in the browser through a canvas and is limited to 4096 px per side. SVG
   export uses the library and allows up to 8192 px.
