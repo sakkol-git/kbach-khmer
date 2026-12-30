@@ -309,7 +309,7 @@ export function InUseGrid({
   readonly color: string;
 }) {
   return (
-    <div className="grid gap-x-6 gap-y-8 md:grid-cols-12">
+    <div className="grid grid-cols-1 gap-x-6 gap-y-8 max-[15rem]:wrap-anywhere md:grid-cols-12">
       {useLayoutExamples(entry, color).map((example) => (
         <Example key={example.id} example={example} className={example.span} />
       ))}

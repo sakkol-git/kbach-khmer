@@ -91,7 +91,7 @@ export function Pagination({
           : t(`range.${unit}`, { range, total: totalItems })}
       </p>
       {totalPages > 1 ? (
-        <div className="flex items-center gap-2 max-sm:w-full max-sm:justify-between">
+        <div className="flex flex-wrap items-center gap-2 max-sm:w-full max-sm:justify-between">
           {control(
             page - 1,
             <>

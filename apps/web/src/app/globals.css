@@ -1556,6 +1556,18 @@ main :where(p, h1, h2, h3, dd) {
     padding-block: var(--space-1);
   }
 }
+/* Large text on a phone: the bar would cover half the screen, so it stands in the page. */
+@media (max-width: 15rem) {
+  .export-dock {
+    position: static;
+  }
+  html:has(.export-dock) {
+    scroll-padding-bottom: 0;
+  }
+  body:has(.export-dock) {
+    padding-bottom: 0;
+  }
+}
 /* A phone held sideways, or with its keyboard open: the bars leave the room to the page. */
 @media (max-height: 30rem) and (max-width: 63.99rem) {
   .site-header {

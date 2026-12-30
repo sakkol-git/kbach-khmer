@@ -67,7 +67,8 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
               >
                 {/* No Khmer-script wordmark: none has been reviewed for this name (document 10). */}
                 <Rosette className="size-8 text-fg" />
-                <span>KhmerCanvas</span>
+                {/* With large text on a phone, the menu button needs this room. */}
+                <span className="max-[15rem]:sr-only">KhmerCanvas</span>
               </Link>
               <SiteNav />
             </div>
