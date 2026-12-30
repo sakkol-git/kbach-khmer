@@ -682,7 +682,8 @@ export type Loaded = keyof Messages["workflow"]["loading"];
 export function LoadingState({ of }: { readonly of: Loaded }) {
   const t = useTranslations("workflow.loading");
   return (
-    <p className="text-fg-muted" role="status" aria-busy="true">
+    // As tall as a page: a short one keeps the scroll position of the page before, and moves the footer.
+    <p className="min-h-[80svh] text-fg-muted" role="status" aria-busy="true">
       {t(of)}
     </p>
   );
