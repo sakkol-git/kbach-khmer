@@ -211,9 +211,10 @@ function PackageVersion({ entry }: { readonly entry: CatalogEntry }) {
   if (entry.release) {
     return t("olderInPackage", { version: entry.release.since });
   }
+  // Loaders and patterns are in the repository, but not in the version on npm yet.
   const loader = packageLoaderFromSource(entry.publication?.sourceSha256);
   if (loader) {
-    return t.rich("asStudy", {
+    return t.rich("inNextVersion", {
       path: loader.importPath,
       code,
       link: (chunks) => <Link href="/docs/loaders">{chunks}</Link>,
@@ -221,7 +222,7 @@ function PackageVersion({ entry }: { readonly entry: CatalogEntry }) {
   }
   const pattern = packagePatternFromSource(entry.publication?.sourceSha256);
   if (pattern) {
-    return t.rich("asStudy", {
+    return t.rich("inNextVersion", {
       path: pattern.importPath,
       code,
       link: (chunks) => <Link href="/docs/patterns">{chunks}</Link>,

@@ -58,6 +58,7 @@
     "inPackageStudy": "<code>kbach-khmer {version}</code>, on npm, as an <link>unreviewed study</link>",
     "olderInPackage": "Has an earlier version of this piece, since release {version}.",
     "asStudy": "Included as an <link>unreviewed study</link>: <code>{path}</code>",
+    "inNextVersion": "Comes with the next version, as an <link>unreviewed study</link>: <code>{path}</code>",
     "notInPackage": "Not in the package yet",
     "technical": "Technical details and provenance",
     "nameEn": "English name",

@@ -58,6 +58,7 @@
     "inPackageStudy": "<code>kbach-khmer {version}</code> នៅលើ npm ជា<link>គំនូរសាកល្បងមិនទាន់ពិនិត្យ</link>",
     "olderInPackage": "មានកំណែមុននៃស្នាដៃនេះ តាំងពីកំណែកញ្ចប់ {version}។",
     "asStudy": "មានជា<link>គំនូរសាកល្បងមិនទាន់ពិនិត្យ</link>៖ <code>{path}</code>",
+    "inNextVersion": "នឹងមានក្នុងកំណែបន្ទាប់ ជា<link>គំនូរសាកល្បងមិនទាន់ពិនិត្យ</link>៖ <code>{path}</code>",
     "notInPackage": "មិនទាន់មានក្នុងកញ្ចប់ទេ",
     "technical": "ព័ត៌មានបច្ចេកទេស និងប្រភពដើម",
     "nameEn": "ឈ្មោះអង់គ្លេស",
