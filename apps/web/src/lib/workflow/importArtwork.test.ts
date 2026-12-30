@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { importSvg } from "kbach-khmer-svg-import";
 import { describe, expect, it } from "vitest";
 import { decodeArtwork, type ServerConversion } from "../api/client";
-import { conversionDisagreement, withServerArtwork } from "./importArtwork";
+import { conversionDisagreement, sameFields, withServerArtwork } from "./importArtwork";
 import { EMPTY_FIELDS } from "./model";
 
 const recorded = JSON.parse(
@@ -48,6 +48,31 @@ describe("conversionDisagreement", () => {
       },
     };
     expect(conversionDisagreement(local, moved)).toEqual({ key: "shapes" });
+  });
+});
+
+describe("sameFields", () => {
+  const { source } = serverArtwork.origin;
+  const typed = { ...EMPTY_FIELDS, nameEn: "Gate", artwork: serverArtwork };
+
+  it("does not take the server's key order or rounded import time for an edit", () => {
+    const reversed = (value: object) => Object.fromEntries(Object.entries(value).reverse());
+    const origin = {
+      ...serverArtwork.origin,
+      source: reversed({ ...source, importedAt: "2026-01-01T00:00:00.123Z" }),
+    };
+    const artwork = reversed({ ...serverArtwork, origin }) as unknown as typeof serverArtwork;
+    expect(sameFields(typed, { ...typed, artwork })).toBe(true);
+  });
+
+  it("sees a changed name, color or file", () => {
+    expect(sameFields(typed, { ...typed, nameEn: "Lamp" })).toBe(false);
+    expect(sameFields(typed, { ...typed, color: "#123456" })).toBe(false);
+    expect(sameFields(typed, { ...typed, artwork: null })).toBe(false);
+    const other = { ...serverArtwork.origin, source: { ...source, sha256: "0".repeat(64) } };
+    expect(sameFields(typed, { ...typed, artwork: { ...serverArtwork, origin: other } })).toBe(
+      false,
+    );
   });
 });
 

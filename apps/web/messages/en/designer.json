@@ -58,7 +58,7 @@
   },
   "recovered": {
     "title": "Unsaved edits found",
-    "text": "This browser kept a local copy at {time}; its input was kept here (not on the server). Restore it to continue, or discard it.",
+    "text": "These edits from {time} were not saved to the server, but this browser kept them. Restore them to continue, or discard them.",
     "restore": "Restore unsaved edits",
     "discard": "Discard them"
   },

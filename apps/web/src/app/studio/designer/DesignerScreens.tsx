@@ -41,7 +41,7 @@ import { useStudio } from "../../../components/workflow/StudioGate";
 import { applicationsApi, type ApiError } from "../../../lib/api/client";
 import { isBlankClaim, type CulturalClaim } from "../../../lib/claims";
 import { useHydrated } from "../../../lib/useHydrated";
-import { withServerArtwork } from "../../../lib/workflow/importArtwork";
+import { sameFields, withServerArtwork } from "../../../lib/workflow/importArtwork";
 import {
   EMPTY_FIELDS,
   getRevision,
@@ -391,6 +391,7 @@ function DraftForm({
     if (!kept) return null;
     if (revision && kept.revision !== revision.number) return null;
     if (revision && kept.savedAt <= revision.updatedAt) return null;
+    if (revision && sameFields(kept.fields, revision.fields)) return null;
     return kept;
   });
   // The input, plus the artwork before the latest replacement (to undo it).
@@ -421,8 +422,7 @@ function DraftForm({
   // The API drops claims without any text, so they are not unsaved work.
   const culturalClaims = fields.culturalClaims.filter((claim) => !isBlankClaim(claim));
   const dirty =
-    JSON.stringify({ ...fields, culturalClaims }) !==
-      JSON.stringify(revision?.fields ?? EMPTY_FIELDS) ||
+    !sameFields({ ...fields, culturalClaims }, revision?.fields ?? EMPTY_FIELDS) ||
     (isNew && (idEdited || kind !== "icon"));
   const leaveText = t("form.leave");
   useEffect(() => {

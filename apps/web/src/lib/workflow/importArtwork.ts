@@ -26,6 +26,19 @@ function ordered(value: unknown): string {
   );
 }
 
+/**
+ * Whether two versions of a draft say the same. A saved artwork comes back with its keys in another
+ * order and its import time rounded, which is not an edit.
+ */
+export function sameFields(a: AssetFields, b: AssetFields): boolean {
+  const content = ({ artwork, ...fields }: AssetFields) => {
+    if (!artwork) return ordered({ ...fields, artwork });
+    const source = { ...artwork.origin.source, importedAt: null };
+    return ordered({ ...fields, artwork: { ...artwork, origin: { ...artwork.origin, source } } });
+  };
+  return content(a) === content(b);
+}
+
 /** The importer's answer for a file that is too large to read into the page. */
 export function fileTooLarge(byteLength: number): ImportResult {
   return {
