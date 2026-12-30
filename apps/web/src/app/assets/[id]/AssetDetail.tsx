@@ -2,7 +2,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { ClaimText } from "../../../components/ClaimText";
 import { OriginalText } from "../../../components/OriginalText";
 import { cx } from "../../../components/ui";
-import { formatUtc } from "../../../i18n/format";
+import { formatDay, formatUtc } from "../../../i18n/format";
 import { Link } from "../../../components/Link";
 import type { ReactNode } from "react";
 import {
@@ -117,9 +117,10 @@ export function AssetTitle({ entry }: { readonly entry: CatalogEntry }) {
 function Review({ entry }: { readonly entry: CatalogEntry }) {
   const t = useTranslations("asset.record");
   const review = useTranslations("catalog")(REVIEWED_KEY);
+  const locale = useLocale();
   if (!isCulturallyReviewed(entry)) return t("noReview");
   const date = entry.publication?.culturallyReviewedOn;
-  return date ? t("reviewedOn", { review, date }) : review;
+  return date ? t("reviewedOn", { review, date: formatDay(date, locale) }) : review;
 }
 
 function Row({ term, children }: { readonly term: ReactNode; readonly children: ReactNode }) {

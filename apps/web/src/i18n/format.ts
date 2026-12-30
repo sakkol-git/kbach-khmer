@@ -50,6 +50,16 @@ export function formatUtc(iso: string, locale: Locale): string {
   return `${text} UTC`;
 }
 
+/** A day without a time, from "2026-12-30": "Dec 30, 2026". Text that is no date stays. */
+export function formatDay(iso: string, locale: Locale): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso;
+  // The Khmer moment without its time.
+  return locale === "km"
+    ? khmer(date, { timeZone: "UTC", year: true }).replace(/,.*$/, "")
+    : date.toLocaleString(locale, { dateStyle: "medium", timeZone: "UTC" });
+}
+
 /** A moment in the reader's own time zone, such as "30 Dec, 13:05". */
 export function formatLocal(iso: string, locale: Locale): string {
   const date = new Date(iso);

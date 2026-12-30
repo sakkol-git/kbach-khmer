@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatLocal, formatUtc } from "./format";
+import { formatDay, formatLocal, formatUtc } from "./format";
 
 describe("dates", () => {
   it("are written in UTC for visitors anywhere", () => {
@@ -7,6 +7,12 @@ describe("dates", () => {
     expect(formatUtc("2026-12-30T13:05:09Z", "km")).toBe("30 ធ្នូ 2026, 13:05 UTC");
     expect(formatUtc("2026-12-30T00:05:09Z", "km")).toBe("30 ធ្នូ 2026, 00:05 UTC");
     expect(formatUtc("some day", "km")).toBe("some day");
+  });
+
+  it("are written without a time for a day", () => {
+    expect(formatDay("2026-12-30", "en")).toBe("Dec 30, 2026");
+    expect(formatDay("2026-12-30", "km")).toBe("30 ធ្នូ 2026");
+    expect(formatDay("some day", "en")).toBe("some day");
   });
 
   it("are written in the reader's own time zone", () => {
