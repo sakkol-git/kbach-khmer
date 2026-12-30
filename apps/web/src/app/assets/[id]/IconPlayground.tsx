@@ -18,7 +18,7 @@ import {
   serverIconSnippet,
 } from "../../../lib/snippets";
 import { publicAssetUrl } from "../../../lib/api/public";
-import { ServerCodeNote } from "./ServerCodeNote";
+import { PackageCodeNote, ServerCodeNote } from "./ServerCodeNote";
 
 import { ICON_SIZE_PRESETS } from "../../../lib/playground-link";
 
@@ -58,15 +58,16 @@ export function IconPlayground({ entry, slots, initialSize, initialColor }: Icon
 
   const render = useMemo(() => renderIcon(asset, { size, color }), [asset, size, color]);
 
+  const imported = { ...entry, ...slots.packageExport };
   // Assets outside the package are loaded from the catalog server instead of imported.
   const tabs: CodeTab[] = [
-    ...(hasPackageExport(entry)
+    ...(hasPackageExport(imported)
       ? [
           {
             id: "js",
             label: "JavaScript",
             fileName: "main.js",
-            code: iconJavascriptSnippet(entry, { size, color }),
+            code: iconJavascriptSnippet(imported, { size, color }),
           },
         ]
       : [
@@ -210,7 +211,7 @@ export function IconPlayground({ entry, slots, initialSize, initialColor }: Icon
             aria-labelledby={`${ids}-code`}
           >
             <h2 id={`${ids}-code`}>{t("code.title")}</h2>
-            {hasPackageExport(entry) ? null : <ServerCodeNote />}
+            {hasPackageExport(imported) ? <PackageCodeNote /> : <ServerCodeNote />}
             <p className="text-small text-fg-muted">{t("code.icon")}</p>
             {invalid ? (
               <p role="status" className={STATUS_ERROR}>

@@ -300,7 +300,16 @@ export function findStudy(id: string): Study | undefined {
   return STUDIES.find(({ record }) => record.id === id);
 }
 
+/** How code imports a study from the npm package. */
+export type PackageExport = Pick<StudyRecord, "importPath" | "exportName">;
+
 /** The study made from exactly this SVG file, if the package has one. */
 export function studyFromSource(sha256: string | undefined): StudyRecord | null {
   return records.studies.find(({ sourceSha256 }) => sourceSha256 === sha256) ?? null;
+}
+
+/** The import that draws a piece made from exactly this SVG file, if the package has one. */
+export function packageExportFromSource(sha256: string | undefined): PackageExport | null {
+  const study = studyFromSource(sha256);
+  return study && { importPath: study.importPath, exportName: study.exportName };
 }

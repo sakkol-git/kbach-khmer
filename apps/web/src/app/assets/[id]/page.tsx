@@ -18,6 +18,7 @@ import {
 } from "../../../lib/catalog";
 import { pieceFile } from "../../../lib/artwork";
 import { neighborsOf } from "../../../lib/neighbors";
+import { packageExportFromSource } from "../../../lib/studies";
 import { studyEntry } from "../../../lib/study-entries";
 import {
   AssetBreadcrumb,
@@ -131,6 +132,7 @@ export default async function AssetPage({ params, searchParams }: AssetPageProps
     title: <AssetTitle entry={entry} />,
     credits: <AssetCredits entry={entry} />,
     record: <AssetRecord entry={entry} />,
+    packageExport: packageExportFromSource(entry.publication?.sourceSha256),
   };
   return (
     <ClientMessages also={["asset", "catalog"]}>

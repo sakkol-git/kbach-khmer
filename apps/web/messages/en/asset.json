@@ -166,6 +166,7 @@
     "tabs": "Code for these settings",
     "accessible": "Accessible HTML",
     "fix": "Correct the settings above to copy code.",
+    "package": "Imports this piece from <link>kbach-khmer on npm</link>.",
     "server": "Loads this piece from the catalog server and draws it with <link>kbach-khmer from npm</link>.",
     "serverNode": "The Node.js script saves it as CSS instead, so your site keeps working if the server is down.",
     "loader": "Uses the settings above. The SVG moves by itself, also as a file in an image. Give it a name, or a visible text beside it, and it rests for people who asked for less motion."

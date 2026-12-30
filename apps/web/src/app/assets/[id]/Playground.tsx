@@ -38,7 +38,7 @@ import {
   type SnippetSettings,
 } from "../../../lib/snippets";
 import { publicAssetUrl } from "../../../lib/api/public";
-import { ServerCodeNote } from "./ServerCodeNote";
+import { PackageCodeNote, ServerCodeNote } from "./ServerCodeNote";
 
 const WIDTH_PRESETS = [
   { id: "full", label: null, width: null },
@@ -107,28 +107,29 @@ export function Playground({ entry, slots, initialSize, initialColor }: Playgrou
   const component = kind === "border" ? "PageBorder" : "PagePattern";
   const presetWidth = WIDTH_PRESETS.find((p) => p.id === preset)?.width ?? null;
 
+  const imported = { ...entry, ...slots.packageExport };
   const tabs: CodeTab[] = [
     { id: "css", label: "CSS", fileName: `${kind}.css`, code: cssSnippet(render) },
     // Assets outside the package are loaded from the catalog server instead of imported.
-    ...(hasPackageExport(entry)
+    ...(hasPackageExport(imported)
       ? [
           {
             id: "js",
             label: "JavaScript",
             fileName: "main.js",
-            code: javascriptSnippet(entry, settings),
+            code: javascriptSnippet(imported, settings),
           },
           {
             id: "vue",
             label: "Vue",
             fileName: `${component}.vue`,
-            code: vueSnippet(entry, settings),
+            code: vueSnippet(imported, settings),
           },
           {
             id: "react",
             label: "React",
             fileName: `${component}.jsx`,
-            code: reactSnippet(entry, settings),
+            code: reactSnippet(imported, settings),
           },
         ]
       : [
@@ -317,7 +318,9 @@ export function Playground({ entry, slots, initialSize, initialColor }: Playgrou
           >
             <h2 id={`${ids}-code`}>{t("code.title")}</h2>
             <p className="text-small text-fg-muted">{t(`code.${kind}`)}</p>
-            {hasPackageExport(entry) ? null : (
+            {hasPackageExport(imported) ? (
+              <PackageCodeNote />
+            ) : (
               <ServerCodeNote>{t("code.serverNode")}</ServerCodeNote>
             )}
             {invalid ? (

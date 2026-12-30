@@ -24,7 +24,7 @@ import {
 } from "../../../lib/catalog";
 import { packageLoaderFromSource } from "../../../lib/loaders";
 import { packagePatternFromSource } from "../../../lib/patterns";
-import { studyFromSource } from "../../../lib/studies";
+import { studyFromSource, type PackageExport } from "../../../lib/studies";
 import { LIBRARY_VERSION } from "../../../lib/version";
 
 /*
@@ -42,6 +42,8 @@ export interface AssetSlots {
   readonly record: ReactNode;
   /** More pieces of the same kind. */
   readonly more: ReactNode;
+  /** The npm package's export of the same drawing, for the code; `null` when it has none. */
+  readonly packageExport: PackageExport | null;
 }
 
 /** An asset's own words, or what to say when there are none. */

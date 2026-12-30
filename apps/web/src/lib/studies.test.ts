@@ -1,7 +1,13 @@
 import { renderDrawing } from "kbach-khmer";
 import { describe, expect, it } from "vitest";
 import { DOCS_PAGES } from "../app/docs/pages";
-import { STUDIES, STUDY_FAMILIES, findStudy, studyFromSource } from "./studies";
+import {
+  STUDIES,
+  STUDY_FAMILIES,
+  findStudy,
+  packageExportFromSource,
+  studyFromSource,
+} from "./studies";
 
 describe("studies", () => {
   it("pairs every record with its own drawing", () => {
@@ -29,5 +35,18 @@ describe("studies", () => {
     expect(studyFromSource(first?.record.sourceSha256)?.id).toBe(first?.record.id);
     expect(studyFromSource("0".repeat(64))).toBeNull();
     expect(studyFromSource(undefined)).toBeNull();
+  });
+});
+
+describe("package export of a published piece", () => {
+  it("is the study made from the same file, and nothing for another file", () => {
+    for (const { record } of STUDIES) {
+      expect(packageExportFromSource(record.sourceSha256)).toEqual({
+        importPath: record.importPath,
+        exportName: record.exportName,
+      });
+    }
+    expect(packageExportFromSource("0".repeat(64))).toBeNull();
+    expect(packageExportFromSource(undefined)).toBeNull();
   });
 });
