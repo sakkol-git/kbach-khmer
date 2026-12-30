@@ -1652,6 +1652,16 @@ main :where(p, h1, h2, h3, dd) {
   .docs .art-theme:not([data-theme="dark"]),
   .art-stage:not([data-theme="dark"]) {
     color-scheme: light;
+    --color-text: #000; /* design-ok: print */
+    --color-text-muted: #000; /* design-ok: print */
+  }
+  .docs .art-theme:not([data-theme="dark"]),
+  .art-stage:not([data-theme="dark"], .art-flood) {
+    --color-canvas: #fff; /* design-ok: print */
+    --color-canvas-grid: #fff; /* design-ok: print */
+  }
+  .asset code {
+    background: none;
   }
   :is(.docs, .asset) .in-dark-theme {
     display: none !important;
