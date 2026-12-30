@@ -40,14 +40,14 @@
     "submitting": "Submitting…",
     "save": "Save draft",
     "saving": "Saving…",
-    "waiting": "Waiting for the API to finish with the file…",
+    "waiting": "Waiting for the file to be converted…",
     "hint": "Save an incomplete draft any time. A name or asset ID is required.",
     "reviewTitle": "Review revision {number}",
     "reviewText": "Submitting locks this revision for technical and visual review. Publication is a separate step.",
     "newArtwork": "New artwork",
     "replaced": "Artwork replaced (not saved yet).",
     "restore": "Restore the previous artwork",
-    "stored": "Source file stored by the API as evidence: {file}, SHA-256 <code>{hash}…</code>",
+    "stored": "Original file kept as evidence: {file}, SHA-256 <code>{hash}…</code>",
     "problems": "{count, plural, one {# thing} other {# things}} to fix. Your edits are kept.",
     "claimPart": {
       "kind": "Claim {number}, type",
@@ -69,7 +69,7 @@
     "submitFailed": "Submitting did not complete.",
     "created": "Draft saved at {time}. Revision 1 is a private draft.",
     "saved": "Draft saved at {time}. Revision {number} is still a private draft.",
-    "savedAfterDrop": "The connection dropped, but the API had saved it.",
+    "savedAfterDrop": "The connection dropped, but the server had saved it.",
     "restored": "Unsaved edits restored. Save to keep them."
   },
   "fields": {
@@ -157,23 +157,24 @@
     "fixed": "The type is fixed after the first save.",
     "file": "SVG file",
     "another": "(choose another file to replace the artwork)",
-    "help": "Or drop a file here. Up to {limit} KB. Filled shapes in one color; see the <link>export settings</link>. The original file is uploaded to the API and kept as evidence.",
+    "help": "Or drop a file here. Up to {limit} KB. Filled shapes in one color; see the <link>export settings</link>. The original file is uploaded and kept as evidence.",
     "phase": {
       "checking": "Checking the file…",
-      "uploading": "Uploading the original file to the API…",
-      "converting": "The API is converting the file…"
+      "uploading": "Uploading the original file…",
+      "converting": "Converting the file…"
     },
     "failure": {
-      "checksum": "The API stored different bytes than this browser read (checksum mismatch), so the file was not used. Choose the file again.",
+      "checksum": "The file changed on its way to the server (checksum mismatch), so it was not used. Choose the file again.",
       "upload": "The upload failed. Your draft is unchanged.",
       "unreachable": "The file was checked in this browser but not uploaded; your draft is unchanged.",
-      "converter": "The API could not convert the file right now. Your draft is unchanged.",
+      "converter": "The file could not be converted right now. Your draft is unchanged.",
       "movement": "The movement could not be written into the file. Your draft is unchanged."
     },
     "converted": "✓ Converted {file}",
     "refused": "! {file} could not be converted ({count, plural, one {# problem} other {# problems}})",
     "unused": "! {file} was not used",
     "notFound": "Not found",
+    "size": "Drawing area",
     "foreground": "Foreground",
     "noColor": "None found",
     "shapes": "Shapes",
@@ -183,22 +184,23 @@
       "polygon": "{count, plural, one {# polygon} other {# polygons}}",
       "outline": "{count, plural, one {# curved or cut-out shape} other {# curved or cut-out shapes}}"
     },
+    "upload": "Upload",
     "api": {
-      "converted": "Stored (SHA-256 {hash}…) and converted by the API.",
-      "refused": "Stored, but the API's conversion refused it.",
-      "unconfirmed": "Not confirmed by the API.",
+      "converted": "Uploaded and converted.",
+      "refused": "Uploaded, but the server could not convert it.",
+      "unconfirmed": "Not confirmed by the server.",
       "local": "Not uploaded: the browser check found problems."
     },
     "disagree": {
-      "title": "Preview and API disagree:",
-      "refused": "The API refused a file that the preview accepted. Its findings are listed below; the API's result is the one that counts.",
-      "accepted": "The API accepted a file that the preview refused. The API's conversion is used.",
-      "kind": "The API converted the file as a different asset type than the preview.",
-      "shapes": "The API's converted shapes differ from the preview. The preview now shows the API's shapes, which are the ones saved.",
-      "color": "The API found the color {server}, the preview {local}. The API's color is used.",
-      "movement": "The API read the movement differently from the preview. The preview now shows the API's movement, which is the one saved."
+      "title": "The preview and the server disagree:",
+      "refused": "The server refused a file that the preview accepted. Its findings are listed below; the server's result is the one that counts.",
+      "accepted": "The server accepted a file that the preview refused. The server's conversion is used.",
+      "kind": "The server converted the file as a different asset type than the preview.",
+      "shapes": "The server's converted shapes differ from the preview. The preview now shows the server's shapes, which are the ones saved.",
+      "color": "The server found the color {server}, the preview {local}. The server's color is used.",
+      "movement": "The server read the movement differently from the preview. The preview now shows the server's movement, which is the one saved."
     },
-    "success": "The preview below is drawn from the API's converted shapes. Your other details are unchanged. Save the draft to keep the new artwork.",
+    "success": "The preview below shows the converted artwork. Your other details are unchanged. Save the draft to keep the new artwork.",
     "keptPrevious": "Nothing was changed: your previous artwork and all details are kept.",
     "keptNothing": "Nothing was added to the draft. Correct the file and choose it again.",
     "retry": "Try the upload again",

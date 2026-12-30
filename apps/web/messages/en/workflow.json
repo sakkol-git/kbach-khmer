@@ -191,15 +191,15 @@
     "team": "Could not load the team"
   },
   "unavailable": {
-    "access": "The API is unavailable, so Studio access cannot be shown",
-    "work": "The API is unavailable, so your work cannot be shown",
-    "submissions": "The API is unavailable, so the submissions cannot be shown",
-    "submission": "The API is unavailable, so this submission cannot be shown",
-    "revision": "The API is unavailable, so this revision cannot be shown",
-    "reviewQueue": "The API is unavailable, so the review queue cannot be shown",
-    "culturalQueue": "The API is unavailable, so the cultural review queue cannot be shown",
-    "publishQueue": "The API is unavailable, so the publish queue cannot be shown",
-    "team": "The API is unavailable, so the team cannot be shown",
+    "access": "The server is unavailable, so Studio access cannot be shown",
+    "work": "The server is unavailable, so your work cannot be shown",
+    "submissions": "The server is unavailable, so the submissions cannot be shown",
+    "submission": "The server is unavailable, so this submission cannot be shown",
+    "revision": "The server is unavailable, so this revision cannot be shown",
+    "reviewQueue": "The server is unavailable, so the review queue cannot be shown",
+    "culturalQueue": "The server is unavailable, so the cultural review queue cannot be shown",
+    "publishQueue": "The server is unavailable, so the publish queue cannot be shown",
+    "team": "The server is unavailable, so the team cannot be shown",
     "help": "Expected at <code>{url}</code>. Start it (see apps/api/README.md), then try again. Nothing is shown from this browser's storage instead."
   },
   "refresh": {
@@ -208,8 +208,8 @@
     "failed": "Could not check for updates: <error></error> Showing what was loaded before."
   },
   "write": {
-    "not-applied": "The connection failed before the API recorded this. Nothing changed, so you can try again.",
-    "unknown": "The connection failed, and the API cannot be reached to check whether this was recorded. Do not repeat it yet: reload once the API is back to see the current state.",
+    "not-applied": "The connection failed before the server recorded this. Nothing changed, so you can try again.",
+    "unknown": "The connection failed, and the server cannot be reached to check whether this was recorded. Do not repeat it yet: reload once the server is back to see the current state.",
     "stale": "This record changed after you opened it (for example in another browser). Nothing was overwritten."
   },
   "issue": {

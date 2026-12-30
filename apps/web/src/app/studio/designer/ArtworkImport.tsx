@@ -399,12 +399,8 @@ export function ArtworkImport({
                 : t("unused", { file: attempt.file.fileName })}
           </h3>
           <dl className="m-0 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 [&_dd]:m-0 [&_dt]:text-fg-muted">
-            <dt>viewBox</dt>
-            <dd className="font-mono text-caption">
-              {viewBox
-                ? `${viewBox.minX} ${viewBox.minY} ${viewBox.width} ${viewBox.height}`
-                : t("notFound")}
-            </dd>
+            <dt>{t("size")}</dt>
+            <dd>{viewBox ? `${viewBox.width} × ${viewBox.height}` : t("notFound")}</dd>
             <dt>{t("foreground")}</dt>
             <dd className="flex flex-wrap items-center gap-2">
               {colors.length === 0
@@ -434,10 +430,10 @@ export function ArtworkImport({
                 </dd>
               </>
             ) : null}
-            <dt>API</dt>
+            <dt>{t("upload")}</dt>
             <dd>
               {succeeded && attempt.stored
-                ? t("api.converted", { hash: attempt.stored.sha256.slice(0, 12) })
+                ? t("api.converted")
                 : server && !server.ok
                   ? t("api.refused")
                   : local.ok
