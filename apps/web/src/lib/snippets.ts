@@ -124,8 +124,27 @@ const ${kind} = computed(() =>
 );
 </script>
 
-${vueTemplate(kind, false)}`;
+${vueTemplate(kind, false)}${kind === "pattern" ? VUE_USE : ""}`;
 }
+
+/** How to use the Vue component of a pattern. A border's component takes nothing. */
+const VUE_USE = `
+<!-- Use it on a page:
+<PagePattern>
+  <div style="padding: 48px">
+    <p style="background: white; color: black">Your content</p>
+  </div>
+</PagePattern> -->
+`;
+
+const REACT_USE = `
+// Use it on a page:
+// <PagePattern>
+//   <div style={{ padding: 48 }}>
+//     <p style={{ background: "white", color: "black" }}>Your content</p>
+//   </div>
+// </PagePattern>
+`;
 
 /** What a React component returns. */
 function reactElement(kind: Repeating, loads: boolean): string {
@@ -164,7 +183,7 @@ export function ${component}(${kind === "pattern" ? "{ children }" : ""}) {
   );
 ${reactElement(kind, false)}
 }
-`;
+${kind === "pattern" ? REACT_USE : ""}`;
 }
 
 /** A CSS rule that reproduces the preview without JavaScript. */
@@ -320,7 +339,7 @@ ${loadAsset(assetUrl, "  ")}
 });
 </script>
 
-${vueTemplate(kind, true)}`;
+${vueTemplate(kind, true)}${kind === "pattern" ? VUE_USE : ""}`;
 }
 
 /** React component that loads and draws a published border or pattern. */
@@ -347,7 +366,7 @@ export function ${component}(${isBorder ? "" : "{ children }"}) {
   }, []);
 ${isBorder ? "  if (!border) return null;\n" : ""}${reactElement(kind, true)}
 }
-`;
+${kind === "pattern" ? REACT_USE : ""}`;
 }
 
 /** Browser code that draws a published icon. */
