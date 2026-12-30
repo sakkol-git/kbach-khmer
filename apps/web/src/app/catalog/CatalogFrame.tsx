@@ -178,7 +178,7 @@ export function CatalogFrame({
         >
           <div
             className={cx(
-              "relative max-lg:-mx-gutter max-lg:border-t max-lg:border-border-subtle max-lg:px-gutter lg:w-80",
+              "relative max-lg:-mx-gutter max-lg:border-t max-lg:border-border-subtle max-lg:px-gutter lg:w-64 xl:w-80",
               !searching && "max-lg:hidden",
             )}
           >
