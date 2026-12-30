@@ -23,7 +23,7 @@ export function LoaderGallery({ loaders }: { readonly loaders: readonly GalleryL
   const [color, setColor] = useState<string>(DEFAULT_COLOR);
   const [paused, setPaused] = useState(false);
   return (
-    <div className="grid gap-6">
+    <div className="grid grid-cols-1 gap-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <ColorDots color={color} onPick={setColor} large />
         <button
@@ -35,11 +35,14 @@ export function LoaderGallery({ loaders }: { readonly loaders: readonly GalleryL
           {t("pause")}
         </button>
       </div>
-      <ul className="m-0 grid list-none grid-cols-2 gap-x-4 gap-y-6 p-0 sm:grid-cols-3">
+      <ul className="m-0 grid list-none grid-cols-2 gap-x-4 gap-y-6 p-0 max-[15rem]:grid-cols-1 sm:grid-cols-3">
         {loaders.map(({ id, name, code, svg, wide, progress }) => (
           <li
             key={id}
-            className={cx("grid min-w-0 content-start gap-2 text-small", wide && "col-span-full")}
+            className={cx(
+              "grid min-w-0 grid-cols-1 content-start gap-2 text-small",
+              wide && "col-span-full",
+            )}
           >
             <span
               data-theme={inkTheme(color)}

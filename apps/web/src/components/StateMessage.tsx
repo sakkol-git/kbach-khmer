@@ -102,7 +102,7 @@ export function StatePage({
   readonly children: ReactNode;
 }) {
   return (
-    <div className="grid gap-10 py-12 sm:gap-16 sm:py-20">
+    <div className="grid grid-cols-1 gap-10 py-12 sm:gap-16 sm:py-20">
       <MissingTile className="h-20 sm:h-24 lg:h-32" />
       <div className="container-page">
         <div className="grid max-w-md justify-items-start gap-5 text-subheading text-fg-muted">

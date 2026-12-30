@@ -15,7 +15,7 @@ export function ProgressDemo({ samples }: { readonly samples: readonly LoaderSam
   const id = useId();
   const [value, setValue] = useState(40);
   return (
-    <div className="grid gap-4">
+    <div className="grid grid-cols-1 gap-4">
       <div
         className={cx(
           CANVAS,
