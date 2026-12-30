@@ -351,7 +351,11 @@ export function ArtworkImport({
           type="file"
           accept=".svg,image/svg+xml"
           disabled={busy}
-          className="w-full max-w-full min-w-0 text-small file:mr-3 file:min-h-control file:cursor-pointer file:rounded-control file:border file:border-border-control file:bg-surface-raised file:px-3 file:font-medium file:text-fg"
+          // The field is emptied after each file, so its "No file chosen" is only true at the start.
+          className={cx(
+            "w-full max-w-full min-w-0 text-small file:mr-3 file:min-h-control file:cursor-pointer file:rounded-control file:border file:border-border-control file:bg-surface-raised file:px-3 file:font-medium file:text-fg",
+            (attempt || fields.artwork) && "text-transparent",
+          )}
           aria-describedby={`${ids}-file-help${error ? " field-artwork-error" : ""}`}
           aria-invalid={error ? true : undefined}
           onChange={(event) => {
