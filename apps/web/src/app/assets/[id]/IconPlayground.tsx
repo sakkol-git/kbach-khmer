@@ -15,6 +15,8 @@ import { displayName, hasPackageExport, type IconEntry } from "../../../lib/cata
 import {
   iconAccessibilitySnippet,
   iconJavascriptSnippet,
+  iconReactSnippet,
+  iconVueSnippet,
   serverIconSnippet,
 } from "../../../lib/snippets";
 import { publicAssetUrl } from "../../../lib/api/public";
@@ -68,6 +70,18 @@ export function IconPlayground({ entry, slots, initialSize, initialColor }: Icon
             label: "JavaScript",
             fileName: "main.js",
             code: iconJavascriptSnippet(imported, { size, color }),
+          },
+          {
+            id: "vue",
+            label: "Vue",
+            fileName: "Icon.vue",
+            code: iconVueSnippet(imported, { size, color }),
+          },
+          {
+            id: "react",
+            label: "React",
+            fileName: "Icon.jsx",
+            code: iconReactSnippet(imported, { size, color }),
           },
         ]
       : [

@@ -210,27 +210,64 @@ ${iconUsage(entry)}
 `;
 }
 
+/** The lines that draw an icon of the package, the same in React and Vue. */
+function drawIcon(entry: Exported<IconEntry>, { size, color }: IconSnippetSettings): string {
+  const note =
+    entry.exampleAction === null
+      ? "// Decorative, so it is hidden from screen readers."
+      : "// Hidden from screen readers. Alone in a button, give the button an aria-label.";
+  return `import { renderIcon } from "kbach-khmer";
+import { ${entry.exportName} } from "${entry.importPath}";
+
+${note}
+const { svg } = renderIcon(${entry.exportName}, { size: ${size}, color: "${color}" });`;
+}
+
+export function iconVueSnippet(entry: Exported<IconEntry>, settings: IconSnippetSettings): string {
+  return `<script setup>
+${drawIcon(entry, settings)}
+</script>
+
+<template>
+  <span v-html="svg"></span>
+</template>
+`;
+}
+
+export function iconReactSnippet(
+  entry: Exported<IconEntry>,
+  settings: IconSnippetSettings,
+): string {
+  return `${drawIcon(entry, settings)}
+
+export function Icon() {
+  return <span dangerouslySetInnerHTML={{ __html: svg }} />;
+}
+`;
+}
+
 /**
- * HTML showing the two common accessible uses of an icon: decorative next to
- * visible text (hidden from assistive technology), and alone in a button that
- * carries the accessible name. `svg` is the exact markup the page exports.
+ * HTML showing the common accessible uses of an icon: decorative next to
+ * visible text (hidden from assistive technology) and, for a functional icon,
+ * alone in a button that carries the accessible name. `svg` is the exact
+ * markup the page exports.
  */
 export function iconAccessibilitySnippet(entry: IconEntry, svg: string): string {
   const action = entry.exampleAction ?? "Action name";
-  const note =
+  const alone =
     entry.exampleAction === null
-      ? `\n<!-- This icon is decorative. For an icon-only button, use a functional icon. -->`
-      : "";
+      ? `<!-- This icon is decorative. For an icon-only button, use a functional icon. -->`
+      : `<!-- Icon-only button: the button has the accessible name; the icon stays hidden. -->
+<button type="button" aria-label="${action}">
+  ${svg}
+</button>`;
   return `<!-- Decorative: visible text gives the meaning, so the icon is hidden. -->
 <a href="#">
   ${svg}
   ${action}
 </a>
-${note}
-<!-- Icon-only button: the button has the accessible name; the icon stays hidden. -->
-<button type="button" aria-label="${action}">
-  ${svg}
-</button>
+
+${alone}
 `;
 }
 

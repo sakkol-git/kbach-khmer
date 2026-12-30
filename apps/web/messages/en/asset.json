@@ -161,7 +161,7 @@
     "title": "Code",
     "border": "Uses the settings above, so the copied code draws the border shown at actual size.",
     "pattern": "Uses the settings above. The pattern lies behind the content of the element, so give text a plain ground of its own.",
-    "icon": "Uses the size and color above. The HTML example shows the icon hidden from assistive technology next to visible text, and alone in a button that carries the accessible name.",
+    "icon": "Uses the size and color above. The HTML shows how to place the icon so that screen readers read the page correctly.",
     "tabs": "Code for these settings",
     "accessible": "Accessible HTML",
     "fix": "Correct the settings above to copy code.",

@@ -4,6 +4,8 @@ import {
   cssSnippet,
   iconAccessibilitySnippet,
   iconJavascriptSnippet,
+  iconReactSnippet,
+  iconVueSnippet,
   javascriptSnippet,
   reactSnippet,
   saveRepeatSnippet,
@@ -57,6 +59,14 @@ describe("code snippets", () => {
     );
   });
 
+  it("icon React and Vue snippets draw the same icon as the JavaScript", () => {
+    for (const snippet of [iconReactSnippet, iconVueSnippet]) {
+      const code = snippet(functional, { size: 32, color: "#123abc" });
+      expect(code).toContain(`import { romduol } from "${functional.importPath}";`);
+      expect(code).toContain(`renderIcon(romduol, { size: 32, color: "#123abc" })`);
+    }
+  });
+
   it("icon accessibility snippet embeds the exported SVG, hidden, in a link and a named button", () => {
     const { svg } = renderIcon(functional.asset, { size: 24 });
     const html = iconAccessibilitySnippet(functional, svg);
@@ -64,7 +74,9 @@ describe("code snippets", () => {
     expect(svg).toContain(`aria-hidden="true"`);
     expect(html).toContain(`<button type="button" aria-label="Open">`);
     const { svg: other } = renderIcon(decorative.asset);
-    expect(iconAccessibilitySnippet(decorative, other)).toContain("This icon is decorative");
+    const plain = iconAccessibilitySnippet(decorative, other);
+    expect(plain).toContain("This icon is decorative");
+    expect(plain).not.toContain("<button");
   });
 
   it("server snippets load the piece, then draw it with the current settings", () => {
