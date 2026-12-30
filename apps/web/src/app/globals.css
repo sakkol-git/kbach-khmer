@@ -302,6 +302,8 @@
 /* Full-bleed artwork, hairlines and square artwork stages. */
 @layer components {
   .site-header {
+    /* As wide as the window on every page, so the logo and menu never move. */
+    --page-width: 100%;
     view-transition-name: site-header;
   }
   /* Shown in one theme only: the visitor's choice, or the system's. */
@@ -341,7 +343,7 @@
   .catalog-main {
     min-width: 0;
   }
-  /* The whole page uses the window's width, so the logo, options and rows line up. */
+  /* The catalog uses the window's whole width, so its options line up with the logo. */
   body:has(.catalog) {
     --page-width: 100%;
   }
@@ -996,12 +998,9 @@
       margin: calc(-1 * var(--space-1));
       padding: var(--space-1);
     }
-    body:has(.catalog) {
-      --gutter: var(--space-5);
-    }
     .catalog {
       display: grid;
-      grid-template-columns: 14rem minmax(0, 1fr);
+      grid-template-columns: 17rem minmax(0, 1fr);
     }
     .catalog-side {
       display: block;
