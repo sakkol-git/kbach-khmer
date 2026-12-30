@@ -95,7 +95,8 @@ export function drawingParts(shapes: readonly BorderShape[]): DrawingParts {
     }
   }
 
-  const dots = (list: readonly Point[]) => list.map(([x, y]) => `M${x} ${y}h0`).join("");
+  // Not `h0`: Safari then ignores `non-scaling-stroke` and draws the dots far too large.
+  const dots = (list: readonly Point[]) => list.map(([x, y]) => `M${x} ${y}h.001`).join("");
   return {
     outline,
     handles,

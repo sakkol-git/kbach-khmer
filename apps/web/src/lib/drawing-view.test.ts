@@ -28,7 +28,9 @@ describe("drawingParts", () => {
       "M1 2L4 2L4 6L1 6ZM3 6A2 2 0 1 1 7 6A2 2 0 1 1 3 6ZM0 0C0 0 4 2 4 4L0 4C1 3 1 1 0 0Z",
     );
     // The last curve ends on the start point, which is counted once.
-    expect(parts.points).toBe("M1 2h0M4 2h0M4 6h0M1 6h0M5 6h0M0 0h0M4 4h0M0 4h0");
+    expect(parts.points).toBe(
+      "M1 2h.001M4 2h.001M4 6h.001M1 6h.001M5 6h.001M0 0h.001M4 4h.001M0 4h.001",
+    );
     // The first control point lies on the start, so it has no handle.
     expect(parts.handles).toBe("M4 4L4 2M0 4L1 3M0 0L1 1");
     expect(parts.counts).toEqual({ shapes: 3, points: 8, handles: 3 });
