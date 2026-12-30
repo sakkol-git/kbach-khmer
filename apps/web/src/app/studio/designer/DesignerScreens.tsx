@@ -832,6 +832,7 @@ function DraftForm({
             </span>
           ) : null}
         </div>
+        <SvgGuide />
       </section>
 
       <section
@@ -1202,7 +1203,6 @@ export function NewAsset() {
           <div className="h-44 animate-pulse rounded-panel bg-fill" />
         </div>
       )}
-      <SvgGuide />
     </div>
   );
 }
@@ -1353,22 +1353,19 @@ export function DesignerAsset({
       ) : null}
 
       {editing ? (
-        <>
-          <DraftForm
-            key={`${revision.number}-${formEpoch}`}
-            app={app}
-            revision={revision}
-            onCreated={record.adopt}
-            onSaved={record.adopt}
-            onStale={() => setStaleFromWrite(true)}
-            onSubmitted={(next) => {
-              record.adopt(next);
-              setSubmitted(latestRevision(next).number);
-              window.scrollTo({ top: 0 });
-            }}
-          />
-          <SvgGuide />
-        </>
+        <DraftForm
+          key={`${revision.number}-${formEpoch}`}
+          app={app}
+          revision={revision}
+          onCreated={record.adopt}
+          onSaved={record.adopt}
+          onStale={() => setStaleFromWrite(true)}
+          onSubmitted={(next) => {
+            record.adopt(next);
+            setSubmitted(latestRevision(next).number);
+            window.scrollTo({ top: 0 });
+          }}
+        />
       ) : (
         <>
           {revision.status === "changes-requested" || revision.status === "published" ? (
