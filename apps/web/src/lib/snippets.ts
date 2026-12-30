@@ -40,16 +40,22 @@ const styleObject = (kind: Repeating, indent: string): string =>
     .map((field) => `${indent}${field}: ${kind}.${field},`)
     .join("\n");
 
-/** The element that the CSS and the JavaScript look for. Without it the copied code draws nothing. */
+/**
+ * The element that the CSS and the JavaScript look for. Without it the copied code draws nothing.
+ * A pattern needs room around its content to be seen, and a plain ground under text.
+ */
 const repeatElement = (kind: Repeating): string =>
   kind === "border"
-    ? '<div class="page-border" aria-hidden="true"></div>'
-    : '<div class="page-pattern">Your content</div>';
+    ? ' <div class="page-border" aria-hidden="true"></div>'
+    : `
+   <div class="page-pattern" style="padding: 48px">
+     <p style="background: white; color: black">Your content</p>
+   </div>`;
 
 /** The lines that put a rendered border or pattern on a page. */
 export function applyLines(kind: Repeating): string {
   return [
-    `// In your HTML: ${repeatElement(kind)}`,
+    `// In your HTML:${repeatElement(kind).replaceAll("\n  ", "\n//")}`,
     `const element = document.querySelector(".page-${kind}");`,
     ...backgroundFields(kind).map((field) => `element.style.${field} = ${kind}.${field};`),
   ].join("\n");
@@ -170,7 +176,7 @@ export function cssSnippet(render: BorderRender | PatternRender): string {
     .join("\n");
   const kind: Repeating = "height" in render ? "border" : "pattern";
   return `/* ${render.assetId} @ ${render.revision}, color ${render.color}, motif size ${render.motifSize}px */
-/* In your HTML: ${repeatElement(kind)} */
+/* In your HTML:${repeatElement(kind)} */
 .page-${kind} {
 ${declarations}
 }
