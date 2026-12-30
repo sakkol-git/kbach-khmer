@@ -594,7 +594,7 @@
     background: var(--color-text);
     pointer-events: none;
   }
-  .compare-line::after {
+  .compare-line:empty::after {
     content: "";
     position: absolute;
     top: 50%;
@@ -604,6 +604,34 @@
     translate: -50% -50%;
     border-radius: 50%;
     background: var(--color-text);
+  }
+  /* The slider without its looks: it covers the pictures, and lets the pointer through. */
+  .compare-slider {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .compare-handle {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 40px;
+    max-width: none;
+    height: 40px;
+    translate: -50% -50%;
+    border-radius: 50%;
+    background: var(--color-text);
+    color: var(--color-canvas);
+    box-shadow: 0 0 0 2px var(--color-canvas);
+  }
+  .compare-slider:focus-visible + .compare-line > .compare-handle {
+    box-shadow:
+      0 0 0 3px var(--color-canvas),
+      0 0 0 6px var(--color-text);
   }
 
   .art-drawing {

@@ -6,7 +6,8 @@ import { cx } from "./ui";
 
 /**
  * Two pictures of the same thing on top of each other, with a divider to drag.
- * The slider below does the same by keyboard and names the two sides.
+ * A slider does the same by keyboard. It shows below the pictures, unless
+ * `controls` take its place: then the divider's handle has arrows instead.
  */
 export function Compare({
   before,
@@ -16,6 +17,7 @@ export function Compare({
   label,
   start = 50,
   intro = false,
+  controls,
   className,
 }: {
   /** Shown left of the divider. */
@@ -29,6 +31,8 @@ export function Compare({
   readonly start?: number;
   /** Start as the full drawing and move to `start` once. */
   readonly intro?: boolean;
+  /** Shown instead of the slider, which still takes keyboard focus: it shows on the handle. */
+  readonly controls?: ReactNode;
   readonly className?: string;
 }) {
   const t = useTranslations("catalog.compare");
@@ -40,6 +44,20 @@ export function Compare({
     const share = ((event.clientX - box.left) / box.width) * 100;
     setSplit(Math.round(Math.min(100, Math.max(0, share))));
   }
+
+  const slider = (
+    <input
+      id={id}
+      type="range"
+      min={0}
+      max={100}
+      value={split}
+      onChange={(event) => setSplit(Number(event.target.value))}
+      aria-label={label}
+      aria-valuetext={t("value", { percent: split })}
+      className={controls ? "compare-slider" : "h-control min-w-0 flex-1 accent-current"}
+    />
+  );
 
   return (
     <div className="grid min-w-0 grid-cols-[minmax(0,1fr)]">
@@ -58,23 +76,28 @@ export function Compare({
       >
         <div className="compare-side">{before}</div>
         <div className="compare-side compare-after">{after}</div>
-        <span className="compare-line" aria-hidden="true" />
+        {controls && slider}
+        <span className="compare-line" aria-hidden="true">
+          {controls && (
+            <svg className="compare-handle" viewBox="0 0 40 40" fill="none" strokeWidth="2">
+              <path d="m15 14-6 6 6 6M25 14l6 6-6 6" stroke="currentColor" />
+            </svg>
+          )}
+        </span>
       </div>
-      <div className="container-page flex items-center gap-4 pt-3 text-small font-medium">
-        <label htmlFor={id}>{beforeLabel}</label>
-        <input
-          id={id}
-          type="range"
-          min={0}
-          max={100}
-          value={split}
-          onChange={(event) => setSplit(Number(event.target.value))}
-          aria-label={label}
-          aria-valuetext={t("value", { percent: split })}
-          className="h-control min-w-0 flex-1 accent-current"
-        />
-        <span>{afterLabel}</span>
-      </div>
+      {controls ? (
+        <div className="container-page grid grid-cols-2 items-center gap-4 pt-3 text-small font-medium sm:grid-cols-[1fr_auto_1fr]">
+          <span>{beforeLabel}</span>
+          <div className="max-sm:order-last max-sm:col-span-2">{controls}</div>
+          <span className="text-right">{afterLabel}</span>
+        </div>
+      ) : (
+        <div className="container-page flex items-center gap-4 pt-3 text-small font-medium">
+          <label htmlFor={id}>{beforeLabel}</label>
+          {slider}
+          <span>{afterLabel}</span>
+        </div>
+      )}
     </div>
   );
 }

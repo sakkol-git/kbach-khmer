@@ -82,7 +82,7 @@ Seven roles. In the website they are the classes `text-display` to `text-caption
 
 All are 0 under `prefers-reduced-motion`.
 
-The shared pieces are in `apps/web/src/components`: `Compare` (the divider), `ArtworkDrawing` (the
+The shared pieces are in `apps/web/src/components`: `Compare` (the divider; `controls` take the place of its slider, which stays for the keyboard), `ArtworkDrawing` (the
 drawing view) and `Wall` (one color for every piece).
 
 An area may be filled with the chosen color: use the class `art-flood` with `floodStyle` from

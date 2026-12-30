@@ -80,6 +80,18 @@ export function HomeStory({
           className="hero-compare"
           start={46}
           intro
+          controls={
+            <div className="flex items-center gap-2">
+              <ColorPresets color={color} onPick={setColor} className="flex-1 sm:w-72" />
+              <input
+                type="color"
+                className={COLOR_INPUT}
+                value={color}
+                onChange={(event) => setColor(event.target.value)}
+                aria-label={t("hero.color")}
+              />
+            </div>
+          }
           label={t("hero.compare", { name })}
           beforeLabel={catalog("wall.drawing")}
           afterLabel={catalog("wall.finished")}
@@ -104,18 +116,8 @@ export function HomeStory({
             />
           }
         />
-        <div className="container-page flex flex-wrap items-center gap-x-8 gap-y-4 pt-4">
-          <div className="flex items-center gap-2 max-sm:w-full">
-            <ColorPresets color={color} onPick={setColor} className="flex-1 sm:w-72" />
-            <input
-              type="color"
-              className={COLOR_INPUT}
-              value={color}
-              onChange={(event) => setColor(event.target.value)}
-              aria-label={t("hero.color")}
-            />
-          </div>
-          <p className="text-small sm:ml-auto">{t("hero.notice", { name })}</p>
+        <div className="container-page pt-4">
+          <p className="text-center text-small text-balance">{t("hero.notice", { name })}</p>
         </div>
       </section>
 
