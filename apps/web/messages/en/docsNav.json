@@ -12,6 +12,16 @@
     "accessibility": "Accessibility",
     "reference": "Reference"
   },
+  "after": {
+    "title": "Where to go next",
+    "next": "Next guide: {page}",
+    "all": {
+      "borders": "See all borders in the catalog",
+      "patterns": "See all patterns in the catalog",
+      "icons": "See all icons in the catalog",
+      "loaders": "See all loaders in the catalog"
+    }
+  },
   "section": {
     "install": "Install",
     "quick-start": "First border",

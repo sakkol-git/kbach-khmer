@@ -5,7 +5,7 @@ import { Link } from "../../components/Link";
 import { usePathname } from "next/navigation";
 import { useRef } from "react";
 import { cx } from "../../components/ui";
-import { DOCS_PAGES } from "./pages";
+import { DOCS_PAGES, type DocsPageKey } from "./pages";
 
 /** Whether a page belongs to a guide, like one study to the studies. */
 function isInside(pathname: string, href: string): boolean {
@@ -102,5 +102,43 @@ export function DocsNav() {
         <Contents />
       </nav>
     </div>
+  );
+}
+
+/** The guides about one kind of piece, and where the catalog has all of that kind. */
+const KINDS = {
+  borders: "/catalog?category=border",
+  patterns: "/catalog?category=pattern",
+  icons: "/catalog?category=icon",
+  loaders: "/catalog?category=loader",
+} as const;
+const isKind = (key: DocsPageKey): key is keyof typeof KINDS => key in KINDS;
+
+/** The end of a guide: the pieces it is about, and the next guide. */
+export function DocsNext() {
+  const t = useTranslations("docsNav");
+  const pathname = usePathname();
+  const at = DOCS_PAGES.findIndex(({ href }) => href === pathname);
+  const page = DOCS_PAGES[at];
+  if (!page) return null;
+  const next = DOCS_PAGES[at + 1];
+  if (!next && !isKind(page.key)) return null;
+  const link = "inline-flex min-h-control items-center";
+  return (
+    <nav
+      aria-label={t("after.title")}
+      className="flex flex-wrap gap-x-8 border-t border-border-subtle pt-4"
+    >
+      {isKind(page.key) ? (
+        <Link href={KINDS[page.key]} className={link}>
+          {t(`after.all.${page.key}`)}
+        </Link>
+      ) : null}
+      {next ? (
+        <Link href={next.href} className={link}>
+          {t("after.next", { page: t(`page.${next.key}`) })}
+        </Link>
+      ) : null}
+    </nav>
   );
 }

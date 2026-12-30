@@ -3,6 +3,7 @@ import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
 import { Link } from "../../components/Link";
 import type { ReactNode } from "react";
+import { DocsNext } from "./Contents";
 import type { DocsPageKey, DocsSectionKey } from "./pages";
 import { LEAD, TABLE, TABLE_WRAP, TD, TH, cx } from "../../components/ui";
 
@@ -49,7 +50,10 @@ export function DocsPage({
           </dl>
         ) : null}
       </header>
-      <div className="docs-content">{children}</div>
+      <div className="docs-content">
+        {children}
+        <DocsNext />
+      </div>
     </>
   );
 }
