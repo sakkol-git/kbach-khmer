@@ -1650,6 +1650,15 @@ main :where(p, h1, h2, h3, dd) {
   }
 }
 
+/* iPhones and iPads zoom the page into a field with smaller text, and leave it zoomed.
+   Only they know this property. */
+@supports (-webkit-touch-callout: none) {
+  select,
+  textarea {
+    font-size: var(--text-body);
+  }
+}
+
 /* The documentation prints as a plain document, in black on white in either theme. */
 @media print {
   body:has(.docs, .asset) > :is(header, footer),
