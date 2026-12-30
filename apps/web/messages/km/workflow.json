@@ -129,7 +129,7 @@
     "size": "ទំហំ",
     "bytes": "{size} បៃ",
     "kilobytes": "{size} KB",
-    "viewBox": "viewBox របស់ឯកសារ",
+    "viewBox": "ផ្ទៃគំនូរ (viewBox)",
     "converter": "បម្លែងដោយ",
     "imported": "ពេលនាំចូល",
     "notes": "កំណត់ចំណាំពីការបម្លែង",

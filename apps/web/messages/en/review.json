@@ -48,7 +48,7 @@
       "loader": "Revision {number}, loader, submitted {time}"
     },
     "record": "Name, credit and terms",
-    "exact": "This is exactly revision {number} of <code>{id}</code>, as loaded at version {version}. It is read-only.",
+    "exact": "This is revision {number} of <code>{id}</code>. A submitted revision cannot be changed.",
     "private": "Revision {number} is a private draft",
     "missing": "This revision does not exist",
     "notYet": "Reviewers see a revision once the designer submits it.",

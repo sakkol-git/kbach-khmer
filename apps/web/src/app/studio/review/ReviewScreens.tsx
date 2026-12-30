@@ -497,7 +497,6 @@ export function ReviewWorkspace({
               {t.rich("exact", {
                 number: revision.number,
                 id: app.id,
-                version: app.version,
                 code: (chunks) => <code>{chunks}</code>,
               })}
             </p>
