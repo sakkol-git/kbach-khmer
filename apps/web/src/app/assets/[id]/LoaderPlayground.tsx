@@ -21,7 +21,7 @@ import { WallSurface } from "../../../components/Wall";
 import type { AssetSlots } from "./AssetDetail";
 import { ColorField } from "./ColorField";
 import { ExportPanel } from "./ExportPanel";
-import { ServerCodeNote } from "./ServerCodeNote";
+import { NextVersionNote } from "./ServerCodeNote";
 import { Stage } from "./Stage";
 
 interface LoaderPlaygroundProps {
@@ -86,18 +86,18 @@ export function LoaderPlayground({
 
   const tabs: CodeTab[] = [
     {
+      id: "html",
+      label: "HTML",
+      fileName: "index.html",
+      code: loaderHtmlSnippet(render.fileName, render.width, render.height),
+    },
+    {
       id: "js",
       label: "JavaScript",
       fileName: "main.js",
       code: hasPackageExport(entry)
         ? loaderJavascriptSnippet(entry, settings)
         : serverLoaderSnippet(publicAssetUrl(entry.id), settings),
-    },
-    {
-      id: "html",
-      label: "HTML",
-      fileName: "index.html",
-      code: loaderHtmlSnippet(render.fileName, render.width, render.height),
     },
     { id: "svg", label: "SVG", fileName: render.fileName, code: render.svg },
   ];
@@ -282,8 +282,8 @@ export function LoaderPlayground({
             aria-labelledby={`${ids}-code`}
           >
             <h2 id={`${ids}-code`}>{t("code.title")}</h2>
-            {hasPackageExport(entry) ? null : <ServerCodeNote />}
             <p className="text-small text-fg-muted">{t("code.loader")}</p>
+            <NextVersionNote kind="loader" />
             {invalid ? (
               <p role="status" className={STATUS_ERROR}>
                 {t("code.fix")}

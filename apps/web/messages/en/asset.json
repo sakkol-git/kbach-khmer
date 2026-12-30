@@ -167,6 +167,10 @@
     "accessible": "Accessible HTML",
     "fix": "Correct the settings above to copy code.",
     "package": "Imports this piece from <link>kbach-khmer on npm</link>.",
+    "nextVersion": {
+      "loader": "The HTML uses the downloaded SVG and works now. The JavaScript needs the next version of kbach-khmer: version 0.2.0 on npm cannot draw loaders yet.",
+      "pattern": "Version 0.2.0 on npm cannot draw patterns yet, so JavaScript, Vue, React and Node.js need the next version. The CSS works now."
+    },
     "server": "Loads this piece from the catalog server and draws it with <link>kbach-khmer from npm</link>.",
     "serverNode": "The Node.js script saves it as CSS instead, so your site keeps working if the server is down.",
     "loader": "Uses the settings above. The SVG moves by itself, also as a file in an image. Give it a name, or a visible text beside it, and it rests for people who asked for less motion."
