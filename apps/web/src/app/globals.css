@@ -459,6 +459,32 @@
     aspect-ratio: 1;
     margin: 0 auto var(--space-8);
   }
+  .loader-tile-art {
+    height: clamp(6rem, 10vw, 8rem);
+    margin-block: var(--space-4) var(--space-10);
+  }
+  /* A loader on the wall: its moving picture, or the still one when the visitor stops it. */
+  .piece-moving {
+    -webkit-mask-image: var(--moving);
+    mask-image: var(--moving);
+  }
+  .wall[data-still] .piece-moving {
+    -webkit-mask-image: var(--art);
+    mask-image: var(--art);
+  }
+  /* A loader drawn into the page, as large as its box. */
+  .loader-art {
+    display: grid;
+    min-width: 0;
+  }
+  .loader-art > svg {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+  }
+  [data-paused] .loader-art g {
+    animation-play-state: paused !important;
+  }
   /* Browsers sample a scaled tile as if it also repeated vertically, which can
      draw its lower edge as a faint line above it. Trimmed on large previews only. */
   .border-row-art > .piece-finished,
@@ -684,6 +710,10 @@
   .art-drawing {
     width: 100%;
     height: clamp(11rem, 24vw, 21rem);
+  }
+  .art-loader {
+    height: clamp(9rem, 20vw, 17rem);
+    margin-inline: var(--gutter);
   }
   .art-icon {
     width: clamp(9rem, 24vw, 21rem);

@@ -20,7 +20,8 @@
   },
   "kind": {
     "icon": "Icon",
-    "horizontal-border": "Horizontal border"
+    "horizontal-border": "Horizontal border",
+    "loader": "Loader"
   },
   "role": {
     "DESIGNER": "Designer",
@@ -72,7 +73,8 @@
   },
   "unnamed": {
     "icon": "Untitled icon",
-    "horizontal-border": "Untitled horizontal border"
+    "horizontal-border": "Untitled horizontal border",
+    "loader": "Untitled loader"
   },
   "revision": "revision {number}",
   "time": {
@@ -89,7 +91,8 @@
     "label": "Type",
     "all": "All types",
     "icon": "Icons",
-    "horizontal-border": "Horizontal borders"
+    "horizontal-border": "Horizontal borders",
+    "loader": "Loaders"
   },
   "artwork": {
     "none": "No artwork yet. Import an SVG file to see the preview.",
@@ -103,7 +106,16 @@
     "unitLabel": "{name}, one repeat unit enlarged",
     "side": "{count} units side by side: check that the seams join as intended",
     "sideLabel": "{name}, {count} repeat units side by side",
-    "actualUnits": "Actual size: 48 px per unit and 24 px per unit"
+    "actualUnits": "Actual size: 48 px per unit and 24 px per unit",
+    "moving": "Moving, enlarged",
+    "movingLabel": "{name}, moving",
+    "pause": "Pause movement",
+    "resting": "At rest: shown to people who asked for less motion",
+    "restingLabel": "{name}, at rest",
+    "progress": "{steps, plural, one {# step} other {# steps}} of progress, shown at 50%",
+    "progressLabel": "{name}, showing 50% progress",
+    "actualHeights": "Actual size: 24, 48 and 80 px high",
+    "cycle": "{parts, plural, one {# part} other {# parts}}, one cycle in {seconds, number} s"
   },
   "source": {
     "title": "Source file (evidence)",

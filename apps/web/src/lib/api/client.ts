@@ -15,6 +15,7 @@
  * No business rule lives here: the server decides, this file transports.
  */
 import { validateDrawing, type Drawing } from "kbach-khmer";
+import { draftLoader, type Movement } from "kbach-khmer-svg-import";
 import { claimKindOf, type CulturalClaim } from "../claims";
 import { API_BASE_URL, STUDIO_BASE_URL } from "./config";
 import type {
@@ -34,7 +35,7 @@ import type {
   Target,
   WorkflowRole,
 } from "../workflow/model";
-import { REVISION_STATUSES } from "../workflow/model";
+import { ASSET_KINDS, REVISION_STATUSES } from "../workflow/model";
 
 /** One finding from the SVG importer, as the API passes it on. */
 export interface ImportIssueLike {
@@ -176,7 +177,7 @@ function arr(value: unknown, what: string): unknown[] {
 }
 
 function kindOf(value: unknown): AssetKind {
-  if (value === "icon" || value === "horizontal-border") return value;
+  if (ASSET_KINDS.includes(value as AssetKind)) return value as AssetKind;
   return bad("asset kind");
 }
 
@@ -217,6 +218,20 @@ export function decodeSourceFile(value: unknown): SourceFile {
   };
 }
 
+/** A loader's movement, checked together with its drawing by the library's own rules. */
+function decodeMovement(value: unknown, drawing: Drawing): Movement {
+  const movement = obj(value, "artwork movement") as unknown as Movement;
+  arr(movement.parts, "artwork movement").forEach((part) => {
+    str(obj(part, "artwork part").name, "artwork part name");
+  });
+  try {
+    draftLoader({ drawing, movement }, "#000000");
+  } catch {
+    return bad("artwork movement");
+  }
+  return movement;
+}
+
 export function decodeArtwork(value: unknown): Artwork | null {
   if (value === null || value === undefined) return null;
   const v = obj(value, "artwork");
@@ -228,9 +243,11 @@ export function decodeArtwork(value: unknown): Artwork | null {
   } catch {
     return bad("artwork drawing");
   }
+  const kind = kindOf(v.kind);
   return {
-    kind: kindOf(v.kind),
+    kind,
     drawing,
+    ...(kind === "loader" ? { movement: decodeMovement(v.movement, drawing) } : {}),
     origin: { type: "svg-import", source: decodeSourceFile(origin.source) },
   };
 }

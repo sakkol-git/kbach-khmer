@@ -6,6 +6,7 @@
 import { ImageResponse } from "next/og";
 import { KbachKhmerError, exportBorderSvg, renderDrawing, renderIcon } from "kbach-khmer";
 import type { CatalogEntry } from "./catalog";
+import { stillLoader } from "./loader-art";
 
 export const SHARE_SIZE = { width: 1200, height: 630 };
 const PAPER = "#fdfdfc"; // --neutral-1
@@ -35,6 +36,20 @@ function Artwork({ entry, color }: { readonly entry: CatalogEntry; readonly colo
     return (
       // eslint-disable-next-line @next/next/no-img-element -- drawn into an image, not a page
       <img src={dataUrl(svg)} width={300} height={300} alt="" style={{ marginLeft: 64 }} />
+    );
+  }
+  if (entry.kind === "loader") {
+    const { width, height } = entry.asset.area;
+    const scale = Math.min((SHARE_SIZE.width - 128) / width, 300 / height);
+    return (
+      // eslint-disable-next-line @next/next/no-img-element -- drawn into an image, not a page
+      <img
+        src={dataUrl(stillLoader(entry.asset, { color }))}
+        width={Math.round(width * scale)}
+        height={Math.round(height * scale)}
+        alt=""
+        style={{ marginLeft: 64 }}
+      />
     );
   }
   // Whole tiles at the strip's height, a little wider than the image.

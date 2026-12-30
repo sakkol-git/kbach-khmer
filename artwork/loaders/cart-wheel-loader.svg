@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240">
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240" data-duration="6000">
   <title>Cart wheel loader</title>
   <desc>The wooden wheel of an ox cart, with twelve turned spokes, rolling on. AI-drawn study, not reviewed by a Khmer artist or specialist.</desc>
-  <g id="wheel" fill="#8b5e34" fill-rule="evenodd">
+  <g id="wheel" fill="#8b5e34" fill-rule="evenodd" data-motion='[{"type":"turn","center":[120,120],"turns":1}]'>
     <path d="M120 4C184.07 4 236 55.93 236 120C236 184.07 184.07 236 120 236C55.93 236 4 184.07 4 120C4 55.93 55.93 4 120 4ZM120 14C178.54 14 226 61.46 226 120C226 178.54 178.54 226 120 226C61.46 226 14 178.54 14 120C14 61.46 61.46 14 120 14Z"/>
     <path d="M120 18C176.33 18 222 63.67 222 120C222 176.33 176.33 222 120 222C63.67 222 18 176.33 18 120C18 63.67 63.67 18 120 18ZM120 29C170.26 29 211 69.74 211 120C211 170.26 170.26 211 120 211C69.74 211 29 170.26 29 120C29 69.74 69.74 29 120 29Z"/>
     <path d="M144.8 15.87L150.59 17.42L149.04 23.22L143.24 21.67Z"/>

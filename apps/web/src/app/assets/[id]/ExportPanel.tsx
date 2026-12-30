@@ -1,11 +1,12 @@
 "use client";
 import { useLocale, useTranslations } from "next-intl";
 import { useId, useState } from "react";
-import { exportBorderSvg, renderIcon } from "kbach-khmer";
+import { exportBorderSvg, renderIcon, renderLoader } from "kbach-khmer";
 import { CopyButton } from "../../../components/CopyButton";
 import { OriginalText } from "../../../components/OriginalText";
 import { FIELD, FIELD_HELP, INPUT_MONO, STATUS_ERROR, buttonClass } from "../../../components/ui";
 import type { CatalogEntry } from "../../../lib/catalog";
+import { stillLoader } from "../../../lib/loader-art";
 import { describeError, type ErrorDescription } from "../../../lib/errors";
 import { dimensionIssue, exportPixels, saveBlob, svgToPng } from "../../../lib/export";
 
@@ -27,10 +28,12 @@ interface Props {
   readonly color: string;
   readonly size: number;
   readonly tileHeight?: number;
+  /** The speed and progress of a loader. */
+  readonly loader?: { readonly duration: number; readonly value: number | undefined };
   readonly copyText: string;
 }
 
-export function ExportPanel({ entry, color, size, tileHeight, invalid, copyText }: Props) {
+export function ExportPanel({ entry, color, size, tileHeight, loader, invalid, copyText }: Props) {
   const id = useId();
   const t = useTranslations("asset.export");
   const errors = useTranslations("errors.library");
@@ -49,25 +52,42 @@ export function ExportPanel({ entry, color, size, tileHeight, invalid, copyText 
     if (status?.kind !== "working") setStatus(null);
   }
   const png = format === "png";
-  const icon = entry.kind === "icon";
+  // A border fills any width and height; other pieces have one size.
+  const sized = entry.kind === "border" ? null : entry.asset;
   const side = png ? exportPixels(pngSize, size) : size;
-  const w = icon ? side : exportPixels(width);
-  const h = icon ? side : exportPixels(height, Math.ceil(tileHeight ?? 0));
+  const ratio = sized?.kind === "loader" ? sized.area.height / sized.area.width : 1;
+  const w = sized ? side : exportPixels(width);
+  const h = sized
+    ? Math.max(1, Math.round(side * ratio))
+    : exportPixels(height, Math.ceil(tileHeight ?? 0));
   const outside =
-    icon && (!Number.isInteger(side) || side < entry.asset.size.min || side > entry.asset.size.max);
+    sized && (!Number.isInteger(side) || side < sized.size.min || side > sized.size.max);
   const dimension = dimensionIssue(w, h, png);
   const sizeIssue = outside
-    ? t("issue.iconSize", { min: entry.asset.size.min, max: entry.asset.size.max })
+    ? t("issue.iconSize", { min: sized.size.min, max: sized.size.max })
     : dimension && t(`issue.${dimension.key}`, { max: dimension.max });
   const issue = invalid ? t("issue.settings") : sizeIssue;
   const busy = status?.kind === "working";
+  /** The file to save. A PNG cannot move, so it shows the whole loader standing still. */
+  function drawFile() {
+    if (entry.kind === "border") {
+      return exportBorderSvg(entry.asset, { color, motifSize: size, width: w, height: h });
+    }
+    if (entry.kind === "icon") return renderIcon(entry.asset, { size: w, color });
+    const value = loader?.value;
+    const options = {
+      size: w,
+      color,
+      ...(loader ? { duration: loader.duration } : {}),
+      ...(value === undefined ? {} : { value }),
+    };
+    const file = renderLoader(entry.asset, options);
+    return png ? { ...file, svg: stillLoader(entry.asset, options) } : file;
+  }
   async function download() {
     if (issue || busy) return;
     try {
-      const file =
-        entry.kind === "icon"
-          ? renderIcon(entry.asset, { size: w, color })
-          : exportBorderSvg(entry.asset, { color, motifSize: size, width: w, height: h });
+      const file = drawFile();
       setStatus({ kind: "working" });
       const blob = png
         ? await svgToPng(file.svg, w, h, transparent ? null : background)
@@ -131,12 +151,12 @@ export function ExportPanel({ entry, color, size, tileHeight, invalid, copyText 
         <CopyButton
           disabled={invalid}
           text={copyText}
-          label={icon ? "SVG" : "CSS"}
+          label={sized ? "SVG" : "CSS"}
           variant="secondary"
           size="standard"
           className="px-3!"
         >
-          {icon ? t("copySvg") : t("copyCss")}
+          {sized ? t("copySvg") : t("copyCss")}
         </CopyButton>
       </div>
       <p
@@ -172,11 +192,13 @@ export function ExportPanel({ entry, color, size, tileHeight, invalid, copyText 
               </button>
             ))}
           </div>
-          {icon && !png ? (
-            <p className="text-fg-muted">{t("svgSize")}</p>
-          ) : icon ? (
+          {sized && !png ? (
+            <p className="text-fg-muted">
+              {entry.kind === "loader" ? t("svgLoader") : t("svgSize")}
+            </p>
+          ) : sized ? (
             <label className={FIELD}>
-              {t("pngSize")}
+              {entry.kind === "loader" ? t("pngLoader") : t("pngSize")}
               <input
                 className={INPUT_MONO}
                 type="text"

@@ -34,13 +34,16 @@
     "revision": "Revision {number}",
     "enlarged": "{name}, enlarged",
     "actualIcon": "Actual size",
-    "actualBorder": "Actual size, 48 and 24 px per unit"
+    "actualBorder": "Actual size, 48 and 24 px per unit",
+    "actualLoader": "Actual size, 24, 48 and 80 px high",
+    "pause": "Pause movement"
   },
   "page": {
     "aside": "Revision and decision",
     "submitted": {
       "icon": "Revision {number}, icon, submitted {time}",
-      "horizontal-border": "Revision {number}, horizontal border, submitted {time}"
+      "horizontal-border": "Revision {number}, horizontal border, submitted {time}",
+      "loader": "Revision {number}, loader, submitted {time}"
     },
     "record": "Name, credit and terms",
     "exact": "This is exactly revision {number} of <code>{id}</code>, as loaded at version {version}. It is read-only.",

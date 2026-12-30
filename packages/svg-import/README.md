@@ -21,7 +21,7 @@ belong to the people reviewing the submission.
 import { importSvg } from "kbach-khmer-svg-import";
 import { renderDrawing } from "kbach-khmer";
 
-const result = importSvg(bytes, { kind: "icon" }); // or "horizontal-border"
+const result = importSvg(bytes, { kind: "icon" }); // or "horizontal-border" or "loader"
 if (result.ok) {
   const { drawing, color, counts } = result.artwork;
   const preview = renderDrawing(drawing, { color, width: 96 });
@@ -41,9 +41,10 @@ if (result.ok) {
   (for example `<path id="leaf">`), `attribute` and `line`.
 - `details` always reports the `viewBox` (when readable), every fill color
   found, and the byte length, so a failed file can still be described.
-- `CONVERTER_ID` (`"kbach-khmer-svg-import/2"`) names this converter and rule
+- `CONVERTER_ID` (`"kbach-khmer-svg-import/3"`) names this converter and rule
   version. Version 2 added curves and holes; every file version 1 accepted
-  still converts to the same geometry. Store it with the result; a server re-running the conversion should
+  still converts to the same geometry. Version 3 added loaders and changed
+  nothing for icons and borders. Store it with the result; a server re-running the conversion should
   use the same version and compare.
 - `IMPORT_LIMITS`: at most 256 KB (checked before decoding or parsing), 4000
   elements and 32 nesting levels. The library adds its own limits (256 shapes,
@@ -53,6 +54,28 @@ if (result.ok) {
 The function is pure and deterministic: the same bytes and `kind` always give
 the same result. It uses no browser globals, so it runs in Node.js and in the
 browser.
+
+## Loaders
+
+With `kind: "loader"`, every top-level group is one part and needs its own
+`id`. The movement is written in the file, where browsers and drawing programs
+ignore it:
+
+```svg
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 32" data-duration="1800">
+  <g id="dot-1" data-step="true" data-motion='[{"type":"trail","from":0.2,"phase":0,"times":1}]'>
+    <circle cx="16" cy="16" r="10"/>
+  </g>
+</svg>
+```
+
+The artwork then also has `movement: { duration, parts }`. Each part gives its
+`name`, how many of the `drawing.shapes` belong to it, `step` and `motions`.
+
+- `startingMovement(svg)` suggests a movement for a file that has none.
+- `withMovement(svg, settings)` returns the same file with a movement written in
+  it and nothing else changed.
+- `draftLoader(artwork, color)` gives the library's loader for a preview.
 
 ## What converts
 

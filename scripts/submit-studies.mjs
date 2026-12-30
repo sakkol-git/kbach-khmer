@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /**
- * Send the study drawings in `artwork/studies/` through the whole Studio
+ * Send the drawings in `artwork/studies/`, or with `--loaders` the loading
+ * animations in `artwork/loaders/`, through the whole Studio
  * workflow, using the test accounts: a designer submits, a reviewer approves,
  * a cultural reviewer decides and a publisher publishes.
  *
@@ -8,10 +9,10 @@
  * the script refuses a Studio that has no test accounts. Never run it against
  * a server with real artwork.
  *
- * Usage: pnpm submit:studies [--api <url>] [--only a,b]
+ * Usage: pnpm submit:studies [--loaders] [--api <url>] [--only a,b]
  *
  * A demo server also needs its access code in KHMERCANVAS_DEMO_ACCESS_CODE.
- * Studies the server already has are left alone. Repeating patterns are left
+ * Drawings the server already has are left alone. Repeating patterns are left
  * out, because the API does not accept them yet.
  */
 import { readFileSync } from "node:fs";
@@ -21,10 +22,14 @@ const { values: options } = parseArgs({
   options: {
     api: { type: "string", default: "http://localhost:8085" },
     only: { type: "string" },
+    loaders: { type: "boolean", default: false },
   },
 });
 const base = options.api.replace(/\/$/, "");
-const artwork = new URL("../artwork/studies/", import.meta.url);
+const artwork = new URL(
+  options.loaders ? "../artwork/loaders/" : "../artwork/studies/",
+  import.meta.url,
+);
 const SIMULATED = "Simulated test review. No person has reviewed this drawing.";
 
 let cookies = new Map();
@@ -120,9 +125,9 @@ async function decide(id, action, body = {}) {
   });
 }
 
-const records = JSON.parse(readFileSync(new URL("records.json", artwork), "utf8")).filter(
-  ({ kind }) => kind !== "repeating-pattern",
-);
+const records = JSON.parse(readFileSync(new URL("records.json", artwork), "utf8"))
+  .map((record) => (options.loaders ? { ...record, kind: "loader" } : record))
+  .filter(({ kind }) => kind !== "repeating-pattern");
 const only = options.only?.split(",");
 const identities = await openStudio();
 
@@ -159,4 +164,4 @@ if (added.length > 0) {
   for (const { id } of added) await decide(id, "publish");
 }
 await must("POST", "/api/studio/logout");
-console.log(`${added.length} studies published at ${base}.`);
+console.log(`${added.length} ${options.loaders ? "loaders" : "studies"} published at ${base}.`);

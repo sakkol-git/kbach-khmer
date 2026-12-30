@@ -36,12 +36,13 @@ export function sizeFromParams(
   entry: CatalogEntry,
 ): number {
   const icon = entry.kind === "icon";
-  const bounds = icon ? entry.asset.size : entry.asset.motifSize;
+  const bounds = entry.kind === "border" ? entry.asset.motifSize : entry.asset.size;
   const value = Number(params.get("size"));
   return Number.isFinite(value) &&
     value >= bounds.min &&
     value <= bounds.max &&
-    (!icon || ICON_SIZE_PRESETS.includes(value))
+    (!icon || ICON_SIZE_PRESETS.includes(value)) &&
+    (entry.kind !== "loader" || Number.isInteger(value))
     ? value
     : bounds.default;
 }

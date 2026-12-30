@@ -31,7 +31,7 @@
       "color": "#b5462f",
       "importPath": "kbach-khmer/loaders/petal-ring-loader",
       "exportName": "petalRingLoader",
-      "sourceSha256": "dca3910a26371ecdda97a46935d5cc14d6385eb1b125de36a354df3f2d6e4e8b",
+      "sourceSha256": "03bf6e25d12efcccda5f122475d66654ee04829332b2b7bde6fe281d15f3b147",
       "definitionSha256": "e353abb2d0cd615cada0b0c07d0ffcd3ee67d9bb5ddbea5f4eb2a76293aee740"
     },
     {
@@ -67,7 +67,7 @@
       "color": "#b5462f",
       "importPath": "kbach-khmer/loaders/lotus-bloom-loader",
       "exportName": "lotusBloomLoader",
-      "sourceSha256": "365b072d7affb234f4eff4d6efd62b6a38f77080ad7e9181612f043376d7f2f7",
+      "sourceSha256": "2de3a239e3d859c558c80142809a4d963dc1d35d9acf8e5b17fbdbaf7976b8e6",
       "definitionSha256": "64830bef40a2be7bc762cbefa76a97bdf8baddd31712dc923572546f1673bcf6"
     },
     {
@@ -103,7 +103,7 @@
       "color": "#96702a",
       "importPath": "kbach-khmer/loaders/rosette-loader",
       "exportName": "rosetteLoader",
-      "sourceSha256": "413ae3d52e943e4a31bd60a7833c3ea023a1ad6772cef36089ff11333949a92d",
+      "sourceSha256": "f6bc3ad509edcaacd4fb6463a02fdb00776b42b2b31db44d7ab5cd2e9bf7fbd3",
       "definitionSha256": "9cd876d50a7c997e397faba1515a87f8166bea89d0ec5d0d6223024884dcb1ec"
     },
     {
@@ -139,7 +139,7 @@
       "color": "#2f4b7c",
       "importPath": "kbach-khmer/loaders/krama-loader",
       "exportName": "kramaLoader",
-      "sourceSha256": "5686546dd165ae291a3bcf3b538091f5aa55576f6e69cd0ac200cbaf57f2d741",
+      "sourceSha256": "06ab3d00b70af5b8512c3ba64550540dc33eed2c9186f4894bb5f3cd1a435818",
       "definitionSha256": "6594a863b680665076cb7b8bc8878512fc11c94c4066ff61b5e84ebdcf8cc0da"
     },
     {
@@ -175,7 +175,7 @@
       "color": "#8b5e34",
       "importPath": "kbach-khmer/loaders/cart-wheel-loader",
       "exportName": "cartWheelLoader",
-      "sourceSha256": "7dd6d92e9a6818e67ee3b8eaa9cd659da8c9f339b8aa91bf0221b8efedbe071f",
+      "sourceSha256": "8965583a66ac5ea7115afa70d29053b15a3a1da5c60ce98d62563be33b287285",
       "definitionSha256": "750bac56dc7cc4a781eb892fd10c9a48244e0905c1464753d3fad36098bb5732"
     },
     {
@@ -211,7 +211,7 @@
       "color": "#a3312a",
       "importPath": "kbach-khmer/loaders/candle-loader",
       "exportName": "candleLoader",
-      "sourceSha256": "db3f8560999a9fd3252c9ea29b0891b0052f9a02062a7b656a938e419c805f53",
+      "sourceSha256": "b8ac8405d5342a4a388331e2951a2c88f3f851a66d86e9190b73a4868834a5ff",
       "definitionSha256": "0419636f140afae773a1266cea770e23a686ad29a6610180c61abd714ed3126a"
     },
     {
@@ -244,7 +244,7 @@
       "color": "#b5462f",
       "importPath": "kbach-khmer/loaders/lotus-buds-loader",
       "exportName": "lotusBudsLoader",
-      "sourceSha256": "547000db437ac8b5183a73a70be2c696215729ee70431a7c6314053123ac876b",
+      "sourceSha256": "a2797d2971eed47480bc73da6924bebfd275a670ab781ad3dcec41f4f58dc564",
       "definitionSha256": "38e529a95cd224501287bf16a8a157fdfa3f3fe29ac327f1b8c44b984393e2bb"
     },
     {
@@ -280,7 +280,7 @@
       "color": "#8a4a2a",
       "importPath": "kbach-khmer/loaders/racing-boat-loader",
       "exportName": "racingBoatLoader",
-      "sourceSha256": "ffce30604d476020d3947f9699a987734c2dc8f05c8c504c33f932351ff7cc26",
+      "sourceSha256": "a33708eea9087b66f89576d83c01598a87162babb90f367f6ad6f045ad5a7ef2",
       "definitionSha256": "0d29a739a5c95796e1bc70e3305fe28280ad0c13565c9fde9dd9506e48f5c864"
     },
     {
@@ -316,7 +316,7 @@
       "color": "#326453",
       "importPath": "kbach-khmer/loaders/naga-loader",
       "exportName": "nagaLoader",
-      "sourceSha256": "9c31c3ab24519d2a8dfa0a5ca1106cdd8cf65faaf8243a484860962aa30aee72",
+      "sourceSha256": "4a991f45a1ed1a0e9887045042f42e3bddf26a989546ac5cf8b7a388b91a1cdb",
       "definitionSha256": "44268feb7890c90f36ff671b33267197989d66d05bb1d27b24b20a6f38d7ecf2"
     },
     {
@@ -349,7 +349,7 @@
       "color": "#3f6b54",
       "importPath": "kbach-khmer/loaders/vine-loader",
       "exportName": "vineLoader",
-      "sourceSha256": "aeb2793ae5f2d301c60926a0539cc24420d927b336bbac60ce92eac4b65d29c2",
+      "sourceSha256": "9a5a86d961fd00ece635b9581f54b1566a3ae08531314d723d3b41b6a3c440bf",
       "definitionSha256": "b26cff4fd97605a290d49e22159c2a9019e2dd01119fd1a2f9f343749d686c1c"
     }
   ]

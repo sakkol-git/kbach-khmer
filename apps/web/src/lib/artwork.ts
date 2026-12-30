@@ -6,6 +6,7 @@ import type { CSSProperties } from "react";
 import { isHexColor, renderBorder, renderDrawing, renderIcon, type Drawing } from "kbach-khmer";
 import { isPackageStudy, type BorderEntry, type CatalogEntry, type IconEntry } from "./catalog";
 import { lineDrawing } from "./drawing-view";
+import { loaderDrawing } from "./loader-art";
 
 /** Relative luminance (WCAG) of a `#rrggbb` color, from 0 to 1. */
 export function luminance(hex: string): number {
@@ -52,7 +53,7 @@ export const TILE_EDGE: CSSProperties = { clipPath: "inset(0.5px 0 0)" };
  * sharp. It is the drawing alone, without the space below the package's
  * `backgroundImage`, so it can fill a box of any height.
  */
-export function artworkImage(entry: CatalogEntry, color?: string): string {
+export function artworkImage(entry: BorderEntry | IconEntry, color?: string): string {
   const options = color === undefined ? {} : { color };
   return entry.kind === "icon"
     ? renderIcon(entry.asset, options).dataUrl
@@ -132,16 +133,19 @@ export function pieceFile(entry: CatalogEntry, file: string): string {
 /**
  * A wall piece's images, for the elements inside it: the finished drawing for
  * `inheritedMask`, and its lines, which globals.css shows as `.piece-drawing`.
+ * A loader also has its moving picture, for `.piece-moving`.
  */
 export function wallImages(entry: CatalogEntry): CSSProperties {
   return {
     "--art": `url("${pieceFile(entry, "drawing.svg")}")`,
     "--lines": `url("${pieceFile(entry, "lines.svg")}")`,
+    ...(entry.kind === "loader" ? { "--moving": `url("${pieceFile(entry, "preview.svg")}")` } : {}),
   } as CSSProperties;
 }
 
 /** The geometry of an entry, whatever its kind. */
 export function entryDrawing({ asset }: CatalogEntry): Drawing {
+  if (asset.kind === "loader") return loaderDrawing(asset);
   return asset.kind === "icon"
     ? { width: asset.grid, height: asset.grid, shapes: asset.shapes }
     : { ...asset.repeatUnit, shapes: asset.shapes };

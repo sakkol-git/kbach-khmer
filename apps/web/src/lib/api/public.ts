@@ -11,8 +11,10 @@ import {
   KbachKhmerError,
   validateBorderAsset,
   validateIconAsset,
+  validateLoaderAsset,
   type HorizontalBorderAsset,
   type IconAsset,
+  type LoaderAsset,
 } from "kbach-khmer";
 import type { CatalogEntry, PublicationInfo } from "../catalog";
 import { RELEASED_ASSETS, type ReleasedAsset } from "../version";
@@ -93,6 +95,11 @@ export function publicEntry(
       if (asset.id !== id) bad("asset definition (ID mismatch)");
       return { ...base, kind: "border", category: "border", asset };
     }
+    if (v.kind === "loader") {
+      const asset: LoaderAsset = validateLoaderAsset(v.asset);
+      if (asset.id !== id) bad("asset definition (ID mismatch)");
+      return { ...base, kind: "loader", category: "loader", asset };
+    }
   } catch (error) {
     if (error instanceof KbachKhmerError) {
       throw new ApiError(
@@ -107,7 +114,7 @@ export function publicEntry(
 
 export interface PublicQuery {
   readonly q?: string | undefined;
-  readonly kind?: "icon" | "horizontal-border" | undefined;
+  readonly kind?: "icon" | "horizontal-border" | "loader" | undefined;
   readonly culturalReview?: "approved" | "not-reviewed" | undefined;
   readonly page?: number | undefined;
   readonly size?: number | undefined;

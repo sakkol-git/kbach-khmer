@@ -27,7 +27,8 @@ import java.util.Set;
  *
  * <p>The client's artwork is only a claim. The verifier loads the stored bytes named by
  * {@code origin.source.sha256}, converts them again with packages/svg-import (which applies the
- * library's technical limits), and requires the client's drawing to equal the result exactly. The
+ * library's technical limits), and requires the client's drawing, and a loader's movement, to equal
+ * the result exactly. The
  * artwork it returns is built from the server's conversion and the stored file's metadata; of the
  * client's values only the display file name and import time are kept, after checking.
  *
@@ -104,7 +105,11 @@ public class ArtworkVerifier {
     }
     ConversionResult result = convert(file, kind);
     Geometry expected = Geometry.parse(result.artwork().get("drawing"));
-    if (!sent.equals(expected)) {
+    // A loader's movement is in its source file too, so a change to it is another file.
+    boolean sameMovement =
+        Objects.equals(
+            comparable(artwork.get("movement")), comparable(result.artwork().get("movement")));
+    if (!sent.equals(expected) || !sameMovement) {
       throw invalid("The artwork does not match its source file. Import the file again.");
     }
 
@@ -188,8 +193,23 @@ public class ArtworkVerifier {
     Map<String, Object> artwork = new LinkedHashMap<>();
     artwork.put("kind", kind.apiValue());
     artwork.put("drawing", result.artwork().get("drawing"));
+    if (result.artwork().get("movement") != null) {
+      artwork.put("movement", result.artwork().get("movement"));
+    }
     artwork.put("origin", origin);
     return artwork;
+  }
+
+  /** A JSON value with every number as a double, so that 1 and 1.0 are equal. */
+  private static Object comparable(Object value) {
+    if (value instanceof Number number) return number.doubleValue();
+    if (value instanceof List<?> list) return list.stream().map(ArtworkVerifier::comparable).toList();
+    if (value instanceof Map<?, ?> map) {
+      Map<Object, Object> copy = new LinkedHashMap<>();
+      map.forEach((key, item) -> copy.put(key, comparable(item)));
+      return copy;
+    }
+    return value;
   }
 
   /** The client's import time when it is a plausible instant, otherwise now. */

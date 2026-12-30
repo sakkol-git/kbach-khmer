@@ -30,6 +30,18 @@ public final class Workflow {
       </svg>
       """;
 
+  /** Two squares that light up one after the other. */
+  public static final String LOADER_SVG =
+      """
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 16" data-duration="1600" data-test="%s">
+        <g id="first" fill="#326453" data-step="true"
+          data-motion='[{"type":"trail","from":0.2,"phase":0,"times":1}]'><rect x="4" y="4" width="8" height="8"/></g>
+        <g id="second" fill="#326453" data-step="true"
+          data-motion='[{"type":"trail","from":0.2,"phase":0.5,"times":1}]'><rect x="36" y="4" width="8" height="8"/>
+          <circle cx="56" cy="8" r="4"/></g>
+      </svg>
+      """;
+
   private final Http http;
 
   public Workflow(Http http) {
@@ -43,6 +55,10 @@ public final class Workflow {
 
   public static byte[] border(String tag) {
     return BORDER_SVG.formatted(tag).getBytes(StandardCharsets.UTF_8);
+  }
+
+  public static byte[] loader(String tag) {
+    return LOADER_SVG.formatted(tag).getBytes(StandardCharsets.UTF_8);
   }
 
   /** Uploads and converts a file; returns the conversion response (artwork, color). */

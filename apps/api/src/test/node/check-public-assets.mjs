@@ -22,6 +22,15 @@ try {
         provenance: asset.provenance.kind,
       };
     }
+    if (asset.kind === "loader") {
+      library.validateLoaderAsset(asset);
+      return {
+        id: entry.id,
+        kind: asset.kind,
+        svg: library.renderLoader(asset).svg.length,
+        provenance: asset.provenance.kind,
+      };
+    }
     library.validateBorderAsset(asset);
     library.renderBorder(asset);
     const file = library.exportBorderSvg(asset, { width: 240 });

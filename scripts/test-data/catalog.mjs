@@ -103,6 +103,26 @@ export function testIcon(revision = "r1", fields = {}) {
   });
 }
 
+export function testLoader(revision = "r1", fields = {}) {
+  const dot = (cx, phase) => ({
+    shapes: [{ type: "circle", cx, cy: 8, r: 6 }],
+    step: true,
+    motions: [{ type: "trail", from: 0.2, phase, times: 1 }],
+  });
+  return published({
+    id: "test-dots",
+    kind: "loader",
+    revision,
+    drawing: {
+      area: { width: 32, height: 16 },
+      parts: [dot(8, 0), dot(24, 0.5)],
+      duration: { default: 1600, min: 800, max: 4800 },
+      size: { default: 64, min: 16, max: 512 },
+    },
+    ...fields,
+  });
+}
+
 /** Serve `items()` like the public list, one asset per page to exercise paging. */
 export async function serveCatalog(items, mode = "disabled") {
   const server = createServer((request, response) => {

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 32" data-duration="1800">
+  <title>Sample loader: plain test shapes, not Khmer artwork</title>
+  <g id="dot-1" fill="#326453" data-motion='[{"type":"trail","from":0.2,"phase":0,"times":1}]' data-step="true">
+    <circle cx="16" cy="16" r="10"/>
+  </g>
+  <g id="dot-2" fill="#326453" data-motion='[{"type":"trail","from":0.2,"phase":0.6667,"times":1}]' data-step="true">
+    <circle cx="48" cy="16" r="10"/>
+  </g>
+  <g id="dot-3" fill="#326453" data-motion='[{"type":"trail","from":0.2,"phase":0.3333,"times":1}]' data-step="true">
+    <circle cx="80" cy="16" r="10"/>
+  </g>
+</svg>

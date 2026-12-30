@@ -24,6 +24,7 @@ import {
 } from "./AssetDetail";
 import { IconPlayground } from "./IconPlayground";
 import { IconPlaygroundFromParams } from "./IconPlaygroundFromParams";
+import { LoaderPlayground, LoaderPlaygroundFromParams } from "./LoaderPlayground";
 import { Playground } from "./Playground";
 import { PlaygroundFromParams } from "./PlaygroundFromParams";
 
@@ -110,6 +111,10 @@ export default async function AssetPage({ params, searchParams }: AssetPageProps
       {entry.kind === "icon" ? (
         <Suspense fallback={<IconPlayground entry={entry} slots={slots} />}>
           <IconPlaygroundFromParams entry={entry} slots={slots} />
+        </Suspense>
+      ) : entry.kind === "loader" ? (
+        <Suspense fallback={<LoaderPlayground entry={entry} slots={slots} />}>
+          <LoaderPlaygroundFromParams entry={entry} slots={slots} />
         </Suspense>
       ) : (
         <Suspense fallback={<Playground entry={entry} slots={slots} />}>

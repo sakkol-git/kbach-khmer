@@ -1,10 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240">
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240" data-duration="2400">
   <title>Krama weave loader</title>
   <desc>The checks of a krama scarf. The weave fills in from one corner to the other. AI-drawn study, not reviewed by a Khmer artist or specialist.</desc>
-  <g id="thread-1" fill="#2f4b7c" fill-rule="evenodd">
+  <g id="thread-1" fill="#2f4b7c" fill-rule="evenodd" data-motion='[{"type":"fade","from":0.12,"phase":0,"times":1}]' data-step="true">
     <rect x="12" y="12" width="40" height="40"/>
   </g>
-  <g id="thread-2" fill="#2f4b7c" fill-rule="evenodd">
+  <g id="thread-2" fill="#2f4b7c" fill-rule="evenodd" data-motion='[{"type":"fade","from":0.12,"phase":0.8889,"times":1}]' data-step="true">
     <rect x="56" y="12" width="40" height="5"/>
     <rect x="56" y="20.75" width="40" height="5"/>
     <rect x="56" y="29.5" width="40" height="5"/>
@@ -16,12 +16,12 @@
     <rect x="38.25" y="56" width="5" height="40"/>
     <rect x="47" y="56" width="5" height="40"/>
   </g>
-  <g id="thread-3" fill="#2f4b7c" fill-rule="evenodd">
+  <g id="thread-3" fill="#2f4b7c" fill-rule="evenodd" data-motion='[{"type":"fade","from":0.12,"phase":0.7778,"times":1}]' data-step="true">
     <rect x="100" y="12" width="40" height="40"/>
     <polygon points="76,65 87,76 76,87 65,76"/>
     <rect x="12" y="100" width="40" height="40"/>
   </g>
-  <g id="thread-4" fill="#2f4b7c" fill-rule="evenodd">
+  <g id="thread-4" fill="#2f4b7c" fill-rule="evenodd" data-motion='[{"type":"fade","from":0.12,"phase":0.6667,"times":1}]' data-step="true">
     <rect x="144" y="12" width="40" height="5"/>
     <rect x="144" y="20.75" width="40" height="5"/>
     <rect x="144" y="29.5" width="40" height="5"/>
@@ -43,14 +43,14 @@
     <rect x="38.25" y="144" width="5" height="40"/>
     <rect x="47" y="144" width="5" height="40"/>
   </g>
-  <g id="thread-5" fill="#2f4b7c" fill-rule="evenodd">
+  <g id="thread-5" fill="#2f4b7c" fill-rule="evenodd" data-motion='[{"type":"fade","from":0.12,"phase":0.5556,"times":1}]' data-step="true">
     <rect x="188" y="12" width="40" height="40"/>
     <polygon points="164,65 175,76 164,87 153,76"/>
     <rect x="100" y="100" width="40" height="40"/>
     <polygon points="76,153 87,164 76,175 65,164"/>
     <rect x="12" y="188" width="40" height="40"/>
   </g>
-  <g id="thread-6" fill="#2f4b7c" fill-rule="evenodd">
+  <g id="thread-6" fill="#2f4b7c" fill-rule="evenodd" data-motion='[{"type":"fade","from":0.12,"phase":0.4444,"times":1}]' data-step="true">
     <rect x="188" y="56" width="5" height="40"/>
     <rect x="196.75" y="56" width="5" height="40"/>
     <rect x="205.5" y="56" width="5" height="40"/>
@@ -72,12 +72,12 @@
     <rect x="56" y="214.25" width="40" height="5"/>
     <rect x="56" y="223" width="40" height="5"/>
   </g>
-  <g id="thread-7" fill="#2f4b7c" fill-rule="evenodd">
+  <g id="thread-7" fill="#2f4b7c" fill-rule="evenodd" data-motion='[{"type":"fade","from":0.12,"phase":0.3333,"times":1}]' data-step="true">
     <rect x="188" y="100" width="40" height="40"/>
     <polygon points="164,153 175,164 164,175 153,164"/>
     <rect x="100" y="188" width="40" height="40"/>
   </g>
-  <g id="thread-8" fill="#2f4b7c" fill-rule="evenodd">
+  <g id="thread-8" fill="#2f4b7c" fill-rule="evenodd" data-motion='[{"type":"fade","from":0.12,"phase":0.2222,"times":1}]' data-step="true">
     <rect x="188" y="144" width="5" height="40"/>
     <rect x="196.75" y="144" width="5" height="40"/>
     <rect x="205.5" y="144" width="5" height="40"/>
@@ -89,7 +89,7 @@
     <rect x="144" y="214.25" width="40" height="5"/>
     <rect x="144" y="223" width="40" height="5"/>
   </g>
-  <g id="thread-9" fill="#2f4b7c" fill-rule="evenodd">
+  <g id="thread-9" fill="#2f4b7c" fill-rule="evenodd" data-motion='[{"type":"fade","from":0.12,"phase":0.1111,"times":1}]' data-step="true">
     <rect x="188" y="188" width="40" height="40"/>
   </g>
 </svg>

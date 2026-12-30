@@ -412,7 +412,7 @@ describe("determinism", () => {
     expect(JSON.stringify(a)).toBe(JSON.stringify(b));
     const text = readFileSync(join(samples, "icon-supported.svg"), "utf8");
     expect(JSON.stringify(importSvg(text, { kind: "icon" }))).toBe(JSON.stringify(a));
-    expect(CONVERTER_ID).toBe("kbach-khmer-svg-import/2");
+    expect(CONVERTER_ID).toBe("kbach-khmer-svg-import/3");
   });
 });
 

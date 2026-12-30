@@ -1,7 +1,14 @@
 import { useLocale, useTranslations } from "next-intl";
 import type { CSSProperties, ReactNode } from "react";
 import { borderFill, iconFill, inkOn } from "../lib/artwork";
-import { displayName, type BorderEntry, type CatalogEntry, type IconEntry } from "../lib/catalog";
+import {
+  displayName,
+  type BorderEntry,
+  type CatalogEntry,
+  type IconEntry,
+  type LoaderEntry,
+} from "../lib/catalog";
+import { LoaderArt } from "./LoaderArt";
 import { cx } from "./ui";
 
 /** One layout example. The mock-up is a picture: its controls and text are not real. */
@@ -194,9 +201,53 @@ function iconExamples(entry: IconEntry, name: string, color: string, t: Text): U
   ];
 }
 
+/** A loader on a page that waits, and on a card where work goes on, in the chosen color. */
+function loaderExamples(entry: LoaderEntry, name: string, color: string, t: Text): UseExample[] {
+  const { asset } = entry;
+  const steps = asset.parts.some(({ step }) => step);
+  return [
+    {
+      id: "waiting",
+      caption: t("waiting.caption"),
+      label: t("waiting.label", { name }),
+      span: "md:col-span-7",
+      picture: (
+        <div className="grid min-h-64 content-center justify-items-center gap-4 bg-canvas p-6 sm:min-h-96">
+          <LoaderArt asset={asset} color={color} className="h-24 w-full max-w-85" />
+          <span className="text-small">{t("waiting.text")}</span>
+        </div>
+      ),
+    },
+    {
+      id: "work",
+      caption: steps ? t("work.captionProgress") : t("work.caption"),
+      label: steps ? t("work.labelProgress", { name }) : t("work.label", { name }),
+      span: "md:col-span-5",
+      picture: (
+        <div className="grid place-items-center bg-canvas p-6 sm:p-10">
+          <div className="example-paper grid w-full max-w-85 gap-4 p-6">
+            <span className="text-subheading font-medium">{t("work.title")}</span>
+            <LoaderArt
+              asset={asset}
+              color={color}
+              value={steps ? 60 : undefined}
+              className="h-20 w-full"
+            />
+            <span className="flex justify-between border-t border-current/15 pt-4 text-small">
+              <span>{t("work.file")}</span>
+              {steps ? <span className="tabular-nums">60%</span> : null}
+            </span>
+          </div>
+        </div>
+      ),
+    },
+  ];
+}
+
 export function useLayoutExamples(entry: CatalogEntry, color: string): UseExample[] {
   const t = useTranslations("catalog.use");
   const { name } = displayName(entry, useLocale());
+  if (entry.kind === "loader") return loaderExamples(entry, name, color, t);
   return entry.kind === "border"
     ? borderExamples(entry, name, color, t)
     : iconExamples(entry, name, color, t);

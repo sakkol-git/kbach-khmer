@@ -17,9 +17,9 @@ These terms appear on many screens or carry meaning that is easy to get wrong. D
 
 | Concept | Meaning in the product | Khmer draft | Question for the reviewer | Owner | Approved term |
 | --- | --- | --- | --- | --- | --- |
-| Catalog | The public list of icons and borders | បណ្ណាល័យ | This also means "library", and the product has a JavaScript library. Is កាតាឡុក clearer? | Documentation lead | Pending |
+| Catalog | The public list of icons, borders and loaders | បណ្ណាល័យ | This also means "library", and the product has a JavaScript library. Is កាតាឡុក clearer? | Documentation lead | Pending |
 | Library | The `kbach-khmer` JavaScript package | បណ្ណាល័យកូដ | Which term cannot be confused with the catalog? | Documentation lead | Pending |
-| Asset | One icon or border, with its records | ធាតុរចនា | This reads as "design element". Does it suit both icons and borders? | Documentation lead | Pending |
+| Asset | One icon, border or loader, with its records | ធាតុរចនា | This reads as "design element". Does it suit both icons and borders? | Documentation lead | Pending |
 | Border | An asset that repeats along a line | ស៊ុម | Does this suggest a full picture frame instead of a repeating strip? | Documentation and design leads | Pending |
 | Loader | A loading animation, which can also show progress | ចលនាកំពុងផ្ទុក | The draft says "loading movement". Is there a shorter word people use? | Documentation lead | Pending |
 | Motif | The repeating unit of a border | ផ្នែកដដែលៗ | The draft says "repeating part" and keeps ក្បាច់ for real ornament. Is that clear to designers? | Documentation lead | Pending |

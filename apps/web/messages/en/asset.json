@@ -16,6 +16,10 @@
     "icon": {
       "published": "Icon, published revision {revision}",
       "study": "Icon, AI-drawn study from the package"
+    },
+    "loader": {
+      "published": "Loader, published revision {revision}",
+      "study": "Loader, AI-drawn study from the package"
     }
   },
   "record": {
@@ -68,7 +72,11 @@
     "sizeText": "{min}–{max}px (default {start}px)",
     "color": "Default color",
     "import": "Import",
-    "noImport": "No package export for this revision. Download the SVG or PNG instead."
+    "noImport": "No package export for this revision. Download the SVG or PNG instead.",
+    "area": "Drawing area",
+    "loaderSize": "Width",
+    "duration": "Movement",
+    "durationText": "{parts, plural, one {# part} other {# parts}}, one cycle of {min, number}–{max, number} s (default {start, number} s)"
   },
   "stage": {
     "label": "Artwork",
@@ -95,7 +103,8 @@
     "copyLink": "Copy link",
     "zoom": "Zoom",
     "zoomed": "Zoomed artwork",
-    "close": "Close"
+    "close": "Close",
+    "pause": "Pause movement"
   },
   "edit": {
     "title": "Customize",
@@ -113,7 +122,15 @@
     "motifNumber": "Motif size must be a number.",
     "motifRange": "Motif size must be between {min} and {max}px.",
     "size": "Size",
-    "sizeHelp": "Width and height in CSS pixels. Downloads use this size."
+    "sizeHelp": "Width and height in CSS pixels. Downloads use this size.",
+    "widthTitle": "Width",
+    "widthHelp": "Width in CSS pixels. The height follows. Downloads use this size.",
+    "duration": "Length of one cycle",
+    "durationHelp": "Shorter is faster.",
+    "seconds": "{seconds, number} s",
+    "progress": "Show progress",
+    "progressValue": "Progress in percent",
+    "progressHelp": "For work whose amount is known. The loader then stands still and fills step by step."
   },
   "actual": {
     "tile": "Actual size, {width} × {height} px tile",
@@ -124,7 +141,8 @@
     "borderArt": "{name} repeated at actual size across the preview width",
     "borderArtWidth": "{name} repeated at actual size across {width} pixels",
     "iconArt": "{name} at actual size",
-    "choose": "Choose {size} px"
+    "choose": "Choose {size} px",
+    "loader": "Actual size, {width} × {height} px"
   },
   "print": {
     "border": "{color}, one repeat {size} px wide"
@@ -137,7 +155,8 @@
     "accessible": "Accessible HTML",
     "fix": "Correct the settings above to copy code.",
     "server": "Loads this piece from the catalog server and draws it with <link>kbach-khmer from npm</link>.",
-    "serverNode": "The Node.js script saves it as CSS instead, so your site keeps working if the server is down."
+    "serverNode": "The Node.js script saves it as CSS instead, so your site keeps working if the server is down.",
+    "loader": "Uses the settings above. The SVG moves by itself, also as a file in an image. Give it a name, or a visible text beside it, and it rests for people who asked for less motion."
   },
   "export": {
     "label": "Export",
@@ -167,6 +186,8 @@
       "pngWidth": "Width must be a whole number of pixels between 1 and {max} for PNG export.",
       "pngHeight": "Height must be a whole number of pixels between 1 and {max} for PNG export.",
       "pngPixels": "PNG export is limited to {max, number} pixels."
-    }
+    },
+    "svgLoader": "The SVG moves, and uses the size, color and speed chosen above.",
+    "pngLoader": "PNG width (px). A PNG stands still."
   }
 }

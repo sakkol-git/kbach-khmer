@@ -34,13 +34,16 @@
     "revision": "កំណែទី {number}",
     "enlarged": "{name} ពង្រីក",
     "actualIcon": "ទំហំពិត",
-    "actualBorder": "ទំហំពិត 48 និង 24 px ក្នុងមួយផ្នែក"
+    "actualBorder": "ទំហំពិត 48 និង 24 px ក្នុងមួយផ្នែក",
+    "actualLoader": "ទំហំពិត កម្ពស់ 24, 48 និង 80 px",
+    "pause": "ផ្អាកចលនា"
   },
   "page": {
     "aside": "កំណែ និងសេចក្តីសម្រេច",
     "submitted": {
       "icon": "កំណែទី {number} រូបតំណាង បានដាក់ស្នើ {time}",
-      "horizontal-border": "កំណែទី {number} ស៊ុមផ្តេក បានដាក់ស្នើ {time}"
+      "horizontal-border": "កំណែទី {number} ស៊ុមផ្តេក បានដាក់ស្នើ {time}",
+      "loader": "កំណែទី {number} ចលនាកំពុងផ្ទុក បានដាក់ស្នើ {time}"
     },
     "record": "ឈ្មោះ ការផ្តល់កិត្តិយស និងលក្ខខណ្ឌ",
     "exact": "នេះជាកំណែទី {number} នៃ <code>{id}</code> ពិតប្រាកដ ដូចដែលបានផ្ទុកនៅជំនាន់ទី {version}។ អាចមើលបានតែប៉ុណ្ណោះ។",

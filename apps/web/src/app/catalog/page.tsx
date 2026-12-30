@@ -12,6 +12,7 @@ import {
   CATEGORY_KIND,
   filtersFromParams,
   filtersToSearch,
+  isLoaderEntry,
   type CatalogFilters,
 } from "../../lib/catalog";
 import { CatalogFrame } from "./CatalogFrame";
@@ -101,6 +102,7 @@ export default async function CatalogPage({
         filters={filters}
         counts={counts}
         total={published.ok ? total : null}
+        moving={items.some(isLoaderEntry)}
         pieces={items.length > 0 && <CatalogList entries={items} search={search} />}
       >
         {items.length === 0 && (

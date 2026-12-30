@@ -5,7 +5,7 @@ import java.util.List;
 /**
  * The fields a designer edits, as the website's {@code AssetFields}. In requests every text field
  * may be missing or empty while the revision is a draft; {@code purpose} is "functional",
- * "decorative" or "" (not chosen, and always "" for borders). {@code artwork} is the object
+ * "decorative" or "" (not chosen, and always "" for borders and loaders). {@code artwork} is the object
  * returned by {@code POST /api/sources/{sha256}/conversions} (or null): the server checks it
  * against the stored file and keeps its own copy.
  */

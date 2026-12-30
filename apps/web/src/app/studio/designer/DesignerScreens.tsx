@@ -50,6 +50,7 @@ import {
   latestChangeRequest,
   statusKey,
   latestRevision,
+  ASSET_KINDS,
   problemsOf,
   suggestId,
   targetOf,
@@ -154,8 +155,11 @@ export function MySubmissions() {
             }}
           >
             <option value="">{workflow("filter.all")}</option>
-            <option value="icon">{workflow("filter.icon")}</option>
-            <option value="horizontal-border">{workflow("filter.horizontal-border")}</option>
+            {ASSET_KINDS.map((value) => (
+              <option key={value} value={value}>
+                {workflow(`filter.${value}`)}
+              </option>
+            ))}
           </select>
         </div>
         <div className={FIELD}>

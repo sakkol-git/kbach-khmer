@@ -2,15 +2,15 @@
 
 Status: second version of the importer (curves, holes and rounded corners), used in the studio at `/studio/designer/new`. Files and drafts that worked with the first version give the same result.
 
-This guide is for designers who submit an icon or a horizontal border. You export an SVG from your drawing program and choose it in the studio; the site converts it into the library's shapes and shows a preview drawn from those shapes. You never edit code or JSON.
+This guide is for designers who submit an icon, a horizontal border or a loader. You export an SVG from your drawing program and choose it in the studio; the site converts it into the library's shapes and shows a preview drawn from those shapes. You never edit code or JSON.
 
 Converting a file only checks its geometry. It says nothing about whether the artwork is Khmer, whether names or meanings are correct, or whether it may be reused. Those come from the details you enter and from review.
 
 ## Steps
 
-1. **Choose the asset type.** An icon is a single square drawing, while a border file contains one horizontal repeat unit.
+1. **Choose the asset type.** An icon is a single square drawing, while a border file contains one horizontal repeat unit. A loader is a drawing whose parts move; see [Loaders](#loaders).
 2. **Choose or drop the SVG file** (up to 256 KB). The result card shows the file name, the viewBox found, the foreground color and the shape counts, or a list of problems.
-3. **Check the preview.** Icons: enlarged, then at 16, 24, 32 and 48 px. Borders: one tile with dashed edges, four tiles side by side with marks at each seam, and the border at actual size.
+3. **Check the preview.** Icons: enlarged, then at 16, 24, 32 and 48 px. Borders: one tile with dashed edges, four tiles side by side with marks at each seam, and the border at actual size. Loaders: moving, at rest, half way through their progress, and at 24, 48 and 80 px high.
 4. **Fill in the details:** working name, creator, source, reuse terms, where the creator's permission can be checked, and purpose for icons. The Khmer name and cultural claims are optional. Add one claim for each statement about a name, meaning or use, with its source and where it applies. Enter only what a source, a Khmer speaker or an expert has given you, and add nothing rather than guess. Accepted claims are shown publicly.
 5. **Save draft** whenever you like; incomplete drafts are fine. **Submit** when everything is filled in; the revision then becomes read-only.
 
@@ -51,6 +51,15 @@ This icon converts as shown (1 circle, 1 polygon, 3 rectangles, color `#8b5e34`)
 ### Borders with curves
 
 A curve may run across the edge of the repeat unit into the next one. For a smooth join, let it reach the left and right edges at the same height, with handles that point in the same direction.
+
+### Loaders
+
+- **Put the shapes that move together in one group** and give every group its own name. In Illustrator and Inkscape use layers; in Figma use groups and turn on "Include id attribute" for the export. Shapes that stand still need a group too.
+- **Draw the loader complete**, as it looks at rest. People who asked for less motion see it like that.
+- Any proportion works. The artboard may be a square, a band or a column.
+- **Choose the movement after the import.** A file without movement starts with parts that light up one after the other. For each part you can choose another movement and its numbers, and mark it as a step of progress. "Use this movement" saves your choice inside the SVG file.
+- For "Runs along without end", draw one repeat from the left edge. The site repeats it over the whole width.
+- A light may flash at most three times a second. The site refuses faster settings.
 
 ### Seeing how it is drawn
 

@@ -54,6 +54,15 @@ class DemoSamples implements ApplicationRunner {
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 24"><path fill="#8b5e34" \
       d="M0 24V16H8V8H16V0H32V8H40V16H48V24Z"/></svg>""";
 
+  private static final String PULSE = """
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 16" data-duration="1200">\
+      <g id="left" fill="#2f6f73" data-step="true" data-motion='[{"type":"trail","from":0.2,"phase":0,"times":1}]'>\
+      <rect x="2" y="4" width="8" height="8"/></g>\
+      <g id="middle" fill="#2f6f73" data-step="true" data-motion='[{"type":"trail","from":0.2,"phase":0.6667,"times":1}]'>\
+      <rect x="20" y="4" width="8" height="8"/></g>\
+      <g id="right" fill="#2f6f73" data-step="true" data-motion='[{"type":"trail","from":0.2,"phase":0.3333,"times":1}]'>\
+      <rect x="38" y="4" width="8" height="8"/></g></svg>""";
+
   private enum Stage { DRAFT, SUBMITTED, CHANGES_REQUESTED, APPROVED }
 
   private record Sample(String id, String name, AssetType kind, String svg, Stage stage) {}
@@ -62,7 +71,8 @@ class DemoSamples implements ApplicationRunner {
       new Sample("demo-dot-band", "Demo dot band", AssetType.HORIZONTAL_BORDER, DOTS, Stage.DRAFT),
       new Sample("demo-oval-band", "Demo oval band", AssetType.HORIZONTAL_BORDER, OVALS, Stage.SUBMITTED),
       new Sample("demo-drop", "Demo drop", AssetType.ICON, DROP, Stage.CHANGES_REQUESTED),
-      new Sample("demo-step-band", "Demo step band", AssetType.HORIZONTAL_BORDER, STEPS, Stage.APPROVED));
+      new Sample("demo-step-band", "Demo step band", AssetType.HORIZONTAL_BORDER, STEPS, Stage.APPROVED),
+      new Sample("demo-square-loader", "Demo square loader", AssetType.LOADER, PULSE, Stage.SUBMITTED));
 
   private final ApplicationRepository applications;
   private final ApplicationService workflow;

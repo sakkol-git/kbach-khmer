@@ -17,6 +17,15 @@ export function sameDrawing(a: Drawing, b: Drawing): boolean {
   return JSON.stringify(a) === JSON.stringify(b);
 }
 
+/** JSON with every object's keys in one order, whichever program wrote it. */
+function ordered(value: unknown): string {
+  return JSON.stringify(value, (_, part: unknown) =>
+    part !== null && typeof part === "object" && !Array.isArray(part)
+      ? Object.fromEntries(Object.entries(part).sort(([a], [b]) => (a < b ? -1 : 1)))
+      : part,
+  );
+}
+
 /** The importer's answer for a file that is too large to read into the page. */
 export function fileTooLarge(byteLength: number): ImportResult {
   return {
@@ -35,7 +44,7 @@ export function fileTooLarge(byteLength: number): ImportResult {
 
 /** How the two conversions differ. The text is `designer.import.disagree.<key>`. */
 export type Disagreement =
-  | { readonly key: "refused" | "accepted" | "kind" | "shapes" }
+  | { readonly key: "refused" | "accepted" | "kind" | "shapes" | "movement" }
   | { readonly key: "color"; readonly server: string; readonly local: string };
 
 /**
@@ -58,6 +67,9 @@ export function conversionDisagreement(
     }
     if (!sameDrawing(local.artwork.drawing, server.artwork.drawing)) {
       return { key: "shapes" };
+    }
+    if (ordered(local.artwork.movement) !== ordered(server.artwork.movement)) {
+      return { key: "movement" };
     }
     if (local.artwork.color.toLowerCase() !== server.color.toLowerCase()) {
       return { key: "color", server: server.color, local: local.artwork.color };

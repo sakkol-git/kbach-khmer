@@ -12,7 +12,7 @@ import java.util.Map;
  * A published asset as visitors see it: only the revision the catalog points at.
  *
  * <p>{@code asset} is the library asset definition validated at publication; pass it to
- * {@code renderIcon} or {@code renderBorder} from kbach-khmer. {@code importPath} is always null:
+ * {@code renderIcon}, {@code renderBorder} or {@code renderLoader} from kbach-khmer. {@code importPath} is always null:
  * published assets are served by the API, not exported from the npm package.
  *
  * <p>{@code culturalClaims} holds only the claims the cultural reviewer accepted. Deliberately

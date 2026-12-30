@@ -1,54 +1,25 @@
 /**
  * Turns the loading animations in `artwork/loaders/` into package files.
  *
- * A loader is one SVG file whose top-level groups are the parts that move, and
- * one record that says how each group moves. Like the studies, they are
- * unreviewed drawings and never go into `src/assets/`.
+ * A loader is one SVG file and one record. The file's top-level groups are the
+ * parts that move, and their `data-motion` says how, so Studio takes the same
+ * file. Like the studies, loaders are unreviewed drawings and never go into
+ * `src/assets/`.
  */
 import { createHash } from "node:crypto";
 import { definitionSha256, exportNameFor } from "./release.mjs";
 
-/** The groups of a loader's SVG file, each as a file of its own for the importer. */
-export function loaderGroups(id, svg) {
-  const open = /<svg\b[^>]*>/.exec(svg)?.[0];
-  if (!open) throw new Error(`${id}: the file has no <svg> element.`);
-  const groups = [...svg.matchAll(/<g id="([^"]+)"[^>]*>(.*?)<\/g>/gs)].map(
-    ([text, name, inside]) => {
-      if (inside.includes("<g")) throw new Error(`${id}: group "${name}" has a group inside it.`);
-      return { name, svg: `${open}${text}</svg>` };
-    },
-  );
-  // Nothing in the file may be left out without a word.
-  const rest = svg
-    .replace(/<g id="[^"]+"[^>]*>.*?<\/g>/gs, "")
-    .replace(/<(title|desc)>.*?<\/\1>/gs, "")
-    .replace(open, "")
-    .replace("</svg>", "")
-    .trim();
-  if (rest) throw new Error(`${id}: every shape must be in a group with an id. Found: ${rest}`);
-  return groups;
-}
-
 /** The library definition of one loader, from its record and SVG file. */
 export function loaderDefinition(record, svg, { importSvg, library }) {
-  const groups = loaderGroups(record.id, svg.toString("utf8"));
-  const names = groups.map(({ name }) => name).join(", ");
-  if (names !== record.parts.map(({ group }) => group).join(", ")) {
-    throw new Error(
-      `${record.id}: the record's parts must be the file's groups in order: ${names}`,
-    );
+  const result = importSvg(svg, { kind: "loader" });
+  if (!result.ok) {
+    throw new Error(`${record.id}: ${result.issues.map(({ message }) => message).join(" ")}`);
   }
-  // The importer's border kind takes a drawing area of any proportion.
-  const artwork = groups.map((group) => {
-    const result = importSvg(group.svg, { kind: "horizontal-border" });
-    if (result.ok) return result.artwork;
-    const reasons = result.issues.map(({ message }) => message).join(" ");
-    throw new Error(`${record.id}, group "${group.name}": ${reasons}`);
-  });
-  const [{ drawing, color }] = artwork;
-  if (artwork.some((part) => part.color !== color)) {
-    throw new Error(`${record.id}: every group must have the same color.`);
+  const { drawing, movement, color } = result.artwork;
+  if (movement.duration.default !== record.duration.default) {
+    throw new Error(`${record.id}: the file and the record give different durations.`);
   }
+  let next = 0;
   return library.validateLoaderAsset({
     schemaVersion: 1,
     kind: "loader",
@@ -56,8 +27,8 @@ export function loaderDefinition(record, svg, { importSvg, library }) {
     revision: record.revision,
     label: `${record.nameEn} (AI-drawn study, not reviewed)`,
     area: { width: drawing.width, height: drawing.height },
-    parts: record.parts.map(({ step, motions }, i) => ({
-      shapes: artwork[i].drawing.shapes,
+    parts: movement.parts.map(({ shapes, step, motions }) => ({
+      shapes: drawing.shapes.slice(next, (next += shapes)),
       step,
       motions,
     })),
@@ -75,11 +46,10 @@ export function loaderDefinition(record, svg, { importSvg, library }) {
 
 /** The public record of one loader. How it moves is in its definition. */
 export function loaderEntry(record, svg, definition) {
-  const { parts, ...about } = record;
   return {
-    ...about,
+    ...record,
     area: definition.area,
-    progress: parts.some(({ step }) => step),
+    progress: definition.parts.some(({ step }) => step),
     color: definition.color.default,
     importPath: `kbach-khmer/loaders/${record.id}`,
     exportName: exportNameFor(record.id),

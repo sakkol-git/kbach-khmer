@@ -40,6 +40,6 @@ describe("catalog pages", () => {
   });
 
   it("maps categories to the API's asset kinds", () => {
-    expect(CATEGORY_KIND).toEqual({ border: "horizontal-border", icon: "icon" });
+    expect(CATEGORY_KIND).toEqual({ border: "horizontal-border", icon: "icon", loader: "loader" });
   });
 });

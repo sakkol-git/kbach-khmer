@@ -7,11 +7,13 @@ import {
   exportBorderSvg,
   renderBorder,
   renderIcon,
+  renderLoader,
   type HorizontalBorderAsset,
 } from "kbach-khmer";
 import { DEFAULT_COLOR, WALL_HEIGHT, entryDrawing } from "./artwork";
 import type { CatalogEntry } from "./catalog";
 import { lineDrawingSvg } from "./drawing-view";
+import { stillLoader } from "./loader-art";
 
 /** A 600 px strip, or one repeat when the motif is too detailed for that. */
 function previewStrip(asset: HorizontalBorderAsset): string {
@@ -26,18 +28,25 @@ function previewStrip(asset: HorizontalBorderAsset): string {
   }
 }
 
+function finished(entry: CatalogEntry): string {
+  if (entry.kind === "loader") return stillLoader(entry.asset);
+  return entry.kind === "icon" ? renderIcon(entry.asset).svg : renderBorder(entry.asset).tileSvg;
+}
+
+function preview(entry: CatalogEntry): string {
+  const color = { color: DEFAULT_COLOR };
+  if (entry.kind === "loader") return renderLoader(entry.asset, color).svg;
+  return entry.kind === "icon" ? renderIcon(entry.asset, color).svg : previewStrip(entry.asset);
+}
+
 const FILES = {
-  /** The finished drawing. A border is one repeat unit. */
-  "drawing.svg": (entry: CatalogEntry) =>
-    entry.kind === "icon" ? renderIcon(entry.asset).svg : renderBorder(entry.asset).tileSvg,
+  /** The finished drawing. A border is one repeat unit; a loader stands still. */
+  "drawing.svg": finished,
   /** How it is drawn, in black for use as a mask. */
   "lines.svg": (entry: CatalogEntry) =>
     lineDrawingSvg(entryDrawing(entry), { repeats: entry.kind === "border", height: WALL_HEIGHT }),
-  /** What the quick preview shows and copies. */
-  "preview.svg": (entry: CatalogEntry) =>
-    entry.kind === "icon"
-      ? renderIcon(entry.asset, { color: DEFAULT_COLOR }).svg
-      : previewStrip(entry.asset),
+  /** What the quick preview shows and copies. A loader moves. */
+  "preview.svg": preview,
 } as const;
 
 export const DRAWING_FILES = Object.keys(FILES) as (keyof typeof FILES)[];

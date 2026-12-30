@@ -24,6 +24,8 @@ export interface XmlElement {
   readonly attributes: readonly XmlAttribute[];
   readonly children: XmlNode[];
   readonly line: number;
+  /** Where its start tag ends in the text, just after the `>`. */
+  readonly tagEnd: number;
 }
 
 export interface XmlText {
@@ -108,6 +110,7 @@ export function parseXml(text: string): ParseResult {
       attributes,
       children: [],
       line: parser.line,
+      tagEnd: parser.position,
     };
     const parent = stack.at(-1);
     if (parent) parent.children.push(element);

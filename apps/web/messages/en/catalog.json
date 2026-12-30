@@ -19,7 +19,8 @@
     "label": "Category",
     "all": "All",
     "border": "Borders",
-    "icon": "Icons"
+    "icon": "Icons",
+    "loader": "Loaders"
   },
   "search": {
     "label": "Search",
@@ -64,6 +65,12 @@
       "verified": "Icon, decorative, culturally verified",
       "demo": "Icon, decorative, test review only",
       "none": "Icon, decorative, no cultural review"
+    },
+    "loader": {
+      "study": "Loader, AI-drawn study, not reviewed",
+      "verified": "Loader, culturally verified",
+      "demo": "Loader, test review only",
+      "none": "Loader, no cultural review"
     }
   },
   "borderArt": "{name}, repeated and enlarged",
@@ -74,7 +81,10 @@
     "drawing": "Drawing",
     "color": "Color",
     "custom": "Custom color",
-    "reset": "Reset"
+    "reset": "Reset",
+    "movement": "Movement",
+    "moving": "Moving",
+    "still": "Still"
   },
   "colors": {
     "label": "Color presets",
@@ -159,6 +169,20 @@
       "action": "Action name",
       "rename": "Rename",
       "share": "Share"
+    },
+    "waiting": {
+      "caption": "Waiting page",
+      "label": "{name} above the word Loading on an empty page",
+      "text": "Loading…"
+    },
+    "work": {
+      "caption": "Work in progress",
+      "captionProgress": "Upload with progress",
+      "label": "{name} on a card while a file uploads",
+      "labelProgress": "{name} on a card, showing that 60% of a file is uploaded",
+      "title": "Uploading",
+      "file": "Photo of the courtyard"
     }
-  }
+  },
+  "loaderArt": "{name}, moving"
 }

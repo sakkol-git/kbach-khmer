@@ -1,6 +1,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { ViewTransition, type CSSProperties } from "react";
 import { QuickPreview } from "./QuickPreview";
+import { cx } from "./ui";
 import { WallLink } from "./Wall";
 import { inheritedMask, maskLayout, pieceFile, wallImages } from "../lib/artwork";
 import {
@@ -10,10 +11,12 @@ import {
   isCulturallyReviewed,
   REVIEWED_KEY,
   isIconEntry,
+  isLoaderEntry,
   isPackageStudy,
   type BorderEntry,
   type CatalogEntry,
   type IconEntry,
+  type LoaderEntry,
 } from "../lib/catalog";
 
 /** Icon sizes shown at actual size below the large drawing. */
@@ -29,7 +32,8 @@ function Artwork({
   readonly label: string;
   readonly className: string;
 }) {
-  const unit = entry.asset.kind === "icon" ? null : entry.asset.repeatUnit;
+  const unit = entry.kind === "border" ? entry.asset.repeatUnit : null;
+  const moves = entry.kind === "loader";
   return (
     <ViewTransition name={artTransition(entry.id)} share="art" default="none">
       <div
@@ -38,7 +42,10 @@ function Artwork({
         aria-label={label}
         style={unit ? ({ "--unit": unit.height / unit.width } as CSSProperties) : undefined}
       >
-        <div className="piece-finished" style={inheritedMask(entry.kind === "border")} />
+        <div
+          className={cx("piece-finished", moves && "piece-moving")}
+          style={moves ? maskLayout(false) : inheritedMask(entry.kind === "border")}
+        />
         <div className="piece-drawing" style={maskLayout(entry.kind === "border")} />
       </div>
     </ViewTransition>
@@ -47,7 +54,7 @@ function Artwork({
 
 /** The message that says what a piece is and whether it was reviewed. */
 function kindKey(entry: CatalogEntry) {
-  const kind = entry.kind === "icon" ? entry.asset.purpose : "border";
+  const kind = entry.kind === "icon" ? entry.asset.purpose : entry.kind;
   if (isPackageStudy(entry)) return `entry.${kind}.study` as const;
   if (!isCulturallyReviewed(entry)) return `entry.${kind}.none` as const;
   return `entry.${kind}.${REVIEWED_KEY === "review.demo" ? "demo" : "verified"}` as const;
@@ -128,7 +135,24 @@ function IconTile({ entry, search }: { readonly entry: IconEntry; readonly searc
   );
 }
 
-/** Catalog entries: borders by the width of the page or half of it, then icons in a grid. */
+function LoaderTile({ entry, search }: { readonly entry: LoaderEntry; readonly search: string }) {
+  const t = useTranslations("catalog");
+  const { name } = displayName(entry, useLocale());
+  return (
+    <li className="icon-tile" data-piece style={wallImages(entry)}>
+      <Artwork entry={entry} label={t("loaderArt", { name })} className="loader-tile-art" />
+      <div className="flex items-center justify-between gap-4">
+        <Name entry={entry} search={search} />
+        <Preview entry={entry} search={search} />
+      </div>
+    </li>
+  );
+}
+
+/**
+ * Catalog entries: borders by the width of the page or half of it, then icons
+ * and loaders in a grid.
+ */
 export function CatalogList({
   entries,
   search,
@@ -138,6 +162,7 @@ export function CatalogList({
 }) {
   const borders = entries.filter(isBorderEntry);
   const icons = entries.filter(isIconEntry);
+  const loaders = entries.filter(isLoaderEntry);
   const t = useTranslations("catalog.category");
   return (
     <>
@@ -161,6 +186,18 @@ export function CatalogList({
           <ul className="icon-tiles">
             {icons.map((entry) => (
               <IconTile key={entry.id} entry={entry} search={search} />
+            ))}
+          </ul>
+        </section>
+      )}
+      {loaders.length > 0 && (
+        <section aria-labelledby="loaders-title">
+          <h2 id="loaders-title" className="sr-only">
+            {t("loader")}
+          </h2>
+          <ul className="icon-tiles">
+            {loaders.map((entry) => (
+              <LoaderTile key={entry.id} entry={entry} search={search} />
             ))}
           </ul>
         </section>

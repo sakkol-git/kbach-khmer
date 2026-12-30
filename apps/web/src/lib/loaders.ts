@@ -42,6 +42,11 @@ export const LOADERS: readonly Loader[] = records.loaders.map((record) => {
   return { record, asset };
 });
 
+/** The loader made from exactly this SVG file, if the package has one. */
+export function packageLoaderFromSource(sha256: string | undefined): Loader["record"] | null {
+  return records.loaders.find(({ sourceSha256 }) => sourceSha256 === sha256) ?? null;
+}
+
 /** A loader's SVG file at its default size and color, by file name. */
 export function loaderFile(file: string): string | null {
   const loader = LOADERS.find(({ asset }) => `${asset.id}.svg` === file);

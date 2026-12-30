@@ -42,14 +42,15 @@ import java.util.concurrent.TimeoutException;
 public class SvgConverter {
 
   /** The converter and rule version this API runs. New artwork records it. */
-  public static final String SUPPORTED_CONVERTER = "kbach-khmer-svg-import/2";
+  public static final String SUPPORTED_CONVERTER = "kbach-khmer-svg-import/3";
 
   /**
-   * Versions whose saved artwork is still accepted. Version 2 added curves and holes; it converts
-   * every file version 1 accepted to the same geometry, and the verifier compares exactly.
+   * Versions whose saved artwork is still accepted. Version 2 added curves and holes, and
+   * version 3 loaders. Each converts every file an earlier version accepted to the same geometry,
+   * and the verifier compares exactly.
    */
   public static final Set<String> ACCEPTED_CONVERTERS =
-      Set.of("kbach-khmer-svg-import/1", SUPPORTED_CONVERTER);
+      Set.of("kbach-khmer-svg-import/1", "kbach-khmer-svg-import/2", SUPPORTED_CONVERTER);
 
   private static final Logger log = LoggerFactory.getLogger(SvgConverter.class);
 
@@ -82,8 +83,8 @@ public class SvgConverter {
   }
 
   /**
-   * Validates a library asset definition with the library itself ({@code validateIconAsset} or
-   * {@code validateBorderAsset}) and renders it.
+   * Validates a library asset definition with the library itself ({@code validateIconAsset},
+   * {@code validateBorderAsset} or {@code validateLoaderAsset}) and renders it.
    *
    * @return null when valid, otherwise the library's message
    */

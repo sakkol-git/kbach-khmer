@@ -6,7 +6,7 @@
 //
 //   node svg-bridge.mjs self-check
 //       Loads both packages and prints the converter id.
-//   node svg-bridge.mjs convert <icon|horizontal-border>
+//   node svg-bridge.mjs convert <icon|horizontal-border|loader>
 //       stdin: the original SVG bytes. stdout: the importer's result.
 //   node svg-bridge.mjs check-asset
 //       stdin: {"asset": {...}}. Validates the asset definition with the
@@ -68,6 +68,10 @@ function checkAsset(library, asset) {
     const file = library.exportBorderSvg(asset, { width: Math.ceil(asset.motifSize.default) });
     return { kind: "horizontal-border", svgLength: file.svg.length, tileCount: file.tileCount };
   }
+  if (asset?.kind === "loader") {
+    library.validateLoaderAsset(asset);
+    return { kind: "loader", svgLength: library.renderLoader(asset).svg.length };
+  }
   throw new library.KbachKhmerError("INVALID_ASSET", "asset.kind", "is not supported");
 }
 
@@ -83,7 +87,7 @@ async function main() {
   }
 
   if (mode === "convert") {
-    if (kind !== "icon" && kind !== "horizontal-border") {
+    if (!["icon", "horizontal-border", "loader"].includes(kind)) {
       emit({ ok: false, error: "BAD_ARGUMENTS", message: "unknown kind" }, 2);
       return;
     }

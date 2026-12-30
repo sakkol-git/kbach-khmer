@@ -94,7 +94,7 @@ class SourceIntegrationTests extends IntegrationTest {
     JsonNode icon = flow.artwork(Workflow.icon(uniqueId("ok"), 5), "icon");
     assertThat(icon.get("color").asString()).isEqualTo("#5a3a1b");
     JsonNode source = icon.at("/artwork/origin/source");
-    assertThat(source.get("converter").asString()).isEqualTo("kbach-khmer-svg-import/2");
+    assertThat(source.get("converter").asString()).isEqualTo("kbach-khmer-svg-import/3");
     assertThat(source.get("viewBox").asString()).isEqualTo("0 0 24 24");
     assertThat(icon.at("/artwork/drawing/shapes").size()).isEqualTo(3);
 
@@ -124,7 +124,60 @@ class SourceIntegrationTests extends IntegrationTest {
     flow.published(id, "icon", conversion);
     JsonNode asset = http.get("/api/public/assets/" + id).body();
     assertThat(asset.at("/asset/shapes/0")).as(asset.toString()).isEqualTo(outline);
-    assertThat(asset.at("/asset/provenance/note").asString()).contains("kbach-khmer-svg-import/2");
+    assertThat(asset.at("/asset/provenance/note").asString()).contains("kbach-khmer-svg-import/3");
+  }
+
+  @Test
+  void aLoaderKeepsItsMovementFromUploadToPublication() {
+    Workflow flow = new Workflow(http);
+    String id = uniqueId("loader");
+    JsonNode conversion = flow.artwork(Workflow.loader(id), "loader");
+    JsonNode movement = conversion.at("/artwork/movement");
+    assertThat(movement.at("/duration/default").asInt()).isEqualTo(1600);
+    assertThat(movement.at("/parts/1/shapes").asInt()).isEqualTo(2);
+
+    flow.published(id, "loader", conversion);
+    JsonNode published = http.get("/api/public/assets/" + id).body();
+    assertThat(published.get("kind").asString()).isEqualTo("loader");
+    assertThat(published.get("purpose").isNull()).isTrue();
+    JsonNode asset = published.get("asset");
+    assertThat(asset.at("/area/width").asInt()).isEqualTo(64);
+    assertThat(asset.at("/parts/0/shapes").size()).isEqualTo(1);
+    assertThat(asset.at("/parts/1/shapes").size()).isEqualTo(2);
+    assertThat(asset.at("/parts/1/shapes/1")).isEqualTo(conversion.at("/artwork/drawing/shapes/2"));
+    assertThat(asset.at("/parts/1/motions")).isEqualTo(movement.at("/parts/1/motions"));
+    assertThat(asset.get("duration")).isEqualTo(movement.get("duration"));
+    assertThat(asset.at("/size/default").asInt()).as("64 px high").isEqualTo(256);
+    JsonNode listed = flow.ok(http.get("/api/public/assets?kind=loader&q=" + id));
+    assertThat(listed.get("totalItems").asInt()).isEqualTo(1);
+  }
+
+  @Test
+  void refusesALoaderWhoseMovementIsNotInItsFile() {
+    Workflow flow = new Workflow(http);
+    String id = uniqueId("moved");
+    JsonNode conversion = flow.artwork(Workflow.loader(id), "loader");
+    long version = Workflow.version(flow.create(id, "loader"));
+    List<Consumer<ObjectNode>> changes =
+        List.of(
+            artwork -> artwork.remove("movement"),
+            artwork -> ((ObjectNode) artwork.at("/movement/duration")).put("default", 1601),
+            artwork -> ((ObjectNode) artwork.at("/movement/parts/0")).put("step", false),
+            artwork -> ((ObjectNode) artwork.at("/movement/parts/0/motions/0")).put("phase", 0.25),
+            artwork -> ((ObjectNode) artwork.at("/movement/parts/0/motions/0")).put("extra", 1),
+            artwork -> ((ArrayNode) artwork.at("/movement/parts")).remove(1));
+    for (Consumer<ObjectNode> change : changes) {
+      ObjectNode copy = (ObjectNode) conversion.deepCopy();
+      change.accept((ObjectNode) copy.get("artwork"));
+      Http.Response refused =
+          http.post(
+              Workflow.path(id, 1) + "/submit",
+              Map.of("expectedVersion", version, "fields", Workflow.fields("loader", copy)));
+      assertThat(refused.status()).as(copy.toString()).isEqualTo(422);
+      assertThat(refused.body().path("fieldErrors").has("artwork")).isTrue();
+    }
+    assertThat(issueCodes(convert("<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 48 16\"><rect width=\"4\" height=\"4\"/></svg>", "loader")))
+        .containsOnly("UNGROUPED_SHAPE");
   }
 
   @Test
@@ -149,7 +202,7 @@ class SourceIntegrationTests extends IntegrationTest {
   }
 
   @Test
-  void acceptsArtworkSavedByTheEarlierConverterOnly() {
+  void acceptsArtworkSavedByEarlierConvertersOnly() {
     Workflow flow = new Workflow(http);
     String id = uniqueId("earlier");
     JsonNode conversion = flow.artwork(Workflow.icon(id, 5), "icon");
@@ -157,6 +210,10 @@ class SourceIntegrationTests extends IntegrationTest {
     JsonNode saved =
         flow.submit(id, 1, Workflow.version(app), withConverter(conversion, "kbach-khmer-svg-import/1"));
     assertThat(saved.get("version").asLong()).isGreaterThan(Workflow.version(app));
+
+    String second = uniqueId("second");
+    app = flow.create(second, "icon");
+    flow.submit(second, 1, Workflow.version(app), withConverter(conversion, "kbach-khmer-svg-import/2"));
 
     String other = uniqueId("unknown");
     app = flow.create(other, "icon");
@@ -167,7 +224,7 @@ class SourceIntegrationTests extends IntegrationTest {
                 "expectedVersion",
                 Workflow.version(app),
                 "fields",
-                withConverter(conversion, "kbach-khmer-svg-import/3")));
+                withConverter(conversion, "kbach-khmer-svg-import/4")));
     assertThat(refused.status()).isEqualTo(422);
     assertThat(refused.body().at("/fieldErrors/artwork").asString()).contains("Import the file again");
   }

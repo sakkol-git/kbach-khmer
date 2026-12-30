@@ -5,8 +5,11 @@ import { useId, useRef, useState, type DragEvent } from "react";
 import {
   IMPORT_LIMITS,
   importSvg,
+  startingMovement,
+  withMovement,
   type ImportIssue,
   type ImportResult,
+  type MovementSettings,
 } from "kbach-khmer-svg-import";
 import { FIELD_HELP, FIELD_LABEL, STATUS_ERROR, buttonClass, cx } from "../../../components/ui";
 import { ErrorText } from "../../../components/ErrorText";
@@ -26,7 +29,15 @@ import {
   fileTooLarge,
   type Disagreement,
 } from "../../../lib/workflow/importArtwork";
-import type { Artwork, AssetFields, AssetKind, FieldProblem } from "../../../lib/workflow/model";
+import {
+  ASSET_KINDS,
+  type Artwork,
+  type AssetFields,
+  type AssetKind,
+  type FieldProblem,
+} from "../../../lib/workflow/model";
+import { isLoaderArtwork } from "../../../lib/workflow/movement";
+import { MovementEditor } from "./MovementEditor";
 
 interface ChosenFile {
   readonly fileName: string;
@@ -48,6 +59,9 @@ interface Failure {
  * - `failure`: why the API step could not finish (network, refusal).
  */
 interface Attempt {
+  /** The file as the designer chose it. */
+  readonly chosen: ChosenFile;
+  /** The file that is used: a loader's may have movement written in it here. */
   readonly file: ChosenFile;
   readonly kind: AssetKind;
   readonly local: ImportResult;
@@ -85,6 +99,23 @@ function IssueItem({ issue }: { readonly issue: ImportIssue | ImportIssueLike })
       ) : null}
     </li>
   );
+}
+
+/** The same file with other text in it. */
+async function rewritten(file: ChosenFile, text: string): Promise<ChosenFile> {
+  const bytes = new TextEncoder().encode(text);
+  return { fileName: file.fileName, bytes, sha256: await sha256Hex(bytes) };
+}
+
+/**
+ * A loader's file with a first movement, when it has parts and none of them
+ * moves yet. Any other file is returned as it is.
+ */
+async function withFirstMovement(file: ChosenFile): Promise<ChosenFile> {
+  if (file.bytes.byteLength > IMPORT_LIMITS.maxBytes) return file;
+  const text = new TextDecoder().decode(file.bytes);
+  const settings = startingMovement(text);
+  return settings ? rewritten(file, withMovement(text, settings)) : file;
 }
 
 /** What to say when uploading or converting fails. */
@@ -129,6 +160,7 @@ export function ArtworkImport({
   const ids = useId();
   const [attempt, setAttempt] = useState<Attempt | null>(null);
   const [dragging, setDragging] = useState(false);
+  const [movementError, setMovementError] = useState<ApiError | "failed" | null>(null);
   // The latest attempt; an older one finishing late must not overwrite it.
   const current = useRef(0);
 
@@ -162,14 +194,17 @@ export function ArtworkImport({
     }
   }
 
-  function start(file: ChosenFile, as: AssetKind) {
+  async function start(chosen: ChosenFile, as: AssetKind) {
     const run = current.current + 1;
     current.current = run;
+    const file = as === "loader" ? await withFirstMovement(chosen) : chosen;
+    if (current.current !== run) return;
     const local =
       file.bytes.byteLength > IMPORT_LIMITS.maxBytes
         ? fileTooLarge(file.bytes.byteLength)
         : importSvg(file.bytes, { kind: as });
     setAttempt({
+      chosen,
       file,
       kind: as,
       local,
@@ -184,13 +219,33 @@ export function ArtworkImport({
     if (local.ok) void serverStep(file, as, local, run);
   }
 
+  /** Writes the movement into the stored file and imports the result like a new file. */
+  async function applyMovement(settings: MovementSettings) {
+    const source = fields.artwork?.origin.source;
+    if (!source || busy) return;
+    setMovementError(null);
+    try {
+      const bytes =
+        attempt?.file.sha256 === source.sha256
+          ? attempt.file.bytes
+          : await sourcesApi.download(source.sha256);
+      const text = withMovement(new TextDecoder().decode(bytes), settings);
+      const file = { fileName: source.fileName, bytes, sha256: source.sha256 };
+      await start(await rewritten(file, text), "loader");
+    } catch (caught) {
+      setMovementError(isApiError(caught) ? caught : "failed");
+    }
+  }
+
   async function choose(file: File | undefined) {
     if (!file || busy) return;
     if (file.size > IMPORT_LIMITS.maxBytes) {
       // Checked before reading or parsing anything.
       current.current += 1;
+      const empty = { fileName: file.name, bytes: new Uint8Array(), sha256: "" };
       setAttempt({
-        file: { fileName: file.name, bytes: new Uint8Array(), sha256: "" },
+        chosen: empty,
+        file: empty,
         kind,
         local: fileTooLarge(file.size),
         phase: "failed",
@@ -204,7 +259,7 @@ export function ArtworkImport({
     }
     const bytes = new Uint8Array(await file.arrayBuffer());
     const sha256 = await sha256Hex(bytes);
-    start({ fileName: file.name, bytes, sha256 }, kind);
+    await start({ fileName: file.name, bytes, sha256 }, kind);
   }
 
   function onDrop(event: DragEvent<HTMLDivElement>) {
@@ -239,8 +294,8 @@ export function ArtworkImport({
         <p id={`${ids}-kind-help`} className="sr-only">
           {t("kindHelp")}
         </p>
-        <div className="grid grid-cols-2 gap-2">
-          {(["icon", "horizontal-border"] as const).map((value) => (
+        <div className="grid gap-2 sm:grid-cols-3">
+          {ASSET_KINDS.map((value) => (
             <label
               key={value}
               className={cx(
@@ -258,7 +313,9 @@ export function ArtworkImport({
                 onChange={() => {
                   onKindChange(value);
                   // Convert the same file again for the new type.
-                  if (attempt && attempt.file.bytes.byteLength > 0) start(attempt.file, value);
+                  if (attempt && attempt.chosen.bytes.byteLength > 0) {
+                    void start(attempt.chosen, value);
+                  }
                 }}
               />
               <span className="grid gap-0.5">
@@ -396,7 +453,10 @@ export function ArtworkImport({
             </p>
           ) : null}
           {succeeded ? (
-            <p className="m-0">{t("success")}</p>
+            <p className="m-0">
+              {t("success")}
+              {attempt.file !== attempt.chosen ? ` ${t("firstMovement")}` : null}
+            </p>
           ) : (
             <>
               {issues.length > 0 ? (
@@ -437,7 +497,7 @@ export function ArtworkImport({
                 <button
                   type="button"
                   className={buttonClass("primary", "compact", "w-fit")}
-                  onClick={() => start(attempt.file, attempt.kind)}
+                  onClick={() => void start(attempt.chosen, attempt.kind)}
                 >
                   {t("retry")}
                 </button>
@@ -455,6 +515,20 @@ export function ArtworkImport({
             </div>
           ) : null}
         </section>
+      ) : null}
+      {fields.artwork && kind === "loader" && isLoaderArtwork(fields.artwork) ? (
+        <MovementEditor
+          key={fields.artwork.origin.source.sha256}
+          artwork={fields.artwork}
+          color={fields.color}
+          disabled={busy}
+          onApply={(settings) => void applyMovement(settings)}
+        />
+      ) : null}
+      {movementError ? (
+        <p role="alert" className={STATUS_ERROR}>
+          {movementError === "failed" ? t("failure.movement") : <ErrorText error={movementError} />}
+        </p>
       ) : null}
     </div>
   );

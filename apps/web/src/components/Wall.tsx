@@ -34,11 +34,14 @@ function loadLines(target: EventTarget) {
 export function WallSurface({
   color,
   drawings = false,
+  still = false,
   children,
 }: {
   readonly color: string;
   /** Show every piece as a drawing, not only the one pointed at. */
   readonly drawings?: boolean;
+  /** Hold every loader still. */
+  readonly still?: boolean;
   readonly children: ReactNode;
 }) {
   return (
@@ -47,6 +50,7 @@ export function WallSurface({
         className="art-theme wall"
         data-theme={stageTheme(color)}
         data-drawings={drawings || undefined}
+        data-still={still || undefined}
         onPointerOver={(event) => {
           if (event.pointerType !== "touch") loadLines(event.target);
         }}

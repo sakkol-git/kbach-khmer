@@ -45,6 +45,8 @@ export function CatalogOptions({
   onColor,
   drawings,
   onDrawings,
+  still,
+  onStill,
   review,
   onReview,
   counts,
@@ -53,6 +55,9 @@ export function CatalogOptions({
   readonly onColor: (color: string) => void;
   readonly drawings: boolean;
   readonly onDrawings: (drawings: boolean) => void;
+  /** Whether loaders stand still, or `null` when none are shown. */
+  readonly still: boolean | null;
+  readonly onStill: (still: boolean) => void;
   readonly review: ReviewFilter;
   readonly onReview: (review: ReviewFilter) => void;
   readonly counts: Record<ReviewFilter, number> | null;
@@ -79,6 +84,17 @@ export function CatalogOptions({
         value={drawings ? "drawing" : "finished"}
         onChoose={(view) => onDrawings(view === "drawing")}
       />
+      {still !== null && (
+        <Choice
+          title={t("wall.movement")}
+          options={[
+            ["moving", t("wall.moving")],
+            ["still", t("wall.still")],
+          ]}
+          value={still ? "still" : "moving"}
+          onChoose={(movement) => onStill(movement === "still")}
+        />
+      )}
       <section aria-labelledby={colorTitle}>
         <div className="mb-1 flex items-center justify-between gap-4 text-small">
           <h2 id={colorTitle} className="text-small">

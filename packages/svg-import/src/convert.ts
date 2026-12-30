@@ -7,6 +7,7 @@
 import { TECHNICAL_LIMITS, shapeBounds, type BorderShape } from "kbach-khmer";
 import type { ImportIssue, ImportIssueCode, ImportNote, ImportNoteCode } from "./issues.js";
 import { cornersOf, round, toLoops } from "./flatten.js";
+import { DEFAULT_DURATION, hasMovement, partGroups } from "./movement.js";
 import { resolveContours, type FillRule } from "./outline.js";
 import { ellipsePath, parsePath, roundedRectPath, type Subpath } from "./path.js";
 import { area2, overlaps, selfIntersects, type Point } from "./polygon.js";
@@ -23,7 +24,7 @@ import {
 import { parseLength, parseNumberList, parseOpacity, parsePaint } from "./values.js";
 import type { XmlElement, XmlNode } from "./xml.js";
 
-export type ImportKind = "icon" | "horizontal-border";
+export type ImportKind = "icon" | "horizontal-border" | "loader";
 
 export interface ViewBox {
   readonly minX: number;
@@ -266,6 +267,19 @@ interface Converted {
   readonly color: string;
   readonly element: string;
   readonly line: number;
+  /** The part of a loader that holds the shape. */
+  readonly part: XmlElement | null;
+}
+
+/** One part of a loader, as the file describes it. */
+export interface ConvertedPart {
+  readonly name: string;
+  readonly shapes: number;
+  readonly step: boolean;
+  /** Read from the file and not checked yet. */
+  readonly motions: readonly unknown[];
+  readonly element: string;
+  readonly line: number;
 }
 
 const MAX_ISSUES = 40;
@@ -278,6 +292,10 @@ export interface ConvertOutput {
   readonly shapes: BorderShape[];
   readonly width: number;
   readonly height: number;
+  /** Only for a loader. */
+  readonly parts: readonly ConvertedPart[];
+  /** Only for a loader: one cycle in milliseconds. */
+  readonly duration: number;
 }
 
 export function convert(root: XmlElement, kind: ImportKind): ConvertOutput {
@@ -288,6 +306,8 @@ export function convert(root: XmlElement, kind: ImportKind): ConvertOutput {
   const filled: { color: string; element: string; line: number }[] = [];
   const seen = new Set<string>();
   let anyFillSet = false;
+  const parts = new Set(kind === "loader" ? partGroups(root) : []);
+  let currentPart: XmlElement | null = null;
 
   function label(el: XmlElement): string {
     const id = el.attributes.find((a) => a.uri === "" && a.local === "id")?.value;
@@ -397,7 +417,17 @@ export function convert(root: XmlElement, kind: ImportKind): ConvertOutput {
         : "Choose an .svg file exported from a drawing program.",
       root,
     );
-    return { issues, notes, viewBox: null, colors: [], shapes: [], width: 0, height: 0 };
+    return {
+      issues,
+      notes,
+      viewBox: null,
+      colors: [],
+      shapes: [],
+      width: 0,
+      height: 0,
+      parts: [],
+      duration: 0,
+    };
   }
 
   const attr = (el: XmlElement, name: string): string | undefined =>
@@ -802,7 +832,7 @@ export function convert(root: XmlElement, kind: ImportKind): ConvertOutput {
     color: string,
   ): void {
     const add = (shape: BorderShape) =>
-      converted.push({ shape, color, element: label(el), line: el.line });
+      converted.push({ shape, color, element: label(el), line: el.line, part: currentPart });
     const nothing = () =>
       note("SKIPPED_INVISIBLE", "A shape with no area draws nothing, so it was not converted.", el);
 
@@ -976,6 +1006,7 @@ export function convert(root: XmlElement, kind: ImportKind): ConvertOutput {
             color: fill,
             element: label(el),
             line: el.line,
+            part: currentPart,
           });
         } else {
           const corners: Subpath = {
@@ -1030,6 +1061,7 @@ export function convert(root: XmlElement, kind: ImportKind): ConvertOutput {
           color: fill,
           element: label(el),
           line: el.line,
+          part: currentPart,
         });
         return;
       }
@@ -1162,13 +1194,115 @@ export function convert(root: XmlElement, kind: ImportKind): ConvertOutput {
     }
     const state = inherit(parent, decl, own);
     textChildren(el);
+    if (kind === "loader" && !isRoot && !parts.has(el) && hasMovement(el)) {
+      issue(
+        "INVALID_MOVEMENT",
+        "Movement is set on something that is not a part. Only the top-level groups move.",
+        "Move the data-motion and data-step attributes to the top-level group.",
+        el,
+      );
+    }
     if (SHAPES.has(local)) {
+      if (kind === "loader" && !currentPart) {
+        issue(
+          "UNGROUPED_SHAPE",
+          "This shape is not in a group, so it is not clear how it moves.",
+          "Put every shape in a named group. Shapes that stand still can be a group of their own.",
+          el,
+        );
+      }
       convertShape(el, state);
       return;
     }
+    if (parts.has(el)) currentPart = el;
     for (const child of el.children) {
       if (child.type === "element") walk(child, state, false);
     }
+    if (parts.has(el)) currentPart = null;
+  }
+
+  /** The parts of a loader, with the movement the file gives them. */
+  function readParts(): ConvertedPart[] {
+    const names = new Set<string>();
+    const read: ConvertedPart[] = [];
+    for (const el of parts) {
+      const shapes = converted.filter(({ part }) => part === el).length;
+      if (shapes === 0) {
+        if (hasMovement(el)) {
+          issue(
+            "INVALID_MOVEMENT",
+            "This group moves but has no visible shapes.",
+            "Draw something in the group, or delete it.",
+            el,
+          );
+        }
+        continue;
+      }
+      const name = attr(el, "id") ?? "";
+      if (name.trim() === "" || names.has(name)) {
+        issue(
+          "UNNAMED_PART",
+          name.trim() === "" ? "This group has no name." : `Two groups are called “${name}”.`,
+          "Give every top-level group (layer) its own name in your drawing program, then export again.",
+          el,
+          "id",
+        );
+      }
+      names.add(name);
+      const step = attr(el, "data-step");
+      if (step !== undefined && step !== "true" && step !== "false") {
+        issue("INVALID_MOVEMENT", `data-step is "${step}".`, "Use true or false.", el, "data-step");
+      }
+      let motions: unknown;
+      try {
+        motions = JSON.parse(attr(el, "data-motion") ?? "[]");
+      } catch {
+        motions = null;
+      }
+      if (!Array.isArray(motions)) {
+        issue(
+          "INVALID_MOVEMENT",
+          "data-motion is not a JSON list of movements.",
+          "Set the movement again in Studio, or correct the list by hand.",
+          el,
+          "data-motion",
+        );
+        motions = [];
+      }
+      read.push({
+        name,
+        shapes,
+        step: step === "true",
+        motions: motions as unknown[],
+        element: label(el),
+        line: el.line,
+      });
+    }
+    if (issues.length === 0 && read.length > 0 && read.every((p) => p.motions.length === 0)) {
+      issue(
+        "MISSING_MOVEMENT",
+        "No part of the drawing moves.",
+        "Choose a movement for at least one part.",
+      );
+    }
+    return read;
+  }
+
+  function readDuration(): number {
+    const text = attr(root, "data-duration");
+    if (text === undefined) return DEFAULT_DURATION;
+    const { minLoaderDuration: min, maxLoaderDuration: max } = TECHNICAL_LIMITS;
+    const duration = /^\d{1,6}$/.test(text) ? Number(text) : 0;
+    if (duration < min || duration > max) {
+      issue(
+        "INVALID_MOVEMENT",
+        `The length of one cycle is "${text}".`,
+        `Use a whole number of milliseconds from ${min} to ${max}.`,
+        root,
+        "data-duration",
+      );
+    }
+    return duration;
   }
 
   function walkRefused(el: XmlElement): void {
@@ -1210,6 +1344,9 @@ export function convert(root: XmlElement, kind: ImportKind): ConvertOutput {
     };
     walk(root, start, true);
   }
+
+  const loaderParts = kind === "loader" ? readParts() : [];
+  const duration = kind === "loader" ? readDuration() : 0;
 
   const colors = [...new Set(filled.map((c) => c.color))];
   const width = viewBox?.width ?? 0;
@@ -1294,6 +1431,8 @@ export function convert(root: XmlElement, kind: ImportKind): ConvertOutput {
     shapes: converted.map((c) => c.shape),
     width,
     height,
+    parts: loaderParts,
+    duration,
   };
 }
 

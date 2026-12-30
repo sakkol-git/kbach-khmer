@@ -3,7 +3,7 @@
  * uses, so a developer copies exactly what they see.
  */
 import type { BorderRender } from "kbach-khmer";
-import type { BorderEntry, Exported, IconEntry } from "./catalog";
+import type { BorderEntry, Exported, IconEntry, LoaderEntry } from "./catalog";
 
 export const INSTALL_COMMAND = "npm install kbach-khmer";
 
@@ -256,6 +256,57 @@ ${loadAsset(assetUrl)}
 const { svg } = renderIcon(asset, { size: ${settings.size}, color: "${settings.color}" });
 
 ${iconUsage(entry)}
+`;
+}
+
+export interface LoaderSnippetSettings {
+  readonly size: number;
+  readonly color: string;
+  readonly duration: number;
+  /** Progress from 0 to 100, or `undefined` for an endless loader. */
+  readonly value: number | undefined;
+}
+
+/** Draws a loader into the page. “Loading” is its name for screen readers. */
+function drawLoader(name: string, { size, color, duration, value }: LoaderSnippetSettings): string {
+  return `const { svg } = renderLoader(${name}, {
+  size: ${size},
+  color: "${color}",
+  ${value === undefined ? `duration: ${duration}` : `value: ${value}`},
+  label: "Loading",
+});
+
+document.querySelector(".loader").innerHTML = svg;`;
+}
+
+/** JavaScript for a loader, with the settings of the playground. */
+export function loaderJavascriptSnippet(
+  entry: Exported<LoaderEntry>,
+  settings: LoaderSnippetSettings,
+): string {
+  return `import { renderLoader } from "kbach-khmer";
+import { ${entry.exportName} } from "${entry.importPath}";
+
+${drawLoader(entry.exportName, settings)}
+`;
+}
+
+/** Browser code that draws a published loader. */
+export function serverLoaderSnippet(assetUrl: string, settings: LoaderSnippetSettings): string {
+  return `import { renderLoader } from "kbach-khmer";
+
+${loadAsset(assetUrl)}
+
+${drawLoader("asset", settings)}
+`;
+}
+
+/** A saved SVG file beside a visible text. The browser moves it without a script. */
+export function loaderHtmlSnippet(fileName: string, size: number, height: number): string {
+  return `<p role="status">
+  <img src="${fileName}" width="${size}" height="${Math.round(height)}" alt="">
+  Loading…
+</p>
 `;
 }
 

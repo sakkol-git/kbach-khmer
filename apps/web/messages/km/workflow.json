@@ -20,7 +20,8 @@
   },
   "kind": {
     "icon": "រូបតំណាង",
-    "horizontal-border": "ស៊ុមផ្តេក"
+    "horizontal-border": "ស៊ុមផ្តេក",
+    "loader": "ចលនាកំពុងផ្ទុក"
   },
   "role": {
     "DESIGNER": "អ្នករចនា",
@@ -72,7 +73,8 @@
   },
   "unnamed": {
     "icon": "រូបតំណាងគ្មានឈ្មោះ",
-    "horizontal-border": "ស៊ុមផ្តេកគ្មានឈ្មោះ"
+    "horizontal-border": "ស៊ុមផ្តេកគ្មានឈ្មោះ",
+    "loader": "ចលនាកំពុងផ្ទុកគ្មានឈ្មោះ"
   },
   "revision": "កំណែទី {number}",
   "time": {
@@ -89,7 +91,8 @@
     "label": "ប្រភេទ",
     "all": "គ្រប់ប្រភេទ",
     "icon": "រូបតំណាង",
-    "horizontal-border": "ស៊ុមផ្តេក"
+    "horizontal-border": "ស៊ុមផ្តេក",
+    "loader": "ចលនាកំពុងផ្ទុក"
   },
   "artwork": {
     "none": "មិនទាន់មានស្នាដៃទេ។ សូមនាំចូលឯកសារ SVG ដើម្បីមើលគំរូ។",
@@ -103,7 +106,16 @@
     "unitLabel": "{name} ផ្នែកដដែលៗមួយ ពង្រីក",
     "side": "ផ្នែកដដែលៗ {count} នៅជាប់គ្នា៖ សូមពិនិត្យថាចំណុចតភ្ជាប់ត្រូវគ្នាតាមបំណង",
     "sideLabel": "{name} ផ្នែកដដែលៗ {count} នៅជាប់គ្នា",
-    "actualUnits": "ទំហំពិត៖ 48 px និង 24 px ក្នុងមួយផ្នែក"
+    "actualUnits": "ទំហំពិត៖ 48 px និង 24 px ក្នុងមួយផ្នែក",
+    "moving": "មានចលនា ពង្រីក",
+    "movingLabel": "{name} កំពុងមានចលនា",
+    "pause": "ផ្អាកចលនា",
+    "resting": "ពេលនៅស្ងៀម៖ បង្ហាញដល់អ្នកដែលសុំឱ្យកាត់បន្ថយចលនា",
+    "restingLabel": "{name} នៅស្ងៀម",
+    "progress": "វឌ្ឍនភាព {steps, plural, other {# ជំហាន}} បង្ហាញត្រឹម 50%",
+    "progressLabel": "{name} បង្ហាញវឌ្ឍនភាព 50%",
+    "actualHeights": "ទំហំពិត៖ កម្ពស់ 24, 48 និង 80 px",
+    "cycle": "{parts, plural, other {# ផ្នែក}} មួយជុំ {seconds, number} វិនាទី"
   },
   "source": {
     "title": "ឯកសារដើម (ភស្តុតាង)",

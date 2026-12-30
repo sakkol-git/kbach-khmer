@@ -4,7 +4,7 @@ import { CARD, cx } from "../../../components/ui";
 
 const strong = (chunks: ReactNode) => <strong>{chunks}</strong>;
 
-const sample = (name: "icon" | "border" | "curves") =>
+const sample = (name: "icon" | "border" | "curves" | "loader") =>
   function SampleLink(chunks: ReactNode) {
     return (
       <a href={`/samples/sample-${name}.svg`} download>
@@ -23,6 +23,7 @@ export function SvgGuide() {
         <li>{t.rich("artboard", { strong })}</li>
         <li>{t.rich("filled", { strong })}</li>
         <li>{t.rich("curves", { strong })}</li>
+        <li>{t.rich("loaders", { strong })}</li>
         <li>{t.rich("export", { strong })}</li>
       </ul>
       <p className="m-0">
@@ -30,6 +31,7 @@ export function SvgGuide() {
           icon: sample("icon"),
           border: sample("border"),
           curves: sample("curves"),
+          loader: sample("loader"),
         })}
       </p>
     </section>

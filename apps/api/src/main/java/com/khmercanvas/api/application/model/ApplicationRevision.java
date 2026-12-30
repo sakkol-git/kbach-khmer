@@ -70,7 +70,7 @@ public class ApplicationRevision extends BaseAudit {
   @Column(name = "name_km", nullable = false, length = 500)
   private String nameKm = "";
 
-  /** Icons only; null for borders and while not yet chosen. */
+  /** Icons only; null for other artwork and while not yet chosen. */
   @Enumerated(EnumType.STRING)
   @Column(length = 20)
   private IconPurpose purpose;

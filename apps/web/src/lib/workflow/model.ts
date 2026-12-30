@@ -19,6 +19,7 @@
  *   Published workflow assets keep `"not-reviewed"` there.
  */
 import { isHexColor, type Drawing, type IconPurpose } from "kbach-khmer";
+import type { Movement } from "kbach-khmer-svg-import";
 import type { Messages } from "../../i18n/messages";
 import type { ApiError, FieldErrorCode } from "../api/client";
 import { isBlankClaim, type CulturalClaim } from "../claims";
@@ -48,7 +49,9 @@ export const WORKFLOW_VIEWS: readonly {
   },
 ];
 
-export type AssetKind = "icon" | "horizontal-border";
+export type AssetKind = "icon" | "horizontal-border" | "loader";
+
+export const ASSET_KINDS: readonly AssetKind[] = ["icon", "horizontal-border", "loader"];
 
 /**
  * Status of one revision.
@@ -79,7 +82,7 @@ export interface SourceFile {
   readonly sha256: string;
   readonly byteLength: number;
   readonly mediaType: string;
-  /** Converter and rule version, e.g. "kbach-khmer-svg-import/2". */
+  /** Converter and rule version, e.g. "kbach-khmer-svg-import/3". */
   readonly converter: string;
   /** The file's own viewBox, as found, e.g. "0 0 24 24". */
   readonly viewBox: string;
@@ -93,6 +96,8 @@ export interface Artwork {
   readonly kind: AssetKind;
   /** Drawing area (the SVG viewBox, moved to 0,0) and shapes in document order. */
   readonly drawing: Drawing;
+  /** How the parts move. Always there for a loader, never for another kind. */
+  readonly movement?: Movement;
   readonly origin: { readonly type: "svg-import"; readonly source: SourceFile };
 }
 
@@ -102,7 +107,7 @@ export interface AssetFields {
   readonly nameEn: string;
   /** Optional: a Khmer name is never invented; it is entered by a person. */
   readonly nameKm: string;
-  /** Icons only; always "" for borders. */
+  /** Icons only; always "" for other kinds. */
   readonly purpose: IconPurpose | "";
   readonly summary: string;
   /** Optional. Each is reviewed on its own; accepted claims become public. */
@@ -391,7 +396,9 @@ export function suggestId(nameEn: string, kind: AssetKind = "icon"): string {
     .replace(/-+$/g, "");
   if (slug === "") return "";
   const id = slug.startsWith("dev-") || slug === "dev" ? `asset-${slug}` : slug;
-  return kind === "icon" || id.endsWith("border") ? id : `${id}-border`;
+  if (kind === "icon") return id;
+  const suffix = kind === "loader" ? "loader" : "border";
+  return id.endsWith(suffix) ? id : `${id}-${suffix}`;
 }
 
 /**

@@ -5,7 +5,7 @@ import { cx } from "../../../components/ui";
 import { formatUtc } from "../../../i18n/format";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { BORDER_SCHEMA_VERSION, ICON_SCHEMA_VERSION } from "kbach-khmer";
+import { BORDER_SCHEMA_VERSION, ICON_SCHEMA_VERSION, LOADER_SCHEMA_VERSION } from "kbach-khmer";
 import {
   displayName,
   hasPackageExport,
@@ -14,6 +14,7 @@ import {
   REVIEWED_KEY,
   type CatalogEntry,
 } from "../../../lib/catalog";
+import { packageLoaderFromSource } from "../../../lib/loaders";
 import { studyFromSource } from "../../../lib/studies";
 import { LIBRARY_VERSION } from "../../../lib/version";
 
@@ -137,6 +138,42 @@ export function AssetCredits({ entry }: { readonly entry: CatalogEntry }) {
 
 const code = (chunks: ReactNode) => <code>{chunks}</code>;
 
+const SCHEMA_VERSION = {
+  icon: ICON_SCHEMA_VERSION,
+  "horizontal-border": BORDER_SCHEMA_VERSION,
+  loader: LOADER_SCHEMA_VERSION,
+} as const;
+
+/** The drawing area, sizes and number of shapes of a piece, and what to call them. */
+function measures({ asset }: CatalogEntry) {
+  switch (asset.kind) {
+    case "icon":
+      return {
+        area: { width: asset.grid, height: asset.grid },
+        areaTerm: "grid",
+        range: asset.size,
+        sizeTerm: "size",
+        shapes: asset.shapes.length,
+      } as const;
+    case "loader":
+      return {
+        area: asset.area,
+        areaTerm: "area",
+        range: asset.size,
+        sizeTerm: "loaderSize",
+        shapes: asset.parts.reduce((sum, { shapes }) => sum + shapes.length, 0),
+      } as const;
+    default:
+      return {
+        area: asset.repeatUnit,
+        areaTerm: "repeatUnit",
+        range: asset.motifSize,
+        sizeTerm: "motifSize",
+        shapes: asset.shapes.length,
+      } as const;
+  }
+}
+
 /** Whether the npm package has this piece, and which revision. */
 function PackageVersion({ entry }: { readonly entry: CatalogEntry }) {
   const t = useTranslations("asset.record");
@@ -155,6 +192,14 @@ function PackageVersion({ entry }: { readonly entry: CatalogEntry }) {
     const { revision, since } = entry.release;
     return t("olderInPackage", { revision, version: since });
   }
+  const loader = packageLoaderFromSource(entry.publication?.sourceSha256);
+  if (loader) {
+    return t.rich("asStudy", {
+      path: loader.importPath,
+      code,
+      link: (chunks) => <Link href="/docs/loaders">{chunks}</Link>,
+    });
+  }
   return study
     ? t.rich("asStudy", { path: study.importPath, code, link: studyLink(study.id) })
     : t("notInPackage");
@@ -164,8 +209,7 @@ export function AssetRecord({ entry }: { readonly entry: CatalogEntry }) {
   const t = useTranslations("asset.record");
   const locale = useLocale();
   const { asset, publication } = entry;
-  const range = asset.kind === "icon" ? asset.size : asset.motifSize;
-  const unit = asset.kind === "icon" ? { width: asset.grid, height: asset.grid } : asset.repeatUnit;
+  const { area, areaTerm, range, sizeTerm, shapes } = measures(entry);
   const date = (iso: string | null) => (iso ? formatUtc(iso, locale) : t("dateUnknown"));
   return (
     <section
@@ -251,17 +295,25 @@ export function AssetRecord({ entry }: { readonly entry: CatalogEntry }) {
           </Row>
           <Row term={t("schema")}>
             {t.rich("schemaText", {
-              version: asset.kind === "icon" ? ICON_SCHEMA_VERSION : BORDER_SCHEMA_VERSION,
+              version: SCHEMA_VERSION[asset.kind],
               kind: asset.kind,
               code,
             })}
           </Row>
-          <Row term={asset.kind === "icon" ? t("grid") : t("repeatUnit")}>
-            {t("units", { ...unit, shapes: asset.shapes.length })}
-          </Row>
-          <Row term={asset.kind === "icon" ? t("size") : t("motifSize")}>
+          <Row term={t(areaTerm)}>{t("units", { ...area, shapes })}</Row>
+          <Row term={t(sizeTerm)}>
             {t("sizeText", { min: range.min, max: range.max, start: range.default })}
           </Row>
+          {asset.kind === "loader" ? (
+            <Row term={t("duration")}>
+              {t("durationText", {
+                min: asset.duration.min / 1000,
+                max: asset.duration.max / 1000,
+                start: asset.duration.default / 1000,
+                parts: asset.parts.length,
+              })}
+            </Row>
+          ) : null}
           <Row term={t("color")}>
             <code>{asset.color.default}</code>
           </Row>

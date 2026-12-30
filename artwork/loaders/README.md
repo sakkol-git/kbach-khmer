@@ -4,10 +4,12 @@ Ten loading animations in the style of Khmer ornament, made by an AI from the fo
 [`artwork/studies`](../studies/README.md). **No Khmer artist or specialist has reviewed them**, and
 the movements are new: they are not a Khmer tradition.
 
-- `<id>.svg` is the drawing at rest: one color, filled shapes only. Each shape is in a `<g>` with an
-  `id`, and each group moves as one part. A group cannot hold another group.
+- `<id>.svg` is the drawing at rest and its movement: one color, filled shapes only. Each shape is in
+  a `<g>` with an `id`, and each group moves as one part. `data-motion` on the group is the list of
+  its motions, `data-step="true"` makes it a step of progress, and `data-duration` on `<svg>` is one
+  cycle in milliseconds. Studio reads and writes the same attributes.
 - `records.json` is the record of each loader: names, sources, open questions, the studies it is
-  based on, and how each group moves.
+  based on, and the range of its speed and size.
 
 After changing either, run:
 
@@ -30,6 +32,6 @@ A part takes a list of motions. Distances are in the SVG's own units and angles 
 | `trail` | Turns solid at once, then fades                      | `from`, `phase`, `times`                 |
 
 `phase` (0 to 1) starts a part further into its movement, which makes waves. `times` repeats the
-movement within one cycle. `step: true` makes a group one step of progress, in the order of the file.
+movement within one cycle. The steps of progress fill in the order of the file.
 
 The drawing at rest must be complete. It is what people see who asked for less motion.

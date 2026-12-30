@@ -39,8 +39,12 @@ import { FailureText, ProblemText, useTime, type Failure } from "../../../compon
 import { Pagination } from "../../../components/Pagination";
 import { useStudio } from "../../../components/workflow/StudioGate";
 import { applicationsApi } from "../../../lib/api/client";
+import { LoaderArt } from "../../../components/LoaderArt";
 import { drawingFill, stageTheme } from "../../../lib/artwork";
+import { loaderDrawing } from "../../../lib/loader-art";
+import { isLoaderArtwork, loaderOf } from "../../../lib/workflow/movement";
 import {
+  ASSET_KINDS,
   artworkKey,
   getRevision,
   latestRevision,
@@ -82,8 +86,11 @@ export function KindFilter({
         onChange={(event) => onChange(event.target.value as AssetKind | "")}
       >
         <option value="">{t("all")}</option>
-        <option value="icon">{t("icon")}</option>
-        <option value="horizontal-border">{t("horizontal-border")}</option>
+        {ASSET_KINDS.map((kind) => (
+          <option key={kind} value={kind}>
+            {t(kind)}
+          </option>
+        ))}
       </select>
     </div>
   );
@@ -256,6 +263,7 @@ function ReviewStage({
 }) {
   const t = useTranslations("review.stage");
   const [view, setView] = useState<StageView>("finished");
+  const [paused, setPaused] = useState(false);
   if (!artwork) return <ArtworkSpecimen artwork={null} color={color} label={name} />;
 
   const { drawing } = artwork;
@@ -266,19 +274,28 @@ function ReviewStage({
     before != null &&
     (artworkKey(before) !== artworkKey(artwork) || previous.fields.color !== color);
   const views: StageView[] = ["finished", "drawing", ...(comparable ? (["compare"] as const) : [])];
-  const picture = (shown: Artwork, ink: string, label: string) => (
-    <div
-      role="img"
-      aria-label={label}
-      className={kind === "icon" ? "art-icon" : "art-border"}
-      style={drawingFill(shown.drawing, kind === "horizontal-border", ink)}
-    />
-  );
+  const picture = (shown: Artwork, ink: string, label: string) =>
+    isLoaderArtwork(shown) ? (
+      <LoaderArt
+        asset={loaderOf(shown, ink)}
+        color={isHexColor(ink) ? ink : "#000000"}
+        label={label}
+        className="art-loader"
+      />
+    ) : (
+      <div
+        role="img"
+        aria-label={label}
+        className={kind === "icon" ? "art-icon" : "art-border"}
+        style={drawingFill(shown.drawing, kind === "horizontal-border", ink)}
+      />
+    );
   return (
     <section
       aria-label={t("label")}
       className="art-theme review-stage bg-canvas"
       data-theme={stageTheme(paint)}
+      data-paused={paused || undefined}
     >
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 p-4">
         <div role="group" aria-label={t("view")} className={SEGMENT_TRACK}>
@@ -299,14 +316,26 @@ function ReviewStage({
             </button>
           ))}
         </div>
-        <span className="font-mono text-caption text-fg-muted">
-          {drawing.width} × {drawing.height}, {color}
-        </span>
+        <div className="flex items-center gap-4">
+          {kind === "loader" ? (
+            <button
+              type="button"
+              className={buttonClass("ghost", "compact")}
+              aria-pressed={paused}
+              onClick={() => setPaused(!paused)}
+            >
+              {t("pause")}
+            </button>
+          ) : null}
+          <span className="font-mono text-caption text-fg-muted">
+            {drawing.width} × {drawing.height}, {color}
+          </span>
+        </div>
       </div>
       <div className="review-art">
         {view === "drawing" ? (
           <ArtworkDrawing
-            drawing={drawing}
+            drawing={isLoaderArtwork(artwork) ? loaderDrawing(loaderOf(artwork, paint)) : drawing}
             repeats={kind === "horizontal-border"}
             name={name}
             color={paint}
@@ -330,9 +359,17 @@ function ReviewStage({
       </div>
       <div className="grid gap-3 border-t border-border-subtle p-4">
         <span className="text-caption text-fg-muted">
-          {kind === "icon" ? t("actualIcon") : t("actualBorder")}
+          {t(
+            (
+              {
+                icon: "actualIcon",
+                "horizontal-border": "actualBorder",
+                loader: "actualLoader",
+              } as const
+            )[kind],
+          )}
         </span>
-        <ActualSizes kind={kind} drawing={drawing} color={paint} label={name} />
+        <ActualSizes artwork={artwork} color={paint} label={name} />
       </div>
     </section>
   );

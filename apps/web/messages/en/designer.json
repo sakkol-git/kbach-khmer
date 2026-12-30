@@ -1,7 +1,7 @@
 {
   "list": {
     "title": "Submissions",
-    "text": "Icons and borders you can manage, with the most recent changes first.",
+    "text": "Icons, borders and loaders you can manage, with the most recent changes first.",
     "search": "Search",
     "placeholder": "ID, English or Khmer name",
     "status": "Status",
@@ -11,7 +11,7 @@
     "noMatchText": "Try another name or clear the filters.",
     "clear": "Clear filters",
     "empty": "No submissions yet",
-    "emptyText": "Import an SVG icon or border. You can save the draft incomplete and come back later.",
+    "emptyText": "Import an SVG icon, border or loader. You can save the draft incomplete and come back later.",
     "first": "Import your first artwork",
     "public": "Public: revision {number}"
   },
@@ -150,7 +150,7 @@
   },
   "import": {
     "kind": "Asset type",
-    "kindHelp": "An icon is a single square drawing, while a border file contains one horizontal repeat unit.",
+    "kindHelp": "An icon is a single square drawing, a border file contains one horizontal repeat unit, and a loader is a drawing whose parts move.",
     "icon": "Square artboard, one drawing.",
     "horizontal-border": "The artboard is one repeat unit; copies are placed edge to edge.",
     "fixed": "The type is fixed after the first save.",
@@ -166,7 +166,8 @@
       "checksum": "The API stored different bytes than this browser read (checksum mismatch), so the file was not used. Choose the file again.",
       "upload": "The upload failed. Your draft is unchanged.",
       "unreachable": "The file was checked in this browser but not uploaded; your draft is unchanged.",
-      "converter": "The API could not convert the file right now. Your draft is unchanged."
+      "converter": "The API could not convert the file right now. Your draft is unchanged.",
+      "movement": "The movement could not be written into the file. Your draft is unchanged."
     },
     "converted": "✓ Converted {file}",
     "refused": "! {file} could not be converted ({count, plural, one {# problem} other {# problems}})",
@@ -193,7 +194,8 @@
       "accepted": "The API accepted a file that the preview refused. The API's conversion is used.",
       "kind": "The API converted the file as a different asset type than the preview.",
       "shapes": "The API's converted shapes differ from the preview. The preview now shows the API's shapes, which are the ones saved.",
-      "color": "The API found the color {server}, the preview {local}. The API's color is used."
+      "color": "The API found the color {server}, the preview {local}. The API's color is used.",
+      "movement": "The API read the movement differently from the preview. The preview now shows the API's movement, which is the one saved."
     },
     "success": "The preview below is drawn from the API's converted shapes. Your other details are unchanged. Save the draft to keep the new artwork.",
     "keptPrevious": "Nothing was changed: your previous artwork and all details are kept.",
@@ -201,7 +203,9 @@
     "retry": "Try the upload again",
     "dismiss": "Dismiss",
     "line": "line {line}",
-    "fix": "Fix:"
+    "fix": "Fix:",
+    "loader": "Any proportion. Every top-level group is a part that can move.",
+    "firstMovement": "The file had no movement, so its parts now light up one after the other. Change that below."
   },
   "guide": {
     "title": "Preparing the SVG",
@@ -209,6 +213,50 @@
     "filled": "<strong>Filled shapes in one color.</strong> Outline strokes and convert text to outlines before exporting. No gradients, transparency, masks, clipping or effects.",
     "curves": "<strong>Curves, holes and rounded corners.</strong> Curves are kept exactly as you drew them, and holes stay open. Arcs, ellipses and rounded corners become very close curves; a note tells you when. Outlines must not cross themselves or each other: unite or subtract them first.",
     "export": "<strong>Export settings.</strong> Illustrator: File › Export › Export As › SVG, Styling: Presentation Attributes, Object IDs: Minimal, Responsive on. Inkscape: Save As › Plain SVG. Figma: Export › SVG (outline text).",
-    "samples": "Working samples: <icon>sample icon</icon> · <border>sample border</border> · <curves>sample with curves</curves>. Plain test shapes, not Khmer artwork."
+    "samples": "Working samples: <icon>sample icon</icon> · <border>sample border</border> · <curves>sample with curves</curves> · <loader>sample loader</loader>. Plain test shapes, not Khmer artwork.",
+    "loaders": "<strong>Loaders.</strong> Put the shapes that move together in one group and give every group its own name (Illustrator and Inkscape: a layer; Figma: a group, with “Include id attribute” on). Draw the loader complete, as it looks at rest. You choose the movement here after the import."
+  },
+  "movement": {
+    "title": "Movement",
+    "help": "Each group of the file is one part. The movement is saved inside the SVG file, so the reviewed file holds the whole loader.",
+    "preview": "Preview of the movement",
+    "pause": "Pause movement",
+    "nothing": "Nothing moves. Choose a movement for at least one part.",
+    "invalid": "These numbers cannot be used. Keep each one within its range. A light may flash at most three times a second, also at the shortest cycle, which is half the length you set.",
+    "duration": "Length of one cycle (ms)",
+    "durationHelp": "{min, number} to {max, number}. Shorter is faster. Developers can choose from half to three times this length.",
+    "part": "Part {name}",
+    "movementOf": "Movement of {name}",
+    "several": "Several, from the file",
+    "still": "Stands still",
+    "type": {
+      "trail": "Lights up, then fades",
+      "fade": "Fades in and out",
+      "grow": "Grows and shrinks",
+      "turn": "Turns around",
+      "swing": "Swings",
+      "shift": "Moves away and back",
+      "run": "Runs along without end"
+    },
+    "step": "Step of progress",
+    "stepHelp": "When a page shows progress, the steps fill one after the other, from the first part to the last.",
+    "direction": "Direction",
+    "right": "Right",
+    "left": "Left",
+    "value": {
+      "turns": "Turns per cycle",
+      "distance": "Length of one repeat",
+      "from": "Smallest (0 to 1)",
+      "fromAngle": "From (degrees)",
+      "to": "To (degrees)",
+      "x": "Sideways",
+      "y": "Down",
+      "phase": "Start in the cycle (0 to 1)",
+      "times": "Times per cycle",
+      "cx": "Center, from left",
+      "cy": "Center, from top"
+    },
+    "apply": "Use this movement",
+    "notUsed": "These changes are not in the file yet."
   }
 }

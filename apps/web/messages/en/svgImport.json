@@ -115,6 +115,22 @@
     "message": "This shape reaches outside the drawing area.",
     "fix": "Move the shape inside the artboard, or enlarge the artboard. Nothing is cropped automatically."
   },
+  "UNGROUPED_SHAPE": {
+    "message": "A shape is not in a group, so it is not clear how it moves.",
+    "fix": "Put every shape of a loader in a named group. Shapes that stand still can be a group of their own."
+  },
+  "UNNAMED_PART": {
+    "message": "A group has no name, or two groups have the same name.",
+    "fix": "Give every top-level group (layer) its own name in your drawing program, then export again."
+  },
+  "MISSING_MOVEMENT": {
+    "message": "No part of the drawing moves.",
+    "fix": "Choose a movement for at least one part."
+  },
+  "INVALID_MOVEMENT": {
+    "message": "The movement in the file cannot be used.",
+    "fix": "Set the movement again under “Movement”, or export the drawing without it."
+  },
   "EMPTY": {
     "message": "The file has no visible filled shapes.",
     "fix": "Check that the artwork is filled and not hidden, then export again."

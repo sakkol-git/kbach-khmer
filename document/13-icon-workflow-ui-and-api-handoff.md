@@ -45,7 +45,7 @@ Every write names the exact record the screen showed: `assetId`, `revision` (num
 
 | Operation | Role | From → to | Request body | Notes |
 | --- | --- | --- | --- | --- |
-| `createDraft` | designer | — → r1 `draft` | `{ id, kind, fields }` | `id` unique, kebab-case. `kind` is `"icon"` or `"horizontal-border"` and never changes. Incomplete `fields` allowed. |
+| `createDraft` | designer | — → r1 `draft` | `{ id, kind, fields }` | `id` unique, kebab-case. `kind` is `"icon"`, `"horizontal-border"` or `"loader"` and never changes. Incomplete `fields` allowed. |
 | `saveDraft` | designer | `draft` → `draft` | `{ revision, expectedVersion, fields }` | Incomplete fields allowed. If the artwork differs from the previous revision's, record an `artwork-replaced` event. |
 | `submitRevision` | designer | `draft` → `submitted` | `{ revision, expectedVersion, fields }` | Validates required fields and artwork (see below); saves nothing if invalid. Records the artwork key on the `submitted` event. |
 | `requestChanges` | reviewer | `submitted` → `changes-requested` | `{ revision, expectedVersion, reason }` | `reason` required (UI minimum 10 characters). |
@@ -146,7 +146,7 @@ The browser's checks are a convenience. On `saveDraft` (for the artwork part) an
 
 1. **Size before parsing**: reject files over 256 KB (`IMPORT_LIMITS.maxBytes`) before reading them as XML.
 2. **Checksum**: compute SHA-256 of the stored bytes and require it to equal `source.sha256`; `byteLength` must match.
-3. **Re-run the conversion** on the stored bytes with the same converter version (`source.converter`) and the asset's `kind`, and require the result to equal `artwork.drawing` exactly. This one step covers the untrusted-input rules (malformed XML, DOCTYPE and entities, processing instructions, scripts, event handlers, `href`/`url()` references, embedded HTML and images, the element and attribute allowlists, element and depth limits) and the geometry rules (no curves, holes, strokes, transparency, extra colors; inside the viewBox). Running `packages/svg-import` in Node.js is the simplest way; a Java port must reproduce it test-for-test (`packages/svg-import/test`).
+3. **Re-run the conversion** on the stored bytes with the same converter version (`source.converter`) and the asset's `kind`, and require the result to equal `artwork.drawing`, and for a loader `artwork.movement`, exactly. This one step covers the untrusted-input rules (malformed XML, DOCTYPE and entities, processing instructions, scripts, event handlers, `href`/`url()` references, embedded HTML and images, the element and attribute allowlists, element and depth limits) and the geometry rules (no curves, holes, strokes, transparency, extra colors; inside the viewBox). Running `packages/svg-import` in Node.js is the simplest way; a Java port must reproduce it test-for-test (`packages/svg-import/test`).
 4. **Geometry contract**: `validateDrawing` from the library (shape types, finite numbers, at most 256 shapes and 256 points per polygon, every shape within the drawing area).
 5. **Kind rules**: icons need a square drawing area of at most 1000 units; `artwork.kind` must equal the asset's `kind`, which never changes after creation.
 6. **Single color**: `fields.color` is `#rrggbb`. The file's own color is only the default.

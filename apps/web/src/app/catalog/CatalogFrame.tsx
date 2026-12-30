@@ -72,6 +72,7 @@ export function CatalogFrame({
   counts,
   total,
   pieces,
+  moving,
   children,
 }: {
   readonly filters: CatalogFilters;
@@ -81,12 +82,15 @@ export function CatalogFrame({
   readonly total: number | null;
   /** The pieces of this page, drawn in the chosen color. */
   readonly pieces: ReactNode;
+  /** Whether some of them move, so a visitor can stop them. */
+  readonly moving: boolean;
   /** What follows the pieces, or stands in for them. */
   readonly children: ReactNode;
 }) {
   const t = useTranslations("catalog");
   const [color, setColor] = useState(DEFAULT_COLOR);
   const [drawings, setDrawings] = useState(false);
+  const [still, setStill] = useState(false);
   const [query, setQuery] = useState(filters.query);
   // On small screens the field opens from a button, and stays while it is in use.
   const [searchOpen, setSearchOpen] = useState(filters.query !== "");
@@ -149,6 +153,8 @@ export function CatalogFrame({
       onColor={setColor}
       drawings={drawings}
       onDrawings={setDrawings}
+      still={moving ? still : null}
+      onStill={setStill}
       review={filters.review}
       onReview={(review) => go({ ...filters, query, review, page: 0 })}
       counts={counts}
@@ -284,7 +290,7 @@ export function CatalogFrame({
           )}
         </div>
         {pieces && (
-          <WallSurface color={color} drawings={drawings}>
+          <WallSurface color={color} drawings={drawings} still={still}>
             {pieces}
           </WallSurface>
         )}

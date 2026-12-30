@@ -34,6 +34,9 @@ export function Stage({
   color,
   size,
   invalid,
+  finished,
+  paused = false,
+  tools,
 }: {
   readonly entry: CatalogEntry;
   readonly breadcrumb: ReactNode;
@@ -42,6 +45,12 @@ export function Stage({
   readonly color: string;
   readonly size: number;
   readonly invalid: boolean;
+  /** The finished view of a piece that is not a plain picture, in this color. */
+  readonly finished?: (ink: string) => ReactNode;
+  /** Hold a moving piece still. */
+  readonly paused?: boolean;
+  /** More buttons beside the preview tools. */
+  readonly tools?: ReactNode;
 }) {
   const t = useTranslations("asset.stage");
   const { name } = displayName(entry, useLocale());
@@ -88,6 +97,8 @@ export function Stage({
       <div className="px-gutter">
         <InUseStage entry={entry} color={color} shown={shown} />
       </div>
+    ) : entry.kind === "loader" ? (
+      finished?.(ink)
     ) : (
       <div
         className={entry.kind === "border" ? "art-border" : "art-icon"}
@@ -104,6 +115,7 @@ export function Stage({
       data-theme={theme}
       data-background={background}
       data-view={view}
+      data-paused={paused || undefined}
       style={style}
     >
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 pt-5">
@@ -161,6 +173,7 @@ export function Stage({
                 </option>
               ))}
             </select>
+            {tools}
             <button
               type="button"
               onClick={() => {

@@ -7,12 +7,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import * as library from "../packages/kbach-khmer/dist/index.js";
 import { importSvg } from "../packages/svg-import/dist/index.js";
-import {
-  loaderDefinition,
-  loaderEntry,
-  loaderGroups,
-  packageJsonWithLoaders,
-} from "./lib/loaders.mjs";
+import { loaderDefinition, loaderEntry, packageJsonWithLoaders } from "./lib/loaders.mjs";
 import { packageJsonWithStudies } from "./lib/studies.mjs";
 
 const artwork = new URL("../artwork/loaders/", import.meta.url);
@@ -66,11 +61,16 @@ test("every loader has a complete record and says that nobody reviewed it", () =
   }
 });
 
-test("a shape outside the groups, or a group in a group, is refused", () => {
-  const file = (inside) => `<svg viewBox="0 0 9 9">${inside}</svg>`;
-  assert.equal(loaderGroups("x", file('<title>T</title><g id="a"><rect/></g>')).length, 1);
-  assert.throws(() => loaderGroups("x", file('<g id="a"><rect/></g><rect/>')), /in a group/);
-  assert.throws(() => loaderGroups("x", file('<g id="a"><g><rect/></g></g>')), /inside it/);
+test("a file that cannot move as its record says is refused", () => {
+  const [record] = records;
+  const file = (inside, duration) =>
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 9 9" data-duration="${duration}">${inside}</svg>`;
+  const build = (svg) => () => loaderDefinition(record, svg, { importSvg, library });
+  const moving = `<g id="a" data-motion='[{"type":"turn","center":[4,4],"turns":1}]'><rect width="4" height="4"/></g>`;
+  const { default: duration } = record.duration;
+  assert.doesNotThrow(build(file(moving, duration)));
+  assert.throws(build(file(moving, duration + 1)), /different durations/);
+  assert.throws(build(file(`${moving}<rect width="1" height="1"/>`, duration)), /not in a group/);
 });
 
 test("the package exports keep one order, whichever build runs last", () => {

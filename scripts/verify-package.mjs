@@ -31,7 +31,7 @@ import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
-import { canonicalJson } from "./lib/release.mjs";
+import { ASSET_TYPES, canonicalJson } from "./lib/release.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const { values: options } = parseArgs({
@@ -173,26 +173,27 @@ assert.deepEqual(
   Object.keys(pkg.exports).filter((path) => path.startsWith("./assets/")),
   manifest.assets.map(({ id }) => "./assets/" + id),
 );
+const checks = {
+  icon: (asset) => [lib.validateIconAsset(asset), lib.renderIcon(asset).svg],
+  "horizontal-border": (asset) => [lib.validateBorderAsset(asset), lib.renderBorder(asset).cssText],
+  loader: (asset) => [lib.validateLoaderAsset(asset), lib.renderLoader(asset).svg],
+  "repeating-pattern": (asset) => [lib.validatePatternAsset(asset), lib.renderPattern(asset).cssText],
+};
 for (const entry of manifest.assets) {
   const { [entry.exportName]: asset, ...rest } = await import(entry.importPath);
   assert.deepEqual(Object.keys(rest), [], entry.id + " exports only " + entry.exportName);
-  const isIcon = entry.kind === "icon";
-  assert.equal((isIcon ? lib.validateIconAsset : lib.validateBorderAsset)(asset), asset);
+  const [validated, output] = checks[entry.kind](asset);
+  assert.equal(validated, asset);
+  assert.ok(output);
   assert.equal(asset.id, entry.id);
   assert.equal(asset.revision, entry.revision);
   assert.equal(asset.provenance.kind, "release-snapshot");
   assert.equal(createHash("sha256").update(canonicalJson(asset)).digest("hex"), entry.definitionSha256);
-  assert.ok(isIcon ? lib.renderIcon(asset).svg : lib.renderBorder(asset).cssText);
 }
 console.log("  ✓ " + manifest.assets.length + " released assets import, match the manifest and render");
 
 const { default: { studies: bordersAndIcons, patterns } } = await import("kbach-khmer/studies.json", { with: { type: "json" } });
 const studies = [...bordersAndIcons, ...patterns];
-const checks = {
-  icon: (asset) => [lib.validateIconAsset(asset), lib.renderIcon(asset).svg],
-  "horizontal-border": (asset) => [lib.validateBorderAsset(asset), lib.renderBorder(asset).cssText],
-  "repeating-pattern": (asset) => [lib.validatePatternAsset(asset), lib.renderPattern(asset).cssText],
-};
 for (const entry of studies) {
   const { [entry.exportName]: asset, ...rest } = await import(entry.importPath);
   assert.deepEqual(Object.keys(rest), [], entry.id + " exports only " + entry.exportName);
@@ -304,7 +305,7 @@ import { jasmineNetPattern } from "kbach-khmer/studies/jasmine-net-pattern";
 import { nagaLoader } from "kbach-khmer/loaders/naga-loader";
 ${released.map((a, i) => `import { ${a.exportName} as released${i} } from "${a.importPath}";`).join("\n")}
 
-${released.map((a, i) => `export const typed${i}: ${a.kind === "icon" ? "IconAsset" : "HorizontalBorderAsset"} = released${i};`).join("\n")}
+${released.map((a, i) => `export const typed${i}: ${ASSET_TYPES[a.kind]} = released${i};`).join("\n")}
 
 const icon: IconAsset = romduol;
 const iconOptions: RenderIconOptions = { size: 24, color: "#8B5E34" };

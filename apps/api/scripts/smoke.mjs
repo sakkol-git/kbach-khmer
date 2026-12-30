@@ -29,6 +29,14 @@ const BORDER_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 16">
   <rect x="0" y="0" width="48" height="2" fill="#7a2e1f"/>
   <polygon points="0,14 12,4 24,14 36,4 48,14 48,16 0,16" fill="#7a2e1f"/>
 </svg>`;
+const LOADER_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 16" data-duration="1600">
+  <g id="left" data-step="true" data-motion='[{"type":"trail","from":0.2,"phase":0,"times":1}]'>
+    <circle cx="12" cy="8" r="6" fill="#326453"/>
+  </g>
+  <g id="right" data-step="true" data-motion='[{"type":"trail","from":0.2,"phase":0.5,"times":1}]'>
+    <circle cx="36" cy="8" r="6" fill="#326453"/>
+  </g>
+</svg>`;
 const SCRIPT_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><script>alert(1)</script><rect width="24" height="24"/></svg>`;
 
 let checks = 0;
@@ -120,6 +128,11 @@ function checkWithLibrary(entry) {
     library.validateIconAsset(asset);
     const rendered = library.renderIcon(asset, { size: 32 });
     ok(rendered.svg.startsWith("<svg"), "renderIcon returns SVG");
+  } else if (asset.kind === "loader") {
+    library.validateLoaderAsset(asset);
+    const rendered = library.renderLoader(asset);
+    ok(rendered.svg.includes("animation"), "renderLoader returns a moving SVG");
+    ok(library.renderLoader(asset, { value: 50 }).value === 50, "the loader shows progress");
   } else {
     library.validateBorderAsset(asset);
     const file = library.exportBorderSvg(asset, { width: 240 });
@@ -345,6 +358,12 @@ async function run() {
     "horizontal-border",
   );
 
+  const loader = await convertedArtwork(
+    LOADER_SVG.replace("<svg ", `<svg data-run="${runId}" `),
+    "dots.svg",
+    "loader",
+  );
+
   // Tampered geometry is refused against the stored file.
   const tampered = structuredClone(iconV1.artwork);
   tampered.drawing.shapes[0].width = 17;
@@ -367,6 +386,7 @@ async function run() {
 
   const icon = await publishFlow(`smoke-icon-${runId}`, "icon", iconV1, iconV2);
   await publishFlow(`smoke-border-${runId}`, "horizontal-border", border, border);
+  await publishFlow(`smoke-loader-${runId}`, "loader", loader, loader);
 
   // A newer revision in progress leaves the published one visible.
   const r3 = expectStatus(
@@ -393,6 +413,16 @@ async function run() {
   ok(
     list.items.some((e) => e.id === `smoke-border-${runId}`),
     "border listed",
+  );
+  const loaders = expectStatus(
+    await call("GET", "/api/public/assets?kind=loader&size=100"),
+    200,
+    "public loaders",
+  );
+  ok(
+    loaders.items.some((e) => e.id === `smoke-loader-${runId}`) &&
+      loaders.items.every((e) => e.kind === "loader"),
+    "only loaders listed",
   );
   ok(!list.items.some((e) => e.id === `smoke-tamper-${runId}`), "draft not listed");
   expectStatus(await call("GET", "/api/public/assets?size=1000"), 422, "page size bound");

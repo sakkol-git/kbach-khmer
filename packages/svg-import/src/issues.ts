@@ -47,6 +47,14 @@ export type ImportIssueCode =
   | "UNSUPPORTED_UNIT"
   | "INVALID_VALUE"
   | "OUT_OF_BOUNDS"
+  /** A loader's shape outside the groups that move. */
+  | "UNGROUPED_SHAPE"
+  /** A loader's group without a name, or with the name of another group. */
+  | "UNNAMED_PART"
+  /** No part of a loader moves. */
+  | "MISSING_MOVEMENT"
+  /** A loader's movement that cannot be read, or that the library refuses. */
+  | "INVALID_MOVEMENT"
   /** Nothing visible to convert. */
   | "EMPTY";
 

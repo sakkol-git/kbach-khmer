@@ -3,10 +3,13 @@
  * the npm package instead of the catalog server. Only server code imports this
  * file: it holds every study, which is too much to send to a browser.
  */
-import type { BorderEntry, CatalogEntry, Exported, IconEntry } from "./catalog";
+import type { BorderEntry, Exported, IconEntry } from "./catalog";
 import type { CulturalClaim } from "./claims";
 import type { LiveSample } from "./live-example";
 import { findStudy } from "./studies";
+
+/** Studies are borders and icons; the package's loaders are in `loaders.ts`. */
+type StudyEntry = Exported<BorderEntry | IconEntry>;
 
 /** The border the homepage follows. The first reviewed border should replace it. */
 const HOME_BORDER = "kbach-angkor-border";
@@ -26,7 +29,7 @@ const HOME_COLLECTION = [
   "chapei",
 ];
 
-export function studyEntry(id: string): Exported<CatalogEntry> | null {
+export function studyEntry(id: string): StudyEntry | null {
   const study = findStudy(id);
   if (!study) return null;
   const { asset, record } = study;
@@ -61,7 +64,7 @@ export function homeBorder(): Exported<BorderEntry> {
   return entry;
 }
 
-export function studyEntries(ids: readonly string[]): Exported<CatalogEntry>[] {
+export function studyEntries(ids: readonly string[]): StudyEntry[] {
   return ids.map((id) => {
     const entry = studyEntry(id);
     if (!entry) throw new Error(`The package has no study ${id}.`);
@@ -69,7 +72,7 @@ export function studyEntries(ids: readonly string[]): Exported<CatalogEntry>[] {
   });
 }
 
-export function homeCollection(): Exported<CatalogEntry>[] {
+export function homeCollection(): StudyEntry[] {
   return studyEntries(HOME_COLLECTION);
 }
 

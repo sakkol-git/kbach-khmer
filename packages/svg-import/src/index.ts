@@ -12,28 +12,40 @@
  * Its output is reviewable draft data. It never creates an asset record,
  * provenance, review status or package export.
  */
-import { validateDrawing, type BorderShape, type Drawing } from "kbach-khmer";
-import { convert, type ImportKind, type ViewBox } from "./convert.js";
+import {
+  KbachKhmerError,
+  validateDrawing,
+  type BorderShape,
+  type Drawing,
+  type LoaderMotion,
+} from "kbach-khmer";
+import { convert, type ConvertedPart, type ImportKind, type ViewBox } from "./convert.js";
 import type { ImportIssue, ImportNote } from "./issues.js";
+import { draftLoader, durationRange, type Movement } from "./movement.js";
 import { IMPORT_LIMITS, parseXml } from "./xml.js";
 
 export { IMPORT_LIMITS } from "./xml.js";
 export type { ImportIssue, ImportIssueCode, ImportNote, ImportNoteCode } from "./issues.js";
 export type { ImportKind, ViewBox } from "./convert.js";
+export { draftLoader, durationRange, startingMovement, withMovement } from "./movement.js";
+export type { Movement, MovementPart, MovementSettings } from "./movement.js";
 
 /**
  * Identifies this conversion's rules. Store it with the converted revision so
  * a server can repeat exactly the same conversion from the original file.
  *
  * Version 2 added curves and holes. Every file version 1 accepted converts to
- * the same geometry in version 2.
+ * the same geometry in version 2. Version 3 added loaders; icons and borders
+ * convert exactly as in version 2.
  */
-export const CONVERTER_ID = "kbach-khmer-svg-import/2";
+export const CONVERTER_ID = "kbach-khmer-svg-import/3";
 
 export interface ImportOptions {
   /**
    * `"icon"`: one square drawing; the viewBox must be square.
    * `"horizontal-border"`: one repeat unit; the viewBox is the unit, edge to edge.
+   * `"loader"`: a loading animation of any proportion. Every top-level group is
+   * a part with a name, and `data-motion` on the group says how it moves.
    */
   readonly kind: ImportKind;
 }
@@ -56,6 +68,8 @@ export interface ImportedArtwork {
   readonly color: string;
   /** Number of converted shapes by type. */
   readonly counts: Readonly<Record<BorderShape["type"], number>>;
+  /** How the parts move. Only for a loader. */
+  readonly movement?: Movement;
 }
 
 export type ImportResult =
@@ -97,6 +111,19 @@ function failure(issue: ImportIssue, byteLength: number): ImportResult {
   };
 }
 
+/** The library's reason to refuse a movement, with the group it is about. */
+function movementIssue(error: KbachKhmerError, parts: readonly ConvertedPart[]): ImportIssue {
+  const [, index, field] = /^asset\.parts\[(\d+)\](?:\.(.+))?$/.exec(error.path) ?? [];
+  const part = index === undefined ? undefined : parts[Number(index)];
+  const reason = error.message.slice(error.path.length + 2);
+  return {
+    code: "INVALID_MOVEMENT",
+    message: `The movement${part ? ` of “${part.name}”` : ""} cannot be used: ${field ?? error.path.replace(/^asset\./, "")} ${reason}.`,
+    fix: "Change the movement of this part, or the length of one cycle, in Studio.",
+    ...(part ? { element: part.element, line: part.line } : {}),
+  };
+}
+
 /**
  * Validate and convert an SVG file.
  *
@@ -118,8 +145,8 @@ function failure(issue: ImportIssue, byteLength: number): ImportResult {
  */
 export function importSvg(source: Uint8Array | string, options: ImportOptions): ImportResult {
   const kind = options?.kind;
-  if (kind !== "icon" && kind !== "horizontal-border") {
-    throw new TypeError('options.kind must be "icon" or "horizontal-border"');
+  if (kind !== "icon" && kind !== "horizontal-border" && kind !== "loader") {
+    throw new TypeError('options.kind must be "icon", "horizontal-border" or "loader"');
   }
 
   const byteLength = typeof source === "string" ? utf8Length(source) : source.byteLength;
@@ -177,11 +204,30 @@ export function importSvg(source: Uint8Array | string, options: ImportOptions): 
       details,
     };
   }
+  const color = out.colors[0]!;
+  let movement: Movement | undefined;
+  if (kind === "loader") {
+    movement = {
+      duration: durationRange(out.duration),
+      parts: out.parts.map(({ name, shapes, step, motions }) => ({
+        name,
+        shapes,
+        step,
+        motions: motions as LoaderMotion[],
+      })),
+    };
+    try {
+      draftLoader({ drawing, movement }, color);
+    } catch (error) {
+      if (!(error instanceof KbachKhmerError)) throw error;
+      return { ok: false, issues: [movementIssue(error, out.parts)], notes: out.notes, details };
+    }
+  }
   const counts = { rect: 0, circle: 0, polygon: 0, outline: 0 };
   for (const shape of out.shapes) counts[shape.type] += 1;
   return {
     ok: true,
-    artwork: { kind, drawing, color: out.colors[0]!, counts },
+    artwork: { kind, drawing, color, counts, ...(movement ? { movement } : {}) },
     notes: out.notes,
     details,
   };

@@ -21,6 +21,7 @@ import {
   type RevisionStatus,
   type SourceFile,
 } from "../../lib/workflow/model";
+import { isLoaderArtwork } from "../../lib/workflow/movement";
 import type { Messages } from "../../i18n/messages";
 import { ErrorText } from "../ErrorText";
 import { OriginalText } from "../OriginalText";
@@ -35,6 +36,7 @@ import {
   buttonClass,
   cx,
 } from "../ui";
+import { LoaderSizes, LoaderSpecimen } from "./LoaderSpecimen";
 import { useTime } from "./text";
 
 /** A glyph plus text for each status, so status never depends on color alone. */
@@ -128,7 +130,7 @@ function NoArtwork() {
 
 /**
  * A list row's artwork, drawn like the catalog's: an icon whole, a border as a
- * strip of repeats. Decorative, because the row names the asset beside it.
+ * strip of repeats, a loader standing still. Decorative, because the row names the asset beside it.
  */
 export function ArtworkThumb({
   kind,
@@ -147,9 +149,11 @@ export function ArtworkThumb({
       />
     );
   }
+  // A loader may be a wide band or a tall column; both fit in the square.
+  const fit = kind === "icon" ? 40 : 48 * Math.min(1, drawing.width / drawing.height);
   const style =
-    kind === "icon"
-      ? drawingStyle(drawing, color, 40)
+    kind !== "horizontal-border"
+      ? drawingStyle(drawing, color, fit)
       : { ...repeatStyle(drawing, color, 48, null), backgroundPosition: "center top" };
   return (
     <div
@@ -158,7 +162,7 @@ export function ArtworkThumb({
       className={cx(
         CANVAS,
         "art-theme grid size-16 flex-none grid-cols-[minmax(0,1fr)] content-center overflow-hidden rounded-panel",
-        kind === "icon" && "justify-items-center",
+        kind !== "horizontal-border" && "justify-items-center",
       )}
     >
       <div style={style} />
@@ -220,19 +224,23 @@ export function AssetName({ kind, nameEn }: { readonly kind: AssetKind; readonly
   return nameEn ? <span lang="en">{nameEn}</span> : t(`unnamed.${kind}`);
 }
 
-/** Artwork at the sizes it is used at: an icon at 16 to 48 px, a border at 48 and 24 px per unit. */
+/**
+ * Artwork at the sizes it is used at: an icon at 16 to 48 px, a border at 48
+ * and 24 px per unit, a loader 24 to 80 px high.
+ */
 export function ActualSizes({
-  kind,
-  drawing,
+  artwork,
   color,
   label,
 }: {
-  readonly kind: AssetKind;
-  readonly drawing: Drawing;
+  readonly artwork: Artwork;
   readonly color: string;
   readonly label: string;
 }) {
   const t = useTranslations("workflow.artwork");
+  if (isLoaderArtwork(artwork))
+    return <LoaderSizes artwork={artwork} color={color} label={label} />;
+  const { kind, drawing } = artwork;
   if (kind === "horizontal-border") {
     return (
       <div className="grid gap-3" role="img" aria-label={t("actualBorder", { name: label })}>
@@ -265,7 +273,8 @@ export function ActualSizes({
 /**
  * The artwork as it will be used. Icons: enlarged and at 16–48 px actual size.
  * Borders: one repeat unit with its edges marked, then several units side by
- * side (enlarged and at actual size) so the seam can be inspected.
+ * side (enlarged and at actual size) so the seam can be inspected. Loaders:
+ * moving, at rest and with progress.
  */
 export function ArtworkSpecimen({
   artwork,
@@ -280,6 +289,9 @@ export function ArtworkSpecimen({
 }) {
   const t = useTranslations("workflow.artwork");
   if (!artwork) return <NoArtwork />;
+  if (isLoaderArtwork(artwork)) {
+    return <LoaderSpecimen artwork={artwork} color={color} label={label} />;
+  }
   const { drawing } = artwork;
   const { width, height } = drawing;
   if (artwork.kind === "icon") {
@@ -299,7 +311,7 @@ export function ArtworkSpecimen({
         </div>
         <div className="grid gap-2">
           <span className="text-caption font-medium text-fg-muted">{t("actual")}</span>
-          <ActualSizes kind="icon" drawing={drawing} color={color} label={label} />
+          <ActualSizes artwork={artwork} color={color} label={label} />
           <span className={FIELD_HELP}>{t("area", { width, height })}</span>
         </div>
       </div>
@@ -350,7 +362,7 @@ export function ArtworkSpecimen({
           {t("actualUnits")}
         </figcaption>
         <div className="bg-surface-raised p-2">
-          <ActualSizes kind="horizontal-border" drawing={drawing} color={color} label={label} />
+          <ActualSizes artwork={artwork} color={color} label={label} />
         </div>
       </figure>
     </div>

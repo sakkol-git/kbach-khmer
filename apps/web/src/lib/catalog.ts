@@ -12,16 +12,17 @@
  *
  * Entries are a discriminated union on `kind`: a border repeats along a line
  * and is rendered with `renderBorder`; an icon is one square drawing rendered
- * with `renderIcon`. Code that needs the asset geometry checks `kind` first.
+ * with `renderIcon`; a loader is a drawing that moves, rendered with
+ * `renderLoader`. Code that needs the asset geometry checks `kind` first.
  */
-import type { HorizontalBorderAsset, IconAsset } from "kbach-khmer";
+import type { HorizontalBorderAsset, IconAsset, LoaderAsset } from "kbach-khmer";
 import type { Locale } from "../i18n/config";
 import { DEMO_SITE } from "./api/config";
 import type { CulturalClaim } from "./claims";
 
-export type CategoryId = "border" | "icon";
+export type CategoryId = "border" | "icon" | "loader";
 
-export const CATEGORIES: readonly CategoryId[] = ["border", "icon"];
+export const CATEGORIES: readonly CategoryId[] = ["border", "icon", "loader"];
 
 export type ReviewFilter = "all" | "approved" | "not-reviewed";
 
@@ -118,7 +119,14 @@ export interface IconEntry extends EntryBase {
   readonly exampleAction: string | null;
 }
 
-export type CatalogEntry = BorderEntry | IconEntry;
+/** A loading animation: one drawing whose parts move. */
+export interface LoaderEntry extends EntryBase {
+  readonly kind: "loader";
+  readonly category: "loader";
+  readonly asset: LoaderAsset;
+}
+
+export type CatalogEntry = BorderEntry | IconEntry | LoaderEntry;
 
 /**
  * The name to show first in one language. A piece without a reviewed Khmer
@@ -156,13 +164,18 @@ export function isIconEntry(entry: CatalogEntry): entry is IconEntry {
   return entry.kind === "icon";
 }
 
+export function isLoaderEntry(entry: CatalogEntry): entry is LoaderEntry {
+  return entry.kind === "loader";
+}
+
 /** Names a piece's artwork on every page, so moving between pages carries it along. */
 export const artTransition = (id: string): string => `art-${id}`;
 
 /** The API's asset kind for a catalog category. */
-export const CATEGORY_KIND: Record<CategoryId, "icon" | "horizontal-border"> = {
+export const CATEGORY_KIND: Record<CategoryId, "icon" | "horizontal-border" | "loader"> = {
   border: "horizontal-border",
   icon: "icon",
+  loader: "loader",
 };
 
 export interface CatalogFilters {
