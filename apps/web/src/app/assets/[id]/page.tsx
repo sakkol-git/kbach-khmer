@@ -23,11 +23,9 @@ import { packageExportFromSource } from "../../../lib/studies";
 import { studyEntry } from "../../../lib/study-entries";
 import { AssetBreadcrumb, AssetRecord, AssetTitle, type AssetSlots } from "./AssetDetail";
 import { AssetLoading } from "./AssetLoading";
-import { IconPlayground } from "./IconPlayground";
 import { IconPlaygroundFromParams } from "./IconPlaygroundFromParams";
-import { LoaderPlayground, LoaderPlaygroundFromParams } from "./LoaderPlayground";
+import { LoaderPlaygroundFromParams } from "./LoaderPlayground";
 import { MORE_COUNT, MorePieces, Steps, StepsLoading } from "./Neighbors";
-import { Playground } from "./Playground";
 import { PlaygroundFromParams } from "./PlaygroundFromParams";
 
 interface AssetPageProps {
@@ -146,18 +144,13 @@ async function Asset({ params, searchParams }: AssetPageProps) {
   };
   return (
     <ClientMessages also={["asset", "catalog"]}>
+      {/* No fallback here: a second playground would write its own color into the address. */}
       {entry.kind === "icon" ? (
-        <Suspense fallback={<IconPlayground entry={entry} slots={slots} />}>
-          <IconPlaygroundFromParams entry={entry} slots={slots} />
-        </Suspense>
+        <IconPlaygroundFromParams entry={entry} slots={slots} />
       ) : entry.kind === "loader" ? (
-        <Suspense fallback={<LoaderPlayground entry={entry} slots={slots} />}>
-          <LoaderPlaygroundFromParams entry={entry} slots={slots} />
-        </Suspense>
+        <LoaderPlaygroundFromParams entry={entry} slots={slots} />
       ) : (
-        <Suspense fallback={<Playground entry={entry} slots={slots} />}>
-          <PlaygroundFromParams entry={entry} slots={slots} />
-        </Suspense>
+        <PlaygroundFromParams entry={entry} slots={slots} />
       )}
     </ClientMessages>
   );
