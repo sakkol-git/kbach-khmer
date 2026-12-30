@@ -155,14 +155,18 @@ function isTooOld(response: Response): boolean {
   return !(Date.now() - answeredAt <= OLDEST_LIST * 1000);
 }
 
+/** How long a visitor waits for the server before the page says it does not answer, in milliseconds. */
+const LONGEST_WAIT = 10_000;
+
 async function getJson(
   url: string,
   { signal, keep = false }: { signal?: AbortSignal | undefined; keep?: boolean } = {},
 ): Promise<{ status: number; body: unknown }> {
+  const limit = AbortSignal.timeout(LONGEST_WAIT);
   const options: RequestInit = {
     credentials: "omit",
     headers: { Accept: "application/json" },
-    ...(signal ? { signal } : {}),
+    signal: signal ? AbortSignal.any([signal, limit]) : limit,
   };
   let response: Response | null = null;
   try {
@@ -182,6 +186,8 @@ async function getJson(
   try {
     body = await response.json();
   } catch {
+    if (limit.aborted)
+      throw new ApiError("UNAVAILABLE", "The API stopped in the middle of its answer.");
     body = null;
   }
   return { status: response.status, body };

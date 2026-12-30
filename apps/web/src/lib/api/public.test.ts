@@ -114,6 +114,20 @@ describe("public requests", () => {
     expect(init.cache).toBe("no-store");
   });
 
+  it("reports an outage when the server never answers", async () => {
+    const limit = vi
+      .spyOn(AbortSignal, "timeout")
+      .mockReturnValue(AbortSignal.abort(new DOMException("Too slow.", "TimeoutError")));
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (_url: string, init: RequestInit) => init.signal?.throwIfAborted()),
+    );
+    await expect(listPublicAssets({ page: 0, size: 24 })).rejects.toMatchObject({
+      code: "UNAVAILABLE",
+    });
+    limit.mockRestore();
+  });
+
   it("reports an outage instead of an empty catalog", async () => {
     vi.stubGlobal(
       "fetch",
