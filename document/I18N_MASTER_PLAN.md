@@ -293,13 +293,14 @@ The full list, with owners, is [document 17](17-khmer-interface-glossary.md).
 
 **Where.** Replace `<LanguageSwitch />` in the control group at the end of `SiteNav.tsx`, before `<ThemeToggle />`. The same header serves public and Studio pages, so one place covers every route.
 
-**What.** A two-button group styled like `ThemeToggle`: `role="group"`, a translated group label ("Language" / ភាសា), and `aria-pressed` on each button. The visible names are always **English** (`lang="en"`) and **ខ្មែរ** (`lang="km"`), with no flags.
+**What.** A menu button with the flag and name of the current language, styled like the other bordered controls. It opens a floating list with a flag, a name and a check mark on the current language. The names are always **ខ្មែរ** (`lang="km"`) and **English** (`lang="en"`), and the button and list have a translated label ("Language" / ភាសា). The flags are decorative and hidden from screen readers. Changed on 2026-12-30 at the project owner's request; it was a two-button group without flags.
 
 | Case | Behavior |
 |---|---|
 | Desktop, 640 px and up | Inline in the header beside the theme control |
 | Mobile | Inside the menu panel, at least the shared control height (`--control`, 44 px). The menu stays open after a switch |
-| Click | `startTransition` calls `setLocale()`. Pressed state updates when the new UI arrives; `aria-busy` while waiting |
+| Keyboard | Enter, Space or an arrow key opens the list; arrows, Home and End move; Escape closes it and returns to the button; Tab closes it and moves on |
+| Click | The list closes and `startTransition` calls `setLocale()`. The button changes when the new UI arrives; `aria-busy` while waiting |
 | Failure (offline) | Catch it, keep the current language and show a short `role="status"` message. An uncaught error in a transition would reach an error boundary |
 | Route and query | Unchanged: nothing navigates |
 | Unsaved Studio form | Kept. The unsaved-work guard in `DesignerScreens.tsx` reacts to links, not buttons |

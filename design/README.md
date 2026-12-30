@@ -65,6 +65,8 @@ Seven roles. In the website they are the classes `text-display` to `text-caption
   confirmation and a source first (document 06).
 - Use the semantic tokens in components, not the scale steps. Steps: 1–2 backgrounds, 3–5 fills,
   6–8 borders, 9–10 solid fills, 11 secondary text, 12 primary text.
+- The flags in the language menu are the one exception to an interface without color. They keep their
+  official colors and square corners, and always stand next to the language's name.
 - Themes: light by default, dark from `prefers-color-scheme`, or forced with `data-theme` on the
   root element.
 
