@@ -104,7 +104,7 @@ export default async function CatalogPage({
         pieces={items.length > 0 && <CatalogList entries={items} search={search} />}
       >
         {items.length === 0 && (
-          <div className="px-gutter pb-16">
+          <div className="container-page pb-16">
             {!published.ok && (
               <PublicApiError what="catalog" code={published.code} message={published.message} />
             )}
@@ -146,7 +146,7 @@ export default async function CatalogPage({
             unit="results"
             label={t("pages")}
             href={pageHref}
-            className="px-gutter pt-8 pb-16"
+            className="container-page pt-8 pb-16"
           />
         )}
       </CatalogFrame>

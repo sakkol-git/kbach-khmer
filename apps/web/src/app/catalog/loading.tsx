@@ -16,7 +16,7 @@ export default function Loading() {
           </div>
         </div>
         <div className="catalog-main pb-16">
-          <div className="px-gutter pt-8 lg:pt-12">
+          <div className="container-page pt-8">
             <div className="h-12 w-48 animate-pulse bg-fill" />
           </div>
           <div className="catalog-bar">

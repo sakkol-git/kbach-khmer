@@ -3,7 +3,14 @@
 import { useTranslations } from "next-intl";
 import { usePathname, useRouter } from "next/navigation";
 import { flushSync } from "react-dom";
-import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  useTransition,
+  type ReactNode,
+} from "react";
 import { WallSurface } from "../../components/Wall";
 import { buttonClass, cx } from "../../components/ui";
 import { DEFAULT_COLOR } from "../../lib/artwork";
@@ -14,6 +21,7 @@ import {
   type CatalogFilters,
   type ReviewFilter,
 } from "../../lib/catalog";
+import { isSideHidden, setSideHidden, subscribeSide } from "../../lib/catalog-side";
 import { CatalogOptions } from "./CatalogOptions";
 
 function SearchIcon({ className }: { readonly className?: string }) {
@@ -30,6 +38,23 @@ function SearchIcon({ className }: { readonly className?: string }) {
     >
       <circle cx="10" cy="10" r="7" />
       <path d="M15 15L21 21" />
+    </svg>
+  );
+}
+
+function SideIcon() {
+  return (
+    <svg
+      aria-hidden="true"
+      width="20"
+      height="20"
+      fill="none"
+      viewBox="0 0 24 24"
+      stroke="currentColor"
+      strokeWidth="1.75"
+    >
+      <rect x="3" y="4.5" width="18" height="15" rx="2" />
+      <path d="M9 4.5V19.5" />
     </svg>
   );
 }
@@ -68,6 +93,7 @@ export function CatalogFrame({
   const searching = searchOpen || query !== "";
   const field = useRef<HTMLInputElement>(null);
   const results = useRef<HTMLDivElement>(null);
+  const sideHidden = useSyncExternalStore(subscribeSide, isSideHidden, () => false);
   const sheet = useRef<HTMLDialogElement>(null);
   const router = useRouter();
   const pathname = usePathname();
@@ -98,6 +124,20 @@ export function CatalogFrame({
     });
   }
 
+  /** Hides or shows the options, and keeps the piece being looked at where it is. */
+  function toggleSide() {
+    const top = results.current?.getBoundingClientRect().top ?? 0;
+    const piece =
+      top < 0
+        ? [...document.querySelectorAll(".catalog-main [data-piece]")].find(
+            (element) => element.getBoundingClientRect().bottom > window.innerHeight / 3,
+          )
+        : undefined;
+    const before = piece?.getBoundingClientRect().top ?? 0;
+    setSideHidden(!sideHidden);
+    if (piece) window.scrollBy(0, piece.getBoundingClientRect().top - before);
+  }
+
   const isFiltered =
     query.trim() !== "" ||
     filters.category !== DEFAULT_FILTERS.category ||
@@ -120,7 +160,7 @@ export function CatalogFrame({
         {options}
       </aside>
       <div className="catalog-main">
-        <h1 className="px-gutter pt-8 text-title lg:pt-12">{t("title")}</h1>
+        <h1 className="container-page pt-8 text-title">{t("title")}</h1>
         <form
           className="catalog-bar"
           role="search"
@@ -163,6 +203,15 @@ export function CatalogFrame({
             </span>
           </div>
           <div className="catalog-tabs">
+            <button
+              type="button"
+              className={buttonClass("ghost", "square", "mr-3 -ml-3 max-lg:hidden")}
+              aria-label={sideHidden ? t("options.show") : t("options.hide")}
+              title={sideHidden ? t("options.show") : t("options.hide")}
+              onClick={toggleSide}
+            >
+              <SideIcon />
+            </button>
             <div className="flex gap-6" role="group" aria-label={t("category.label")}>
               {(["all", ...CATEGORIES] as const).map((category) => (
                 <button
@@ -216,7 +265,7 @@ export function CatalogFrame({
         </dialog>
         <div
           ref={results}
-          className="flex min-h-control scroll-mt-5 items-center justify-between gap-4 px-gutter text-small text-fg-muted"
+          className="container-page flex min-h-control scroll-mt-5 items-center justify-between gap-4 text-small text-fg-muted"
         >
           <p role="status">
             {pending ? t("filter.updating") : total === null ? "" : t("results", { count: total })}

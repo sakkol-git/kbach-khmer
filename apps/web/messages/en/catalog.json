@@ -29,7 +29,9 @@
   "options": {
     "title": "Options",
     "titleActive": "Options ({count})",
-    "done": "Done"
+    "done": "Done",
+    "hide": "Hide options",
+    "show": "Show options"
   },
   "filter": {
     "review": "Cultural review",

@@ -13,14 +13,14 @@ built on the workspace `kbach-khmer` library. See the
 
 ## Pages
 
-| Route          | What it does                                                                                                                                   |
-| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/`            | One border followed from its drawing to its use, in a color the visitor chooses, then the collection, the code and the record behind the piece |
-| `/catalog`     | Tabs and search above the pieces; beside them the view, one color for every piece, and the cultural review (on small screens, under "Options") |
-| `/assets/[id]` | One stage with three views (finished, drawing, in use), shareable color and size, code, SVG and PNG exports, credits and reuse terms           |
-| `/docs`        | Start, borders, icons, Khmer text and accessibility guides with examples that run on the page, and `/docs/reference`                           |
-| `/studio`      | Work that needs the signed-in person, then designer, reviewer, cultural reviewer and publisher views over the local API                        |
-| `/studio/team` | Administrator workspace for adding members, assigning roles and disabling access in the local MEAKEA simulator                                 |
+| Route          | What it does                                                                                                                                                        |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`            | One border followed from its drawing to its use, in a color the visitor chooses, then the collection, the code and the record behind the piece                      |
+| `/catalog`     | Tabs and search above the pieces; beside them the view, one color for every piece, and the cultural review, which can be hidden (on small screens, under "Options") |
+| `/assets/[id]` | One stage with three views (finished, drawing, in use), shareable color and size, code, SVG and PNG exports, credits and reuse terms                                |
+| `/docs`        | Start, borders, icons, Khmer text and accessibility guides with examples that run on the page, and `/docs/reference`                                                |
+| `/studio`      | Work that needs the signed-in person, then designer, reviewer, cultural reviewer and publisher views over the local API                                             |
+| `/studio/team` | Administrator workspace for adding members, assigning roles and disabling access in the local MEAKEA simulator                                                      |
 
 `/catalog` and `/assets/[id]` render on every request. Published assets come only from the API's
 public endpoints (`/api/public/assets`, never the studio's records), so a new
