@@ -5,6 +5,10 @@
   "resultsMeant": "Nothing matches “{asked}”. Showing {count, plural, one {# result} other {# results}} for “{meant}”.",
   "usePackage": "Use these pieces in code",
   "outOfRange": "This page is out of range. <link>Go to the first page</link>",
+  "unavailable": {
+    "title": "Catalog unavailable",
+    "text": "The catalog service did not answer. You can still see the ornament studies that come with the npm package."
+  },
   "empty": {
     "nothingTitle": "Nothing published yet",
     "nothingText": "Pieces appear here when the server publishes them. The package includes ornament studies you can try now.",

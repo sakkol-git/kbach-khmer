@@ -7,6 +7,7 @@ import { preload } from "react-dom";
 import { ClientMessages } from "../../../components/ClientMessages";
 import { PublicApiError } from "../../../components/PublicApiError";
 import { StatePage } from "../../../components/StateMessage";
+import { buttonClass } from "../../../components/ui";
 import type { ApiErrorCode } from "../../../lib/api/client";
 import { getPublicAsset, publicFailure } from "../../../lib/api/public";
 import {
@@ -98,10 +99,11 @@ export default async function AssetPage({ params, searchParams }: AssetPageProps
       <StatePage title={t("title")}>
         <p>{t("text")}</p>
         <p>{t("unknown", { id })}</p>
-        <PublicApiError what="asset" code={found.code} message={found.message} />
-        <Link href={catalogHref} className="flex min-h-control items-center text-body">
-          {t("back")}
-        </Link>
+        <PublicApiError code={found.code} message={found.message}>
+          <Link href={catalogHref} className={buttonClass("secondary")}>
+            {t("back")}
+          </Link>
+        </PublicApiError>
       </StatePage>
     );
   }

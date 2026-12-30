@@ -18,10 +18,6 @@
     "UNAVAILABLE": "The service could not be reached. Try again.",
     "BAD_RESPONSE": "The service gave an unexpected answer. Try again later."
   },
-  "load": {
-    "catalog": "The catalog could not be loaded.",
-    "asset": "This asset could not be loaded."
-  },
   "retry": "Try again",
   "retrying": "Retrying…",
   "details": "Technical details",

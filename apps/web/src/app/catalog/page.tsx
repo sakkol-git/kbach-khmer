@@ -166,7 +166,16 @@ export default async function CatalogPage({
         {items.length === 0 && (
           <div className="container-page pb-16">
             {!published.ok && (
-              <PublicApiError what="catalog" code={published.code} message={published.message} />
+              <div role="status">
+                <StateMessage title={t("unavailable.title")}>
+                  <p>{t("unavailable.text")}</p>
+                  <PublicApiError code={published.code} message={published.message}>
+                    <Link className={buttonClass("secondary")} href="/docs/studies">
+                      {t("empty.studies")}
+                    </Link>
+                  </PublicApiError>
+                </StateMessage>
+              </div>
             )}
             {outsidePage && (
               <p className="py-10">
