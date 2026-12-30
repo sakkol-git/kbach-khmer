@@ -190,7 +190,10 @@ export function LiveExample({
           role="status"
           className={outcome.ok ? "sr-only" : `${STATUS_ERROR} px-2 pt-2`}
         >
-          {outcome.ok ? t("matches") : <Problem of={outcome.problem} />}
+          {/* An element of its own: React cannot remove text that a browser's translator has moved. */}
+          <span key={outcome.ok ? "matches" : "problem"}>
+            {outcome.ok ? t("matches") : <Problem of={outcome.problem} />}
+          </span>
         </p>
       </div>
       {after ? (

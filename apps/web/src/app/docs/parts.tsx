@@ -7,7 +7,7 @@ import type { DocsPageKey, DocsSectionKey } from "./pages";
 import { LEAD, TABLE, TABLE_WRAP, TD, TH, cx } from "../../components/ui";
 
 /** For `t.rich`: names from code, and links inside a sentence. */
-export const code = (chunks: ReactNode) => <code>{chunks}</code>;
+export const code = (chunks: ReactNode) => <code translate="no">{chunks}</code>;
 export const linkTo = (href: string) =>
   function MessageLink(chunks: ReactNode) {
     return <Link href={href}>{chunks}</Link>;
