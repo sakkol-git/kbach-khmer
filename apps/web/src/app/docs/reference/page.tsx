@@ -21,7 +21,10 @@ type TypeName = "string" | "number" | "array" | "object";
 /** The JavaScript type of an option or field. */
 function Type({ name }: { readonly name: TypeName }) {
   return (
-    <span className="inline-block rounded-control bg-fill px-2 py-0.5 font-mono text-caption text-fg">
+    <span
+      translate="no"
+      className="inline-block rounded-control bg-fill px-2 py-0.5 font-mono text-caption text-fg"
+    >
       {name}
     </span>
   );
@@ -92,11 +95,19 @@ export default function DocsReference() {
           columns={optionColumns}
           rows={[
             [
-              <code key="n">color</code>,
+              <code translate="no" key="n">
+                color
+              </code>,
               <Type key="t" name="string" />,
               t.rich("borderColor", { code }),
             ],
-            [<code key="n">motifSize</code>, <Type key="t" name="number" />, t("motifSize")],
+            [
+              <code translate="no" key="n">
+                motifSize
+              </code>,
+              <Type key="t" name="number" />,
+              t("motifSize"),
+            ],
           ]}
         />
         <p>{t.rich("renderBorderReturns", { code })}</p>
@@ -126,11 +137,19 @@ export default function DocsReference() {
           columns={optionColumns}
           rows={[
             [
-              <code key="n">color</code>,
+              <code translate="no" key="n">
+                color
+              </code>,
               <Type key="t" name="string" />,
               t.rich("iconColor", { code }),
             ],
-            [<code key="n">size</code>, <Type key="t" name="number" />, t("iconSize")],
+            [
+              <code translate="no" key="n">
+                size
+              </code>,
+              <Type key="t" name="number" />,
+              t("iconSize"),
+            ],
           ]}
         />
         <p>{t.rich("renderIconReturns", { code })}</p>
@@ -144,15 +163,37 @@ export default function DocsReference() {
           columns={optionColumns}
           rows={[
             [
-              <code key="n">color</code>,
+              <code translate="no" key="n">
+                color
+              </code>,
               <Type key="t" name="string" />,
               t.rich("loaderColor", { code }),
             ],
-            [<code key="n">size</code>, <Type key="t" name="number" />, t("loaderSize")],
-            [<code key="n">duration</code>, <Type key="t" name="number" />, t("loaderDuration")],
-            [<code key="n">value</code>, <Type key="t" name="number" />, t("loaderValue")],
             [
-              <code key="n">label</code>,
+              <code translate="no" key="n">
+                size
+              </code>,
+              <Type key="t" name="number" />,
+              t("loaderSize"),
+            ],
+            [
+              <code translate="no" key="n">
+                duration
+              </code>,
+              <Type key="t" name="number" />,
+              t("loaderDuration"),
+            ],
+            [
+              <code translate="no" key="n">
+                value
+              </code>,
+              <Type key="t" name="number" />,
+              t("loaderValue"),
+            ],
+            [
+              <code translate="no" key="n">
+                label
+              </code>,
               <Type key="t" name="string" />,
               t.rich("loaderLabel", { code }),
             ],
@@ -185,7 +226,9 @@ export default function DocsReference() {
           label={t("errorCodes")}
           columns={[t("column.code"), t("column.when")]}
           rows={ERROR_CODES.map((name) => [
-            <code key="c">{name}</code>,
+            <code translate="no" key="c">
+              {name}
+            </code>,
             t.rich(`error.${name}`, { code, version: BORDER_SCHEMA_VERSION }),
           ])}
         />
@@ -199,11 +242,19 @@ export default function DocsReference() {
           columns={[t("column.field"), t("column.type"), t("column.meaning")]}
           rows={[
             ...ASSET_FIELDS.map(([field, type, shape = ""]) => [
-              <code key="f">{field}</code>,
+              <code translate="no" key="f">
+                {field}
+              </code>,
               <Type key="t" name={type} />,
               t(`field.${field}`, { shape }),
             ]),
-            [<code key="f">review</code>, <Type key="t" name="object" />, REVIEW_SHAPE],
+            [
+              <code translate="no" key="f">
+                review
+              </code>,
+              <Type key="t" name="object" />,
+              REVIEW_SHAPE,
+            ],
           ]}
         />
         <p className="text-fg-muted">{t("contractNote")}</p>
@@ -222,11 +273,15 @@ export default function DocsReference() {
               <Link href={`/docs/studies/${entry.id}`} lang="en" className="font-medium">
                 {entry.nameEn}
               </Link>
-              <code>{entry.importPath}</code>
+              <code translate="no">{entry.importPath}</code>
             </li>
           ))}
         </ul>
-        <p>{t.rich("reviewed", { path: () => <code>{"kbach-khmer/assets/<asset-id>"}</code> })}</p>
+        <p>
+          {t.rich("reviewed", {
+            path: () => <code translate="no">{"kbach-khmer/assets/<asset-id>"}</code>,
+          })}
+        </p>
       </Section>
 
       <Section id="versions">

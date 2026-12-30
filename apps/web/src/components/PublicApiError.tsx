@@ -47,7 +47,11 @@ export function PublicApiError({
         <p>
           {t.rich("apiAddress", {
             url: API_BASE_URL,
-            code: (url) => <code lang="en">{url}</code>,
+            code: (url) => (
+              <code translate="no" lang="en">
+                {url}
+              </code>
+            ),
           })}
         </p>
       </details>

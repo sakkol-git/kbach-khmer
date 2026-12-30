@@ -132,7 +132,7 @@ function Row({ term, children }: { readonly term: ReactNode; readonly children: 
   );
 }
 
-const code = (chunks: ReactNode) => <code>{chunks}</code>;
+const code = (chunks: ReactNode) => <code translate="no">{chunks}</code>;
 
 const SCHEMA_VERSION = {
   icon: ICON_SCHEMA_VERSION,
@@ -280,22 +280,26 @@ export function AssetRecord({ entry }: { readonly entry: CatalogEntry }) {
             <>
               <Row term={t("reviewScope")}>{original(publication.reviewScope, t("none"))}</Row>
               <Row term={t("publication")}>
-                <code>{publication.record}</code>
+                <code translate="no">{publication.record}</code>
               </Row>
               <Row term={t("sourceFile")}>
                 {t.rich("sourceFileText", {
                   converter: publication.converter,
-                  hash: () => <code className="break-all">{publication.sourceSha256}</code>,
+                  hash: () => (
+                    <code translate="no" className="break-all">
+                      {publication.sourceSha256}
+                    </code>
+                  ),
                   code,
                 })}
               </Row>
             </>
           ) : null}
           <Row term={t("id")}>
-            <code>{asset.id}</code>
+            <code translate="no">{asset.id}</code>
           </Row>
           <Row term={t("revision")}>
-            <code>{asset.revision}</code>
+            <code translate="no">{asset.revision}</code>
           </Row>
           <Row term={t("schema")}>
             {t.rich("schemaText", {
@@ -319,10 +323,10 @@ export function AssetRecord({ entry }: { readonly entry: CatalogEntry }) {
             </Row>
           ) : null}
           <Row term={t("color")}>
-            <code>{asset.color.default}</code>
+            <code translate="no">{asset.color.default}</code>
           </Row>
           <Row term={t("import")}>
-            {entry.importPath ? <code>{entry.importPath}</code> : t("noImport")}
+            {entry.importPath ? <code translate="no">{entry.importPath}</code> : t("noImport")}
           </Row>
         </dl>
       </details>

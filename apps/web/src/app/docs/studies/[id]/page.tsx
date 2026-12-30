@@ -64,8 +64,18 @@ function rows({ record, asset }: Study, t: Text): [string, ReactNode][] {
       }),
     ],
     [t("row.size"), t("sizeValue", { min: size.min, max: size.max, clear: record.minimumSize })],
-    [t("row.color"), <code key="color">{record.color}</code>],
-    [t("row.import"), <code key="import">{record.importPath}</code>],
+    [
+      t("row.color"),
+      <code translate="no" key="color">
+        {record.color}
+      </code>,
+    ],
+    [
+      t("row.import"),
+      <code translate="no" key="import">
+        {record.importPath}
+      </code>,
+    ],
   ];
 }
 
