@@ -1,3 +1,4 @@
+import type { BorderShape } from "kbach-khmer";
 import { describe, expect, it } from "vitest";
 import { devCurvedBorder } from "../../../../packages/kbach-khmer/test/fixtures/dev-curved-border";
 import { MAX_MARKERS, drawingParts, lineDrawing } from "./drawing-view";
@@ -74,6 +75,28 @@ describe("lineDrawing", () => {
     const drawing = { width: 10, height: 10, shapes: [square] };
     expect(svgOf(lineDrawing(drawing, { repeat: "once", height: 100 }))).toContain('width="0.15"');
     expect(svgOf(lineDrawing(drawing, { repeat: "once", height: 50 }))).toContain('width="0.3"');
+  });
+
+  it("keeps only small points when curve handles have no room", () => {
+    const leaf: BorderShape = {
+      type: "outline",
+      contours: [
+        {
+          start: [1, 5],
+          hole: false,
+          segments: [
+            ["C", 3, 1, 7, 1, 9, 5],
+            ["C", 7, 9, 3, 9, 1, 5],
+          ],
+        },
+      ],
+    };
+    const lines = (height: number) =>
+      svgOf(lineDrawing({ width: 10, height: 10, shapes: [leaf] }, { repeat: "once", height }));
+    expect(lines(100)).toContain('stroke-linecap="round"');
+    expect(lines(20)).not.toContain('stroke-linecap="round"');
+    expect(lines(20)).toContain('stroke-linecap="square"');
+    expect(lines(10)).not.toContain("stroke-linecap");
   });
 
   it("leaves out the points of a very detailed drawing", () => {

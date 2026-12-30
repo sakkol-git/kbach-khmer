@@ -108,7 +108,7 @@ export function drawingParts(shapes: readonly BorderShape[]): DrawingParts {
 /** Beyond this the markers cover the artwork they explain. */
 export const MAX_MARKERS = 800;
 
-/** The least room each marker of a pattern needs, in square pixels, or the dots run together. */
+/** The least room each marker needs, in square pixels, or the dots run together. */
 const MARKER_ROOM = 80;
 
 /** Room above and below a line drawing, as a share of its height, so edge lines stay whole. */
@@ -136,14 +136,16 @@ export function lineDrawingSvg(
     const step = round(length / Math.max(2, 2 * Math.round(length / unit / wanted / 2)));
     return ` stroke-dasharray="${step} ${step}" opacity=".5"`;
   };
-  const marked = parts.counts.points + parts.counts.handles;
-  // A pattern shows many small repeats at once, so its markers crowd sooner.
-  const room = repeat === "area" ? (width / unit) * shown : Infinity;
-  const markers =
-    marked <= MAX_MARKERS && marked * MARKER_ROOM <= room
-      ? line(parts.handles, 1, ' opacity=".6"') +
-        line(parts.controls, 5, ' stroke-linecap="round"') +
-        line(parts.points, 6, ' stroke-linecap="square"')
+  const { points, handles } = parts.counts;
+  // A small picture has room for few markers: then only the points, smaller, or none.
+  // A pattern shows many repeats at once, where small points are only noise.
+  const fits = (count: number) => count * MARKER_ROOM <= (width / unit) * shown;
+  const markers = fits(points + handles)
+    ? line(parts.handles, 1, ' opacity=".6"') +
+      line(parts.controls, 5, ' stroke-linecap="round"') +
+      line(parts.points, 6, ' stroke-linecap="square"')
+    : fits(points) && repeat !== "area"
+      ? line(parts.points, 3.5, ' stroke-linecap="square"')
       : "";
   const art = `<g id="a">${line(parts.outline, 1.5, ' stroke-linejoin="round"')}${markers}</g>`;
   // Lines and dots on a tile's edge are finished by its neighbors.
