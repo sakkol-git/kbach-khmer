@@ -270,7 +270,7 @@
 /* Page width and side padding shared by every section. */
 @utility container-page {
   width: 100%;
-  max-width: var(--container-xl);
+  max-width: var(--page-width, var(--container-xl));
   margin-inline: auto;
   padding-inline: var(--gutter);
 }
@@ -304,6 +304,19 @@
   .site-header {
     view-transition-name: site-header;
   }
+  /* Shown in one theme only: the visitor's choice, or the system's. */
+  :root:not([data-theme="dark"]) .in-dark-theme,
+  :root[data-theme="dark"] .in-light-theme {
+    display: none;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme]) .in-dark-theme {
+      display: block;
+    }
+    :root:not([data-theme]) .in-light-theme {
+      display: none;
+    }
+  }
   .tab-line {
     min-height: var(--control);
     margin-bottom: -1px;
@@ -321,7 +334,41 @@
     border-color: currentColor;
   }
 
-  /* Catalog: one border per row, edge to edge. */
+  /* The catalog: a bar that chooses pieces, and options beside them. */
+  .catalog-side {
+    display: none;
+  }
+  .catalog-main {
+    min-width: 0;
+  }
+  /* The whole page uses the window's width, so the logo, options and rows line up. */
+  body:has(.catalog) {
+    --page-width: 100%;
+  }
+  .catalog-tabs {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .catalog-bar {
+    display: flex;
+    flex-direction: column-reverse;
+    margin-top: var(--space-3);
+    padding-inline: var(--gutter);
+    position: sticky;
+    top: var(--header);
+    z-index: 9;
+    background: var(--color-bg);
+    border-bottom: 1px solid var(--color-border);
+  }
+  .catalog-main .border-rows {
+    border-top: 0;
+  }
+  html:has(.catalog) {
+    scroll-padding-top: calc(var(--header) + var(--control) + var(--space-6));
+  }
+
+  /* One border per row, edge to edge. */
   .border-rows,
   .icon-tiles {
     margin: 0;
@@ -669,6 +716,61 @@
     outline: 1px solid var(--color-text);
     outline-offset: -2px;
   }
+  .color-dots {
+    display: flex;
+    margin-left: calc(-1 * var(--space-1));
+  }
+  /* A small dot in the middle of an area that is easy to hit. */
+  .color-dot {
+    position: relative;
+    flex: none;
+    width: 2rem;
+    height: 2rem;
+    cursor: pointer;
+  }
+  .color-dot::before {
+    content: "";
+    position: absolute;
+    inset: 6px;
+    border: 1px solid color-mix(in srgb, var(--color-text) 25%, transparent);
+    border-radius: 50%;
+    background: var(--dot);
+  }
+  /* Empty until a color of one's own is in use. */
+  .color-own:not([data-own]) .color-dot::before {
+    border: 1px dashed var(--color-text-muted);
+    background: none;
+  }
+  .color-dot[aria-pressed="true"]::before,
+  .color-own[data-own] .color-dot::before {
+    outline: 2px solid var(--color-text);
+    outline-offset: 2px;
+  }
+  .color-dot input {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .color-own {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    width: fit-content;
+    margin-left: calc(-1 * var(--space-1));
+    color: var(--color-text-muted);
+    font-size: var(--text-small);
+    cursor: pointer;
+  }
+  .color-own:is(:hover, [data-own]) {
+    color: var(--color-text);
+  }
+  .color-own:focus-within .color-dot {
+    outline: 2px solid var(--color-text);
+    border-radius: var(--radius-control);
+  }
   .color-preset {
     height: var(--control);
     border: 1px solid color-mix(in srgb, var(--color-text) 25%, transparent);
@@ -694,10 +796,10 @@
     padding-bottom: var(--space-20);
   }
 
-  /* The contents rail is drawn per item, so it can step sideways with the
+  /* The rail is drawn per item, so it can step sideways with the
      depth. Two quarter arcs of radius --arc join the two positions, which is
      why they are exactly two radii apart. */
-  .docs-toc {
+  .rail {
     --arc: 6px;
     --outer: 0px;
     --inner: calc(var(--outer) + 2 * var(--arc));
@@ -706,34 +808,37 @@
     list-style: none;
     font-size: var(--text-small);
   }
-  .docs-toc li {
+  .rail li {
     --rail: var(--outer);
     --rail-top: 0px;
     position: relative;
   }
-  .docs-toc .nested {
+  .rail .nested {
     --rail: var(--inner);
   }
-  .docs-toc :is(.step-in, .step-out) {
+  .rail :is(.step-in, .step-out) {
     --rail-top: calc(2 * var(--arc));
   }
-  .docs-toc a {
+  .rail :is(a, button) {
     display: block;
+    width: 100%;
+    text-align: left;
+    cursor: pointer;
     padding: var(--space-2) 0 var(--space-2) var(--space-5);
     color: var(--color-text-muted);
     text-decoration: none;
   }
-  .docs-toc .nested a {
+  .rail .nested a {
     padding-left: var(--space-8);
   }
-  .docs-toc a[aria-current] {
+  .rail :is([aria-current], [aria-pressed="true"]) {
     color: var(--color-text);
     font-weight: var(--weight-medium);
   }
-  .docs-toc a:hover {
+  .rail :is(a, button):hover {
     color: var(--color-text);
   }
-  .docs-toc a::before {
+  .rail :is(a, button)::before {
     content: "";
     position: absolute;
     top: var(--rail-top);
@@ -742,11 +847,11 @@
     width: 1px;
     background: var(--color-border);
   }
-  .docs-toc li:hover > a::before {
+  .rail li:hover > :is(a, button)::before {
     background: var(--color-text);
   }
-  .docs-toc :is(.step-in, .step-out)::before,
-  .docs-toc :is(.step-in, .step-out)::after {
+  .rail :is(.step-in, .step-out)::before,
+  .rail :is(.step-in, .step-out)::after {
     content: "";
     position: absolute;
     /* One pixel wider than the radius, so the arcs overlap the rail. */
@@ -754,26 +859,26 @@
     height: var(--arc);
     border: 0 solid var(--color-border);
   }
-  .docs-toc .step-in::before {
+  .rail .step-in::before {
     top: 0;
     left: var(--outer);
     border-width: 0 0 1px 1px;
     border-bottom-left-radius: var(--arc);
   }
-  .docs-toc .step-in::after {
+  .rail .step-in::after {
     top: calc(var(--arc) - 1px);
     left: calc(var(--outer) + var(--arc));
     height: calc(var(--arc) + 1px);
     border-width: 1px 1px 0 0;
     border-top-right-radius: var(--arc);
   }
-  .docs-toc .step-out::before {
+  .rail .step-out::before {
     top: 0;
     left: calc(var(--outer) + var(--arc));
     border-width: 0 1px 1px 0;
     border-bottom-right-radius: var(--arc);
   }
-  .docs-toc .step-out::after {
+  .rail .step-out::after {
     top: calc(var(--arc) - 1px);
     left: var(--outer);
     height: calc(var(--arc) + 1px);
@@ -891,6 +996,38 @@
       margin: calc(-1 * var(--space-1));
       padding: var(--space-1);
     }
+    body:has(.catalog) {
+      --gutter: var(--space-5);
+    }
+    .catalog {
+      display: grid;
+      grid-template-columns: 14rem minmax(0, 1fr);
+    }
+    .catalog-side {
+      display: block;
+      position: sticky;
+      top: var(--header);
+      align-self: start;
+      max-height: calc(100dvh - var(--header));
+      padding: var(--space-8) var(--space-4) var(--space-8) var(--gutter);
+      overflow-y: auto;
+    }
+    .catalog-main {
+      border-left: 1px solid var(--color-border-subtle);
+    }
+    /* The visitor hid the options: the pieces take the whole window. */
+    [data-catalog-side="hidden"] .catalog-side {
+      display: none;
+    }
+    [data-catalog-side="hidden"] .catalog-main {
+      grid-column: 1 / -1;
+      border-left: 0;
+    }
+    .catalog-bar {
+      flex-direction: row-reverse;
+      justify-content: space-between;
+      margin-top: var(--space-5);
+    }
     .docs {
       display: grid;
       grid-template: "nav header" auto "nav content" 1fr / 15rem minmax(0, 1fr);
@@ -917,7 +1054,7 @@
       padding-block: var(--space-16) var(--space-8);
       overflow-y: auto;
     }
-    .docs-toc a {
+    .rail :is(a, button) {
       padding-block: var(--space-1);
     }
     .asset-top {
@@ -994,14 +1131,41 @@ main :where(p, h1, h2, h3, dd) {
   overflow-wrap: anywhere;
 }
 
-.filter-sheet {
+/* The options on small screens. No dark layer: the pieces change behind it. */
+.catalog-sheet {
   margin: auto auto 0;
   background: var(--color-bg);
   color: var(--color-text);
   padding: var(--space-6) var(--gutter) calc(var(--space-6) + env(safe-area-inset-bottom));
   width: 100%;
   max-width: 36rem;
+  border: 1px solid var(--color-border);
+  border-bottom: 0;
   border-radius: var(--radius-panel) var(--radius-panel) 0 0;
+  box-shadow: var(--shadow-float);
+}
+.catalog-sheet::backdrop {
+  background: transparent;
+}
+/* Choices side by side, so more of the artwork stays in view. */
+.catalog-sheet .rail {
+  display: flex;
+  flex-wrap: wrap;
+}
+.catalog-sheet .rail button {
+  min-height: var(--control);
+  padding-right: var(--space-6);
+}
+.catalog-sheet .color-dots {
+  max-width: 24rem;
+  justify-content: space-between;
+}
+.catalog-sheet .color-dot {
+  width: var(--control);
+  height: var(--control);
+}
+.catalog-sheet .color-dot::before {
+  inset: var(--space-2);
 }
 dialog::backdrop {
   background: var(--color-backdrop);

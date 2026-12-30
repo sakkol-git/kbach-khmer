@@ -2,8 +2,7 @@
   "title": "Catalog",
   "description": "Browse KhmerCanvas assets (first collection: Kbach Khmer), published through the submission workflow after a cultural review.",
   "results": "{count, plural, one {# result} other {# results}}",
-  "resultsPage": "{count, plural, one {# result} other {# results}}, page {page} of {total}",
-  "live": "Live from the catalog server. <link>Use a piece with the package</link>",
+  "usePackage": "Use a piece with the package",
   "outOfRange": "This page is out of range. <link>Go to the first page</link>",
   "empty": {
     "nothingTitle": "Nothing published yet",
@@ -27,15 +26,18 @@
     "placeholder": "Search in Khmer or English",
     "help": "Matches Khmer and English names and asset IDs."
   },
+  "options": {
+    "title": "Options",
+    "titleActive": "Options ({count})",
+    "done": "Done",
+    "hide": "Hide options",
+    "show": "Show options"
+  },
   "filter": {
-    "title": "Filters",
-    "titleActive": "Filters ({count})",
     "review": "Cultural review",
     "any": "Any",
     "verified": "Verified",
     "notReviewed": "Not reviewed",
-    "resetReview": "Reset review",
-    "done": "Done",
     "clear": "Clear filters",
     "updating": "Updating…"
   },
@@ -67,10 +69,11 @@
   "borderArt": "{name}, repeated and enlarged",
   "iconArt": "{name}, enlarged",
   "wall": {
-    "show": "Show every piece",
+    "view": "View",
     "finished": "Finished",
     "drawing": "Drawing",
-    "color": "Color for every piece",
+    "color": "Color",
+    "custom": "Custom color",
     "reset": "Reset"
   },
   "colors": {

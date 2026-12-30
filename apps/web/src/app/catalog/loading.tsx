@@ -5,26 +5,38 @@ import type { CSSProperties } from "react";
 export default function Loading() {
   const t = useTranslations("catalog");
   return (
-    <div className="pb-16" role="status">
+    <div role="status">
       <span className="sr-only">{t("loading")}</span>
-      <div aria-hidden="true">
-        <div className="container-page grid gap-8 pt-8 pb-12 sm:pt-12">
-          <div className="h-12 w-48 animate-pulse bg-fill" />
-          <div className="h-control animate-pulse bg-fill" />
+      <div className="catalog" aria-hidden="true">
+        <div className="catalog-side">
+          <div className="grid gap-8">
+            {Array.from({ length: 3 }, (_, i) => (
+              <div key={i} className="h-20 animate-pulse bg-fill" />
+            ))}
+          </div>
         </div>
-        <ul className="border-rows">
-          {Array.from({ length: 3 }, (_, i) => (
-            <li key={i} className="border-row">
-              <div
-                className="border-row-art animate-pulse bg-fill"
-                style={{ "--unit": 1 / 3 } as CSSProperties}
-              />
-              <div className="container-page">
-                <div className="h-12 w-40 animate-pulse bg-fill" />
-              </div>
-            </li>
-          ))}
-        </ul>
+        <div className="catalog-main pb-16">
+          <div className="container-page pt-8">
+            <div className="h-12 w-48 animate-pulse bg-fill" />
+          </div>
+          <div className="catalog-bar">
+            <div className="h-control" />
+          </div>
+          <div className="h-control" />
+          <ul className="border-rows">
+            {Array.from({ length: 3 }, (_, i) => (
+              <li key={i} className="border-row">
+                <div
+                  className="border-row-art animate-pulse bg-fill"
+                  style={{ "--unit": 1 / 3 } as CSSProperties}
+                />
+                <div className="container-page">
+                  <div className="h-12 w-40 animate-pulse bg-fill" />
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
     </div>
   );

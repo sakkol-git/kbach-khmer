@@ -21,12 +21,15 @@ export type {
 } from "./engine/pattern.js";
 export { renderIcon } from "./engine/icon.js";
 export type { RenderIconOptions, IconRender } from "./engine/icon.js";
+export { renderLoader } from "./engine/loader.js";
+export type { RenderLoaderOptions, LoaderRender } from "./engine/loader.js";
 export { renderDrawing } from "./engine/drawing.js";
 export type { RenderDrawingOptions, DrawingRender } from "./engine/drawing.js";
 export {
   validateBorderAsset,
   validatePatternAsset,
   validateIconAsset,
+  validateLoaderAsset,
   validateDrawing,
   isHexColor,
 } from "./engine/validate.js";
@@ -38,6 +41,7 @@ export {
   BORDER_SCHEMA_VERSION,
   PATTERN_SCHEMA_VERSION,
   ICON_SCHEMA_VERSION,
+  LOADER_SCHEMA_VERSION,
   TECHNICAL_LIMITS,
 } from "./engine/contract.js";
 export type {
@@ -51,5 +55,9 @@ export type {
   IconAsset,
   IconShape,
   IconPurpose,
+  LoaderAsset,
+  LoaderPart,
+  LoaderMotion,
+  LoaderTiming,
   Drawing,
 } from "./engine/contract.js";

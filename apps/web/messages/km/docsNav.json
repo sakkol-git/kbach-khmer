@@ -5,6 +5,7 @@
     "start": "ចាប់ផ្តើម",
     "borders": "ស៊ុម",
     "icons": "រូបតំណាង",
+    "loaders": "ចលនាកំពុងផ្ទុក",
     "khmerText": "អក្សរខ្មែរ",
     "studies": "គំនូរសាកល្បងក្បាច់",
     "accessibility": "ភាពងាយប្រើសម្រាប់ទាំងអស់គ្នា",
@@ -24,6 +25,10 @@
     "breaks": "ការចុះបន្ទាត់",
     "borders": "ស៊ុម",
     "icons": "រូបតំណាង",
+    "gallery": "ចលនាទាំងអស់",
+    "waiting": "ពេលមិនដឹងរយៈពេល",
+    "progress": "បង្ហាញវឌ្ឍនភាព",
+    "loaders": "ចលនាកំពុងផ្ទុក",
     "other-exports": "មុខងារផ្សេងទៀត",
     "technical-limits": "ដែនកំណត់បច្ចេកទេស",
     "errors": "កំហុស",
@@ -58,7 +63,19 @@
       "noOrnament": "គំរូនេះគ្មានក្បាច់ឈ្មោះ «{name}» ទេ។ សូមសាក {names}។",
       "isBorder": "«{name}» ជាស៊ុម។ សូមប្រើ renderBorder។",
       "isIcon": "«{name}» ជារូបតំណាង។ សូមប្រើ renderIcon។",
+      "isLoader": "«{name}» ជាចលនាកំពុងផ្ទុក។ សូមប្រើ renderLoader។",
       "notFunction": "«{name}» មិនមែនជាមុខងារដែលគំរូនេះអាចដំណើរការបានទេ។"
     }
+  },
+  "loaders": {
+    "pause": "ផ្អាកចលនា",
+    "picture": "{name} កំពុងមានចលនា",
+    "showsProgress": "អាចបង្ហាញវឌ្ឍនភាព",
+    "endless": "មិនចេះចប់",
+    "copy": "ចម្លងកូដ",
+    "codeOf": "កូដ {name}",
+    "download": "ទាញយក SVG",
+    "downloadOf": "ទាញយក {name} ជា SVG",
+    "value": "វឌ្ឍនភាព"
   }
 }

@@ -14,6 +14,7 @@ import { ClientMessages } from "../components/ClientMessages";
 import { SiteNav } from "../components/SiteNav";
 import { Rosette } from "../components/Rosette";
 
+import { SIDE_INIT_SCRIPT } from "../lib/catalog-side";
 import { THEME_INIT_SCRIPT } from "../lib/theme";
 import { LIBRARY_VERSION } from "../lib/version";
 
@@ -47,7 +48,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   return (
     <html lang={await getLocale()} suppressHydrationWarning>
       <head>
-        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT + SIDE_INIT_SCRIPT }} />
       </head>
       <body>
         <ClientMessages>

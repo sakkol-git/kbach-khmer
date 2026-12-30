@@ -44,7 +44,7 @@ function Contents({ onOpen = () => undefined }: { readonly onOpen?: () => void }
     ];
   });
   return (
-    <ol className="docs-toc">
+    <ol className="rail">
       {rows.map((row, index) => {
         const before = rows[index - 1]?.nested ?? false;
         return (

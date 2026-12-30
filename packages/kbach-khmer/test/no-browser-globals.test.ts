@@ -58,6 +58,9 @@ describe("Node.js import and rendering without browser globals", () => {
     const { devDoorway } = await import("./fixtures/dev-doorway.js");
     const icon = lib.renderIcon(devDoorway, { size: 32, color: "#224466" });
     expect(icon.svg).toContain('width="32" height="32"');
+
+    const { devLoader } = await import("./fixtures/dev-loader.js");
+    expect(lib.renderLoader(devLoader, { size: 40 }).svg).toContain('width="40" height="20"');
   });
 
   it("exports only the public API from the package root", async () => {
@@ -66,6 +69,7 @@ describe("Node.js import and rendering without browser globals", () => {
       "BORDER_SCHEMA_VERSION",
       "ICON_SCHEMA_VERSION",
       "KbachKhmerError",
+      "LOADER_SCHEMA_VERSION",
       "PATTERN_SCHEMA_VERSION",
       "TECHNICAL_LIMITS",
       "exportBorderSvg",
@@ -74,11 +78,13 @@ describe("Node.js import and rendering without browser globals", () => {
       "renderBorder",
       "renderDrawing",
       "renderIcon",
+      "renderLoader",
       "renderPattern",
       "shapeBounds",
       "validateBorderAsset",
       "validateDrawing",
       "validateIconAsset",
+      "validateLoaderAsset",
       "validatePatternAsset",
     ]);
   });

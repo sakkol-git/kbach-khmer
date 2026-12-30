@@ -22,6 +22,7 @@ The documents below form the planning baseline for the library and its supportin
 | [16. API integration master plan](16-api-integration-master-plan.md) | Phases, decisions, acceptance checks and risks for completing the API |
 | [17. Khmer interface glossary](17-khmer-interface-glossary.md) | Khmer interface terms, their open questions and approval status |
 | [18. Khmer interface test record](18-khmer-interface-test-record.md) | What was tested in English and Khmer, the results and what is left before release |
+| [19. Loading animations](19-loading-animations.md) | The loader asset type: decisions, open cultural questions and what is not done |
 | [English–Khmer interface: master plan](I18N_MASTER_PLAN.md) | Steps, tests and rollout for the English and Khmer interface |
 
 ## How to use this set

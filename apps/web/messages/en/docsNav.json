@@ -5,6 +5,7 @@
     "start": "Start",
     "borders": "Borders",
     "icons": "Icons",
+    "loaders": "Loaders",
     "khmerText": "Khmer text",
     "studies": "Ornament studies",
     "accessibility": "Accessibility",
@@ -24,6 +25,10 @@
     "breaks": "Line breaks",
     "borders": "Borders",
     "icons": "Icons",
+    "gallery": "All loaders",
+    "waiting": "While the time is not known",
+    "progress": "Show progress",
+    "loaders": "Loaders",
     "other-exports": "Other exports",
     "technical-limits": "Technical limits",
     "errors": "Errors",
@@ -58,7 +63,19 @@
       "noOrnament": "This example has no ornament called “{name}”. Try {names}.",
       "isBorder": "“{name}” is a border. Use renderBorder.",
       "isIcon": "“{name}” is an icon. Use renderIcon.",
+      "isLoader": "“{name}” is a loader. Use renderLoader.",
       "notFunction": "“{name}” is not one of the functions this example can run."
     }
+  },
+  "loaders": {
+    "pause": "Pause movement",
+    "picture": "{name}, moving",
+    "showsProgress": "Can show progress",
+    "endless": "Endless",
+    "copy": "Copy code",
+    "codeOf": "{name} code",
+    "download": "Download SVG",
+    "downloadOf": "Download {name} as SVG",
+    "value": "Progress"
   }
 }

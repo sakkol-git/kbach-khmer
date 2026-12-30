@@ -36,6 +36,11 @@ export const DOCS_PAGES: readonly DocsPageEntry[] = [
     sections: [{ id: "size" }, { id: "place" }],
   },
   {
+    href: "/docs/loaders",
+    key: "loaders",
+    sections: [{ id: "gallery" }, { id: "waiting" }, { id: "progress" }],
+  },
+  {
     href: "/docs/khmer-text",
     key: "khmerText",
     sections: [{ id: "mark" }, { id: "spacing" }, { id: "lines" }, { id: "breaks" }],
@@ -71,7 +76,7 @@ export const DOCS_PAGES: readonly DocsPageEntry[] = [
   {
     href: "/docs/accessibility",
     key: "accessibility",
-    sections: [{ id: "borders" }, { id: "icons" }],
+    sections: [{ id: "borders" }, { id: "icons" }, { id: "loaders" }],
   },
   {
     href: "/docs/reference",
@@ -80,6 +85,7 @@ export const DOCS_PAGES: readonly DocsPageEntry[] = [
       { id: "render-border", name: "renderBorder" },
       { id: "export-border-svg", name: "exportBorderSvg" },
       { id: "render-icon", name: "renderIcon" },
+      { id: "render-loader", name: "renderLoader" },
       { id: "other-exports" },
       { id: "technical-limits" },
       { id: "errors" },

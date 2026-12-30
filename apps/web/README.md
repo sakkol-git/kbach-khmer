@@ -13,14 +13,14 @@ built on the workspace `kbach-khmer` library. See the
 
 ## Pages
 
-| Route          | What it does                                                                                                                                   |
-| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/`            | One border followed from its drawing to its use, in a color the visitor chooses, then the collection, the code and the record behind the piece |
-| `/catalog`     | Search in Khmer or English, category buttons, cultural review filters, and a wall with one color for every piece that shows its drawing        |
-| `/assets/[id]` | One stage with three views (finished, drawing, in use), shareable color and size, code, SVG and PNG exports, credits and reuse terms           |
-| `/docs`        | Start, borders, icons, Khmer text and accessibility guides with examples that run on the page, and `/docs/reference`                           |
-| `/studio`      | Work that needs the signed-in person, then designer, reviewer, cultural reviewer and publisher views over the local API                        |
-| `/studio/team` | Administrator workspace for adding members, assigning roles and disabling access in the local MEAKEA simulator                                 |
+| Route          | What it does                                                                                                                                                        |
+| -------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/`            | One border followed from its drawing to its use, in a color the visitor chooses, then the collection, the code and the record behind the piece                      |
+| `/catalog`     | Tabs and search above the pieces; beside them the view, one color for every piece, and the cultural review, which can be hidden (on small screens, under "Options") |
+| `/assets/[id]` | One stage with three views (finished, drawing, in use), shareable color and size, code, SVG and PNG exports, credits and reuse terms                                |
+| `/docs`        | Start, borders, icons, Khmer text and accessibility guides with examples that run on the page, and `/docs/reference`                                                |
+| `/studio`      | Work that needs the signed-in person, then designer, reviewer, cultural reviewer and publisher views over the local API                                             |
+| `/studio/team` | Administrator workspace for adding members, assigning roles and disabling access in the local MEAKEA simulator                                                      |
 
 `/catalog` and `/assets/[id]` render on every request. Published assets come only from the API's
 public endpoints (`/api/public/assets`, never the studio's records), so a new
@@ -60,7 +60,7 @@ stay unlayered (a unit test checks this). Prettier sorts classes with `prettier-
 ```text
 src/
   app/                 # Routes (layout, pages, not-found) and globals.css (Tailwind theme)
-    catalog/           # Server-rendered catalog; CatalogControls (client) writes filters to the URL
+    catalog/           # Server-rendered catalog; CatalogFrame (client) writes filters to the URL
     assets/[id]/       # Asset page and Playground (client): preview, export, code tabs
     docs/              # Guides, runnable examples (lib/live-example.ts) and the reference
     studio/            # Team management, design, review and publication over the API
@@ -158,7 +158,8 @@ generated files are not committed.
   [contributor rules](../../CONTRIBUTING.md#interface-text), the
   [plan](../../document/I18N_MASTER_PLAN.md) and the
   [test record](../../document/18-khmer-interface-test-record.md).
-- **Theme.** System, light and dark. The choice is stored in `localStorage` (`kbach-theme`) and
+- **Theme.** Light or dark. The site follows the system until the visitor uses the header button,
+  which shows the theme it switches to. The choice is stored in `localStorage` (`kbach-theme`) and
   applied before first paint by a small inline script.
 - **PNG export** runs in the browser through a canvas and is limited to 4096 px per side. SVG
   export uses the library and allows up to 8192 px.

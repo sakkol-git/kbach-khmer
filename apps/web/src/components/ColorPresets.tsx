@@ -1,4 +1,5 @@
 import { useTranslations } from "next-intl";
+import type { CSSProperties } from "react";
 import { DEFAULT_COLOR } from "../lib/artwork";
 import { cx } from "./ui";
 
@@ -38,5 +39,44 @@ export function ColorPresets({
         />
       ))}
     </div>
+  );
+}
+
+/** The same colors as small dots, with a color of one's own at the end. */
+export function ColorDots({
+  color,
+  onPick,
+  custom,
+}: {
+  readonly color: string;
+  readonly onPick: (color: string) => void;
+  /** What the visitor's own color is called. */
+  readonly custom: string;
+}) {
+  const t = useTranslations("catalog.colors");
+  const own = !PRESETS.some(([, value]) => value === color);
+  return (
+    <>
+      <div className="color-dots" role="group" aria-label={t("label")}>
+        {PRESETS.map(([name, value]) => (
+          <button
+            key={value}
+            type="button"
+            className="color-dot"
+            style={{ "--dot": value } as CSSProperties}
+            aria-label={`${t(name)} ${value}`}
+            title={t(name)}
+            aria-pressed={value === color}
+            onClick={() => onPick(value)}
+          />
+        ))}
+      </div>
+      <label className="color-own" data-own={own || undefined}>
+        <span className="color-dot" style={{ "--dot": color } as CSSProperties}>
+          <input type="color" value={color} onChange={(event) => onPick(event.target.value)} />
+        </span>
+        {custom}
+      </label>
+    </>
   );
 }

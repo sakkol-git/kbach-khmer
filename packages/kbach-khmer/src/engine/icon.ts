@@ -1,12 +1,8 @@
 import type { IconAsset, IconPurpose } from "./contract.js";
-import { KbachKhmerError } from "./errors.js";
 import { toCssDataUrl } from "./format.js";
-import { readOptions, resolveColor } from "./options.js";
+import { readOptions, resolveColor, resolveLabel, resolveWhole } from "./options.js";
 import { iconSvg } from "./svg.js";
 import { validateIconAsset } from "./validate.js";
-
-/** Longest accepted `label` option, in characters. */
-const MAX_LABEL_LENGTH = 200;
 
 /** Options accepted by {@link renderIcon}. */
 export interface RenderIconOptions {
@@ -46,41 +42,6 @@ export interface IconRender {
   readonly fileName: string;
 }
 
-function resolveSize(asset: IconAsset, value: unknown): number {
-  const size = value === undefined ? asset.size.default : value;
-  if (typeof size !== "number" || !Number.isInteger(size)) {
-    throw new KbachKhmerError(
-      "INVALID_OPTION",
-      "options.size",
-      `must be a whole number of CSS pixels; received ${String(size)}`,
-    );
-  }
-  const { min, max } = asset.size;
-  if (size < min || size > max) {
-    throw new KbachKhmerError(
-      "INVALID_OPTION",
-      "options.size",
-      `must be between ${min} and ${max} CSS pixels for icon "${asset.id}"; received ${size}`,
-    );
-  }
-  return size;
-}
-
-function resolveLabel(value: unknown): string | undefined {
-  if (value === undefined) return undefined;
-  if (typeof value !== "string" || value.trim().length === 0) {
-    throw new KbachKhmerError("INVALID_OPTION", "options.label", "must be a non-empty string");
-  }
-  if (value.length > MAX_LABEL_LENGTH) {
-    throw new KbachKhmerError(
-      "INVALID_OPTION",
-      "options.label",
-      `must be at most ${MAX_LABEL_LENGTH} characters`,
-    );
-  }
-  return value.trim();
-}
-
 /**
  * Render an icon asset as one standalone, square SVG at the requested size and
  * color. The drawing keeps its proportions at every size.
@@ -94,7 +55,7 @@ function resolveLabel(value: unknown): string | undefined {
 export function renderIcon(asset: IconAsset, options?: RenderIconOptions): IconRender {
   const valid = validateIconAsset(asset);
   const opts = readOptions(options, ["size", "color", "label"]);
-  const size = resolveSize(valid, opts.size);
+  const size = resolveWhole(opts.size, "size", valid.size, "CSS pixels", `icon "${valid.id}"`);
   const color = resolveColor(valid, opts.color);
   const label = resolveLabel(opts.label);
 

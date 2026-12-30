@@ -13,10 +13,8 @@
     "failed": "The language did not change. Try again."
   },
   "theme": {
-    "label": "Color theme",
-    "system": "System theme",
-    "light": "Light theme",
-    "dark": "Dark theme"
+    "toLight": "Switch to light theme",
+    "toDark": "Switch to dark theme"
   },
   "meta": {
     "title": "KhmerCanvas — Khmer design assets for digital interfaces (pre-release)",

@@ -1,11 +1,14 @@
 {
   "name": "kbach-khmer",
   "version": "0.2.0",
-  "description": "Draw repeating borders and icons as SVG and CSS from plain data. Early release with AI-drawn studies of Khmer ornament that no specialist has reviewed.",
+  "description": "Draw repeating borders, icons and loading animations as SVG and CSS from plain data. Early release with AI-drawn studies of Khmer ornament that no specialist has reviewed.",
   "keywords": [
     "svg",
     "border",
     "icon",
+    "loader",
+    "spinner",
+    "progress",
     "ornament",
     "pattern",
     "khmer"
@@ -28,6 +31,47 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
     },
+    "./loaders/petal-ring-loader": {
+      "types": "./dist/loaders/petal-ring-loader.d.ts",
+      "import": "./dist/loaders/petal-ring-loader.js"
+    },
+    "./loaders/lotus-bloom-loader": {
+      "types": "./dist/loaders/lotus-bloom-loader.d.ts",
+      "import": "./dist/loaders/lotus-bloom-loader.js"
+    },
+    "./loaders/rosette-loader": {
+      "types": "./dist/loaders/rosette-loader.d.ts",
+      "import": "./dist/loaders/rosette-loader.js"
+    },
+    "./loaders/krama-loader": {
+      "types": "./dist/loaders/krama-loader.d.ts",
+      "import": "./dist/loaders/krama-loader.js"
+    },
+    "./loaders/cart-wheel-loader": {
+      "types": "./dist/loaders/cart-wheel-loader.d.ts",
+      "import": "./dist/loaders/cart-wheel-loader.js"
+    },
+    "./loaders/candle-loader": {
+      "types": "./dist/loaders/candle-loader.d.ts",
+      "import": "./dist/loaders/candle-loader.js"
+    },
+    "./loaders/lotus-buds-loader": {
+      "types": "./dist/loaders/lotus-buds-loader.d.ts",
+      "import": "./dist/loaders/lotus-buds-loader.js"
+    },
+    "./loaders/racing-boat-loader": {
+      "types": "./dist/loaders/racing-boat-loader.d.ts",
+      "import": "./dist/loaders/racing-boat-loader.js"
+    },
+    "./loaders/naga-loader": {
+      "types": "./dist/loaders/naga-loader.d.ts",
+      "import": "./dist/loaders/naga-loader.js"
+    },
+    "./loaders/vine-loader": {
+      "types": "./dist/loaders/vine-loader.d.ts",
+      "import": "./dist/loaders/vine-loader.js"
+    },
+    "./loaders.json": "./loaders.json",
     "./studies/phni-tes-border": {
       "types": "./dist/studies/phni-tes-border.d.ts",
       "import": "./dist/studies/phni-tes-border.js"
@@ -552,6 +596,7 @@
     "dist",
     "release-manifest.json",
     "studies.json",
+    "loaders.json",
     "README.md"
   ],
   "scripts": {

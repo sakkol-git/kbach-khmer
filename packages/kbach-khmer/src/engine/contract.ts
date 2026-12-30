@@ -234,6 +234,109 @@ export interface IconAsset {
   readonly review: { readonly status: AssetReviewStatus };
 }
 
+/** The only loader schema version this release of the engine understands. */
+export const LOADER_SCHEMA_VERSION = 1;
+
+/**
+ * How one part of a loader moves. A small fixed list instead of CSS or SVG
+ * animation markup, so a definition stays plain data that can be checked.
+ *
+ * Positions and distances are in the loader's user units, angles in degrees,
+ * clockwise. `phase` (0 to 1) is how far into the movement the part starts, so
+ * equal parts with different phases make a wave. `times` is how many times the
+ * movement happens in one cycle of the loader.
+ */
+export type LoaderMotion =
+  | {
+      /** Turns steadily around `center`: whole turns per cycle, negative for the other way. */
+      readonly type: "turn";
+      readonly center: readonly [number, number];
+      readonly turns: number;
+    }
+  | {
+      /**
+       * Moves sideways without end. The part is one repeat of a pattern, drawn
+       * from x = 0 to `distance`, and it is repeated over the whole width.
+       * It moves on by one repeat, `times` times per cycle.
+       */
+      readonly type: "run";
+      readonly direction: "left" | "right";
+      readonly distance: number;
+      readonly times: number;
+    }
+  | ({
+      /** Turns around `center` from one angle to another and back. */
+      readonly type: "swing";
+      readonly center: readonly [number, number];
+      readonly from: number;
+      readonly to: number;
+    } & LoaderTiming)
+  | ({
+      /** Grows from the scale `from` (0 to 1) to its drawn size and back, around `center`. */
+      readonly type: "grow";
+      readonly center: readonly [number, number];
+      readonly from: number;
+    } & LoaderTiming)
+  | ({
+      /** Moves away by (x, y) and back. */
+      readonly type: "shift";
+      readonly x: number;
+      readonly y: number;
+    } & LoaderTiming)
+  | ({
+      /** Goes from the opacity `from` (0 to 1) to solid and back. */
+      readonly type: "fade";
+      readonly from: number;
+    } & LoaderTiming)
+  | ({
+      /** Turns solid at once, then fades to the opacity `from`: a light that passes by. */
+      readonly type: "trail";
+      readonly from: number;
+    } & LoaderTiming);
+
+export interface LoaderTiming {
+  readonly phase: number;
+  readonly times: number;
+}
+
+/** Shapes that move together. */
+export interface LoaderPart {
+  readonly shapes: readonly BorderShape[];
+  /**
+   * `true` when this part is one step of progress. With a progress value, the
+   * steps turn solid one after the other, in the order of `parts`.
+   */
+  readonly step: boolean;
+  /** Applied together, the first one innermost. Empty for a part that stays still. */
+  readonly motions: readonly LoaderMotion[];
+}
+
+/**
+ * A single-color loading animation. The drawing without any movement must be
+ * complete: it is what people see who asked for less motion.
+ */
+export interface LoaderAsset {
+  readonly schemaVersion: typeof LOADER_SCHEMA_VERSION;
+  readonly kind: "loader";
+  /** Stable machine identifier, kept across revisions. Lowercase kebab-case. */
+  readonly id: string;
+  /** Identifier of this exact geometry, movement and metadata revision. */
+  readonly revision: string;
+  /** Plain technical label for developers. Not a reviewed Khmer or English name. */
+  readonly label: string;
+  /** The drawing area in user units. The SVG viewBox is `0 0 width height`. */
+  readonly area: { readonly width: number; readonly height: number };
+  readonly parts: readonly LoaderPart[];
+  /** Length of one cycle in milliseconds. */
+  readonly duration: { readonly default: number; readonly min: number; readonly max: number };
+  /** The single editable color slot. */
+  readonly color: { readonly default: string };
+  /** Supported rendered widths in CSS pixels. The height follows from the area. */
+  readonly size: { readonly default: number; readonly min: number; readonly max: number };
+  readonly provenance: AssetProvenance;
+  readonly review: { readonly status: AssetReviewStatus };
+}
+
 /**
  * Provisional technical limits. They protect memory and output size and are
  * NOT cultural or design rules. An asset may declare a narrower motif range.
@@ -275,4 +378,23 @@ export const TECHNICAL_LIMITS = Object.freeze({
   maxIconSize: 1024,
   /** Largest icon grid accepted in an asset definition, in user units. */
   maxIconGrid: 1000,
+  /** Largest number of separately moving parts in one loader. */
+  maxLoaderParts: 64,
+  /** Largest number of motions on one part. */
+  maxLoaderMotions: 4,
+  /** Largest number of times a running part repeats over the width. */
+  maxLoaderRepeats: 64,
+  /** Smallest loader width the engine will render, in CSS pixels. */
+  minLoaderSize: 8,
+  /** Largest loader width the engine will render, in CSS pixels. */
+  maxLoaderSize: 2048,
+  /** Shortest cycle the engine will render, in milliseconds. */
+  minLoaderDuration: 400,
+  /** Longest cycle the engine will render, in milliseconds. */
+  maxLoaderDuration: 60000,
+  /**
+   * Shortest time between two flashes of one part, in milliseconds. It keeps
+   * loaders under the three flashes a second of WCAG 2.3.1.
+   */
+  minFlashInterval: 334,
 });

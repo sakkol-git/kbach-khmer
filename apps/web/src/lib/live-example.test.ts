@@ -1,10 +1,11 @@
 import { createTranslator } from "next-intl";
 import { describe, expect, it } from "vitest";
 import docsNav from "../../messages/en/docsNav.json";
+import { loaderSamples } from "./loaders";
 import { ExampleError, importsFor, parseCall, runCall } from "./live-example";
 import { liveSamples } from "./study-entries";
 
-const samples = liveSamples("kbach-angkor-border", "romduol");
+const samples = [...liveSamples("kbach-angkor-border", "romduol"), ...loaderSamples("naga-loader")];
 const run = (source: string) => runCall(parseCall(source), samples);
 
 /** What an English reader sees when a call is refused. */
@@ -41,6 +42,9 @@ describe("live docs examples", () => {
     ["renderBorder(window)", "no ornament called"],
     ["renderBorder(romduol)", "is an icon"],
     ["renderIcon(kbachAngkorBorder)", "is a border"],
+    ["renderLoader(kbachAngkorBorder)", "is a border"],
+    ["renderLoader(romduol)", "is an icon"],
+    ["renderIcon(nagaLoader)", "is a loader"],
     ["", "Expected a function name"],
   ])("explains what is wrong with %s", (source, message) => {
     expect(problemOf(source)).toContain(message);
@@ -61,6 +65,11 @@ describe("live docs examples", () => {
       width: 480,
     });
     expect(run("renderIcon(romduol, { size: 32 })")).toMatchObject({ kind: "icon", size: 32 });
+    expect(run("renderLoader(nagaLoader, { size: 320, value: 40 })")).toMatchObject({
+      kind: "loader",
+      width: 320,
+      height: 62,
+    });
   });
 
   it("writes the imports a call needs", () => {

@@ -18,7 +18,7 @@ type Point = readonly [number, number];
 type RepeatingAsset = HorizontalBorderAsset | RepeatingPatternAsset;
 
 /** Placement of one repeat unit: user-space point (x, y) maps to (dx + x·scale, dy + y·scale). */
-interface Placement {
+export interface Placement {
   readonly dx: number;
   readonly dy: number;
   readonly scale: number;
@@ -79,7 +79,7 @@ function shapePath(shape: BorderShape, placement: Placement): string {
 }
 
 /** Path data for a list of shapes at the given placement. */
-function shapesPath(shapes: readonly BorderShape[], placement: Placement): string {
+export function shapesPath(shapes: readonly BorderShape[], placement: Placement): string {
   return shapes.map((shape) => shapePath(shape, placement)).join("");
 }
 
@@ -94,7 +94,7 @@ function repeatUnitPath(asset: RepeatingAsset, placement: Placement): string {
  * shared edge (including across repeat-unit boundaries at fractional pixel
  * positions) do not show the faint seams that separate elements produce.
  */
-function pathElement(color: string, d: string): string {
+export function pathElement(color: string, d: string): string {
   return `<path fill="${escapeXmlAttribute(color)}" d="${d}"/>`;
 }
 
