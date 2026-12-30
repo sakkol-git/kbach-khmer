@@ -24,6 +24,7 @@ const EXCEPTED_FILES: Record<string, string> = {
   "app/assets/[id]/opengraph-image.tsx":
     "Draws a share image. Social sites fetch it without a cookie, so it has one language.",
   "app/opengraph-image.tsx": "Draws a share image, like the one for an asset.",
+  "app/docs/studies/[id]/opengraph-image.tsx": "Draws a share image, like the one for an asset.",
   "app/docs/pages.ts":
     "Titles are keys of `docsNav`. The other names are ornament families and functions.",
   "lib/api/client.ts": "Errors for developers; the interface shows `errors.api.*` and marks them.",
