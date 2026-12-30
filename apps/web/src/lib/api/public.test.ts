@@ -152,6 +152,16 @@ describe("public requests", () => {
     expect(page.items.map((item) => item.id)).toEqual(["contract-gate"]);
   });
 
+  it("searches for the words between zero-width spaces", async () => {
+    const request = vi.fn<(url: string) => Promise<Response>>(async () =>
+      Response.json({ items: [], page: 0, size: 24, totalItems: 0, totalPages: 0 }),
+    );
+    vi.stubGlobal("fetch", request);
+    await listPublicAssets({ q: "ក្បាច់\u200bផ្កា" });
+    const url = new URL(request.mock.calls[0]![0], "http://localhost");
+    expect(url.searchParams.get("q")).toBe("ក្បាច់ ផ្កា");
+  });
+
   it.each([
     ["lotus", "lotus"],
     [null, null],

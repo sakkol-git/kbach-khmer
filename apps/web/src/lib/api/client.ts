@@ -480,7 +480,10 @@ function apiUrl(
   if (!query) return url;
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(query)) {
-    if (value !== undefined && value !== "") params.set(key, String(value));
+    // Pasted Khmer text can have zero-width spaces between words. The API splits
+    // a search at spaces it can see, so it gets those.
+    const text = String(value ?? "").replaceAll("\u200b", " ");
+    if (text !== "") params.set(key, text);
   }
   const search = params.toString();
   return search ? `${url}?${search}` : url;
