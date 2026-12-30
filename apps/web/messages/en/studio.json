@@ -75,9 +75,7 @@
   },
   "home": {
     "title": "What needs you",
-    "admin": "Manage who can design, review and publish.",
     "noRole": "Your account has no workspace yet. Ask a Studio administrator for access.",
-    "team": "Manage team",
     "emptyTitle": "Nothing needs you right now",
     "emptyText": "New submissions and decisions appear here.",
     "all": "View all",

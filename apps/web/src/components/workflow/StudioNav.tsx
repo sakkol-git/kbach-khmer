@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { Link } from "../Link";
 import { usePathname } from "next/navigation";
 import type { StudioSession } from "../../lib/api/client";
-import { canManageTeam, visibleViews } from "../../lib/workflow/studio";
+import { canManageTeam, onlyManagesTeam, visibleViews } from "../../lib/workflow/studio";
 import { badgeClass, buttonClass } from "../ui";
 
 export function StudioNav({
@@ -20,7 +20,7 @@ export function StudioNav({
   const roles = useTranslations("workflow.role");
   const pathname = usePathname();
   const links = [
-    { href: "/studio", label: t("overview") },
+    ...(onlyManagesTeam(session) ? [] : [{ href: "/studio", label: t("overview") }]),
     ...visibleViews(session).map(({ id, href }) => ({ href, label: t(id) })),
     ...(canManageTeam(session) ? [{ href: "/studio/team", label: t("team") }] : []),
   ];

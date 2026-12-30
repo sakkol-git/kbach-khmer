@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { Link } from "../../components/Link";
+import { redirect } from "next/navigation";
 import { useSyncExternalStore } from "react";
 import { LEAD, buttonClass } from "../../components/ui";
 import {
@@ -16,7 +17,7 @@ import { useStudio } from "../../components/workflow/StudioGate";
 import { applicationsApi } from "../../lib/api/client";
 import type { ApplicationSummary, Page, WorkflowRole } from "../../lib/workflow/model";
 import { LEGACY_DEMO_KEY, legacyDemoRecordCount } from "../../lib/workflow/recovery";
-import { canManageTeam, visibleViews } from "../../lib/workflow/studio";
+import { onlyManagesTeam, visibleViews } from "../../lib/workflow/studio";
 import { useResource } from "../../lib/workflow/useApi";
 
 /** Rows shown per group. The rest are one click away. */
@@ -105,14 +106,14 @@ export function StudioHome() {
   const waiting =
     work.status === "ready" ? work.data.filter(({ page }) => page.totalItems > 0) : [];
 
+  if (onlyManagesTeam(session)) redirect("/studio/team");
+
   return (
     <div className="grid gap-8">
       <header className="flex flex-wrap items-end justify-between gap-4">
         <div className="grid gap-2">
           <h1 className="text-heading">{groups.length > 0 ? t("home.title") : t("name")}</h1>
-          {groups.length === 0 ? (
-            <p className={LEAD}>{canManageTeam(session) ? t("home.admin") : t("home.noRole")}</p>
-          ) : null}
+          {groups.length === 0 ? <p className={LEAD}>{t("home.noRole")}</p> : null}
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {work.status === "ready" && groups.length > 0 ? (
@@ -125,11 +126,6 @@ export function StudioHome() {
           {roles.includes("designer") ? (
             <Link href="/studio/designer/new" className={buttonClass("primary")}>
               {t("upload")}
-            </Link>
-          ) : null}
-          {groups.length === 0 && canManageTeam(session) ? (
-            <Link href="/studio/team" className={buttonClass("primary")}>
-              {t("home.team")}
             </Link>
           ) : null}
         </div>

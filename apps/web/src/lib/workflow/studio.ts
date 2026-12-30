@@ -19,6 +19,11 @@ export function visibleViews(session: StudioSession) {
   );
 }
 
+/** An administrator with no part in the workflow. Studio is only the team page for them. */
+export function onlyManagesTeam(session: StudioSession): boolean {
+  return canManageTeam(session) && visibleViews(session).length === 0;
+}
+
 export function canManageTeam(session: StudioSession): boolean {
   return (
     hasTestAccounts(session) && !!session.member?.active && session.member.roles.includes("ADMIN")

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { StudioRole, StudioSession } from "../api/client";
-import { canOpen, visibleViews } from "./studio";
+import { canOpen, onlyManagesTeam, visibleViews } from "./studio";
 
 function session(...roles: StudioRole[]): StudioSession {
   return {
@@ -35,6 +35,8 @@ describe("Studio navigation", () => {
 
   it("does not implicitly grant workflow access to an administrator", () => {
     const admin = session("ADMIN");
+    expect(onlyManagesTeam(admin)).toBe(true);
+    expect(onlyManagesTeam(session("ADMIN", "DESIGNER"))).toBe(false);
     expect(visibleViews(admin)).toEqual([]);
     expect(canOpen(admin, "/studio/team")).toBe(true);
     expect(canOpen(admin, "/studio")).toBe(true);
