@@ -1547,6 +1547,49 @@ main :where(p, h1, h2, h3, dd) {
     padding-block: var(--space-1);
   }
 }
+/* A phone held sideways, or with its keyboard open: the bars leave the room to the page. */
+@media (max-height: 30rem) and (max-width: 63.99rem) {
+  .site-header {
+    position: static;
+  }
+  .catalog-bar {
+    top: 0;
+  }
+  html {
+    scroll-padding-top: var(--space-6);
+  }
+  html:has(.catalog) {
+    scroll-padding-top: calc(var(--control) + var(--space-6));
+  }
+}
+/* The terms and the size stand beside the buttons, and the options above them. */
+@media (max-height: 30rem) and (min-width: 36rem) and (max-width: 63.99rem) {
+  .export-dock {
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: var(--space-4);
+  }
+  .export-dock > p:first-child {
+    grid-area: 2 / 1;
+  }
+  .export-dock > div:nth-child(3) {
+    grid-area: 3 / 1;
+  }
+  .export-dock > div:nth-child(2) {
+    grid-area: 2 / 2 / span 2;
+    align-self: center;
+  }
+  .export-dock > div:last-child {
+    grid-area: 1 / 1 / auto / -1;
+  }
+  html:has(.export-dock) {
+    scroll-padding-bottom: 5rem; /* design-ok: height of the fixed export bar */
+  }
+  body:has(.export-dock) {
+    padding-bottom: calc(
+      4rem + env(safe-area-inset-bottom)
+    ); /* design-ok: height of the fixed export bar */
+  }
+}
 
 /* The documentation prints as a plain document, in black on white in either theme. */
 @media print {
