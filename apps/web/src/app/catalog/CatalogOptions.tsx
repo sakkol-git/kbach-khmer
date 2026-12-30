@@ -1,0 +1,110 @@
+import { useTranslations } from "next-intl";
+import Link from "next/link";
+import { useId } from "react";
+import { ColorDots } from "../../components/ColorPresets";
+import { DEFAULT_COLOR } from "../../lib/artwork";
+import { DEMO_SITE } from "../../lib/api/config";
+import { REVIEWED_KEY, type ReviewFilter } from "../../lib/catalog";
+
+const REVIEWS = ["all", "approved", "not-reviewed"] as const;
+
+/** One choice out of a few, on the same rail as the documentation's contents. */
+function Choice<T extends string>({
+  title,
+  options,
+  value,
+  onChoose,
+}: {
+  readonly title: string;
+  readonly options: readonly (readonly [value: T, label: string])[];
+  readonly value: T;
+  readonly onChoose: (value: T) => void;
+}) {
+  const id = useId();
+  return (
+    <section>
+      <h2 id={id} className="mb-3 text-small">
+        {title}
+      </h2>
+      <ul className="rail" aria-labelledby={id}>
+        {options.map(([option, label]) => (
+          <li key={option}>
+            <button type="button" aria-pressed={option === value} onClick={() => onChoose(option)}>
+              {label}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+}
+
+/** How every piece looks, and which cultural review it needs to have. */
+export function CatalogOptions({
+  color,
+  onColor,
+  drawings,
+  onDrawings,
+  review,
+  onReview,
+  counts,
+}: {
+  readonly color: string;
+  readonly onColor: (color: string) => void;
+  readonly drawings: boolean;
+  readonly onDrawings: (drawings: boolean) => void;
+  readonly review: ReviewFilter;
+  readonly onReview: (review: ReviewFilter) => void;
+  readonly counts: Record<ReviewFilter, number> | null;
+}) {
+  const t = useTranslations("catalog");
+  const colorTitle = useId();
+  const reviewLabels: Record<ReviewFilter, string> = {
+    all: t("filter.any"),
+    approved: DEMO_SITE ? t(REVIEWED_KEY) : t("filter.verified"),
+    "not-reviewed": t("filter.notReviewed"),
+  };
+  // A choice without pieces leads nowhere, unless it is the one being used.
+  const reviews = REVIEWS.filter(
+    (option) => option === "all" || option === review || !counts || counts[option] > 0,
+  );
+  return (
+    <div className="grid gap-8">
+      <Choice
+        title={t("wall.view")}
+        options={[
+          ["finished", t("wall.finished")],
+          ["drawing", t("wall.drawing")],
+        ]}
+        value={drawings ? "drawing" : "finished"}
+        onChoose={(view) => onDrawings(view === "drawing")}
+      />
+      <section aria-labelledby={colorTitle}>
+        <div className="mb-1 flex items-center justify-between gap-4 text-small">
+          <h2 id={colorTitle} className="text-small">
+            {t("wall.color")}
+          </h2>
+          {color !== DEFAULT_COLOR && (
+            <button
+              type="button"
+              className="touch-area cursor-pointer text-fg-muted hover:text-fg"
+              onClick={() => onColor(DEFAULT_COLOR)}
+            >
+              {t("wall.reset")}
+            </button>
+          )}
+        </div>
+        <ColorDots color={color} onPick={onColor} custom={t("wall.custom")} />
+      </section>
+      <Choice
+        title={t("filter.review")}
+        options={reviews.map((option) => [option, reviewLabels[option]] as const)}
+        value={review}
+        onChoose={onReview}
+      />
+      <Link href="/docs#catalog" className="w-fit text-small text-fg-muted hover:text-fg">
+        {t("usePackage")}
+      </Link>
+    </div>
+  );
+}

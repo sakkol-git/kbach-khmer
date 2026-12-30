@@ -14,9 +14,8 @@ import {
   filtersToSearch,
   type CatalogFilters,
 } from "../../lib/catalog";
-import { CatalogControls } from "./CatalogControls";
+import { CatalogFrame } from "./CatalogFrame";
 import { CatalogList } from "../../components/CatalogList";
-import { Wall } from "../../components/Wall";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("catalog");
@@ -96,55 +95,47 @@ export default async function CatalogPage({
   const unfiltered = published.ok && filtersToSearch({ ...filters, page: 0 }) === "";
   const outsidePage = published.ok && filters.page > 0 && filters.page >= totalPages;
   const pageHref = (page: number) => `/catalog${filtersToSearch({ ...filters, page })}`;
-  const summary = (
-    <>
-      <p role="status">
-        {totalPages > 1 && !outsidePage
-          ? t("resultsPage", { count: total, page: filters.page + 1, total: totalPages })
-          : t("results", { count: total })}
-      </p>
-      <p>{t.rich("live", { link: (chunks) => <Link href="/docs#catalog">{chunks}</Link> })}</p>
-    </>
-  );
   return (
     <ClientMessages also={["catalog"]}>
-      <div className="pb-16">
-        <div className="container-page pt-8 sm:pt-12">
-          <h1 className="text-title">{t("title")}</h1>
-          <CatalogControls filters={filters} counts={counts} />
-          {!published.ok && (
-            <PublicApiError what="catalog" code={published.code} message={published.message} />
-          )}
-          {outsidePage && (
-            <p className="py-10">
-              {t.rich("outOfRange", { link: (chunks) => <Link href={pageHref(0)}>{chunks}</Link> })}
-            </p>
-          )}
-          {published.ok && items.length === 0 && !outsidePage && (
-            <StateMessage title={unfiltered ? t("empty.nothingTitle") : t("empty.noMatchTitle")}>
-              <p>
-                {unfiltered
-                  ? t("empty.nothingText")
-                  : filters.review === "approved"
-                    ? t("empty.noVerified")
-                    : t("empty.tryAnother")}
+      <CatalogFrame
+        filters={filters}
+        counts={counts}
+        total={published.ok ? total : null}
+        pieces={items.length > 0 && <CatalogList entries={items} search={search} />}
+      >
+        {items.length === 0 && (
+          <div className="px-gutter pb-16">
+            {!published.ok && (
+              <PublicApiError what="catalog" code={published.code} message={published.message} />
+            )}
+            {outsidePage && (
+              <p className="py-10">
+                {t.rich("outOfRange", {
+                  link: (chunks) => <Link href={pageHref(0)}>{chunks}</Link>,
+                })}
               </p>
-              {unfiltered ? (
-                <Link className={buttonClass("secondary")} href="/docs/studies">
-                  {t("empty.studies")}
-                </Link>
-              ) : (
-                <Link className={buttonClass("secondary")} href="/catalog">
-                  {t("empty.showAll")}
-                </Link>
-              )}
-            </StateMessage>
-          )}
-        </div>
-        {items.length > 0 && (
-          <Wall summary={summary}>
-            <CatalogList entries={items} search={search} />
-          </Wall>
+            )}
+            {published.ok && !outsidePage && (
+              <StateMessage title={unfiltered ? t("empty.nothingTitle") : t("empty.noMatchTitle")}>
+                <p>
+                  {unfiltered
+                    ? t("empty.nothingText")
+                    : filters.review === "approved"
+                      ? t("empty.noVerified")
+                      : t("empty.tryAnother")}
+                </p>
+                {unfiltered ? (
+                  <Link className={buttonClass("secondary")} href="/docs/studies">
+                    {t("empty.studies")}
+                  </Link>
+                ) : (
+                  <Link className={buttonClass("secondary")} href="/catalog">
+                    {t("empty.showAll")}
+                  </Link>
+                )}
+              </StateMessage>
+            )}
+          </div>
         )}
         {published.ok && totalPages > 1 && !outsidePage && (
           <Pagination
@@ -155,10 +146,10 @@ export default async function CatalogPage({
             unit="results"
             label={t("pages")}
             href={pageHref}
-            className="container-page pt-8"
+            className="px-gutter pt-8 pb-16"
           />
         )}
-      </div>
+      </CatalogFrame>
     </ClientMessages>
   );
 }

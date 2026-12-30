@@ -16,7 +16,7 @@ built on the workspace `kbach-khmer` library. See the
 | Route          | What it does                                                                                                                                   |
 | -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
 | `/`            | One border followed from its drawing to its use, in a color the visitor chooses, then the collection, the code and the record behind the piece |
-| `/catalog`     | Search in Khmer or English, category buttons, cultural review filters, and a wall with one color for every piece that shows its drawing        |
+| `/catalog`     | Tabs and search above the pieces; beside them the view, one color for every piece, and the cultural review (on small screens, under "Options") |
 | `/assets/[id]` | One stage with three views (finished, drawing, in use), shareable color and size, code, SVG and PNG exports, credits and reuse terms           |
 | `/docs`        | Start, borders, icons, Khmer text and accessibility guides with examples that run on the page, and `/docs/reference`                           |
 | `/studio`      | Work that needs the signed-in person, then designer, reviewer, cultural reviewer and publisher views over the local API                        |
@@ -60,7 +60,7 @@ stay unlayered (a unit test checks this). Prettier sorts classes with `prettier-
 ```text
 src/
   app/                 # Routes (layout, pages, not-found) and globals.css (Tailwind theme)
-    catalog/           # Server-rendered catalog; CatalogControls (client) writes filters to the URL
+    catalog/           # Server-rendered catalog; CatalogFrame (client) writes filters to the URL
     assets/[id]/       # Asset page and Playground (client): preview, export, code tabs
     docs/              # Guides, runnable examples (lib/live-example.ts) and the reference
     studio/            # Team management, design, review and publication over the API

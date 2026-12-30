@@ -1,0 +1,246 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+import { usePathname, useRouter } from "next/navigation";
+import { flushSync } from "react-dom";
+import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
+import { WallSurface } from "../../components/Wall";
+import { buttonClass, cx } from "../../components/ui";
+import { DEFAULT_COLOR } from "../../lib/artwork";
+import {
+  CATEGORIES,
+  DEFAULT_FILTERS,
+  filtersToSearch,
+  type CatalogFilters,
+  type ReviewFilter,
+} from "../../lib/catalog";
+import { CatalogOptions } from "./CatalogOptions";
+
+function SearchIcon({ className }: { readonly className?: string }) {
+  return (
+    <svg
+      className={className}
+      aria-hidden="true"
+      width="20"
+      height="20"
+      fill="none"
+      viewBox="0 0 24 24"
+      stroke="currentColor"
+      strokeWidth="1.75"
+    >
+      <circle cx="10" cy="10" r="7" />
+      <path d="M15 15L21 21" />
+    </svg>
+  );
+}
+
+/**
+ * The catalog around its pieces. The bar chooses which pieces are shown; the
+ * options beside them (in a sheet on small screens) change how they look.
+ *
+ * Filters live in the URL: each change replaces the query string, and the
+ * server asks the API for the matching published assets. Typing is debounced.
+ * Color and view stay on the page.
+ */
+export function CatalogFrame({
+  filters,
+  counts,
+  total,
+  pieces,
+  children,
+}: {
+  readonly filters: CatalogFilters;
+  /** Results per review-status option, for the current search and category. */
+  readonly counts: Record<ReviewFilter, number> | null;
+  /** How many pieces match, or `null` when the server did not say. */
+  readonly total: number | null;
+  /** The pieces of this page, drawn in the chosen color. */
+  readonly pieces: ReactNode;
+  /** What follows the pieces, or stands in for them. */
+  readonly children: ReactNode;
+}) {
+  const t = useTranslations("catalog");
+  const [color, setColor] = useState(DEFAULT_COLOR);
+  const [drawings, setDrawings] = useState(false);
+  const [query, setQuery] = useState(filters.query);
+  // On small screens the field opens from a button, and stays while it is in use.
+  const [searchOpen, setSearchOpen] = useState(filters.query !== "");
+  const searching = searchOpen || query !== "";
+  const field = useRef<HTMLInputElement>(null);
+  const results = useRef<HTMLDivElement>(null);
+  const sheet = useRef<HTMLDialogElement>(null);
+  const router = useRouter();
+  const pathname = usePathname();
+  const [pending, startTransition] = useTransition();
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // External navigation (e.g. the no-results reset link) can reuse this form.
+  const [lastQuery, setLastQuery] = useState(filters.query);
+  if (lastQuery !== filters.query) {
+    setLastQuery(filters.query);
+    if (!pending) setQuery(filters.query);
+  }
+
+  useEffect(
+    () => () => {
+      if (timer.current) clearTimeout(timer.current);
+    },
+    [],
+  );
+
+  function go(next: CatalogFilters) {
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = null;
+    // The bar follows the page, so a choice made far down starts the list again.
+    const start = results.current;
+    if (start && start.getBoundingClientRect().top < 0) start.scrollIntoView();
+    startTransition(() => {
+      router.replace(`${pathname}${filtersToSearch(next)}`, { scroll: false });
+    });
+  }
+
+  const isFiltered =
+    query.trim() !== "" ||
+    filters.category !== DEFAULT_FILTERS.category ||
+    filters.review !== DEFAULT_FILTERS.review;
+
+  const options = (
+    <CatalogOptions
+      color={color}
+      onColor={setColor}
+      drawings={drawings}
+      onDrawings={setDrawings}
+      review={filters.review}
+      onReview={(review) => go({ ...filters, query, review, page: 0 })}
+      counts={counts}
+    />
+  );
+  return (
+    <div className="catalog">
+      <aside className="catalog-side" aria-label={t("options.title")}>
+        {options}
+      </aside>
+      <div className="catalog-main">
+        <h1 className="px-gutter pt-8 text-title lg:pt-12">{t("title")}</h1>
+        <form
+          className="catalog-bar"
+          role="search"
+          aria-busy={pending}
+          onSubmit={(event) => {
+            event.preventDefault();
+            go({ ...filters, query, page: 0 });
+          }}
+        >
+          <div
+            className={cx(
+              "relative max-lg:-mx-gutter max-lg:border-t max-lg:border-border-subtle max-lg:px-gutter lg:w-80",
+              !searching && "max-lg:hidden",
+            )}
+          >
+            <label className="sr-only" htmlFor="catalog-search">
+              {t("search.label")}
+            </label>
+            <SearchIcon className="pointer-events-none absolute top-3 text-fg" />
+            <input
+              ref={field}
+              id="catalog-search"
+              className="h-control w-full bg-transparent pl-8 text-body text-fg placeholder:text-fg-muted"
+              type="search"
+              value={query}
+              maxLength={100}
+              onChange={(event) => {
+                const value = event.target.value;
+                setQuery(value);
+                if (timer.current) clearTimeout(timer.current);
+                timer.current = setTimeout(() => go({ ...filters, query: value, page: 0 }), 300);
+              }}
+              placeholder={t("search.placeholder")}
+              aria-describedby="catalog-search-help"
+              autoComplete="off"
+              spellCheck={false}
+            />
+            <span id="catalog-search-help" className="sr-only">
+              {t("search.help")}
+            </span>
+          </div>
+          <div className="catalog-tabs">
+            <div className="flex gap-6" role="group" aria-label={t("category.label")}>
+              {(["all", ...CATEGORIES] as const).map((category) => (
+                <button
+                  type="button"
+                  key={category}
+                  aria-pressed={filters.category === category}
+                  className="tab-line"
+                  onClick={() => go({ ...filters, query, category, page: 0 })}
+                >
+                  {t(`category.${category}`)}
+                </button>
+              ))}
+            </div>
+            <div className="-mr-2 flex lg:hidden">
+              <button
+                type="button"
+                className={buttonClass("ghost", "square")}
+                aria-label={t("search.label")}
+                aria-expanded={searching}
+                aria-controls="catalog-search"
+                onClick={() => {
+                  // Shown first: a hidden field cannot take the focus.
+                  flushSync(() => setSearchOpen(!searching));
+                  field.current?.focus();
+                }}
+              >
+                <SearchIcon />
+              </button>
+              <button
+                type="button"
+                className={buttonClass("ghost", "square")}
+                aria-haspopup="dialog"
+                onClick={() => sheet.current?.showModal()}
+              >
+                {filters.review === "all"
+                  ? t("options.title")
+                  : t("options.titleActive", { count: 1 })}
+              </button>
+            </div>
+          </div>
+        </form>
+        <dialog ref={sheet} aria-label={t("options.title")} className="catalog-sheet">
+          {options}
+          <button
+            type="button"
+            className={buttonClass("primary", "standard", "mt-6 w-full")}
+            onClick={() => sheet.current?.close()}
+          >
+            {t("options.done")}
+          </button>
+        </dialog>
+        <div
+          ref={results}
+          className="flex min-h-control scroll-mt-5 items-center justify-between gap-4 px-gutter text-small text-fg-muted"
+        >
+          <p role="status">
+            {pending ? t("filter.updating") : total === null ? "" : t("results", { count: total })}
+          </p>
+          {isFiltered && (
+            <button
+              type="button"
+              className={buttonClass("ghost", "compact", "-mr-3")}
+              onClick={() => {
+                setQuery("");
+                go(DEFAULT_FILTERS);
+              }}
+            >
+              {t("filter.clear")}
+            </button>
+          )}
+        </div>
+        {pieces && (
+          <WallSurface color={color} drawings={drawings}>
+            {pieces}
+          </WallSurface>
+        )}
+        {children}
+      </div>
+    </div>
+  );
+}

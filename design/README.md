@@ -83,7 +83,8 @@ Seven roles. In the website they are the classes `text-display` to `text-caption
 All are 0 under `prefers-reduced-motion`.
 
 The shared pieces are in `apps/web/src/components`: `Compare` (the divider; `controls` take the place of its slider, which stays for the keyboard), `ArtworkDrawing` (the
-drawing view) and `Wall` (one color for every piece).
+drawing view) and `Wall` (one color for every piece). A list of choices beside a page, such as the docs
+contents and the catalog options, uses the class `rail`: a hairline, with the chosen item in full ink.
 
 An area may be filled with the chosen color: use the class `art-flood` with `floodStyle` from
 `lib/artwork.ts`. Everything on it is then black or white, whichever reads better.
