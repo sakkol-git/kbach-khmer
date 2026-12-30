@@ -26,8 +26,8 @@ It runs `format:check`, `lint`, `typecheck`, `test`, `build`, `verify:package` a
 - Change the asset contract only with a schema version decision recorded in `document/`.
 - Do not add artwork, Khmer names or cultural claims without the source, permission and review
   records required by
-  [document 06](document/06-asset-and-cultural-documentation-guide.md). Development fixtures
-  must stay clearly labelled and must not be exported from the package root.
+  [document 06](document/06-asset-and-cultural-documentation-guide.md). The test shapes
+  in `packages/kbach-khmer/test/fixtures` must stay clearly labelled and never ship in the package.
 - Do not publish the package. Publication, versioning and licensing are team decisions.
 - Planning documents in `document/` are maintained by the team and are excluded from Prettier.
 

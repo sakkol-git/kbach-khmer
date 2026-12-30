@@ -180,8 +180,8 @@ console.log(JSON.stringify(output));
       );
       const source = readFileSync(join(example, file), "utf8");
       const changed = source
-        .replaceAll("kbach-khmer/fixtures/dev-geometric-border", border.importPath)
-        .replaceAll("devGeometricBorder", border.exportName);
+        .replaceAll("kbach-khmer/studies/kbach-angkor-border", border.importPath)
+        .replaceAll("kbachAngkorBorder", border.exportName);
       assert.notEqual(changed, source);
       writeFileSync(join(example, file), changed);
       await node([join(example, "node_modules", "vite", "bin", "vite.js"), "build"], example);

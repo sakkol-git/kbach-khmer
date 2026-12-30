@@ -1,10 +1,10 @@
 import { createTranslator } from "next-intl";
 import { describe, expect, it } from "vitest";
 import docsNav from "../../messages/en/docsNav.json";
-import { CATALOG, hasPackageExport } from "./catalog";
 import { ExampleError, importsFor, parseCall, runCall } from "./live-example";
+import { liveSamples } from "./study-entries";
 
-const samples = CATALOG.filter(hasPackageExport);
+const samples = liveSamples("kbach-angkor-border", "romduol");
 const run = (source: string) => runCall(parseCall(source), samples);
 
 /** What an English reader sees when a call is refused. */
@@ -22,50 +22,50 @@ function problemOf(source: string): string {
 describe("live docs examples", () => {
   it("reads a call with options, either quote and a trailing comma", () => {
     expect(
-      parseCall(`renderBorder(devCurvedBorder, {\n  color: '#a3312a',\n  motifSize: 40.5,\n});`),
+      parseCall(`renderBorder(kbachAngkorBorder, {\n  color: '#a3312a',\n  motifSize: 40.5,\n});`),
     ).toEqual({
       name: "renderBorder",
-      asset: "devCurvedBorder",
+      asset: "kbachAngkorBorder",
       options: { color: "#a3312a", motifSize: 40.5 },
     });
-    expect(parseCall("renderIcon(devBook)").options).toEqual({});
+    expect(parseCall("renderIcon(romduol)").options).toEqual({});
   });
 
   it.each([
-    ["renderBorder(devCurvedBorder", "Add a “)”"],
-    ["renderBorder(devCurvedBorder, { color: red })", "needs a number or a text in quotes"],
-    [`renderBorder(devCurvedBorder, { color: "#fff })`, "closing quote"],
-    ["renderBorder(devCurvedBorder); alert(1)", "one call only"],
-    ["fetch(devCurvedBorder)", "not one of the functions"],
-    ["constructor(devCurvedBorder)", "not one of the functions"],
+    ["renderBorder(kbachAngkorBorder", "Add a “)”"],
+    ["renderBorder(kbachAngkorBorder, { color: red })", "needs a number or a text in quotes"],
+    [`renderBorder(kbachAngkorBorder, { color: "#fff })`, "closing quote"],
+    ["renderBorder(kbachAngkorBorder); alert(1)", "one call only"],
+    ["fetch(kbachAngkorBorder)", "not one of the functions"],
+    ["constructor(kbachAngkorBorder)", "not one of the functions"],
     ["renderBorder(window)", "no ornament called"],
-    ["renderBorder(devBook)", "is an icon"],
-    ["renderIcon(devCurvedBorder)", "is a border"],
+    ["renderBorder(romduol)", "is an icon"],
+    ["renderIcon(kbachAngkorBorder)", "is a border"],
     ["", "Expected a function name"],
   ])("explains what is wrong with %s", (source, message) => {
     expect(problemOf(source)).toContain(message);
   });
 
   it("lets the library check the options", () => {
-    expect(() => run(`renderBorder(devCurvedBorder, { color: "red" })`)).toThrow(/#RRGGBB/i);
-    expect(() => run(`exportBorderSvg(devCurvedBorder)`)).toThrow(/width|options/i);
+    expect(() => run(`renderBorder(kbachAngkorBorder, { color: "red" })`)).toThrow(/#RRGGBB/i);
+    expect(() => run(`exportBorderSvg(kbachAngkorBorder)`)).toThrow(/width|options/i);
   });
 
   it("returns what the page draws", () => {
-    expect(run("renderBorder(devCurvedBorder, { motifSize: 96 })")).toMatchObject({
+    expect(run("renderBorder(kbachAngkorBorder, { motifSize: 96 })")).toMatchObject({
       kind: "border",
-      style: { height: "32px" },
+      style: { height: "120px" },
     });
-    expect(run("exportBorderSvg(devCurvedBorder, { width: 480 })")).toMatchObject({
+    expect(run("exportBorderSvg(kbachAngkorBorder, { width: 480 })")).toMatchObject({
       kind: "file",
       width: 480,
     });
-    expect(run("renderIcon(devBook, { size: 32 })")).toMatchObject({ kind: "icon", size: 32 });
+    expect(run("renderIcon(romduol, { size: 32 })")).toMatchObject({ kind: "icon", size: 32 });
   });
 
   it("writes the imports a call needs", () => {
-    expect(importsFor(parseCall("renderIcon(devBook)"), samples)).toBe(
-      `import { renderIcon } from "kbach-khmer";\nimport { devBook } from "kbach-khmer/fixtures/dev-book";`,
+    expect(importsFor(parseCall("renderIcon(romduol)"), samples)).toBe(
+      `import { renderIcon } from "kbach-khmer";\nimport { romduol } from "kbach-khmer/studies/romduol";`,
     );
   });
 });

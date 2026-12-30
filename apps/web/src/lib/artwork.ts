@@ -140,14 +140,6 @@ export function wallImages(entry: CatalogEntry): CSSProperties {
   } as CSSProperties;
 }
 
-/**
- * The same artwork as a mask over the text color, so a catalog entry is drawn
- * in the page's own ink, or in one color chosen for the whole page.
- */
-export function inkMask(entry: CatalogEntry): CSSProperties {
-  return mask(artworkImage(entry), entry.kind === "border");
-}
-
 /** The geometry of an entry, whatever its kind. */
 export function entryDrawing({ asset }: CatalogEntry): Drawing {
   return asset.kind === "icon"
@@ -156,7 +148,7 @@ export function entryDrawing({ asset }: CatalogEntry): Drawing {
 }
 
 /**
- * How an entry is drawn, as a mask that lines up with `inkMask`. The box needs
+ * How an entry is drawn, as a mask that lines up with the finished artwork. The box needs
  * the class `line-art`, which adds room for lines on the artwork's edge.
  */
 export function lineMask(entry: CatalogEntry, height: number): CSSProperties {

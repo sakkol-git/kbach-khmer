@@ -1,7 +1,7 @@
 {
   "name": "kbach-khmer",
   "version": "0.2.0",
-  "description": "Draw repeating borders and icons as SVG and CSS from plain data. Early release with geometric test samples and AI-drawn studies of Khmer ornament that no specialist has reviewed.",
+  "description": "Draw repeating borders and icons as SVG and CSS from plain data. Early release with AI-drawn studies of Khmer ornament that no specialist has reviewed.",
   "keywords": [
     "svg",
     "border",
@@ -27,34 +27,6 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
-    },
-    "./fixtures/dev-geometric-border": {
-      "types": "./dist/fixtures/dev-geometric-border.d.ts",
-      "import": "./dist/fixtures/dev-geometric-border.js"
-    },
-    "./fixtures/dev-stepped-border": {
-      "types": "./dist/fixtures/dev-stepped-border.d.ts",
-      "import": "./dist/fixtures/dev-stepped-border.js"
-    },
-    "./fixtures/dev-dotted-border": {
-      "types": "./dist/fixtures/dev-dotted-border.d.ts",
-      "import": "./dist/fixtures/dev-dotted-border.js"
-    },
-    "./fixtures/dev-curved-border": {
-      "types": "./dist/fixtures/dev-curved-border.d.ts",
-      "import": "./dist/fixtures/dev-curved-border.js"
-    },
-    "./fixtures/dev-doorway": {
-      "types": "./dist/fixtures/dev-doorway.d.ts",
-      "import": "./dist/fixtures/dev-doorway.js"
-    },
-    "./fixtures/dev-book": {
-      "types": "./dist/fixtures/dev-book.d.ts",
-      "import": "./dist/fixtures/dev-book.js"
-    },
-    "./fixtures/dev-woven-tile": {
-      "types": "./dist/fixtures/dev-woven-tile.d.ts",
-      "import": "./dist/fixtures/dev-woven-tile.js"
     },
     "./studies/phni-tes-border": {
       "types": "./dist/studies/phni-tes-border.d.ts",

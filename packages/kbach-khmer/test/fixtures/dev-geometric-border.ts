@@ -2,15 +2,12 @@
  * DEVELOPMENT FIXTURE — NOT KHMER ARTWORK.
  *
  * Plain geometric shapes (bars, diamonds and dots) created by the engineering
- * team to exercise the renderer, tests and examples. It has no Khmer name,
- * cultural meaning or source, has not been reviewed, and is
- * not part of any approved collection. Approved release assets will be
- * generated into `src/assets/` from reviewed catalog snapshots instead.
+ * team to exercise the renderer. It has no Khmer name, cultural meaning or
+ * source, and has not been reviewed.
  *
- * Exposed only at the `kbach-khmer/fixtures/dev-geometric-border` subpath for
- * local package verification. It is never exported from the package root.
+ * Test data only: it is not part of the package.
  */
-import type { HorizontalBorderAsset } from "../engine/contract.js";
+import type { HorizontalBorderAsset } from "../../src/engine/contract.js";
 
 export const devGeometricBorder: HorizontalBorderAsset = {
   schemaVersion: 1,

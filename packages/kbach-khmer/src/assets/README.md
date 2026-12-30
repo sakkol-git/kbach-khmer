@@ -5,5 +5,5 @@
 recorded cultural approval, and is exported at `kbach-khmer/assets/<asset-id>`.
 See "Releasing artwork" in the package README.
 
-Do not edit these files or add any by hand. Development fixtures live in
-`src/fixtures/`. Neither they nor test artwork may be copied here.
+Do not edit these files or add any by hand. The plain shapes in
+`test/fixtures/` are test data. Neither they nor test artwork may be copied here.

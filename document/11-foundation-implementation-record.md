@@ -2,6 +2,8 @@
 
 **Status** — Engineering foundation completed on 2026-12-03 for team review. This record covers the workspace, the core library foundation and two consumer examples. It is not the culturally approved border pilot in [document 4](04-technical-architecture-and-border-pilot.md), and it does not complete any release acceptance check in [document 2](02-first-release-scope-and-success-criteria.md) that depends on reviewed artwork.
 
+**Later change (2026-12-30)** — The geometric test shapes that this record calls development fixtures left the package and the website. They are now test data only, in `packages/kbach-khmer/test/fixtures`. The text below describes the first version.
+
 ## What was built
 
 | Part | Result |

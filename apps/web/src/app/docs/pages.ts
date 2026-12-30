@@ -84,7 +84,7 @@ export const DOCS_PAGES: readonly DocsPageEntry[] = [
       { id: "technical-limits" },
       { id: "errors" },
       { id: "asset-contract" },
-      { id: "fixtures" },
+      { id: "artwork" },
       { id: "versions" },
     ],
   },

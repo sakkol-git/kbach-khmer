@@ -104,7 +104,7 @@ function checkPublication(item, library) {
   }
   const { provenance } = asset;
   if (provenance.kind !== "catalog-publication") refuse(`${id} is not a catalog publication.`);
-  if (id.startsWith("dev-")) refuse(`${id} uses the prefix reserved for development fixtures.`);
+  if (id.startsWith("dev-")) refuse(`${id} uses the prefix reserved for test shapes.`);
   const record = `${id}/${item.revision}`;
   if (
     asset.id !== id ||

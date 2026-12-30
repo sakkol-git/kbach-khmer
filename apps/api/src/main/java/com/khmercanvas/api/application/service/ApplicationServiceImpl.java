@@ -66,8 +66,8 @@ public class ApplicationServiceImpl implements ApplicationService {
   private static final int MAX_ID_LENGTH = 128;
 
   /**
-   * IDs starting with this prefix belong to the library's development fixtures, which the website
-   * serves at the same /assets/{id} URLs. Refusing them here keeps every public URL unambiguous.
+   * IDs starting with this prefix belong to the library's test shapes, which are never artwork.
+   * The release command refuses them too, so a published asset must not have one.
    */
   static final String RESERVED_ID_PREFIX = "dev-";
   private static final DraftFields EMPTY_FIELDS =
@@ -177,7 +177,7 @@ public class ApplicationServiceImpl implements ApplicationService {
       errors.put(
           "id",
           FieldErrorCode.RESERVED,
-          "IDs starting with \"" + RESERVED_ID_PREFIX + "\" are reserved for the package's development fixtures. Choose another.");
+          "IDs starting with \"" + RESERVED_ID_PREFIX + "\" are reserved for test shapes. Choose another.");
     }
     AssetType kind = null;
     try {

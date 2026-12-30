@@ -1,15 +1,14 @@
 import type { Metadata } from "next";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
-import { Fragment, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { BORDER_SCHEMA_VERSION, TECHNICAL_LIMITS } from "kbach-khmer";
 import { CodeBlock } from "../../../components/CodeBlock";
 import { inheritedMask, TILE_EDGE, wallImages } from "../../../lib/artwork";
-import { CATALOG } from "../../../lib/catalog";
 import { STUDIES } from "../../../lib/studies";
 import { studyEntries } from "../../../lib/study-entries";
 import { LIBRARY_VERSION } from "../../../lib/version";
-import { DocsPage, Section, Table, code, docsMetadata, linkTo, strong } from "../parts";
+import { DocsPage, Section, Table, code, docsMetadata, linkTo } from "../parts";
 
 export const generateMetadata = (): Promise<Metadata> => docsMetadata("reference");
 
@@ -171,9 +170,9 @@ export default function DocsReference() {
         <p className="text-fg-muted">{t("contractNote")}</p>
       </Section>
 
-      <Section id="fixtures">
+      <Section id="artwork">
         <p>{t.rich("studies", { count: STUDIES.length, link: linkTo("/docs/studies") })}</p>
-        <ul className="docs-fixtures">
+        <ul className="docs-artwork">
           {studyEntries(EXAMPLES).map((entry) => (
             <li key={entry.id} style={wallImages(entry)}>
               <span
@@ -188,19 +187,6 @@ export default function DocsReference() {
             </li>
           ))}
         </ul>
-        <p>
-          {t.rich("shapes", {
-            count: CATALOG.length,
-            strong,
-            list: () =>
-              CATALOG.map((entry, index) => (
-                <Fragment key={entry.id}>
-                  {index > 0 ? ", " : ""}
-                  <Link href={`/assets/${entry.id}`}>{entry.exportName}</Link>
-                </Fragment>
-              )),
-          })}
-        </p>
         <p>{t.rich("reviewed", { path: () => <code>{"kbach-khmer/assets/<asset-id>"}</code> })}</p>
       </Section>
 

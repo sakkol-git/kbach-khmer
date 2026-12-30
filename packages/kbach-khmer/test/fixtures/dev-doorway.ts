@@ -2,15 +2,14 @@
  * DEVELOPMENT FIXTURE — NOT KHMER ARTWORK.
  *
  * A stepped doorway outline on a threshold line, drawn by the engineering team
- * on a 24-unit grid to exercise the icon renderer, catalog and playground. It
+ * on a 24-unit grid to exercise the icon renderer. It
  * has no Khmer name, cultural meaning or source, and has not
  * been reviewed. Its `purpose` is "functional" only to exercise that code
  * path (an icon that would label an action such as "open").
  *
- * Exposed only at `kbach-khmer/fixtures/dev-doorway`; never exported from the
- * package root. See document 13 for how reviewed artwork replaces it.
+ * Test data only: it is not part of the package.
  */
-import type { IconAsset } from "../engine/contract.js";
+import type { IconAsset } from "../../src/engine/contract.js";
 
 export const devDoorway: IconAsset = {
   schemaVersion: 1,

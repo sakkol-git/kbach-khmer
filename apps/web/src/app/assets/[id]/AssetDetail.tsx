@@ -18,7 +18,7 @@ import { studyFromSource } from "../../../lib/studies";
 import { LIBRARY_VERSION } from "../../../lib/version";
 
 /*
- * The server-rendered parts of the public asset page, for package fixtures
+ * The server-rendered parts of the public asset page, for package studies
  * and for assets published through the submission workflow (from the API's
  * public endpoint; never from studio records). The editors place them around
  * the artwork, controls and code.
@@ -49,12 +49,11 @@ export function AssetBreadcrumb({
     <nav aria-label={t("breadcrumb")}>
       <ol className="m-0 flex list-none flex-wrap gap-x-2 p-0 text-small text-fg-muted [&_li+li]:before:mr-2 [&_li+li]:before:content-['/']">
         <li>
-          {/* The package's samples are listed in the docs, not in the catalog. */}
           <Link
-            href={entry.isDevelopmentFixture ? "/docs/reference#fixtures" : catalogHref}
+            href={catalogHref}
             className="text-fg-muted no-underline hover:text-fg hover:underline"
           >
-            {entry.isDevelopmentFixture ? t("samples") : t("catalog")}
+            {t("catalog")}
           </Link>
         </li>
         <li aria-current="page" lang={lang}>
@@ -84,11 +83,9 @@ export function AssetTitle({ entry }: { readonly entry: CatalogEntry }) {
         </p>
       )}
       <p className="mt-2 text-small text-fg-muted">
-        {entry.isDevelopmentFixture
-          ? t(`${entry.kind}.sample`)
-          : entry.publication
-            ? t(`${entry.kind}.published`, { revision: entry.publication.revision })
-            : t(`${entry.kind}.study`)}
+        {entry.publication
+          ? t(`${entry.kind}.published`, { revision: entry.publication.revision })
+          : t(`${entry.kind}.study`)}
       </p>
       <p className="text-small text-fg-muted">
         {isCulturallyReviewed(entry) ? catalog(REVIEWED_KEY) : catalog("review.none")}
@@ -224,11 +221,7 @@ export function AssetRecord({ entry }: { readonly entry: CatalogEntry }) {
           </Row>
           {entry.kind === "icon" ? (
             <Row term={t("use")}>
-              {entry.isDevelopmentFixture
-                ? original(entry.intendedUse, t("none"))
-                : entry.asset.purpose === "functional"
-                  ? t("useFunctional")
-                  : t("useDecorative")}
+              {entry.asset.purpose === "functional" ? t("useFunctional") : t("useDecorative")}
             </Row>
           ) : null}
           {entry.culturalClaims.length === 0 ? (

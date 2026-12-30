@@ -12,7 +12,6 @@ import {
   CATEGORY_KIND,
   filtersFromParams,
   filtersToSearch,
-  withoutFixtureIds,
   type CatalogFilters,
 } from "../../lib/catalog";
 import { CatalogControls } from "./CatalogControls";
@@ -82,7 +81,7 @@ export default async function CatalogPage({
   const published = await loadPublished(filters);
 
   // The API already applied the review filter to this page.
-  const items = published.ok ? withoutFixtureIds(published.page.items) : [];
+  const items = published.ok ? published.page.items : [];
   const total = published.ok ? published.page.totalItems : 0;
   const counts = published.ok
     ? {

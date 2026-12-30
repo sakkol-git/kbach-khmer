@@ -3,12 +3,13 @@ import {
   DEFAULT_COLOR,
   artworkImage,
   borderFill,
-  inkMask,
+  iconFill,
+  inheritedMask,
   inkOn,
   luminance,
   stageTheme,
 } from "./artwork";
-import { BORDERS, CATALOG, ICONS } from "./catalog";
+import { homeBorder, homeCollection } from "./study-entries";
 
 const contrast = (a: string, b: string) => {
   const [hi = 0, lo = 0] = [luminance(a), luminance(b)].sort((x, y) => y - x);
@@ -49,19 +50,18 @@ describe("stageTheme", () => {
 });
 
 describe("artwork images", () => {
-  it("draws every fixture in the requested color", () => {
-    for (const entry of CATALOG) expect(artworkImage(entry, "#a3312a")).toContain("a3312a");
+  it("draws every piece in the requested color", () => {
+    for (const entry of homeCollection())
+      expect(artworkImage(entry, "#a3312a")).toContain("a3312a");
   });
 
   it("repeats borders and never repeats icons", () => {
-    const [border] = BORDERS;
-    const [icon] = ICONS;
-    if (!border || !icon) throw new Error("fixtures missing");
+    const border = homeBorder();
+    const icon = homeCollection().find((entry) => entry.kind === "icon");
+    if (!icon) throw new Error("icon missing");
     expect(borderFill(border, "#a3312a").backgroundRepeat).toBe("repeat-x");
-    expect(inkMask(border).maskRepeat).toBe("repeat-x");
-    expect(inkMask(icon).maskRepeat).toBe("no-repeat");
-    const { maskImage, WebkitMaskImage, ...rest } = inkMask(icon);
-    expect([maskImage, WebkitMaskImage]).toEqual(["var(--art)", "var(--art)"]);
-    expect(rest).toMatchObject({ "--art": artworkImage(icon) });
+    expect(iconFill(icon, "#a3312a").backgroundRepeat).toBe("no-repeat");
+    expect(inheritedMask(true).maskRepeat).toBe("repeat-x");
+    expect(inheritedMask(false).maskRepeat).toBe("no-repeat");
   });
 });

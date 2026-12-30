@@ -72,7 +72,6 @@ export function publicEntry(
     culturalClaims: Array.isArray(v.culturalClaims) ? v.culturalClaims.map(decodeClaim) : [],
     importPath: packaged?.importPath ?? null,
     exportName: packaged?.exportName ?? null,
-    isDevelopmentFixture: false,
     publication: info,
     release: release && { revision: release.revision, since: release.since },
   };

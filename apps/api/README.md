@@ -461,16 +461,16 @@ exception names are returned.
 says what kind of problem each one is, so that a client can write its own text, for example in
 Khmer. The API does not translate and does not read `Accept-Language`.
 
-| Field code           | Meaning                                                     |
-| -------------------- | ----------------------------------------------------------- |
-| `REQUIRED`           | Missing or empty                                            |
-| `TOO_LONG`           | More characters or entries than allowed                     |
-| `TOO_SHORT`          | A reason or note without enough characters                  |
-| `INVALID_FORMAT`     | Not an allowed value, or not in the expected form           |
-| `CONTROL_CHARACTERS` | Contains control characters                                 |
-| `TAKEN`              | The ID belongs to another application                       |
-| `RESERVED`           | The ID starts with `dev-`, kept for the package's fixtures  |
-| `ARTWORK_INVALID`    | The artwork or its source file cannot be used; see `issues` |
+| Field code           | Meaning                                                       |
+| -------------------- | ------------------------------------------------------------- |
+| `REQUIRED`           | Missing or empty                                              |
+| `TOO_LONG`           | More characters or entries than allowed                       |
+| `TOO_SHORT`          | A reason or note without enough characters                    |
+| `INVALID_FORMAT`     | Not an allowed value, or not in the expected form             |
+| `CONTROL_CHARACTERS` | Contains control characters                                   |
+| `TAKEN`              | The ID belongs to another application                         |
+| `RESERVED`           | The ID starts with `dev-`, kept for the library's test shapes |
+| `ARTWORK_INVALID`    | The artwork or its source file cannot be used; see `issues`   |
 
 | Code                     | HTTP | When                                                                                                                                                       |
 | ------------------------ | ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -496,8 +496,7 @@ Khmer. The API does not translate and does not read `Accept-Language`.
 - An application has revisions 1…n; the last is the working revision. Only a `draft` can change.
   Submitted, changes-requested, approved, published and superseded revisions are read-only.
 - Application IDs are lowercase kebab-case. IDs starting with `dev-` are reserved for the
-  package's development fixtures and refused (`VALIDATION`, field `id`), so a published asset can
-  never take a fixture's URL on the website.
+  library's test shapes and refused (`VALIDATION`, field `id`).
 - Save accepts an incomplete draft but refuses invalid values (too long, malformed color, unknown
   purpose, control characters, artwork that does not match its source). Submit also requires
   `nameEn`, `creator`, `source`, `reuseTerms`, `permissionEvidence`, `color`, `artwork`, every part

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { BORDERS } from "./catalog";
 import { highlight } from "./highlight";
 import { javascriptSnippet, reactSnippet, vueSnippet } from "./snippets";
+import { homeBorder } from "./study-entries";
 
 const kinds = (code: string) =>
   highlight(code)
@@ -10,8 +10,7 @@ const kinds = (code: string) =>
 
 describe("highlight", () => {
   it("never changes the code", () => {
-    const [first] = BORDERS;
-    if (!first) throw new Error("Missing border");
+    const first = homeBorder();
     const settings = { color: "#8b5e34", motifSize: 32 };
     const samples = [
       "",

@@ -2,13 +2,12 @@
  * DEVELOPMENT FIXTURE — NOT KHMER ARTWORK.
  *
  * A stepped silhouette on a baseline, created by the engineering team to
- * exercise the renderer, catalog search and playground. It has no Khmer name,
+ * exercise the renderer. It has no Khmer name,
  * cultural meaning or source, and has not been reviewed.
  *
- * Exposed only at `kbach-khmer/fixtures/dev-stepped-border`; never exported
- * from the package root.
+ * Test data only: it is not part of the package.
  */
-import type { HorizontalBorderAsset } from "../engine/contract.js";
+import type { HorizontalBorderAsset } from "../../src/engine/contract.js";
 
 export const devSteppedBorder: HorizontalBorderAsset = {
   schemaVersion: 1,

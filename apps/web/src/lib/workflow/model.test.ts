@@ -69,7 +69,7 @@ describe("suggestId", () => {
     expect(suggestId("x".repeat(80))).toHaveLength(60);
   });
 
-  it("never suggests an ID reserved for development fixtures", () => {
+  it("never suggests an ID reserved for test shapes", () => {
     expect(suggestId("Dev book")).toBe("asset-dev-book");
     expect(suggestId("dev")).toBe("asset-dev");
   });

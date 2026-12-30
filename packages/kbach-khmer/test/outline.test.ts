@@ -11,7 +11,7 @@ import {
   type HorizontalBorderAsset,
   type OutlineContour,
 } from "../src/index.js";
-import { devCurvedBorder } from "../src/fixtures/dev-curved-border.js";
+import { devCurvedBorder } from "./fixtures/dev-curved-border.js";
 
 const oval: OutlineContour = {
   start: [12, 6],

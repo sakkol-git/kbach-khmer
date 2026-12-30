@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { KbachKhmerError, renderDrawing, renderIcon, validateDrawing } from "../src/index.js";
-import { devDoorway } from "../src/fixtures/dev-doorway.js";
+import { devDoorway } from "./fixtures/dev-doorway.js";
 
 const drawing = {
   width: 40,

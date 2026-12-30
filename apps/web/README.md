@@ -6,10 +6,10 @@ built on the workspace `kbach-khmer` library. See the
 
 > **Pre-release.** The site shows two kinds of content, labelled on every page. The **catalog** lists
 > only assets published through the submission workflow, live from the API in
-> [`apps/api`](../api/README.md). The **homepage and docs** use the **development fixtures**
-> (geometric test shapes shipped with the package, listed in `src/lib/catalog.ts`), drawn by the
-> package itself. Fixtures are not reviewed Khmer artwork. A published asset shows "Culturally verified" only when the API holds a recorded cultural
-> approval for that revision.
+> [`apps/api`](../api/README.md). The **homepage and docs** use the package's
+> **AI-drawn studies** (`src/lib/study-entries.ts`), which no Khmer specialist has reviewed. A
+> published asset shows "Culturally verified" only when the API holds a recorded cultural approval
+> for that revision.
 
 ## Pages
 
@@ -22,12 +22,12 @@ built on the workspace `kbach-khmer` library. See the
 | `/studio`      | Work that needs the signed-in person, then designer, reviewer, cultural reviewer and publisher views over the local API                        |
 | `/studio/team` | Administrator workspace for adding members, assigning roles and disabling access in the local MEAKEA simulator                                 |
 
-`/catalog` and `/assets/[id]` render on every request. Fixtures come from the package without an
-API call; published assets come only from the API's public endpoints (`/api/public/assets`,
-never the studio's records), so a new publication or revision appears without a rebuild: at once
+`/catalog` and `/assets/[id]` render on every request. Published assets come only from the API's
+public endpoints (`/api/public/assets`, never the studio's records), so a new
+publication or revision appears without a rebuild: at once
 on its own page, and within two minutes in the catalog, whose list the website keeps for a minute
-(`src/lib/api/public.ts`). A fixture ID always means the fixture; the API refuses IDs
-starting with `dev-`. If the API is down, both pages say so instead of showing an empty list.
+(`src/lib/api/public.ts`). If the API is down, both pages say so instead of showing an
+empty list; an asset page can still show a study with that ID from the package.
 The code on a published asset's page loads it from the API and draws it with the npm package; an
 asset the package contains is imported instead.
 
@@ -65,7 +65,7 @@ src/
     docs/              # Guides, runnable examples (lib/live-example.ts) and the reference
     studio/            # Team management, design, review and publication over the API
   components/          # Header nav, theme toggle, border strip, cards, code blocks, tabs, ui.ts recipes
-  lib/                 # Package fixtures, catalog filters, code snippets, PNG export, theme, errors
+  lib/                 # Package studies, catalog filters, code snippets, PNG export, theme, errors
     api/               # Typed API client, public-catalog mapping, recorded API responses for tests
     workflow/          # Workflow types and helpers, data hooks, write outcomes, unsaved-input copy
                        # (*.test.ts files are Vitest unit tests)
@@ -74,7 +74,7 @@ src/
 ## Commands
 
 Run from the repository root. The website needs the API for the studio and for published
-assets; fixtures, docs and the playground work without it.
+assets; the homepage, docs and studies work without it.
 
 1. Start PostgreSQL and the API as described in [apps/api/README.md](../api/README.md) (it
    listens on http://localhost:8085).

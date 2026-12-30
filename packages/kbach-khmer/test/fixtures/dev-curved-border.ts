@@ -6,10 +6,9 @@
  * Khmer name, cultural meaning or source, and has not been
  * reviewed.
  *
- * Exposed only at `kbach-khmer/fixtures/dev-curved-border`; never exported
- * from the package root.
+ * Test data only: it is not part of the package.
  */
-import type { HorizontalBorderAsset } from "../engine/contract.js";
+import type { HorizontalBorderAsset } from "../../src/engine/contract.js";
 
 export const devCurvedBorder: HorizontalBorderAsset = {
   schemaVersion: 1,

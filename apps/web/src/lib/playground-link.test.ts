@@ -1,6 +1,5 @@
 import { renderBorder, renderIcon } from "kbach-khmer";
 import { describe, expect, it } from "vitest";
-import { CATALOG } from "./catalog";
 import {
   COLOR_PARAM,
   assetHref,
@@ -8,6 +7,7 @@ import {
   playgroundHref,
   sizeFromParams,
 } from "./playground-link";
+import { homeCollection } from "./study-entries";
 
 /** Reads search parameters from a playground link, as the asset page does. */
 function paramsOf(href: string): URLSearchParams {
@@ -15,8 +15,8 @@ function paramsOf(href: string): URLSearchParams {
 }
 
 describe("homepage color hand-off to the playground", () => {
-  it("carries a chosen color through the link and back, for every catalog asset", () => {
-    for (const entry of CATALOG) {
+  it("carries a chosen color through the link and back, for every piece", () => {
+    for (const entry of homeCollection()) {
       const href = playgroundHref(entry.id, "#B03A2E");
       expect(href).toBe(`/assets/${entry.id}?${COLOR_PARAM}=b03a2e`);
       const color = colorFromParams(paramsOf(href));
@@ -31,9 +31,9 @@ describe("homepage color hand-off to the playground", () => {
   });
 
   it("links without a color when none or an invalid one is given", () => {
-    expect(playgroundHref("dev-geometric-border")).toBe("/assets/dev-geometric-border");
-    expect(playgroundHref("dev-geometric-border", "red")).toBe("/assets/dev-geometric-border");
-    expect(playgroundHref("dev-geometric-border", "#abc")).toBe("/assets/dev-geometric-border");
+    expect(playgroundHref("kbach-angkor-border")).toBe("/assets/kbach-angkor-border");
+    expect(playgroundHref("kbach-angkor-border", "red")).toBe("/assets/kbach-angkor-border");
+    expect(playgroundHref("kbach-angkor-border", "#abc")).toBe("/assets/kbach-angkor-border");
   });
 
   it("accepts the color with or without a leading #", () => {
@@ -58,7 +58,7 @@ describe("homepage color hand-off to the playground", () => {
 });
 
 it("restores valid editor sizes and rejects unsupported values", () => {
-  for (const entry of CATALOG) {
+  for (const entry of homeCollection()) {
     const bounds = entry.kind === "icon" ? entry.asset.size : entry.asset.motifSize;
     const size = entry.kind === "icon" ? 48 : 36.5;
     expect(sizeFromParams(new URLSearchParams("size=" + size), entry)).toBe(size);
@@ -70,11 +70,11 @@ it("restores valid editor sizes and rejects unsupported values", () => {
 
 describe("links from the catalog wall", () => {
   it("keeps the search and adds the color chosen for the wall", () => {
-    expect(assetHref("dev-book", "", null)).toBe("/assets/dev-book");
-    expect(assetHref("dev-book", "category=icon", null)).toBe("/assets/dev-book?category=icon");
-    const href = assetHref("dev-book", "q=leaf&color=000000", "#B03A2E");
+    expect(assetHref("romduol", "", null)).toBe("/assets/romduol");
+    expect(assetHref("romduol", "category=icon", null)).toBe("/assets/romduol?category=icon");
+    const href = assetHref("romduol", "q=leaf&color=000000", "#B03A2E");
     expect(paramsOf(href).get("q")).toBe("leaf");
     expect(colorFromParams(paramsOf(href))).toBe("#b03a2e");
-    expect(assetHref("dev-book", "", "red")).toBe("/assets/dev-book");
+    expect(assetHref("romduol", "", "red")).toBe("/assets/romduol");
   });
 });

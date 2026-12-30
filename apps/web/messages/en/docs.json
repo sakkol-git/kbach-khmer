@@ -13,7 +13,7 @@
     "catalogNote": "This page then needs our server. To avoid that, use the Node.js script on the asset page, which saves the border as CSS. Check the reuse terms there first.",
     "prerelease": "Pre-release",
     "prereleaseText": "The package is an early version, and it includes no reviewed Khmer artwork. The library and its test shapes use the MIT License. The ornament studies do not: their reuse terms are not decided, so use them for demos and evaluation only.",
-    "status": "The rendering engine, asset contract and this website work. The package contains {count} unreviewed <link>ornament studies</link> and a few geometric test shapes, so you can build and test before reviewed artwork arrives. Assets published through the submission workflow appear in the catalog after a cultural review, but are not part of the package."
+    "status": "The rendering engine, asset contract and this website work. The package contains {count} unreviewed <link>ornament studies</link>, so you can build and test before reviewed artwork arrives. Assets published through the submission workflow appear in the catalog after a cultural review, but are not part of the package."
   },
   "fact": {
     "package": "Package",
@@ -178,8 +178,7 @@
     },
     "contractNote": "The library does not read SVG files. Studio converts an uploaded SVG into this data.",
     "studies": "The package has {count} AI-drawn studies of named Khmer ornaments. No Khmer specialist has reviewed them, and their reuse terms are not decided. These are a few; <link>see all {count}</link>.",
-    "shapes": "It also has {count} geometric shapes for testing rendering, seams and sizes. They are <strong>not Khmer artwork</strong>, and they use the MIT License: <list></list>.",
-    "reviewed": "Reviewed artwork is released at its own import path, such as <path></path>. Its catalog page shows the import code when the package contains that revision. Do not present a study or a test shape as authentic Khmer artwork.",
+    "reviewed": "Reviewed artwork is released at its own import path, such as <path></path>. Its catalog page shows the import code when the package contains that revision. Do not present a study as authentic Khmer artwork.",
     "versionDetails": "Version details",
     "library": "Library",
     "libraryValue": "kbach-khmer {version} (on npm)",

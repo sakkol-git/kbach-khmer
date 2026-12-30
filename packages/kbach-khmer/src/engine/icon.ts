@@ -13,7 +13,7 @@ export interface RenderIconOptions {
   /**
    * Width and height of the square icon in CSS pixels: a whole number within
    * the asset's `size.min`–`size.max` range. Defaults to the asset's default
-   * size (24 for the development fixtures).
+   * size.
    */
   size?: number;
   /** Foreground color as `#RRGGBB`. Defaults to the asset's default color. */
@@ -42,7 +42,7 @@ export interface IconRender {
   /** The same SVG as a self-contained CSS `url("data:...")` value. */
   readonly dataUrl: string;
   readonly mimeType: "image/svg+xml";
-  /** Suggested deterministic file name, e.g. `dev-doorway_dev-1_24px.svg`. */
+  /** Suggested deterministic file name, e.g. `romduol_study-1_48px.svg`. */
   readonly fileName: string;
 }
 

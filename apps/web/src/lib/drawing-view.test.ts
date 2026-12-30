@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { devCurvedBorder } from "kbach-khmer/fixtures/dev-curved-border";
-import { CATALOG } from "./catalog";
+import { devCurvedBorder } from "../../../../packages/kbach-khmer/test/fixtures/dev-curved-border";
 import { MAX_MARKERS, drawingParts, lineDrawing } from "./drawing-view";
+import { homeCollection } from "./study-entries";
 
 describe("drawingParts", () => {
   it("reads corners, circle centers, curve ends and handles from the geometry", () => {
@@ -33,8 +33,8 @@ describe("drawingParts", () => {
     expect(parts.counts).toEqual({ shapes: 3, points: 8, handles: 3 });
   });
 
-  it("covers every catalog sample", () => {
-    for (const { asset } of CATALOG) {
+  it("covers every kind of piece", () => {
+    for (const { asset } of homeCollection()) {
       const parts = drawingParts(asset.shapes);
       expect(parts.counts.shapes).toBe(asset.shapes.length);
       expect(parts.points.split("M")).toHaveLength(parts.counts.points + 1);

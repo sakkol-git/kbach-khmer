@@ -1,10 +1,10 @@
 // Plain JavaScript consumer of the kbach-khmer package. It imports only the
 // public package entry points, never the library source.
 import { KbachKhmerError, exportBorderSvg, renderBorder } from "kbach-khmer";
-// Development fixture: test geometry, NOT Khmer artwork (see the notice on the page).
-import { devGeometricBorder } from "kbach-khmer/fixtures/dev-geometric-border";
+// An AI-drawn study that no specialist has reviewed (see the notice on the page).
+import { kbachAngkorBorder } from "kbach-khmer/studies/kbach-angkor-border";
 
-const asset = devGeometricBorder;
+const asset = kbachAngkorBorder;
 
 /** @param {string} id */
 function byId(id) {
@@ -81,9 +81,9 @@ function update() {
 
   jsCode.textContent = [
     'import { renderBorder } from "kbach-khmer";',
-    'import { devGeometricBorder } from "kbach-khmer/fixtures/dev-geometric-border";',
+    'import { kbachAngkorBorder } from "kbach-khmer/studies/kbach-angkor-border";',
     "",
-    `const border = renderBorder(devGeometricBorder, { color: "${border.color}", motifSize: ${border.motifSize} });`,
+    `const border = renderBorder(kbachAngkorBorder, { color: "${border.color}", motifSize: ${border.motifSize} });`,
     "",
     "element.style.backgroundImage = border.backgroundImage;",
     "element.style.backgroundRepeat = border.backgroundRepeat; // repeat-x",

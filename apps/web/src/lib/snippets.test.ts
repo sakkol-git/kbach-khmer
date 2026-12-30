@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { renderBorder, renderIcon } from "kbach-khmer";
-import { findEntry } from "./catalog";
 import {
   cssSnippet,
   iconAccessibilitySnippet,
@@ -14,12 +13,13 @@ import {
   serverIconSnippet,
   vueSnippet,
 } from "./snippets";
+import { studyEntry } from "./study-entries";
 
-const entry = findEntry("dev-stepped-border");
-if (entry?.kind !== "border") throw new Error("border fixture missing from catalog");
-const doorway = findEntry("dev-doorway");
-const tile = findEntry("dev-woven-tile");
-if (doorway?.kind !== "icon" || tile?.kind !== "icon") throw new Error("icon fixture missing");
+const entry = studyEntry("phni-tes-border");
+if (entry?.kind !== "border") throw new Error("border missing");
+const decorative = studyEntry("romduol");
+if (decorative?.kind !== "icon") throw new Error("icon missing");
+const functional = { ...decorative, exampleAction: "Open" };
 const settings = { color: "#123abc", motifSize: 40.5 };
 
 describe("code snippets", () => {
@@ -29,9 +29,7 @@ describe("code snippets", () => {
     ["React", reactSnippet],
   ])("%s snippet uses the entry's import and current settings", (_name, snippet) => {
     const code = snippet(entry, settings);
-    expect(code).toContain(
-      `import { devSteppedBorder } from "kbach-khmer/fixtures/dev-stepped-border";`,
-    );
+    expect(code).toContain(`import { phniTesBorder } from "kbach-khmer/studies/phni-tes-border";`);
     expect(code).toContain(`color: "#123abc"`);
     expect(code).toContain("motifSize: 40.5");
     expect(code).toContain("aria-hidden");
@@ -48,24 +46,24 @@ describe("code snippets", () => {
   });
 
   it("icon JavaScript snippet uses the entry's import, current size and color", () => {
-    const code = iconJavascriptSnippet(doorway, { size: 32, color: "#123abc" });
+    const code = iconJavascriptSnippet(functional, { size: 32, color: "#123abc" });
     expect(code).toContain(`import { renderIcon } from "kbach-khmer";`);
-    expect(code).toContain(`import { devDoorway } from "kbach-khmer/fixtures/dev-doorway";`);
-    expect(code).toContain(`renderIcon(devDoorway, { size: 32, color: "#123abc" })`);
+    expect(code).toContain(`import { romduol } from "kbach-khmer/studies/romduol";`);
+    expect(code).toContain(`renderIcon(romduol, { size: 32, color: "#123abc" })`);
     expect(code).toContain(`setAttribute("aria-label", "Open")`);
-    expect(iconJavascriptSnippet(tile, { size: 24, color: "#000000" })).toContain(
+    expect(iconJavascriptSnippet(decorative, { size: 24, color: "#000000" })).toContain(
       `aria-hidden="true"`,
     );
   });
 
   it("icon accessibility snippet embeds the exported SVG, hidden, in a link and a named button", () => {
-    const { svg } = renderIcon(doorway.asset, { size: 24 });
-    const html = iconAccessibilitySnippet(doorway, svg);
+    const { svg } = renderIcon(functional.asset, { size: 24 });
+    const html = iconAccessibilitySnippet(functional, svg);
     expect(html.split(svg)).toHaveLength(3);
     expect(svg).toContain(`aria-hidden="true"`);
     expect(html).toContain(`<button type="button" aria-label="Open">`);
-    const decorative = iconAccessibilitySnippet(tile, renderIcon(tile.asset).svg);
-    expect(decorative).toContain("This icon is decorative");
+    const { svg: other } = renderIcon(decorative.asset);
+    expect(iconAccessibilitySnippet(decorative, other)).toContain("This icon is decorative");
   });
 
   it("server snippets load the piece, then draw it with the current settings", () => {
@@ -82,7 +80,7 @@ describe("code snippets", () => {
       expect(code).toContain(`color: "#123abc"`);
       expect(code).toContain("motifSize: 40.5");
     }
-    const icon = serverIconSnippet(url, doorway, { size: 32, color: "#123abc" });
+    const icon = serverIconSnippet(url, functional, { size: 32, color: "#123abc" });
     expect(icon).toContain(`await fetch("${url}")`);
     expect(icon).toContain(`renderIcon(asset, { size: 32, color: "#123abc" })`);
   });

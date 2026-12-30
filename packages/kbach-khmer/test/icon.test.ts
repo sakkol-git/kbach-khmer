@@ -7,10 +7,10 @@ import {
   validateIconAsset,
   type IconAsset,
 } from "../src/index.js";
-import { devBook } from "../src/fixtures/dev-book.js";
-import { devDoorway } from "../src/fixtures/dev-doorway.js";
-import { devGeometricBorder } from "../src/fixtures/dev-geometric-border.js";
-import { devWovenTile } from "../src/fixtures/dev-woven-tile.js";
+import { devBook } from "./fixtures/dev-book.js";
+import { devDoorway } from "./fixtures/dev-doorway.js";
+import { devGeometricBorder } from "./fixtures/dev-geometric-border.js";
+import { devWovenTile } from "./fixtures/dev-woven-tile.js";
 
 const ICONS = [devDoorway, devBook, devWovenTile] as const;
 

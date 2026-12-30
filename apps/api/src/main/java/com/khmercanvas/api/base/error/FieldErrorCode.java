@@ -15,7 +15,7 @@ public enum FieldErrorCode {
   CONTROL_CHARACTERS,
   /** The ID belongs to another application. */
   TAKEN,
-  /** The ID is kept for the package's own development fixtures. */
+  /** The ID is kept for the library's test shapes. */
   RESERVED,
   /** The artwork, or its source file, cannot be used; {@code issues} can say why. */
   ARTWORK_INVALID

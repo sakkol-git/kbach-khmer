@@ -7,7 +7,7 @@ import {
   validateBorderAsset,
   type HorizontalBorderAsset,
 } from "../src/index.js";
-import { devGeometricBorder } from "../src/fixtures/dev-geometric-border.js";
+import { devGeometricBorder } from "./fixtures/dev-geometric-border.js";
 
 const fixture = devGeometricBorder;
 
@@ -408,9 +408,9 @@ describe("asset validation", () => {
 
 describe("additional development fixtures", () => {
   it("are valid, unreviewed fixtures that render at their defaults", async () => {
-    const { devSteppedBorder } = await import("../src/fixtures/dev-stepped-border.js");
-    const { devDottedBorder } = await import("../src/fixtures/dev-dotted-border.js");
-    const { devCurvedBorder } = await import("../src/fixtures/dev-curved-border.js");
+    const { devSteppedBorder } = await import("./fixtures/dev-stepped-border.js");
+    const { devDottedBorder } = await import("./fixtures/dev-dotted-border.js");
+    const { devCurvedBorder } = await import("./fixtures/dev-curved-border.js");
     for (const asset of [devSteppedBorder, devDottedBorder, devCurvedBorder]) {
       expect(validateBorderAsset(asset)).toBe(asset);
       expect(asset.provenance.kind).toBe("development-fixture");

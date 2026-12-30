@@ -775,7 +775,7 @@
     padding: 0;
     background: none;
   }
-  .docs-section > ul:not(.docs-fixtures) {
+  .docs-section > ul:not(.docs-artwork) {
     display: grid;
     gap: var(--space-2);
     margin: 0;
@@ -785,24 +785,24 @@
   .docs-section li::marker {
     color: var(--color-text-muted);
   }
-  .docs-section > .docs-fixtures {
+  .docs-section > .docs-artwork {
     max-width: none;
     margin: 0;
     padding: 0;
     border-block: 1px solid var(--color-border-subtle);
     list-style: none;
   }
-  .docs-fixtures > li {
+  .docs-artwork > li {
     display: grid;
     grid-template-columns: 6rem minmax(0, 1fr);
     align-items: center;
     gap: var(--space-1) var(--space-5);
     padding-block: var(--space-4);
   }
-  .docs-fixtures > li + li {
+  .docs-artwork > li + li {
     border-top: 1px solid var(--color-border-subtle);
   }
-  .docs-fixtures code {
+  .docs-artwork code {
     grid-column: 2;
     justify-self: start;
     padding: 0;
@@ -818,10 +818,10 @@
     color-scheme: light;
   }
   @media (min-width: 48rem) {
-    .docs-fixtures > li {
+    .docs-artwork > li {
       grid-template-columns: 6rem minmax(0, 1fr) auto;
     }
-    .docs-fixtures code {
+    .docs-artwork code {
       grid-column: 3;
     }
     /* One piece across the page, then two side by side. A piece left alone in

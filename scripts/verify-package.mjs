@@ -8,7 +8,7 @@
  * 3. Install the tarball into a temporary consumer project OUTSIDE the
  *    workspace with npm, so no workspace link or source alias is involved.
  * 4. In a bare Node.js process with browser/network globals made to throw,
- *    import the root, every fixture, study and released asset, render borders
+ *    import the root, every study and released asset, render borders
  *    and icons, and check restricted exports. Released assets and studies must
  *    match their recorded checksums, and studies must say they are unreviewed.
  * 5. Type-check a TypeScript consumer against the packed declarations using
@@ -103,20 +103,6 @@ try {
     "package/dist/engine/render.d.ts",
     "package/dist/engine/svg.d.ts",
     "package/dist/engine/validate.d.ts",
-    "package/dist/fixtures/dev-book.d.ts",
-    "package/dist/fixtures/dev-book.js",
-    "package/dist/fixtures/dev-curved-border.d.ts",
-    "package/dist/fixtures/dev-curved-border.js",
-    "package/dist/fixtures/dev-doorway.d.ts",
-    "package/dist/fixtures/dev-doorway.js",
-    "package/dist/fixtures/dev-dotted-border.d.ts",
-    "package/dist/fixtures/dev-dotted-border.js",
-    "package/dist/fixtures/dev-geometric-border.d.ts",
-    "package/dist/fixtures/dev-geometric-border.js",
-    "package/dist/fixtures/dev-stepped-border.d.ts",
-    "package/dist/fixtures/dev-stepped-border.js",
-    "package/dist/fixtures/dev-woven-tile.d.ts",
-    "package/dist/fixtures/dev-woven-tile.js",
     "package/dist/index.d.ts",
     "package/dist/index.js",
     ...studies.flatMap(({ id }) => [
@@ -167,25 +153,9 @@ assert.ok(rootPath.startsWith(${JSON.stringify(consumer)}), "root resolves insid
 console.log("  ✓ kbach-khmer resolves to " + rootPath);
 
 const lib = await import("kbach-khmer");
-const { devGeometricBorder } = await import("kbach-khmer/fixtures/dev-geometric-border");
-const { devSteppedBorder } = await import("kbach-khmer/fixtures/dev-stepped-border");
-const { devDottedBorder } = await import("kbach-khmer/fixtures/dev-dotted-border");
-const { devCurvedBorder } = await import("kbach-khmer/fixtures/dev-curved-border");
-for (const fixture of [devGeometricBorder, devSteppedBorder, devDottedBorder, devCurvedBorder]) {
-  assert.equal(lib.validateBorderAsset(fixture), fixture);
-  assert.equal(fixture.provenance.kind, "development-fixture");
-}
-console.log("  ✓ all four border fixture subpaths import and validate");
-
-const { devDoorway } = await import("kbach-khmer/fixtures/dev-doorway");
-const { devBook } = await import("kbach-khmer/fixtures/dev-book");
-const { devWovenTile } = await import("kbach-khmer/fixtures/dev-woven-tile");
-for (const icon of [devDoorway, devBook, devWovenTile]) {
-  assert.equal(lib.validateIconAsset(icon), icon);
-  assert.equal(icon.provenance.kind, "development-fixture");
-  assert.equal(icon.review.status, "not-reviewed");
-}
-console.log("  ✓ all three icon fixture subpaths import and validate");
+// The two studies in the README examples.
+const { kbachAngkorBorder } = await import("kbach-khmer/studies/kbach-angkor-border");
+const { romduol } = await import("kbach-khmer/studies/romduol");
 
 ${canonicalJson}
 const { default: manifest } = await import("kbach-khmer/release-manifest.json", { with: { type: "json" } });
@@ -226,40 +196,38 @@ assert.deepEqual(Object.keys(lib).sort(), [
   "exportBorderSvg", "isHexColor", "renderBorder", "renderDrawing", "renderIcon",
   "shapeBounds", "validateBorderAsset", "validateDrawing", "validateIconAsset",
 ]);
-assert.equal("devGeometricBorder" in lib, false);
-assert.equal("devDoorway" in lib, false);
-console.log("  ✓ root exports the public API only (no fixture)");
+console.log("  ✓ root exports the public API only (no artwork)");
 
-const border = lib.renderBorder(devGeometricBorder, { color: "#8B5E34", motifSize: 48 });
-assert.equal(border.backgroundSize, "48px 20px");
+const border = lib.renderBorder(kbachAngkorBorder, { color: "#8B5E34", motifSize: 48 });
+assert.match(border.backgroundSize, /^48px \\d+px$/);
 assert.equal(border.backgroundRepeat, "repeat-x");
 assert.match(border.backgroundImage, /^url\\("data:image\\/svg\\+xml,%3Csvg%20xmlns%3D/);
 assert.ok(decodeURIComponent(border.backgroundImage).includes('fill="#8b5e34"'));
 console.log("  ✓ renderBorder works from the packed package");
 
-const file = lib.exportBorderSvg(devGeometricBorder, { width: 1280, motifSize: 47.3 });
+const file = lib.exportBorderSvg(kbachAngkorBorder, { width: 1280, motifSize: 47.3 });
 assert.equal(file.tileCount, 28);
-assert.ok(file.svg.includes('width="1280" height="16" viewBox="0 0 1280 16"'));
+assert.ok(file.svg.includes(\`width="1280" height="\${file.height}" viewBox="0 0 1280 \${file.height}"\`));
 console.log("  ✓ exportBorderSvg works from the packed package");
 
 // The README example.
-const { svg } = lib.renderIcon(devDoorway, { size: 24, color: "#8B5E34" });
-assert.ok(svg.startsWith('<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true">'));
+const { svg } = lib.renderIcon(romduol, { size: 48, color: "#8B5E34" });
+assert.ok(svg.startsWith('<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 240 240" aria-hidden="true">'));
 assert.ok(svg.includes('fill="#8b5e34"'));
-assert.equal(lib.renderIcon(devBook, { size: 48, label: "Read" }).svg.includes('role="img" aria-label="Read"'), true);
-assert.equal(lib.renderIcon(devWovenTile).fileName, "dev-woven-tile_dev-1_24px.svg");
-assert.throws(() => lib.renderIcon(devDoorway, { size: 23.5 }),
+assert.equal(lib.renderIcon(romduol, { label: "Romduol" }).svg.includes('role="img" aria-label="Romduol"'), true);
+assert.equal(lib.renderIcon(romduol).fileName, \`romduol_\${romduol.revision}_48px.svg\`);
+assert.throws(() => lib.renderIcon(romduol, { size: 23.5 }),
   (e) => e instanceof lib.KbachKhmerError && e.code === "INVALID_OPTION" && e.path === "options.size");
 console.log("  ✓ renderIcon works from the packed package (README example)");
 
-assert.throws(() => lib.renderBorder(devGeometricBorder, { color: "red" }),
+assert.throws(() => lib.renderBorder(kbachAngkorBorder, { color: "red" }),
   (e) => e instanceof lib.KbachKhmerError && e.code === "INVALID_OPTION");
 console.log("  ✓ errors are KbachKhmerError instances");
 
-for (const deep of ["kbach-khmer/dist/engine/render.js", "kbach-khmer/src/index.ts", "kbach-khmer/dist/index.js"]) {
+for (const deep of ["kbach-khmer/dist/engine/render.js", "kbach-khmer/src/index.ts", "kbach-khmer/dist/index.js", "kbach-khmer/fixtures/dev-book"]) {
   await assert.rejects(import(deep), (e) => e.code === "ERR_PACKAGE_PATH_NOT_EXPORTED", deep);
 }
-console.log("  ✓ internal paths are not importable (exports map is enforced)");
+console.log("  ✓ internal paths and test shapes are not importable (exports map is enforced)");
 `,
   );
   console.log(run("node", ["smoke.mjs"], consumer));
@@ -292,25 +260,25 @@ import {
   type BorderRender, type BorderSvgExport, type HorizontalBorderAsset,
   type IconAsset, type IconRender, type RenderIconOptions,
 } from "kbach-khmer";
-import { devGeometricBorder } from "kbach-khmer/fixtures/dev-geometric-border";
-import { devDoorway } from "kbach-khmer/fixtures/dev-doorway";
+import { kbachAngkorBorder } from "kbach-khmer/studies/kbach-angkor-border";
+import { romduol } from "kbach-khmer/studies/romduol";
 ${released.map((a, i) => `import { ${a.exportName} as released${i} } from "${a.importPath}";`).join("\n")}
 
 ${released.map((a, i) => `export const typed${i}: ${a.kind === "icon" ? "IconAsset" : "HorizontalBorderAsset"} = released${i};`).join("\n")}
 
-const icon: IconAsset = devDoorway;
+const icon: IconAsset = romduol;
 const iconOptions: RenderIconOptions = { size: 24, color: "#8B5E34" };
 const rendered: IconRender = renderIcon(icon, iconOptions);
 const iconSvg: string = rendered.svg;
 const purpose: "functional" | "decorative" = rendered.purpose;
 // @ts-expect-error an icon is not a border
-renderBorder(devDoorway);
+renderBorder(romduol);
 // @ts-expect-error a border is not an icon
-renderIcon(devGeometricBorder);
+renderIcon(kbachAngkorBorder);
 // @ts-expect-error unknown icon options are rejected by the types
 renderIcon(icon, { motifSize: 24 });
 
-const asset: HorizontalBorderAsset = devGeometricBorder;
+const asset: HorizontalBorderAsset = kbachAngkorBorder;
 const css: BorderRender = renderBorder(asset, { color: "#000000", motifSize: 20 });
 const repeat: "repeat-x" = css.backgroundRepeat;
 const file: BorderSvgExport = exportBorderSvg(asset, { width: 100 });
@@ -321,8 +289,8 @@ const err: KbachKhmerError | null = null;
 renderBorder(asset, { colour: "#000000" });
 // @ts-expect-error width is required for export
 exportBorderSvg(asset, {});
-// @ts-expect-error the fixture is not exported from the package root
-import { devGeometricBorder as notAtRoot } from "kbach-khmer";
+// @ts-expect-error artwork is not exported from the package root
+import { kbachAngkorBorder as notAtRoot } from "kbach-khmer";
 
 export { repeat, file, max, err, notAtRoot, iconSvg, purpose };
 `,

@@ -2,6 +2,8 @@
 
 **Status** — First version of the website completed on 2026-12-07 for team review. It applies the decisions recorded so far: the flows and wireframes in [document 8](08-user-flows-and-wireframes.md), the interaction references and design-system direction, the draft design tokens in `/design`, and the Kantumruy Pro decision in [document 10](10-thesis-outline-and-evidence-log.md). It builds on the library foundation in [document 11](11-foundation-implementation-record.md). Every asset shown is a development fixture, so this version does not complete any release check in [document 2](02-first-release-scope-and-success-criteria.md) that depends on reviewed artwork.
 
+**Later change (2026-12-30)** — The geometric test shapes that this record calls development fixtures left the package and the website. They are now test data only, in `packages/kbach-khmer/test/fixtures`. The text below describes the first version.
+
 ## What was built
 
 | Part | Result |

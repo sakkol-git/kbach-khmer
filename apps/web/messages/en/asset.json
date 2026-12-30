@@ -7,16 +7,13 @@
   },
   "notFound": "Asset not found",
   "breadcrumb": "Breadcrumb",
-  "samples": "Samples",
   "catalog": "Catalog",
   "heading": {
     "border": {
-      "sample": "Border, geometric sample",
       "published": "Border, published revision {revision}",
       "study": "Border, AI-drawn study from the package"
     },
     "icon": {
-      "sample": "Icon, geometric sample",
       "published": "Icon, published revision {revision}",
       "study": "Icon, AI-drawn study from the package"
     }

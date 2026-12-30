@@ -9,7 +9,7 @@ import { API_BASE_URL } from "../lib/api/config";
 
 /**
  * One quiet line on public pages when the catalog API cannot answer. Published assets
- * are then not shown at all: nothing is substituted from fixtures or caches.
+ * are then not shown at all: nothing is substituted from the package or a cache.
  */
 export function PublicApiError({
   what,

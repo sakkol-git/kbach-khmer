@@ -1,18 +1,56 @@
 import type { CSSProperties, ReactNode } from "react";
-import { inkMask } from "../lib/artwork";
-import { BORDERS } from "../lib/catalog";
+import { renderDrawing, type Drawing } from "kbach-khmer";
+import { maskLayout } from "../lib/artwork";
 import { cx } from "./ui";
 
+/** Bars, diamonds and dots. Plain decoration: not Khmer artwork, and not an asset. */
+const TILE: Drawing = {
+  width: 48,
+  height: 16,
+  shapes: [
+    { type: "rect", x: 0, y: 0, width: 48, height: 1.5 },
+    { type: "rect", x: 0, y: 14.5, width: 48, height: 1.5 },
+    {
+      type: "polygon",
+      points: [
+        [24, 3],
+        [30, 8],
+        [24, 13],
+        [18, 8],
+      ],
+    },
+    {
+      type: "polygon",
+      points: [
+        [0, 3],
+        [6, 8],
+        [0, 13],
+      ],
+    },
+    {
+      type: "polygon",
+      points: [
+        [48, 3],
+        [48, 13],
+        [42, 8],
+      ],
+    },
+    { type: "circle", cx: 12, cy: 8, r: 1.5 },
+    { type: "circle", cx: 36, cy: 8, r: 1.5 },
+  ],
+};
+const TILE_IMAGE = renderDrawing(TILE, { color: "#000000" }).dataUrl;
+
 /**
- * The first sample border with one tile left out, drawn as its construction
+ * A plain pattern with one tile left out, drawn as its construction
  * lines. It marks pages and lists that have nothing to show.
  */
 export function MissingTile({ className }: { readonly className?: string }) {
-  const [entry] = BORDERS;
-  if (!entry) return null;
-  const { width, height } = entry.asset.repeatUnit;
+  const { width, height } = TILE;
   const strip = (side: "left" | "right"): CSSProperties => ({
-    ...inkMask(entry),
+    ...maskLayout(true),
+    maskImage: TILE_IMAGE,
+    WebkitMaskImage: TILE_IMAGE,
     maskPosition: side,
     WebkitMaskPosition: side,
   });

@@ -2,18 +2,13 @@
  * Catalog records for the website.
  *
  * Every entry pairs a library asset definition (rendering data) with the
- * documentation record described in document 06. Two sources feed the public
- * catalog, and the site always says which one an entry comes from:
- * - the library's development fixtures, a static list in this file. None of
- *   them is Khmer artwork, so their Khmer name, source and cultural claims
- *   are deliberately empty.
+ * documentation record described in document 06. Entries have two sources, and
+ * the site always says which one an entry comes from:
  * - assets published through the submission workflow, read from the API's
  *   public endpoints (`lib/api/public.ts`). Their workflow approval is a
  *   visual and technical check, not a cultural review.
- *
- * Fixture IDs start with `dev-`, which the API refuses for new submissions,
- * so the two never share a URL. Should an older record collide anyway, the
- * package fixture wins (see `withoutFixtureIds`).
+ * - the npm package's AI-drawn studies (`lib/study-entries.ts`), which no
+ *   specialist has reviewed.
  *
  * Entries are a discriminated union on `kind`: a border repeats along a line
  * and is rendered with `renderBorder`; an icon is one square drawing rendered
@@ -23,13 +18,6 @@ import type { HorizontalBorderAsset, IconAsset } from "kbach-khmer";
 import type { Locale } from "../i18n/config";
 import { DEMO_SITE } from "./api/config";
 import type { CulturalClaim } from "./claims";
-import { devBook } from "kbach-khmer/fixtures/dev-book";
-import { devDoorway } from "kbach-khmer/fixtures/dev-doorway";
-import { devCurvedBorder } from "kbach-khmer/fixtures/dev-curved-border";
-import { devDottedBorder } from "kbach-khmer/fixtures/dev-dotted-border";
-import { devGeometricBorder } from "kbach-khmer/fixtures/dev-geometric-border";
-import { devSteppedBorder } from "kbach-khmer/fixtures/dev-stepped-border";
-import { devWovenTile } from "kbach-khmer/fixtures/dev-woven-tile";
 
 export type CategoryId = "border" | "icon";
 
@@ -59,7 +47,7 @@ interface EntryBase {
   readonly id: string;
   /** Reviewed Khmer display name. `null` until reviewed. */
   readonly nameKm: string | null;
-  /** English display name (for fixtures, a technical label). */
+  /** English display name. */
   readonly nameEn: string;
   readonly summary: string;
   readonly creator: string;
@@ -75,7 +63,6 @@ interface EntryBase {
    */
   readonly importPath: string | null;
   readonly exportName: string | null;
-  readonly isDevelopmentFixture: boolean;
   /**
    * Set for an asset published through the submission workflow and served by
    * the API; `null` for package assets.
@@ -83,7 +70,7 @@ interface EntryBase {
   readonly publication: PublicationInfo | null;
   /**
    * The revision of this published asset in the package, which can be older
-   * than the one shown; `null` when no revision was released, and for fixtures.
+   * than the one shown; `null` when no revision was released, and for studies.
    */
   readonly release: PackageRelease | null;
 }
@@ -124,11 +111,6 @@ export interface IconEntry extends EntryBase {
   readonly kind: "icon";
   readonly category: "icon";
   readonly asset: IconAsset;
-  /**
-   * What a sample icon tests, in English. Every other icon shows the
-   * translated text for its purpose (`asset.record.use*`).
-   */
-  readonly intendedUse?: string;
   /**
    * Placeholder action word for code examples, e.g. "Open". `null` for a
    * decorative icon, which should not stand alone in a control.
@@ -177,134 +159,11 @@ export function isIconEntry(entry: CatalogEntry): entry is IconEntry {
 /** Names a piece's artwork on every page, so moving between pages carries it along. */
 export const artTransition = (id: string): string => `art-${id}`;
 
-interface FixtureText {
-  readonly exportName: string;
-  readonly nameEn: string;
-  readonly summary: string;
-}
-
-function fixtureRecord(asset: HorizontalBorderAsset | IconAsset, text: FixtureText) {
-  return {
-    id: asset.id,
-    nameKm: null,
-    nameEn: text.nameEn,
-    summary: text.summary,
-    creator: asset.provenance.kind === "development-fixture" ? asset.provenance.author : "",
-    source: null,
-    reuseTerms: "MIT License, as part of the kbach-khmer library.",
-    culturalClaims: [],
-    importPath: `kbach-khmer/fixtures/${asset.id}`,
-    exportName: text.exportName,
-    isDevelopmentFixture: true,
-    publication: null,
-    release: null,
-  } as const;
-}
-
-function borderFixture(asset: HorizontalBorderAsset, text: FixtureText): Exported<BorderEntry> {
-  return { ...fixtureRecord(asset, text), kind: "border", category: "border", asset };
-}
-
-function iconFixture(
-  asset: IconAsset,
-  text: FixtureText & { intendedUse: string; exampleAction: string | null },
-): Exported<IconEntry> {
-  const { intendedUse, exampleAction, ...rest } = text;
-  return {
-    ...fixtureRecord(asset, rest),
-    kind: "icon",
-    category: "icon",
-    asset,
-    intendedUse,
-    exampleAction,
-  };
-}
-
-/** The package fixtures. Each has a package export. */
-export const CATALOG: readonly Exported<CatalogEntry>[] = [
-  borderFixture(devGeometricBorder, {
-    exportName: "devGeometricBorder",
-    nameEn: "Geometric test border",
-    summary:
-      "Top and bottom rules with diamonds and dots. Half-diamonds at each edge join across tiles, which makes seams easy to spot.",
-  }),
-  borderFixture(devSteppedBorder, {
-    exportName: "devSteppedBorder",
-    nameEn: "Stepped test border",
-    summary:
-      "A symmetric stepped silhouette on a baseline. Useful for checking straight edges and proportions at small sizes.",
-  }),
-  borderFixture(devDottedBorder, {
-    exportName: "devDottedBorder",
-    nameEn: "Dotted test border",
-    summary:
-      "Alternating large and small dots between two thin rules. Useful for checking circles and fine detail.",
-  }),
-  borderFixture(devCurvedBorder, {
-    exportName: "devCurvedBorder",
-    nameEn: "Curved test border",
-    summary:
-      "An open oval above a wavy band. Useful for checking curves, a cut-out and a smooth join between tiles.",
-  }),
-  iconFixture(devDoorway, {
-    exportName: "devDoorway",
-    nameEn: "Doorway test icon",
-    summary:
-      "A stepped doorway outline with a pointed opening, standing on a threshold. Useful for checking diagonals and a solid silhouette at 16 px.",
-    intendedUse:
-      "Test of a functional icon, such as one labelling an “Open” or “Enter” action. A functional icon needs an accessible name where it is used.",
-    exampleAction: "Open",
-  }),
-  iconFixture(devBook, {
-    exportName: "devBook",
-    nameEn: "Book test icon",
-    summary:
-      "An open book with two pages and a cover edge. Useful for checking thin gaps and slanted edges at small sizes.",
-    intendedUse:
-      "Test of a functional icon, such as one labelling a “Read” or “Guide” link. A functional icon needs an accessible name where it is used.",
-    exampleAction: "Read",
-  }),
-  iconFixture(devWovenTile, {
-    exportName: "devWovenTile",
-    nameEn: "Woven tile test icon",
-    summary:
-      "A framed square with solid and striped cells. Useful for checking fine parallel lines, which blur first at small sizes.",
-    intendedUse:
-      "Test of a decorative icon: it labels no action and is hidden from assistive technology where it is used.",
-    exampleAction: null,
-  }),
-];
-
-/**
- * Published entries whose ID is not also a package fixture's. A fixture and a
- * published asset never share an ID in practice (the API reserves `dev-`); if
- * they did, the fixture keeps its URL and the published entry is left out.
- */
-export function withoutFixtureIds<T extends { readonly id: string }>(entries: readonly T[]): T[] {
-  const taken = new Set(CATALOG.map((entry) => entry.id));
-  return entries.filter((entry) => !taken.has(entry.id));
-}
-
 /** The API's asset kind for a catalog category. */
 export const CATEGORY_KIND: Record<CategoryId, "icon" | "horizontal-border"> = {
   border: "horizontal-border",
   icon: "icon",
 };
-
-/** Borders only, e.g. for the homepage border demo. */
-export const BORDERS: readonly Exported<BorderEntry>[] = CATALOG.filter(
-  (entry): entry is Exported<BorderEntry> => isBorderEntry(entry),
-);
-
-/** Icons only. */
-export const ICONS: readonly Exported<IconEntry>[] = CATALOG.filter(
-  (entry): entry is Exported<IconEntry> => isIconEntry(entry),
-);
-
-/** The package fixture with this ID. */
-export function findEntry(id: string): Exported<CatalogEntry> | undefined {
-  return CATALOG.find((entry) => entry.id === id);
-}
 
 export interface CatalogFilters {
   readonly query: string;

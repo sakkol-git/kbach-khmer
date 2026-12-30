@@ -88,7 +88,7 @@ class WorkflowIntegrationTests extends IntegrationTest {
     assertThat(unchanged.at("/history").size()).isEqualTo(1);
 
     assertThat(http.post("/api/applications", Map.of("id", "Not Kebab", "kind", "icon")).status()).isEqualTo(422);
-    // Development fixture IDs share the website's /assets/{id} URLs, so they are reserved.
+    // IDs of the library's test shapes are reserved.
     Http.Response reserved = http.post("/api/applications", Map.of("id", "dev-book", "kind", "icon"));
     assertThat(reserved.status()).isEqualTo(422);
     assertThat(reserved.body().at("/fieldErrors/id").asString()).contains("reserved");

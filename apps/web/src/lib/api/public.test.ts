@@ -28,7 +28,6 @@ describe("publicEntry", () => {
       nameKm: null,
       importPath: null,
       exportName: null,
-      isDevelopmentFixture: false,
       publication: { revision: "r1", record: "contract-gate/r1" },
     });
     expect(entry.asset.revision).toBe("r1");

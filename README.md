@@ -12,9 +12,9 @@ backend will manage artwork, metadata, review and publication.
 
 > **Current stage: first web client on the engineering foundation.** The library renders a
 > horizontal repeating border from a validated asset definition, and the website in `apps/web`
-> offers a catalog, playground and documentation. The only assets are seven **development
-> fixtures** made of plain geometric test shapes. **They are not Khmer artwork and have not been
-> culturally reviewed.** Reviewed Khmer artwork in the package is still to come. See the
+> offers a catalog, playground and documentation. The package's only artwork is 128
+> **AI-drawn studies** of named Khmer ornaments. **No Khmer artist or specialist has reviewed
+> them.** Reviewed Khmer artwork in the package is still to come. See the
 > [foundation implementation record](document/11-foundation-implementation-record.md) and the
 > [web client implementation record](document/12-web-client-implementation-record.md).
 
@@ -29,9 +29,9 @@ packages/
     src/
       engine/           # Asset contract, validation, SVG/CSS generation
       assets/           # Reserved for approved, reviewed release assets (empty)
-      fixtures/         # Development fixtures (NOT Khmer artwork)
+      studies/          # AI-drawn studies, not reviewed
       index.ts          # Public API
-    test/               # Vitest tests
+    test/               # Vitest tests; fixtures/ holds plain test shapes (NOT Khmer artwork)
 examples/
   vanilla/              # Plain HTML + JavaScript consumer (Vite)
   vue/                  # Minimal Vue 3 consumer (Vite)
@@ -146,4 +146,5 @@ Anyone with access to the simulator can select its administrator. No live MEAKEA
   [MIT License](packages/kbach-khmer/LICENSE). The rest of the repository and all artwork have no
   license yet, so do not assume any reuse terms for them.
 - **Package.** Version 0.2.0 of [`kbach-khmer`](https://www.npmjs.com/package/kbach-khmer) is on
-  npm, with test samples and the 128 unreviewed studies.
+  npm, with seven geometric test shapes and the 128 unreviewed studies. The next version leaves the
+  test shapes out.

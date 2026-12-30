@@ -3,10 +3,10 @@
 // the library has no Vue dependency and is used through its public entry points.
 import { computed, ref, shallowRef, watchEffect } from "vue";
 import { KbachKhmerError, exportBorderSvg, renderBorder, type BorderRender } from "kbach-khmer";
-// Development fixture: test geometry, NOT Khmer artwork (see the notice on the page).
-import { devGeometricBorder } from "kbach-khmer/fixtures/dev-geometric-border";
+// An AI-drawn study that no specialist has reviewed (see the notice on the page).
+import { kbachAngkorBorder } from "kbach-khmer/studies/kbach-angkor-border";
 
-const asset = devGeometricBorder;
+const asset = kbachAngkorBorder;
 
 const colorText = ref(asset.color.default.toUpperCase());
 // Vue's v-model casts `type="number"` inputs to numbers when it can, and keeps
@@ -66,9 +66,9 @@ const invalid = (path: string) => (error.value?.path === path ? "true" : "false"
 const jsCode = computed(() =>
   [
     'import { renderBorder } from "kbach-khmer";',
-    'import { devGeometricBorder } from "kbach-khmer/fixtures/dev-geometric-border";',
+    'import { kbachAngkorBorder } from "kbach-khmer/studies/kbach-angkor-border";',
     "",
-    `const border = computed(() => renderBorder(devGeometricBorder, { color: "${border.value.color}", motifSize: ${border.value.motifSize} }));`,
+    `const border = computed(() => renderBorder(kbachAngkorBorder, { color: "${border.value.color}", motifSize: ${border.value.motifSize} }));`,
     "",
     "<!-- template -->",
     '<div aria-hidden="true" :style="{',
@@ -109,8 +109,8 @@ function download(): void {
   <main class="page">
     <h1>Kbach Khmer — Vue example</h1>
     <p class="notice">
-      <strong>Development fixture.</strong> This border uses simple geometric test shapes created to
-      exercise the software. It is not Khmer artwork and has not been culturally reviewed.
+      <strong>AI-drawn study.</strong> No Khmer artist or specialist has reviewed this border. Do
+      not present it as authentic Khmer artwork.
     </p>
 
     <!-- Decorative: hidden from assistive technology and outside the reading order. -->

@@ -4,11 +4,10 @@ A framework-independent JavaScript library that draws repeating borders and
 icons as SVG and CSS, from plain, validated data. It is made for Khmer ornament
 in digital interfaces.
 
-> **Early release. It contains no reviewed Khmer artwork yet.** Inside are seven
-> geometric test samples and 128 [studies](#studies): drawings of named Khmer
-> ornaments made by an AI. No Khmer artist or specialist has checked them, and
-> their reuse terms are not decided. Before 1.0, a minor version may change the
-> API.
+> **Early release. It contains no reviewed Khmer artwork yet.** Inside are 128
+> [studies](#studies): drawings of named Khmer ornaments made by an AI. No Khmer
+> artist or specialist has checked them, and their reuse terms are not decided.
+> Before 1.0, a minor version may change the API.
 
 - ESM only, with TypeScript declarations.
 - No runtime dependencies. No React, Vue, DOM, network or backend dependency.
@@ -25,19 +24,12 @@ npm install kbach-khmer
 
 ## Entry points
 
-| Import path                                 | Contents                                                          |
-| ------------------------------------------- | ----------------------------------------------------------------- |
-| `kbach-khmer`                               | Public API: rendering, export, validation, errors and types       |
-| `kbach-khmer/fixtures/dev-geometric-border` | `devGeometricBorder` — **development fixture only**               |
-| `kbach-khmer/fixtures/dev-stepped-border`   | `devSteppedBorder` — **development fixture only**                 |
-| `kbach-khmer/fixtures/dev-dotted-border`    | `devDottedBorder` — **development fixture only**                  |
-| `kbach-khmer/fixtures/dev-curved-border`    | `devCurvedBorder` — **development fixture only**                  |
-| `kbach-khmer/fixtures/dev-doorway`          | `devDoorway` (icon): **development fixture only**                 |
-| `kbach-khmer/fixtures/dev-book`             | `devBook` (icon): **development fixture only**                    |
-| `kbach-khmer/fixtures/dev-woven-tile`       | `devWovenTile` (icon): **development fixture only**               |
-| `kbach-khmer/studies/<study-id>`            | One [study](#studies): **not reviewed**                           |
-| `kbach-khmer/studies.json`                  | The full record of every study                                    |
-| `kbach-khmer/release-manifest.json`         | The released assets: revision, credits, reuse terms and checksums |
+| Import path                         | Contents                                                          |
+| ----------------------------------- | ----------------------------------------------------------------- |
+| `kbach-khmer`                       | Public API: rendering, export, validation, errors and types       |
+| `kbach-khmer/studies/<study-id>`    | One [study](#studies): **not reviewed**                           |
+| `kbach-khmer/studies.json`          | The full record of every study                                    |
+| `kbach-khmer/release-manifest.json` | The released assets: revision, credits, reuse terms and checksums |
 
 Each released asset has its own subpath, `kbach-khmer/assets/<asset-id>`. No
 asset has been released yet. Other paths inside the package are not importable.
@@ -46,19 +38,19 @@ asset has been released yet. Other paths inside the package are not importable.
 
 ```js
 import { renderBorder } from "kbach-khmer";
-// Development fixture — test geometry, NOT Khmer artwork.
-import { devGeometricBorder } from "kbach-khmer/fixtures/dev-geometric-border";
+// An AI-drawn study that no specialist has reviewed.
+import { kbachAngkorBorder } from "kbach-khmer/studies/kbach-angkor-border";
 
-const border = renderBorder(devGeometricBorder, {
+const border = renderBorder(kbachAngkorBorder, {
   color: "#8B5E34",
-  motifSize: 48,
+  motifSize: 96,
 });
 
 element.style.backgroundImage = border.backgroundImage;
 element.style.backgroundRepeat = border.backgroundRepeat; // "repeat-x"
-element.style.backgroundSize = border.backgroundSize; // "48px 20px"
+element.style.backgroundSize = border.backgroundSize; // "96px 124px"
 element.style.backgroundPosition = border.backgroundPosition; // "left top"
-element.style.height = border.height; // "16px"
+element.style.height = border.height; // "120px"
 element.setAttribute("aria-hidden", "true"); // the border is decorative
 ```
 
@@ -73,9 +65,9 @@ Export a complete border as a standalone SVG file:
 ```js
 import { exportBorderSvg } from "kbach-khmer";
 
-const file = exportBorderSvg(devGeometricBorder, { color: "#8B5E34", width: 1280 });
-// file.svg       — complete SVG document, 1280 × 16 px
-// file.fileName  — "dev-geometric-border_dev-1_1280x16.svg"
+const file = exportBorderSvg(kbachAngkorBorder, { color: "#8B5E34", width: 1280 });
+// file.svg       — complete SVG document, 1280 × 120 px
+// file.fileName  — "kbach-angkor-border_study-1_1280x120.svg"
 // file.mimeType  — "image/svg+xml"
 ```
 
@@ -294,9 +286,9 @@ Renders a square icon as one standalone SVG.
 
 ```js
 import { renderIcon } from "kbach-khmer";
-import { devDoorway } from "kbach-khmer/fixtures/dev-doorway";
+import { romduol } from "kbach-khmer/studies/romduol";
 
-const { svg } = renderIcon(devDoorway, { size: 24, color: "#8B5E34" });
+const { svg } = renderIcon(romduol, { size: 48, color: "#8B5E34" });
 ```
 
 | Option  | Type     | Default             | Rule                                                                                             |
@@ -368,7 +360,7 @@ a readable `message`:
 
 ```js
 try {
-  renderBorder(devGeometricBorder, { color: "red" });
+  renderBorder(kbachAngkorBorder, { color: "red" });
 } catch (error) {
   if (error instanceof KbachKhmerError) {
     error.code; // "INVALID_OPTION"
@@ -382,19 +374,19 @@ try {
 
 A horizontal border is plain data (`HorizontalBorderAsset`):
 
-| Field           | Meaning                                                                                                                                                                                                                                          |
-| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `schemaVersion` | `1`                                                                                                                                                                                                                                              |
-| `kind`          | `"horizontal-border"`                                                                                                                                                                                                                            |
-| `id`            | Stable lowercase kebab-case identifier, kept across revisions                                                                                                                                                                                    |
-| `revision`      | Identifier of this exact geometry and metadata revision                                                                                                                                                                                          |
-| `label`         | Plain technical label. **Not** a reviewed Khmer or English name                                                                                                                                                                                  |
-| `repeatUnit`    | `{ width, height }` in user units. A tile's viewBox is `0 0 width height`                                                                                                                                                                        |
-| `shapes`        | `rect`, `polygon`, `circle` or `outline` shapes inside the repeat unit, filled with the foreground color                                                                                                                                         |
-| `color`         | `{ default }` — the single editable color slot, `#RRGGBB`                                                                                                                                                                                        |
-| `motifSize`     | `{ default, min, max }` in CSS pixels of repeat-unit width                                                                                                                                                                                       |
-| `provenance`    | `development-fixture` (test geometry and studies), `release-snapshot` (released from a culturally approved catalog publication; always `approved`), or `catalog-publication` (published by the API from an imported file; always `not-reviewed`) |
-| `review`        | `{ status: "not-reviewed" \| "approved" }`. Fixtures must be `not-reviewed`                                                                                                                                                                      |
+| Field           | Meaning                                                                                                                                                                                                                                        |
+| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `schemaVersion` | `1`                                                                                                                                                                                                                                            |
+| `kind`          | `"horizontal-border"`                                                                                                                                                                                                                          |
+| `id`            | Stable lowercase kebab-case identifier, kept across revisions                                                                                                                                                                                  |
+| `revision`      | Identifier of this exact geometry and metadata revision                                                                                                                                                                                        |
+| `label`         | Plain technical label. **Not** a reviewed Khmer or English name                                                                                                                                                                                |
+| `repeatUnit`    | `{ width, height }` in user units. A tile's viewBox is `0 0 width height`                                                                                                                                                                      |
+| `shapes`        | `rect`, `polygon`, `circle` or `outline` shapes inside the repeat unit, filled with the foreground color                                                                                                                                       |
+| `color`         | `{ default }` — the single editable color slot, `#RRGGBB`                                                                                                                                                                                      |
+| `motifSize`     | `{ default, min, max }` in CSS pixels of repeat-unit width                                                                                                                                                                                     |
+| `provenance`    | `development-fixture` (studies and test shapes), `release-snapshot` (released from a culturally approved catalog publication; always `approved`), or `catalog-publication` (published by the API from an imported file; always `not-reviewed`) |
+| `review`        | `{ status: "not-reviewed" \| "approved" }`. Fixtures must be `not-reviewed`                                                                                                                                                                    |
 
 Geometry is a deliberately narrow, validated vocabulary. The library does not
 parse or sanitize arbitrary SVG; uploaded artwork is converted and validated
@@ -476,13 +468,19 @@ shapes. Add `--api <url>` to rehearse with a running catalog.
 
 ## License
 
-The code and the geometric test samples use the [MIT License](LICENSE).
+The code uses the [MIT License](LICENSE).
 
 The studies and any Khmer artwork added later are not covered by it. Reuse terms
 for the studies are not decided, so use them only for demos and evaluation. Each
 released piece will carry its own terms, listed in `release-manifest.json`.
 
 ## Changes
+
+### Unreleased
+
+- **Breaking:** removed the seven geometric test shapes at
+  `kbach-khmer/fixtures/<id>`. They are now test data only. Import a
+  [study](#studies) or your own asset instead. The next version must be 0.3.0.
 
 ### 0.2.0
 

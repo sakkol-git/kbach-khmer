@@ -71,7 +71,7 @@ export const ${entry.exportName}: ${type} = ${JSON.stringify(definition)};
 `;
 }
 
-/** package.json with one export for each study, after the fixtures. */
+/** package.json with one export for each study. */
 export function packageJsonWithStudies(current, entries) {
   const kept = Object.entries(current.exports).filter(([path]) => !path.startsWith("./studies"));
   const at = kept.findIndex(([path]) => path === "./release-manifest.json");

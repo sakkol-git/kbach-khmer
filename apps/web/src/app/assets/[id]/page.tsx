@@ -12,7 +12,6 @@ import {
   displayName,
   filtersFromParams,
   filtersToSearch,
-  findEntry,
   type CatalogEntry,
 } from "../../../lib/catalog";
 import { studyEntry } from "../../../lib/study-entries";
@@ -34,15 +33,14 @@ interface AssetPageProps {
 }
 
 /**
- * Rendered on every request. Fixtures come from the package (no API call);
- * any other ID is looked up in the API's public endpoint, uncached, so a newly
- * published asset or revision is visible on reload without a rebuild. A study
- * the API does not have, or cannot return, comes from the package.
+ * Rendered on every request. The ID is looked up in the API's public endpoint,
+ * uncached, so a newly published asset or revision is visible on reload without
+ * a rebuild. A study the API does not have, or cannot return, comes from the
+ * package.
  *
  * Not prerendered with `generateStaticParams`: Next.js then renders unknown
  * IDs as static pages too, and a request-time API lookup fails there
- * (DYNAMIC_SERVER_USAGE in production). A fixture ID always means the
- * fixture; the API also refuses such IDs.
+ * (DYNAMIC_SERVER_USAGE in production).
  */
 export const dynamic = "force-dynamic";
 
@@ -53,8 +51,6 @@ type Lookup =
 
 /** One API request per page render, shared by the metadata and the page. */
 const lookup = cache(async (id: string): Promise<Lookup> => {
-  const fixture = findEntry(id);
-  if (fixture) return { kind: "found", entry: fixture };
   try {
     const entry = (await getPublicAsset(id)) ?? studyEntry(id);
     return entry ? { kind: "found", entry } : { kind: "missing" };

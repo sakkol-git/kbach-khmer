@@ -85,7 +85,7 @@ export interface BorderSvgExport {
   /** Standalone SVG document for the COMPLETE border. */
   readonly svg: string;
   readonly mimeType: "image/svg+xml";
-  /** Suggested deterministic file name, e.g. `dev-geometric-border_dev-1_1280x16.svg`. */
+  /** Suggested deterministic file name, e.g. `kbach-angkor-border_study-1_1280x120.svg`. */
   readonly fileName: string;
 }
 

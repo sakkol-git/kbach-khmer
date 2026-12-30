@@ -379,8 +379,7 @@ export function nextActor({ status, culturallyApprovedAt }: Progress): WorkflowR
 /**
  * A suggested asset ID from the working name: lowercase letters, digits and
  * single hyphens, as the API requires. IDs starting with `dev-` are reserved
- * for the package's development fixtures, so such a name gets an `asset-`
- * prefix.
+ * for test shapes, so such a name gets an `asset-` prefix.
  */
 export function suggestId(nameEn: string, kind: AssetKind = "icon"): string {
   const slug = nameEn

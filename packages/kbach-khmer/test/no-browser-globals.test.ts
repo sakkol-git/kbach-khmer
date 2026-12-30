@@ -41,7 +41,7 @@ describe("Node.js import and rendering without browser globals", () => {
 
     vi.resetModules();
     const lib = await import("../src/index.js");
-    const { devGeometricBorder } = await import("../src/fixtures/dev-geometric-border.js");
+    const { devGeometricBorder } = await import("./fixtures/dev-geometric-border.js");
 
     const css = lib.renderBorder(devGeometricBorder, { color: "#224466", motifSize: 30 });
     expect(css.backgroundSize).toBe("30px 14px");
@@ -51,12 +51,12 @@ describe("Node.js import and rendering without browser globals", () => {
       lib.KbachKhmerError,
     );
 
-    const { devDoorway } = await import("../src/fixtures/dev-doorway.js");
+    const { devDoorway } = await import("./fixtures/dev-doorway.js");
     const icon = lib.renderIcon(devDoorway, { size: 32, color: "#224466" });
     expect(icon.svg).toContain('width="32" height="32"');
   });
 
-  it("does not export development fixtures from the package root", async () => {
+  it("exports only the public API from the package root", async () => {
     const lib = await import("../src/index.js");
     expect(Object.keys(lib).sort()).toEqual([
       "BORDER_SCHEMA_VERSION",

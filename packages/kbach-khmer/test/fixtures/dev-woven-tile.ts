@@ -2,14 +2,13 @@
  * DEVELOPMENT FIXTURE — NOT KHMER ARTWORK.
  *
  * A framed square with four cells suggesting a plain weave, drawn by the
- * engineering team on a 24-unit grid to exercise the icon renderer, catalog
- * and playground. It has no Khmer name, cultural meaning or source, and has not been reviewed. Its `purpose` is "decorative" to
- * exercise that code path: it labels no action.
+ * engineering team on a 24-unit grid to exercise the icon renderer. It has no
+ * Khmer name, cultural meaning or source, and has not been reviewed. Its
+ * `purpose` is "decorative" to exercise that code path: it labels no action.
  *
- * Exposed only at `kbach-khmer/fixtures/dev-woven-tile`; never exported from
- * the package root.
+ * Test data only: it is not part of the package.
  */
-import type { IconAsset } from "../engine/contract.js";
+import type { IconAsset } from "../../src/engine/contract.js";
 
 export const devWovenTile: IconAsset = {
   schemaVersion: 1,

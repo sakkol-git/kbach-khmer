@@ -41,7 +41,6 @@ export function studyEntry(id: string): Exported<CatalogEntry> | null {
     culturalClaims: record.culturalClaims as readonly CulturalClaim[],
     importPath: record.importPath,
     exportName: record.exportName,
-    isDevelopmentFixture: false,
     publication: null,
     release: null,
   };
