@@ -8,8 +8,8 @@
  * 3. Install the tarball into a temporary consumer project OUTSIDE the
  *    workspace with npm, so no workspace link or source alias is involved.
  * 4. In a bare Node.js process with browser/network globals made to throw,
- *    import the root, every study and released asset, render borders
- *    and icons, and check restricted exports. Released assets and studies must
+ *    import the root, every study, loader and released asset, render borders,
+ *    icons and loaders, and check restricted exports. Released assets and studies must
  *    match their recorded checksums, and studies must say they are unreviewed.
  * 5. Type-check a TypeScript consumer against the packed declarations using
  *    `moduleResolution: "nodenext"`.
@@ -47,6 +47,7 @@ const { assets: released } = JSON.parse(
   readFileSync(join(pkgDir, "release-manifest.json"), "utf8"),
 );
 const { studies } = JSON.parse(readFileSync(join(pkgDir, "studies.json"), "utf8"));
+const { loaders } = JSON.parse(readFileSync(join(pkgDir, "loaders.json"), "utf8"));
 
 function run(cmd, args, cwd, options = {}) {
   console.log(`$ ${cmd} ${args.join(" ")}  (in ${cwd})`);
@@ -99,16 +100,22 @@ try {
     "package/dist/engine/format.d.ts",
     "package/dist/engine/geometry.d.ts",
     "package/dist/engine/icon.d.ts",
+    "package/dist/engine/loader.d.ts",
     "package/dist/engine/options.d.ts",
     "package/dist/engine/render.d.ts",
     "package/dist/engine/svg.d.ts",
     "package/dist/engine/validate.d.ts",
     "package/dist/index.d.ts",
     "package/dist/index.js",
+    ...loaders.flatMap(({ id }) => [
+      `package/dist/loaders/${id}.d.ts`,
+      `package/dist/loaders/${id}.js`,
+    ]),
     ...studies.flatMap(({ id }) => [
       `package/dist/studies/${id}.d.ts`,
       `package/dist/studies/${id}.js`,
     ]),
+    "package/loaders.json",
     "package/package.json",
     "package/release-manifest.json",
     "package/studies.json",
@@ -191,10 +198,25 @@ for (const entry of studies) {
 }
 console.log("  ✓ " + studies.length + " studies import, match their records, render and say they are unreviewed");
 
+const { default: { loaders } } = await import("kbach-khmer/loaders.json", { with: { type: "json" } });
+for (const entry of loaders) {
+  const { [entry.exportName]: asset, ...rest } = await import(entry.importPath);
+  assert.deepEqual(Object.keys(rest), [], entry.id + " exports only " + entry.exportName);
+  assert.equal(lib.validateLoaderAsset(asset), asset);
+  assert.equal(asset.provenance.kind, "development-fixture");
+  assert.equal(asset.review.status, "not-reviewed");
+  assert.equal(entry.culturalReview, "not-reviewed");
+  assert.equal(createHash("sha256").update(canonicalJson(asset)).digest("hex"), entry.definitionSha256);
+  assert.ok(lib.renderLoader(asset).svg.includes("@keyframes kbach-"));
+  if (entry.progress) assert.equal(lib.renderLoader(asset, { value: 40 }).value, 40);
+}
+console.log("  ✓ " + loaders.length + " loaders import, match their records, render and say they are unreviewed");
+
 assert.deepEqual(Object.keys(lib).sort(), [
-  "BORDER_SCHEMA_VERSION", "ICON_SCHEMA_VERSION", "KbachKhmerError", "TECHNICAL_LIMITS",
-  "exportBorderSvg", "isHexColor", "renderBorder", "renderDrawing", "renderIcon",
-  "shapeBounds", "validateBorderAsset", "validateDrawing", "validateIconAsset",
+  "BORDER_SCHEMA_VERSION", "ICON_SCHEMA_VERSION", "KbachKhmerError", "LOADER_SCHEMA_VERSION",
+  "TECHNICAL_LIMITS", "exportBorderSvg", "isHexColor", "renderBorder", "renderDrawing",
+  "renderIcon", "renderLoader", "shapeBounds", "validateBorderAsset", "validateDrawing",
+  "validateIconAsset", "validateLoaderAsset",
 ]);
 console.log("  ✓ root exports the public API only (no artwork)");
 
@@ -258,10 +280,11 @@ console.log("  ✓ internal paths and test shapes are not importable (exports ma
 import {
   renderBorder, exportBorderSvg, renderIcon, KbachKhmerError, TECHNICAL_LIMITS,
   type BorderRender, type BorderSvgExport, type HorizontalBorderAsset,
-  type IconAsset, type IconRender, type RenderIconOptions,
+  type IconAsset, type IconRender, type RenderIconOptions, renderLoader, type LoaderAsset,
 } from "kbach-khmer";
 import { kbachAngkorBorder } from "kbach-khmer/studies/kbach-angkor-border";
 import { romduol } from "kbach-khmer/studies/romduol";
+import { nagaLoader } from "kbach-khmer/loaders/naga-loader";
 ${released.map((a, i) => `import { ${a.exportName} as released${i} } from "${a.importPath}";`).join("\n")}
 
 ${released.map((a, i) => `export const typed${i}: ${a.kind === "icon" ? "IconAsset" : "HorizontalBorderAsset"} = released${i};`).join("\n")}
@@ -271,6 +294,10 @@ const iconOptions: RenderIconOptions = { size: 24, color: "#8B5E34" };
 const rendered: IconRender = renderIcon(icon, iconOptions);
 const iconSvg: string = rendered.svg;
 const purpose: "functional" | "decorative" = rendered.purpose;
+const loader: LoaderAsset = nagaLoader;
+const progress: number | null = renderLoader(loader, { value: 40 }).value;
+// @ts-expect-error an icon is not a loader
+renderLoader(romduol);
 // @ts-expect-error an icon is not a border
 renderBorder(romduol);
 // @ts-expect-error a border is not an icon
@@ -292,7 +319,7 @@ exportBorderSvg(asset, {});
 // @ts-expect-error artwork is not exported from the package root
 import { kbachAngkorBorder as notAtRoot } from "kbach-khmer";
 
-export { repeat, file, max, err, notAtRoot, iconSvg, purpose };
+export { repeat, file, max, err, notAtRoot, iconSvg, purpose, progress };
 `,
   );
   run(join(root, "node_modules", ".bin", "tsc"), ["-p", "tsconfig.json"], consumer, {

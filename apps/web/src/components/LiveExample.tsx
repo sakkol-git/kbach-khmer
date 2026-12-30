@@ -62,6 +62,17 @@ function Result({ result, color }: { readonly result: LiveResult; readonly color
           className="mx-auto max-w-full bg-contain bg-center bg-no-repeat"
           style={{ width: result.size, height: result.size, backgroundImage: result.dataUrl }}
         />
+      ) : result.kind === "loader" ? (
+        <div
+          role="img"
+          aria-label={t("drawn", { name })}
+          className="mx-auto max-w-full bg-contain bg-center bg-no-repeat"
+          style={{
+            width: result.width,
+            height: result.height,
+            backgroundImage: result.dataUrl,
+          }}
+        />
       ) : (
         <>
           <div className="overflow-x-auto px-4" tabIndex={0} role="region" aria-label={t("file")}>

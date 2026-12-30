@@ -122,6 +122,30 @@ export default function DocsReference() {
         <p>{t.rich("renderIconReturns", { code })}</p>
       </Section>
 
+      <Section id="render-loader" title="renderLoader">
+        <p>{t.rich("renderLoader", { code, link: linkTo("/docs/loaders") })}</p>
+        <Table
+          label={t("optionsOf", { name: "renderLoader" })}
+          columns={optionColumns}
+          rows={[
+            [
+              <code key="n">color</code>,
+              <Type key="t" name="string" />,
+              t.rich("loaderColor", { code }),
+            ],
+            [<code key="n">size</code>, <Type key="t" name="number" />, t("loaderSize")],
+            [<code key="n">duration</code>, <Type key="t" name="number" />, t("loaderDuration")],
+            [<code key="n">value</code>, <Type key="t" name="number" />, t("loaderValue")],
+            [
+              <code key="n">label</code>,
+              <Type key="t" name="string" />,
+              t.rich("loaderLabel", { code }),
+            ],
+          ]}
+        />
+        <p>{t.rich("renderLoaderReturns", { code })}</p>
+      </Section>
+
       <Section id="other-exports">
         <ul>
           <li>{t.rich("validate", { code })}</li>

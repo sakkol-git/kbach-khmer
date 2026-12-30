@@ -3,7 +3,13 @@
  * never evaluated as JavaScript: a call to a known function with a sample and
  * an object of plain values, which is all these examples need.
  */
-import { exportBorderSvg, renderBorder, renderIcon } from "kbach-khmer";
+import {
+  exportBorderSvg,
+  renderBorder,
+  renderIcon,
+  renderLoader,
+  type LoaderAsset,
+} from "kbach-khmer";
 import type { Messages } from "../i18n/messages";
 import type { BorderEntry, Exported, IconEntry } from "./catalog";
 
@@ -13,8 +19,16 @@ type Sample<Entry extends BorderEntry | IconEntry> = Pick<
   "kind" | "nameEn" | "importPath" | "exportName" | "asset"
 >;
 
+export interface LoaderSample {
+  readonly kind: "loader";
+  readonly nameEn: string;
+  readonly importPath: string;
+  readonly exportName: string;
+  readonly asset: LoaderAsset;
+}
+
 /** A piece an example can draw. A page sends its own few, not the whole package. */
-export type LiveSample = Sample<BorderEntry> | Sample<IconEntry>;
+export type LiveSample = Sample<BorderEntry> | Sample<IconEntry> | LoaderSample;
 
 export type OptionValue = string | number | boolean;
 
@@ -39,6 +53,13 @@ export type LiveResult =
       readonly entry: Sample<IconEntry>;
       readonly dataUrl: string;
       readonly size: number;
+    }
+  | {
+      readonly kind: "loader";
+      readonly entry: LoaderSample;
+      readonly dataUrl: string;
+      readonly width: number;
+      readonly height: number;
     };
 
 type BorderStyle = Pick<
@@ -126,6 +147,8 @@ export function parseCall(source: string): LiveCall {
   return { name, asset, options };
 }
 
+const FUNCTIONS = ["renderBorder", "exportBorderSvg", "renderIcon", "renderLoader"];
+
 /** Calls the library as written, so its own checks and messages apply. */
 export function runCall(
   { name, asset, options }: LiveCall,
@@ -138,15 +161,21 @@ export function runCall(
       names: samples.map(({ exportName }) => exportName).join(", "),
     });
   }
-  if (name === "renderIcon") {
-    if (entry.kind !== "icon") throw new ExampleError("isBorder", { name: asset });
+  if (name === "renderLoader" && entry.kind === "loader") {
+    const { dataUrl, width, height } = renderLoader(entry.asset, options);
+    return { kind: "loader", entry, dataUrl, width, height };
+  }
+  if (name === "renderIcon" && entry.kind === "icon") {
     const { dataUrl, size } = renderIcon(entry.asset, options);
     return { kind: "icon", entry, dataUrl, size };
   }
+  if (!FUNCTIONS.includes(name)) throw new ExampleError("notFunction", { name });
+  // A known function with the wrong kind of piece: say which function draws it.
+  if (entry.kind === "icon") throw new ExampleError("isIcon", { name: asset });
+  if (entry.kind === "loader") throw new ExampleError("isLoader", { name: asset });
   if (name !== "renderBorder" && name !== "exportBorderSvg") {
-    throw new ExampleError("notFunction", { name });
+    throw new ExampleError("isBorder", { name: asset });
   }
-  if (entry.kind !== "border") throw new ExampleError("isIcon", { name: asset });
   if (name === "renderBorder") {
     return { kind: "border", entry, style: renderBorder(entry.asset, options) };
   }

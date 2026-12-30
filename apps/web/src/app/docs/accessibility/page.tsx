@@ -26,6 +26,15 @@ export default function DocsAccessibility() {
           <li>{t.rich("iconFunctional", { link: linkTo("/docs/icons#place") })}</li>
         </ul>
       </Section>
+
+      <Section id="loaders">
+        <ul>
+          <li>{t("loaderBeside")}</li>
+          <li>{t.rich("loaderAlone", { code })}</li>
+          <li>{t("loaderMotion")}</li>
+          <li>{t.rich("loaderDone", { code })}</li>
+        </ul>
+      </Section>
     </DocsPage>
   );
 }

@@ -42,6 +42,18 @@
     "placeLabel": "icon placement code",
     "decoration": "Some icons are decoration only, including every ornament study in the package. Their page says so, and they should never stand alone in a button. See <link>accessibility</link>."
   },
+  "loaders": {
+    "description": "Loading animations and progress bars with Khmer ornament.",
+    "lead": "A loader is a small moving drawing for the time a page needs. Some can also show how much is done.",
+    "notReviewed": "Not reviewed",
+    "notReviewedText": "An AI drew these from the forms of the ornament studies. No Khmer artist or specialist has checked them, and the movements are new. They are not a Khmer tradition.",
+    "version": "Loaders are not in version 0.2.0 on npm. They come with the next version.",
+    "waiting": "<code>renderLoader</code> returns an SVG that moves by itself, without a script. <code>duration</code> is the time of one cycle in milliseconds. Try <code>kramaLoader</code>.",
+    "file": "The same SVG also moves as a file in an <code>img</code> element or as a CSS background.",
+    "progress": "When you know how much is done, give a <code>value</code> from 0 to 100. The loader stands still, and its petals or scales fill up in order.",
+    "progressLabel": "progress code",
+    "label": "With a <code>label</code>, screen readers announce the loader as a progress bar. See <link>accessibility</link>."
+  },
   "khmerText": {
     "description": "Set Khmer text beside ornament so that it stays correct and readable.",
     "lead": "Ornament often sits beside Khmer text. A few settings keep that text correct.",
@@ -62,7 +74,11 @@
     "iconBeside": "Beside visible text, leave the icon hidden. The text already says it.",
     "iconAlone": "Alone in a button or link, give the control a name with <code>aria-label</code>.",
     "iconSize": "Make the control at least 44 px wide and tall, even when the icon is 16 px.",
-    "iconFunctional": "Use only a functional icon to stand for an action. See <link>how to place one</link>."
+    "iconFunctional": "Use only a functional icon to stand for an action. See <link>how to place one</link>.",
+    "loaderBeside": "Beside a visible text such as “Loading”, leave the loader hidden. The text already says it.",
+    "loaderAlone": "Alone, give it a <code>label</code>. Screen readers then announce a progress bar, with the amount when you give a <code>value</code>.",
+    "loaderMotion": "When a person’s system asks for less motion, the drawing rests and slowly fades. You do not need to add anything.",
+    "loaderDone": "Remove the loader when the content is ready, and say so in an element with <code>role=\"status\"</code>."
   },
   "studies": {
     "description": "{count} AI-drawn studies of named Khmer ornaments, with sources and open questions.",
@@ -133,6 +149,13 @@
     "exportBorderReturns": "Takes the same options plus a required <code>width</code> and an optional <code>height</code> in whole pixels. Returns a standalone SVG document with its <code>width</code>, <code>height</code>, <code>tileCount</code> and a deterministic <code>fileName</code>.",
     "renderIcon": "<code>renderIcon(asset, options?)</code> draws an icon.",
     "renderIconReturns": "Returns <code>svg</code>, <code>dataUrl</code> and <code>fileName</code>, plus the resolved <code>color</code> and <code>size</code>.",
+    "renderLoader": "<code>renderLoader(asset, options?)</code> draws a loading animation. See <link>all loaders</link>.",
+    "loaderColor": "<code>#RRGGBB</code> hex. Defaults to the loader’s color.",
+    "loaderSize": "Width in whole CSS pixels, within the loader’s own range. The height follows the aspect ratio.",
+    "loaderDuration": "Time of one cycle in whole milliseconds, within the loader’s own range.",
+    "loaderValue": "Progress from 0 to 100. Only for loaders that show progress. Leave it out for an endless loader.",
+    "loaderLabel": "Accessible name. Without it, the SVG is marked <code>aria-hidden=\"true\"</code>.",
+    "renderLoaderReturns": "Returns <code>svg</code>, <code>dataUrl</code> and <code>fileName</code>, plus the resolved <code>color</code>, <code>size</code>, <code>width</code>, <code>height</code>, <code>duration</code> and <code>value</code>.",
     "validate": "<code>validateBorderAsset(value)</code> checks an unknown value against the asset contract and returns it typed.",
     "isHex": "<code>isHexColor(value)</code> is <code>true</code> for a <code>#RRGGBB</code> string.",
     "schema": "<code>BORDER_SCHEMA_VERSION</code> is <code>{version}</code>.",

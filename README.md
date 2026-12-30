@@ -30,6 +30,7 @@ packages/
       engine/           # Asset contract, validation, SVG/CSS generation
       assets/           # Reserved for approved, reviewed release assets (empty)
       studies/          # AI-drawn studies, not reviewed
+      loaders/          # AI-drawn loading animations, not reviewed
       index.ts          # Public API
     test/               # Vitest tests; fixtures/ holds plain test shapes (NOT Khmer artwork)
 examples/

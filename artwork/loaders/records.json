@@ -1,0 +1,1278 @@
+[
+  {
+    "id": "petal-ring-loader",
+    "revision": "study-1",
+    "nameEn": "Petal ring loader",
+    "nameKm": "",
+    "summary": "Twelve lotus petals around a seed head. A light passes from petal to petal. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+    "basedOn": ["lotus-petal-border"],
+    "creator": "Claude (AI), for the KhmerCanvas project",
+    "contributors": [],
+    "source": "New drawing and movement, not traced or copied. The forms come from the project's own studies: lotus-petal-border.",
+    "reuseTerms": "Not decided. Demo and evaluation use only.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 30 December 2026. No third-party artwork was copied or traced.",
+    "minimumSize": "24 px",
+    "culturalClaims": [
+      {
+        "kind": "project-choice",
+        "statement": "The number of petals and the light that passes around them were chosen for a loader. The movement was made for this loader and is not a Khmer tradition.",
+        "source": "Designer's own decision for this drawing, 30 December 2026.",
+        "scope": "This drawing only"
+      }
+    ],
+    "openQuestions": ["No Khmer name was found or confirmed for this animation."],
+    "culturalReview": "not-reviewed",
+    "duration": {
+      "default": 1800,
+      "min": 900,
+      "max": 6000
+    },
+    "size": {
+      "default": 64,
+      "min": 24,
+      "max": 512
+    },
+    "parts": [
+      {
+        "group": "petal-1",
+        "step": true,
+        "motions": [
+          {
+            "type": "trail",
+            "from": 0.18,
+            "phase": 0.0,
+            "times": 1
+          }
+        ]
+      },
+      {
+        "group": "petal-2",
+        "step": true,
+        "motions": [
+          {
+            "type": "trail",
+            "from": 0.18,
+            "phase": 0.9167,
+            "times": 1
+          }
+        ]
+      },
+      {
+        "group": "petal-3",
+        "step": true,
+        "motions": [
+          {
+            "type": "trail",
+            "from": 0.18,
+            "phase": 0.8333,
+            "times": 1
+          }
+        ]
+      },
+      {
+        "group": "petal-4",
+        "step": true,
+        "motions": [
+          {
+            "type": "trail",
+            "from": 0.18,
+            "phase": 0.75,
+            "times": 1
+          }
+        ]
+      },
+      {
+        "group": "petal-5",
+        "step": true,
+        "motions": [
+          {
+            "type": "trail",
+            "from": 0.18,
+            "phase": 0.6667,
+            "times": 1
+          }
+        ]
+      },
+      {
+        "group": "petal-6",
+        "step": true,
+        "motions": [
+          {
+            "type": "trail",
+            "from": 0.18,
+            "phase": 0.5833,
+            "times": 1
+          }
+        ]
+      },
+      {
+        "group": "petal-7",
+        "step": true,
+        "motions": [
+          {
+            "type": "trail",
+            "from": 0.18,
+            "phase": 0.5,
+            "times": 1
+          }
+        ]
+      },
+      {
+        "group": "petal-8",
+        "step": true,
+        "motions": [
+          {
+            "type": "trail",
+            "from": 0.18,
+            "phase": 0.4167,
+            "times": 1
+          }
+        ]
+      },
+      {
+        "group": "petal-9",
+        "step": true,
+        "motions": [
+          {
+            "type": "trail",
+            "from": 0.18,
+            "phase": 0.3333,
+            "times": 1
+          }
+        ]
+      },
+      {
+        "group": "petal-10",
+        "step": true,
+        "motions": [
+          {
+            "type": "trail",
+            "from": 0.18,
+            "phase": 0.25,
+            "times": 1
+          }
+        ]
+      },
+      {
+        "group": "petal-11",
+        "step": true,
+        "motions": [
+          {
+            "type": "trail",
+            "from": 0.18,
+            "phase": 0.1667,
+            "times": 1
+          }
+        ]
+      },
+      {
+        "group": "petal-12",
+        "step": true,
+        "motions": [
+          {
+            "type": "trail",
+            "from": 0.18,
+            "phase": 0.0833,
+            "times": 1
+          }
+        ]
+      },
+      {
+        "group": "heart",
+        "step": false,
+        "motions": []
+      }
+    ]
+  },
+  {
+    "id": "lotus-bloom-loader",
+    "revision": "study-1",
+    "nameEn": "Lotus bloom loader",
+    "nameKm": "",
+    "summary": "A lotus seen from the side. Its seven petals open from a bud and close again. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+    "basedOn": ["lotus-petal-border", "lotus-bud"],
+    "creator": "Claude (AI), for the KhmerCanvas project",
+    "contributors": [],
+    "source": "New drawing and movement, not traced or copied. The forms come from the project's own studies: lotus-petal-border, lotus-bud.",
+    "reuseTerms": "Not decided. Demo and evaluation use only.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 30 December 2026. No third-party artwork was copied or traced.",
+    "minimumSize": "48 px",
+    "culturalClaims": [
+      {
+        "kind": "project-choice",
+        "statement": "Seven petals, the seed head and the stand were chosen so the opening is easy to see. The movement was made for this loader and is not a Khmer tradition.",
+        "source": "Designer's own decision for this drawing, 30 December 2026.",
+        "scope": "This drawing only"
+      }
+    ],
+    "openQuestions": [
+      "No Khmer name was found or confirmed for this animation.",
+      "A Khmer artist should check the shape of the petals and the stand."
+    ],
+    "culturalReview": "not-reviewed",
+    "duration": {
+      "default": 3200,
+      "min": 1600,
+      "max": 10000
+    },
+    "size": {
+      "default": 96,
+      "min": 48,
+      "max": 512
+    },
+    "parts": [
+      {
+        "group": "petal-1",
+        "step": true,
+        "motions": [
+          {
+            "type": "swing",
+            "center": [120, 184],
+            "from": 54.599999999999994,
+            "to": 0,
+            "phase": 0.94,
+            "times": 1
+          }
+        ]
+      },
+      {
+        "group": "petal-2",
+        "step": true,
+        "motions": [
+          {
+            "type": "swing",
+            "center": [120, 184],
+            "from": 36.4,
+            "to": 0,
+            "phase": 0.96,
+            "times": 1
+          }
+        ]
+      },
+      {
+        "group": "petal-3",
+        "step": true,
+        "motions": [
+          {
+            "type": "swing",
+            "center": [120, 184],
+            "from": 18.2,
+            "to": 0,
+            "phase": 0.98,
+            "times": 1
+          }
+        ]
+      },
+      {
+        "group": "petal-4",
+        "step": true,
+        "motions": [
+          {
+            "type": "grow",
+            "center": [120, 184],
+            "from": 0.94,
+            "phase": 0,
+            "times": 1
+          }
+        ]
+      },
+      {
+        "group": "petal-5",
+        "step": true,
+        "motions": [
+          {
+            "type": "swing",
+            "center": [120, 184],
+            "from": -18.2,
+            "to": 0,
+            "phase": 0.98,
+            "times": 1
+          }
+        ]
+      },
+      {
+        "group": "petal-6",
+        "step": true,
+        "motions": [
+          {
+            "type": "swing",
+            "center": [120, 184],
+            "from": -36.4,
+            "to": 0,
+            "phase": 0.96,
+            "times": 1
+          }
+        ]
+      },
+      {
+        "group": "petal-7",
+        "step": true,
+        "motions": [
+          {
+            "type": "swing",
+            "center": [120, 184],
+            "from": -54.599999999999994,
+            "to": 0,
+            "phase": 0.94,
+            "times": 1
+          }
+        ]
+      },
+      {
+        "group": "base",
+        "step": false,
+        "motions": []
+      }
+    ]
+  },
+  {
+    "id": "rosette-loader",
+    "revision": "study-1",
+    "nameEn": "Ceiling rosette loader",
+    "nameKm": "",
+    "summary": "A round flower as carved on ceilings. Its two rings of petals turn against each other. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+    "basedOn": ["scattered-stars-border"],
+    "creator": "Claude (AI), for the KhmerCanvas project",
+    "contributors": [],
+    "source": "New drawing and movement, not traced or copied. The forms come from the project's own studies: scattered-stars-border.",
+    "reuseTerms": "Not decided. Demo and evaluation use only.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 30 December 2026. No third-party artwork was copied or traced.",
+    "minimumSize": "48 px",
+    "culturalClaims": [
+      {
+        "kind": "project-choice",
+        "statement": "The two rings that turn against each other are not a traditional arrangement. The movement was made for this loader and is not a Khmer tradition.",
+        "source": "Designer's own decision for this drawing, 30 December 2026.",
+        "scope": "This drawing only"
+      }
+    ],
+    "openQuestions": [
+      "No Khmer name was found or confirmed for this animation.",
+      "A specialist should confirm whether a turning ceiling flower is suitable."
+    ],
+    "culturalReview": "not-reviewed",
+    "duration": {
+      "default": 12000,
+      "min": 6000,
+      "max": 40000
+    },
+    "size": {
+      "default": 96,
+      "min": 48,
+      "max": 512
+    },
+    "parts": [
+      {
+        "group": "outer-ring",
+        "step": false,
+        "motions": [
+          {
+            "type": "turn",
+            "center": [120, 120],
+            "turns": 1
+          }
+        ]
+      },
+      {
+        "group": "inner-ring",
+        "step": false,
+        "motions": [
+          {
+            "type": "turn",
+            "center": [120, 120],
+            "turns": -1
+          }
+        ]
+      },
+      {
+        "group": "heart",
+        "step": false,
+        "motions": [
+          {
+            "type": "grow",
+            "center": [120, 120],
+            "from": 0.86,
+            "phase": 0,
+            "times": 6
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "krama-loader",
+    "revision": "study-1",
+    "nameEn": "Krama weave loader",
+    "nameKm": "",
+    "summary": "The checks of a krama scarf. The weave fills in from one corner to the other. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+    "basedOn": ["krama"],
+    "creator": "Claude (AI), for the KhmerCanvas project",
+    "contributors": [],
+    "source": "New drawing and movement, not traced or copied. The forms come from the project's own studies: krama.",
+    "reuseTerms": "Not decided. Demo and evaluation use only.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 30 December 2026. No third-party artwork was copied or traced.",
+    "minimumSize": "24 px",
+    "culturalClaims": [
+      {
+        "kind": "project-choice",
+        "statement": "The checks are simplified to five by five. Blue is the default color, as in the krama study. The movement was made for this loader and is not a Khmer tradition.",
+        "source": "Designer's own decision for this drawing, 30 December 2026.",
+        "scope": "This drawing only"
+      }
+    ],
+    "openQuestions": [
+      "No Khmer name was found or confirmed for this animation.",
+      "A weaver should check the order in which the threads appear."
+    ],
+    "culturalReview": "not-reviewed",
+    "duration": {
+      "default": 2400,
+      "min": 1200,
+      "max": 8000
+    },
+    "size": {
+      "default": 64,
+      "min": 24,
+      "max": 512
+    },
+    "parts": [
+      {
+        "group": "thread-1",
+        "step": true,
+        "motions": [
+          {
+            "type": "fade",
+            "from": 0.12,
+            "phase": 0.0,
+            "times": 1
+          }
+        ]
+      },
+      {
+        "group": "thread-2",
+        "step": true,
+        "motions": [
+          {
+            "type": "fade",
+            "from": 0.12,
+            "phase": 0.8889,
+            "times": 1
+          }
+        ]
+      },
+      {
+        "group": "thread-3",
+        "step": true,
+        "motions": [
+          {
+            "type": "fade",
+            "from": 0.12,
+            "phase": 0.7778,
+            "times": 1
+          }
+        ]
+      },
+      {
+        "group": "thread-4",
+        "step": true,
+        "motions": [
+          {
+            "type": "fade",
+            "from": 0.12,
+            "phase": 0.6667,
+            "times": 1
+          }
+        ]
+      },
+      {
+        "group": "thread-5",
+        "step": true,
+        "motions": [
+          {
+            "type": "fade",
+            "from": 0.12,
+            "phase": 0.5556,
+            "times": 1
+          }
+        ]
+      },
+      {
+        "group": "thread-6",
+        "step": true,
+        "motions": [
+          {
+            "type": "fade",
+            "from": 0.12,
+            "phase": 0.4444,
+            "times": 1
+          }
+        ]
+      },
+      {
+        "group": "thread-7",
+        "step": true,
+        "motions": [
+          {
+            "type": "fade",
+            "from": 0.12,
+            "phase": 0.3333,
+            "times": 1
+          }
+        ]
+      },
+      {
+        "group": "thread-8",
+        "step": true,
+        "motions": [
+          {
+            "type": "fade",
+            "from": 0.12,
+            "phase": 0.2222,
+            "times": 1
+          }
+        ]
+      },
+      {
+        "group": "thread-9",
+        "step": true,
+        "motions": [
+          {
+            "type": "fade",
+            "from": 0.12,
+            "phase": 0.1111,
+            "times": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cart-wheel-loader",
+    "revision": "study-1",
+    "nameEn": "Cart wheel loader",
+    "nameKm": "",
+    "summary": "The wooden wheel of an ox cart, with twelve turned spokes, rolling on. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+    "basedOn": ["ox-cart"],
+    "creator": "Claude (AI), for the KhmerCanvas project",
+    "contributors": [],
+    "source": "New drawing and movement, not traced or copied. The forms come from the project's own studies: ox-cart.",
+    "reuseTerms": "Not decided. Demo and evaluation use only.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 30 December 2026. No third-party artwork was copied or traced.",
+    "minimumSize": "32 px",
+    "culturalClaims": [
+      {
+        "kind": "project-choice",
+        "statement": "The wheel is drawn alone and seen straight from the side, with twelve spokes. The movement was made for this loader and is not a Khmer tradition.",
+        "source": "Designer's own decision for this drawing, 30 December 2026.",
+        "scope": "This drawing only"
+      }
+    ],
+    "openQuestions": [
+      "No Khmer name was found or confirmed for this animation.",
+      "Could a turning wheel with spokes be read as a Buddhist symbol? A specialist should advise."
+    ],
+    "culturalReview": "not-reviewed",
+    "duration": {
+      "default": 6000,
+      "min": 3000,
+      "max": 20000
+    },
+    "size": {
+      "default": 64,
+      "min": 32,
+      "max": 512
+    },
+    "parts": [
+      {
+        "group": "wheel",
+        "step": false,
+        "motions": [
+          {
+            "type": "turn",
+            "center": [120, 120],
+            "turns": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "candle-loader",
+    "revision": "study-1",
+    "nameEn": "Candle flame loader",
+    "nameKm": "",
+    "summary": "A candle on a small stand. The flame leans and flickers softly. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+    "basedOn": ["candle-flame-border"],
+    "creator": "Claude (AI), for the KhmerCanvas project",
+    "contributors": [],
+    "source": "New drawing and movement, not traced or copied. The forms come from the project's own studies: candle-flame-border.",
+    "reuseTerms": "Not decided. Demo and evaluation use only.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 30 December 2026. No third-party artwork was copied or traced.",
+    "minimumSize": "32 px",
+    "culturalClaims": [
+      {
+        "kind": "project-choice",
+        "statement": "The stand under the flame was drawn for this loader. The movement was made for this loader and is not a Khmer tradition.",
+        "source": "Designer's own decision for this drawing, 30 December 2026.",
+        "scope": "This drawing only"
+      }
+    ],
+    "openQuestions": [
+      "No Khmer name was found or confirmed for this animation.",
+      "Is a candle suitable for everyday interfaces, given its place in ceremonies?"
+    ],
+    "culturalReview": "not-reviewed",
+    "duration": {
+      "default": 2800,
+      "min": 1400,
+      "max": 9000
+    },
+    "size": {
+      "default": 64,
+      "min": 32,
+      "max": 512
+    },
+    "parts": [
+      {
+        "group": "flame",
+        "step": false,
+        "motions": [
+          {
+            "type": "grow",
+            "center": [120, 168],
+            "from": 0.93,
+            "phase": 0.2,
+            "times": 3
+          },
+          {
+            "type": "swing",
+            "center": [120, 168],
+            "from": -4,
+            "to": 4,
+            "phase": 0,
+            "times": 1
+          }
+        ]
+      },
+      {
+        "group": "heart",
+        "step": false,
+        "motions": [
+          {
+            "type": "grow",
+            "center": [120, 150],
+            "from": 0.8,
+            "phase": 0,
+            "times": 3
+          },
+          {
+            "type": "swing",
+            "center": [120, 168],
+            "from": -6,
+            "to": 6,
+            "phase": 0.06,
+            "times": 1
+          }
+        ]
+      },
+      {
+        "group": "candle",
+        "step": false,
+        "motions": []
+      }
+    ]
+  },
+  {
+    "id": "lotus-buds-loader",
+    "revision": "study-1",
+    "nameEn": "Lotus buds loader",
+    "nameKm": "",
+    "summary": "Three lotus buds that rise one after the other, like the dots of a chat. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+    "basedOn": ["lotus-bud"],
+    "creator": "Claude (AI), for the KhmerCanvas project",
+    "contributors": [],
+    "source": "New drawing and movement, not traced or copied. The forms come from the project's own studies: lotus-bud.",
+    "reuseTerms": "Not decided. Demo and evaluation use only.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 30 December 2026. No third-party artwork was copied or traced.",
+    "minimumSize": "40 px wide",
+    "culturalClaims": [
+      {
+        "kind": "project-choice",
+        "statement": "Three buds take the place of the three dots that many chats use. The movement was made for this loader and is not a Khmer tradition.",
+        "source": "Designer's own decision for this drawing, 30 December 2026.",
+        "scope": "This drawing only"
+      }
+    ],
+    "openQuestions": ["No Khmer name was found or confirmed for this animation."],
+    "culturalReview": "not-reviewed",
+    "duration": {
+      "default": 1400,
+      "min": 800,
+      "max": 5000
+    },
+    "size": {
+      "default": 96,
+      "min": 40,
+      "max": 768
+    },
+    "parts": [
+      {
+        "group": "bud-1",
+        "step": true,
+        "motions": [
+          {
+            "type": "fade",
+            "from": 0.35,
+            "phase": 0.0,
+            "times": 1
+          },
+          {
+            "type": "shift",
+            "x": 0,
+            "y": -22,
+            "phase": 0.0,
+            "times": 1
+          }
+        ]
+      },
+      {
+        "group": "bud-2",
+        "step": true,
+        "motions": [
+          {
+            "type": "fade",
+            "from": 0.35,
+            "phase": 0.84,
+            "times": 1
+          },
+          {
+            "type": "shift",
+            "x": 0,
+            "y": -22,
+            "phase": 0.84,
+            "times": 1
+          }
+        ]
+      },
+      {
+        "group": "bud-3",
+        "step": true,
+        "motions": [
+          {
+            "type": "fade",
+            "from": 0.35,
+            "phase": 0.68,
+            "times": 1
+          },
+          {
+            "type": "shift",
+            "x": 0,
+            "y": -22,
+            "phase": 0.68,
+            "times": 1
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "racing-boat-loader",
+    "revision": "study-1",
+    "nameEn": "Racing boat loader",
+    "nameKm": "",
+    "summary": "A long racing boat. Its crew paddles together while the water runs past. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+    "basedOn": ["racing-boat"],
+    "creator": "Claude (AI), for the KhmerCanvas project",
+    "contributors": [],
+    "source": "New drawing and movement, not traced or copied. The forms come from the project's own studies: racing-boat.",
+    "reuseTerms": "Not decided. Demo and evaluation use only.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 30 December 2026. No third-party artwork was copied or traced.",
+    "minimumSize": "120 px wide",
+    "culturalClaims": [
+      {
+        "kind": "project-choice",
+        "statement": "The boat is turned to face right, the direction the page reads. The movement was made for this loader and is not a Khmer tradition.",
+        "source": "Designer's own decision for this drawing, 30 December 2026.",
+        "scope": "This drawing only"
+      }
+    ],
+    "openQuestions": [
+      "No Khmer name was found or confirmed for this animation.",
+      "Someone who paddles in the Water Festival should check the stroke."
+    ],
+    "culturalReview": "not-reviewed",
+    "duration": {
+      "default": 6000,
+      "min": 3000,
+      "max": 20000
+    },
+    "size": {
+      "default": 160,
+      "min": 120,
+      "max": 768
+    },
+    "parts": [
+      {
+        "group": "boat",
+        "step": false,
+        "motions": [
+          {
+            "type": "shift",
+            "x": 0,
+            "y": 2.5,
+            "phase": 0,
+            "times": 2
+          }
+        ]
+      },
+      {
+        "group": "paddle-1",
+        "step": false,
+        "motions": [
+          {
+            "type": "swing",
+            "center": [186, 146],
+            "from": 9,
+            "to": -9,
+            "phase": 0.0,
+            "times": 4
+          },
+          {
+            "type": "shift",
+            "x": 0,
+            "y": 2.5,
+            "phase": 0,
+            "times": 2
+          }
+        ]
+      },
+      {
+        "group": "paddle-2",
+        "step": false,
+        "motions": [
+          {
+            "type": "swing",
+            "center": [166, 146],
+            "from": 9,
+            "to": -9,
+            "phase": 0.02,
+            "times": 4
+          },
+          {
+            "type": "shift",
+            "x": 0,
+            "y": 2.5,
+            "phase": 0,
+            "times": 2
+          }
+        ]
+      },
+      {
+        "group": "paddle-3",
+        "step": false,
+        "motions": [
+          {
+            "type": "swing",
+            "center": [146, 146],
+            "from": 9,
+            "to": -9,
+            "phase": 0.04,
+            "times": 4
+          },
+          {
+            "type": "shift",
+            "x": 0,
+            "y": 2.5,
+            "phase": 0,
+            "times": 2
+          }
+        ]
+      },
+      {
+        "group": "paddle-4",
+        "step": false,
+        "motions": [
+          {
+            "type": "swing",
+            "center": [126, 146],
+            "from": 9,
+            "to": -9,
+            "phase": 0.06,
+            "times": 4
+          },
+          {
+            "type": "shift",
+            "x": 0,
+            "y": 2.5,
+            "phase": 0,
+            "times": 2
+          }
+        ]
+      },
+      {
+        "group": "paddle-5",
+        "step": false,
+        "motions": [
+          {
+            "type": "swing",
+            "center": [106, 146],
+            "from": 9,
+            "to": -9,
+            "phase": 0.08,
+            "times": 4
+          },
+          {
+            "type": "shift",
+            "x": 0,
+            "y": 2.5,
+            "phase": 0,
+            "times": 2
+          }
+        ]
+      },
+      {
+        "group": "paddle-6",
+        "step": false,
+        "motions": [
+          {
+            "type": "swing",
+            "center": [86, 146],
+            "from": 9,
+            "to": -9,
+            "phase": 0.1,
+            "times": 4
+          },
+          {
+            "type": "shift",
+            "x": 0,
+            "y": 2.5,
+            "phase": 0,
+            "times": 2
+          }
+        ]
+      },
+      {
+        "group": "paddle-7",
+        "step": false,
+        "motions": [
+          {
+            "type": "swing",
+            "center": [66, 146],
+            "from": 9,
+            "to": -9,
+            "phase": 0.12,
+            "times": 4
+          },
+          {
+            "type": "shift",
+            "x": 0,
+            "y": 2.5,
+            "phase": 0,
+            "times": 2
+          }
+        ]
+      },
+      {
+        "group": "water-1",
+        "step": false,
+        "motions": [
+          {
+            "type": "run",
+            "direction": "left",
+            "distance": 40,
+            "times": 6
+          }
+        ]
+      },
+      {
+        "group": "water-2",
+        "step": false,
+        "motions": [
+          {
+            "type": "run",
+            "direction": "left",
+            "distance": 48,
+            "times": 4
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "naga-loader",
+    "revision": "study-1",
+    "nameEn": "Naga progress loader",
+    "nameKm": "",
+    "summary": "A naga with a raised head. A light runs along its scales, or the scales fill up as progress. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+    "basedOn": ["leaf-crested-naga", "naga-scale-border"],
+    "creator": "Claude (AI), for the KhmerCanvas project",
+    "contributors": [],
+    "source": "New drawing and movement, not traced or copied. The forms come from the project's own studies: leaf-crested-naga, naga-scale-border.",
+    "reuseTerms": "Not decided. Demo and evaluation use only.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 30 December 2026. No third-party artwork was copied or traced.",
+    "minimumSize": "160 px wide",
+    "culturalClaims": [
+      {
+        "kind": "project-choice",
+        "statement": "The body is simplified to fifteen scales with a crest, so that it can show progress. The movement was made for this loader and is not a Khmer tradition.",
+        "source": "Designer's own decision for this drawing, 30 December 2026.",
+        "scope": "This drawing only"
+      }
+    ],
+    "openQuestions": [
+      "No Khmer name was found or confirmed for this animation.",
+      "Is a naga that fills up as progress respectful? A specialist should advise."
+    ],
+    "culturalReview": "not-reviewed",
+    "duration": {
+      "default": 2600,
+      "min": 1300,
+      "max": 9000
+    },
+    "size": {
+      "default": 320,
+      "min": 160,
+      "max": 1024
+    },
+    "parts": [
+      {
+        "group": "scale-1",
+        "step": true,
+        "motions": [
+          {
+            "type": "trail",
+            "from": 0.22,
+            "phase": 0.0,
+            "times": 1
+          }
+        ]
+      },
+      {
+        "group": "scale-2",
+        "step": true,
+        "motions": [
+          {
+            "type": "trail",
+            "from": 0.22,
+            "phase": 0.9333,
+            "times": 1
+          }
+        ]
+      },
+      {
+        "group": "scale-3",
+        "step": true,
+        "motions": [
+          {
+            "type": "trail",
+            "from": 0.22,
+            "phase": 0.8667,
+            "times": 1
+          }
+        ]
+      },
+      {
+        "group": "scale-4",
+        "step": true,
+        "motions": [
+          {
+            "type": "trail",
+            "from": 0.22,
+            "phase": 0.8,
+            "times": 1
+          }
+        ]
+      },
+      {
+        "group": "scale-5",
+        "step": true,
+        "motions": [
+          {
+            "type": "trail",
+            "from": 0.22,
+            "phase": 0.7333,
+            "times": 1
+          }
+        ]
+      },
+      {
+        "group": "scale-6",
+        "step": true,
+        "motions": [
+          {
+            "type": "trail",
+            "from": 0.22,
+            "phase": 0.6667,
+            "times": 1
+          }
+        ]
+      },
+      {
+        "group": "scale-7",
+        "step": true,
+        "motions": [
+          {
+            "type": "trail",
+            "from": 0.22,
+            "phase": 0.6,
+            "times": 1
+          }
+        ]
+      },
+      {
+        "group": "scale-8",
+        "step": true,
+        "motions": [
+          {
+            "type": "trail",
+            "from": 0.22,
+            "phase": 0.5333,
+            "times": 1
+          }
+        ]
+      },
+      {
+        "group": "scale-9",
+        "step": true,
+        "motions": [
+          {
+            "type": "trail",
+            "from": 0.22,
+            "phase": 0.4667,
+            "times": 1
+          }
+        ]
+      },
+      {
+        "group": "scale-10",
+        "step": true,
+        "motions": [
+          {
+            "type": "trail",
+            "from": 0.22,
+            "phase": 0.4,
+            "times": 1
+          }
+        ]
+      },
+      {
+        "group": "scale-11",
+        "step": true,
+        "motions": [
+          {
+            "type": "trail",
+            "from": 0.22,
+            "phase": 0.3333,
+            "times": 1
+          }
+        ]
+      },
+      {
+        "group": "scale-12",
+        "step": true,
+        "motions": [
+          {
+            "type": "trail",
+            "from": 0.22,
+            "phase": 0.2667,
+            "times": 1
+          }
+        ]
+      },
+      {
+        "group": "scale-13",
+        "step": true,
+        "motions": [
+          {
+            "type": "trail",
+            "from": 0.22,
+            "phase": 0.2,
+            "times": 1
+          }
+        ]
+      },
+      {
+        "group": "scale-14",
+        "step": true,
+        "motions": [
+          {
+            "type": "trail",
+            "from": 0.22,
+            "phase": 0.1333,
+            "times": 1
+          }
+        ]
+      },
+      {
+        "group": "scale-15",
+        "step": true,
+        "motions": [
+          {
+            "type": "trail",
+            "from": 0.22,
+            "phase": 0.0667,
+            "times": 1
+          }
+        ]
+      },
+      {
+        "group": "head",
+        "step": false,
+        "motions": []
+      }
+    ]
+  },
+  {
+    "id": "vine-loader",
+    "revision": "study-1",
+    "nameEn": "Running vine loader",
+    "nameKm": "",
+    "summary": "A waving vine with leaves that runs between two lines without end. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+    "basedOn": ["phni-voa-border"],
+    "creator": "Claude (AI), for the KhmerCanvas project",
+    "contributors": [],
+    "source": "New drawing and movement, not traced or copied. The forms come from the project's own studies: phni-voa-border.",
+    "reuseTerms": "Not decided. Demo and evaluation use only.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 30 December 2026. No third-party artwork was copied or traced.",
+    "minimumSize": "120 px wide",
+    "culturalClaims": [
+      {
+        "kind": "project-choice",
+        "statement": "The vine itself is the Phni Voa border study. Only the movement is new. The movement was made for this loader and is not a Khmer tradition.",
+        "source": "Designer's own decision for this drawing, 30 December 2026.",
+        "scope": "This drawing only"
+      }
+    ],
+    "openQuestions": ["No Khmer name was found or confirmed for this animation."],
+    "culturalReview": "not-reviewed",
+    "duration": {
+      "default": 3000,
+      "min": 1500,
+      "max": 10000
+    },
+    "size": {
+      "default": 240,
+      "min": 120,
+      "max": 1024
+    },
+    "parts": [
+      {
+        "group": "rails",
+        "step": false,
+        "motions": []
+      },
+      {
+        "group": "vine",
+        "step": false,
+        "motions": [
+          {
+            "type": "run",
+            "direction": "right",
+            "distance": 144,
+            "times": 1
+          }
+        ]
+      }
+    ]
+  }
+]

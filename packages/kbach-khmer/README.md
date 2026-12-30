@@ -1,7 +1,7 @@
 # kbach-khmer
 
-A framework-independent JavaScript library that draws repeating borders and
-icons as SVG and CSS, from plain, validated data. It is made for Khmer ornament
+A framework-independent JavaScript library that draws repeating borders,
+icons and loading animations as SVG and CSS, from plain, validated data. It is made for Khmer ornament
 in digital interfaces.
 
 > **Early release. It contains no reviewed Khmer artwork yet.** Inside are 128
@@ -29,6 +29,8 @@ npm install kbach-khmer
 | `kbach-khmer`                       | Public API: rendering, export, validation, errors and types       |
 | `kbach-khmer/studies/<study-id>`    | One [study](#studies): **not reviewed**                           |
 | `kbach-khmer/studies.json`          | The full record of every study                                    |
+| `kbach-khmer/loaders/<loader-id>`   | One [loader](#loaders): **not reviewed**                          |
+| `kbach-khmer/loaders.json`          | The full record of every loader                                   |
 | `kbach-khmer/release-manifest.json` | The released assets: revision, credits, reuse terms and checksums |
 
 Each released asset has its own subpath, `kbach-khmer/assets/<asset-id>`. No
@@ -226,6 +228,44 @@ To change a study, edit its SVG file or its record in `artwork/studies/`, then
 run `pnpm build:studies`. A study never becomes a released asset by itself: the
 piece has to pass a real cultural review in Studio first.
 
+## Loaders
+
+A loader is a loading animation. These ten were made by an AI from the forms of
+the studies. **No Khmer artist or specialist has reviewed them**, and the
+movements are new: they are not a Khmer tradition. They are not in version 0.2.0
+on npm and come with the next version.
+
+| Loader               | Export             | Name                   | Shows progress | Smallest size |
+| -------------------- | ------------------ | ---------------------- | -------------- | ------------- |
+| `petal-ring-loader`  | `petalRingLoader`  | Petal ring loader      | Yes            | 24 px         |
+| `lotus-bloom-loader` | `lotusBloomLoader` | Lotus bloom loader     | Yes            | 48 px         |
+| `rosette-loader`     | `rosetteLoader`    | Ceiling rosette loader | No             | 48 px         |
+| `krama-loader`       | `kramaLoader`      | Krama weave loader     | Yes            | 24 px         |
+| `cart-wheel-loader`  | `cartWheelLoader`  | Cart wheel loader      | No             | 32 px         |
+| `candle-loader`      | `candleLoader`     | Candle flame loader    | No             | 32 px         |
+| `lotus-buds-loader`  | `lotusBudsLoader`  | Lotus buds loader      | Yes            | 40 px wide    |
+| `racing-boat-loader` | `racingBoatLoader` | Racing boat loader     | No             | 120 px wide   |
+| `naga-loader`        | `nagaLoader`       | Naga progress loader   | Yes            | 160 px wide   |
+| `vine-loader`        | `vineLoader`       | Running vine loader    | No             | 120 px wide   |
+
+```js
+import { renderLoader } from "kbach-khmer";
+import { petalRingLoader } from "kbach-khmer/loaders/petal-ring-loader";
+
+// While you do not know how long it takes:
+element.innerHTML = renderLoader(petalRingLoader, { label: "Loading" }).svg;
+
+// When you know how much is done:
+element.innerHTML = renderLoader(petalRingLoader, { value: 40, label: "Loading" }).svg;
+```
+
+The SVG moves by itself with CSS inside it, so it also works as a file in an
+`<img>` or as a CSS background. No script runs. For people whose system asks
+for less motion, the drawing rests and slowly fades instead.
+
+`kbach-khmer/loaders.json` has the record of each loader. To change one, edit its
+SVG file or its record in `artwork/loaders/`, then run `pnpm build:loaders`.
+
 ## API
 
 ### `renderBorder(asset, options?) → BorderRender`
@@ -301,6 +341,26 @@ The result contains `svg`, `dataUrl` (a CSS `url("data:…")` value), `size`,
 `width`, `height`, `color`, `purpose`, `assetId`, `revision`, `mimeType` and a
 deterministic `fileName`.
 
+### `renderLoader(asset, options?) → LoaderRender`
+
+Renders a loading animation as one standalone SVG.
+
+| Option     | Type     | Default             | Rule                                                                                                                                                 |
+| ---------- | -------- | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `size`     | `number` | asset default       | Width in whole CSS pixels, within the asset's `size.min`–`max`. The height follows                                                                   |
+| `color`    | `string` | asset default color | As for `renderBorder`                                                                                                                                |
+| `duration` | `number` | asset default       | Length of one cycle in whole milliseconds, within the asset's `duration.min`–`max`                                                                   |
+| `value`    | `number` | none                | Progress from 0 to 100. The loader stands still and its steps turn solid in order. Only for loaders that show progress                               |
+| `label`    | `string` | none                | Accessible name, at most 200 characters. With it, the SVG is a `progressbar` with the value. Without it, the SVG is hidden from assistive technology |
+
+The result contains `svg`, `dataUrl`, `size`, `width`, `height`, `duration`,
+`value` (`null` for an endless loader), `color`, `assetId`, `revision`,
+`mimeType` and a deterministic `fileName`.
+
+Render again when the value changes. A page may hold any number of loaders. If
+its Content Security Policy blocks inline styles, use `dataUrl` or a saved file
+instead of inline SVG.
+
 ### `validateBorderAsset(value) → HorizontalBorderAsset`
 
 Validates an unknown value against the asset contract and returns it typed.
@@ -309,6 +369,10 @@ Validates an unknown value against the asset contract and returns it typed.
 ### `validateIconAsset(value) → IconAsset`
 
 The same for an icon. `renderIcon` calls it on every use.
+
+### `validateLoaderAsset(value) → LoaderAsset`
+
+The same for a loader. `renderLoader` calls it on every use.
 
 ### `isHexColor(value) → boolean`
 
@@ -424,6 +488,23 @@ drawn in does not matter.
   ],
 });
 ```
+
+### Loader contract (schema version 1)
+
+A loader (`LoaderAsset`) has the same `id`, `revision`, `label`, `color`,
+`provenance` and `review` fields, and these:
+
+| Field      | Meaning                                                                                   |
+| ---------- | ----------------------------------------------------------------------------------------- |
+| `kind`     | `"loader"`                                                                                |
+| `area`     | `{ width, height }` in user units, the viewBox                                            |
+| `parts`    | The parts that move: `{ shapes, step, motions }`. `step: true` marks one step of progress |
+| `duration` | `{ default, min, max }` of one cycle in milliseconds                                      |
+| `size`     | `{ default, min, max }` of the width in CSS pixels                                        |
+
+A motion is data, never CSS: `turn`, `run`, `swing`, `grow`, `shift`, `fade` or
+`trail`, each with a few numbers. The drawing without any motion must be
+complete. A definition that would flash more than three times a second is refused.
 
 ## Determinism
 

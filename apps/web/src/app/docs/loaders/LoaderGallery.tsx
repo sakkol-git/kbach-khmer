@@ -1,0 +1,78 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+import { useState, type CSSProperties } from "react";
+import { ColorPresets } from "../../../components/ColorPresets";
+import { CopyButton } from "../../../components/CopyButton";
+import { CANVAS, buttonClass, cx } from "../../../components/ui";
+import { DEFAULT_COLOR, stageTheme } from "../../../lib/artwork";
+
+export interface GalleryLoader {
+  readonly id: string;
+  readonly name: string;
+  readonly code: string;
+  /** Markup the package made on the server. */
+  readonly svg: string;
+  readonly wide: boolean;
+  readonly progress: boolean;
+}
+
+/** Every loader, moving. The colors and the pause are plain CSS on the package's own SVG. */
+export function LoaderGallery({ loaders }: { readonly loaders: readonly GalleryLoader[] }) {
+  const t = useTranslations("docsNav.loaders");
+  const [color, setColor] = useState<string>(DEFAULT_COLOR);
+  const [paused, setPaused] = useState(false);
+  return (
+    <div className="grid gap-6">
+      <div className="flex flex-wrap items-center justify-between gap-4">
+        <ColorPresets color={color} onPick={setColor} className="w-72 max-w-full" />
+        <button
+          type="button"
+          className={buttonClass("secondary", "compact")}
+          aria-pressed={paused}
+          onClick={() => setPaused(!paused)}
+        >
+          {t("pause")}
+        </button>
+      </div>
+      <ul className="m-0 grid list-none grid-cols-2 gap-x-4 gap-y-6 p-0 sm:grid-cols-3">
+        {loaders.map(({ id, name, code, svg, wide, progress }) => (
+          <li
+            key={id}
+            className={cx("grid min-w-0 content-start gap-2 text-small", wide && "col-span-full")}
+          >
+            <span
+              data-theme={stageTheme(color)}
+              role="img"
+              aria-label={t("picture", { name })}
+              className={cx(
+                CANVAS,
+                "art-theme grid h-36 place-items-center p-4 [&_path]:fill-(--loader-color) [&_svg]:h-auto [&_svg]:max-h-full [&_svg]:max-w-full",
+                paused && "[&_g]:[animation-play-state:paused]!",
+              )}
+              style={{ "--loader-color": color } as CSSProperties}
+              dangerouslySetInnerHTML={{ __html: svg }}
+            />
+            <span lang="en" className="font-medium">
+              {name}
+            </span>
+            <span className="text-fg-muted">{progress ? t("showsProgress") : t("endless")}</span>
+            <span className="-ml-3 flex flex-wrap">
+              <CopyButton text={code} label={t("codeOf", { name })}>
+                {t("copy")}
+              </CopyButton>
+              <a
+                className={buttonClass("ghost", "compact")}
+                href={`/docs/loaders/${id}.svg`}
+                download
+                aria-label={t("downloadOf", { name })}
+              >
+                {t("download")}
+              </a>
+            </span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}

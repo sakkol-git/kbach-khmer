@@ -1,0 +1,356 @@
+{
+  "loadersVersion": 1,
+  "loaders": [
+    {
+      "id": "petal-ring-loader",
+      "revision": "study-1",
+      "nameEn": "Petal ring loader",
+      "nameKm": "",
+      "summary": "Twelve lotus petals around a seed head. A light passes from petal to petal. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+      "basedOn": ["lotus-petal-border"],
+      "creator": "Claude (AI), for the KhmerCanvas project",
+      "contributors": [],
+      "source": "New drawing and movement, not traced or copied. The forms come from the project's own studies: lotus-petal-border.",
+      "reuseTerms": "Not decided. Demo and evaluation use only.",
+      "permissionEvidence": "Drawn by an AI at the project owner's request on 30 December 2026. No third-party artwork was copied or traced.",
+      "minimumSize": "24 px",
+      "culturalClaims": [
+        {
+          "kind": "project-choice",
+          "statement": "The number of petals and the light that passes around them were chosen for a loader. The movement was made for this loader and is not a Khmer tradition.",
+          "source": "Designer's own decision for this drawing, 30 December 2026.",
+          "scope": "This drawing only"
+        }
+      ],
+      "openQuestions": ["No Khmer name was found or confirmed for this animation."],
+      "culturalReview": "not-reviewed",
+      "duration": { "default": 1800, "min": 900, "max": 6000 },
+      "size": { "default": 64, "min": 24, "max": 512 },
+      "area": { "width": 240, "height": 240 },
+      "progress": true,
+      "color": "#b5462f",
+      "importPath": "kbach-khmer/loaders/petal-ring-loader",
+      "exportName": "petalRingLoader",
+      "sourceSha256": "dca3910a26371ecdda97a46935d5cc14d6385eb1b125de36a354df3f2d6e4e8b",
+      "definitionSha256": "e353abb2d0cd615cada0b0c07d0ffcd3ee67d9bb5ddbea5f4eb2a76293aee740"
+    },
+    {
+      "id": "lotus-bloom-loader",
+      "revision": "study-1",
+      "nameEn": "Lotus bloom loader",
+      "nameKm": "",
+      "summary": "A lotus seen from the side. Its seven petals open from a bud and close again. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+      "basedOn": ["lotus-petal-border", "lotus-bud"],
+      "creator": "Claude (AI), for the KhmerCanvas project",
+      "contributors": [],
+      "source": "New drawing and movement, not traced or copied. The forms come from the project's own studies: lotus-petal-border, lotus-bud.",
+      "reuseTerms": "Not decided. Demo and evaluation use only.",
+      "permissionEvidence": "Drawn by an AI at the project owner's request on 30 December 2026. No third-party artwork was copied or traced.",
+      "minimumSize": "48 px",
+      "culturalClaims": [
+        {
+          "kind": "project-choice",
+          "statement": "Seven petals, the seed head and the stand were chosen so the opening is easy to see. The movement was made for this loader and is not a Khmer tradition.",
+          "source": "Designer's own decision for this drawing, 30 December 2026.",
+          "scope": "This drawing only"
+        }
+      ],
+      "openQuestions": [
+        "No Khmer name was found or confirmed for this animation.",
+        "A Khmer artist should check the shape of the petals and the stand."
+      ],
+      "culturalReview": "not-reviewed",
+      "duration": { "default": 3200, "min": 1600, "max": 10000 },
+      "size": { "default": 96, "min": 48, "max": 512 },
+      "area": { "width": 240, "height": 240 },
+      "progress": true,
+      "color": "#b5462f",
+      "importPath": "kbach-khmer/loaders/lotus-bloom-loader",
+      "exportName": "lotusBloomLoader",
+      "sourceSha256": "365b072d7affb234f4eff4d6efd62b6a38f77080ad7e9181612f043376d7f2f7",
+      "definitionSha256": "64830bef40a2be7bc762cbefa76a97bdf8baddd31712dc923572546f1673bcf6"
+    },
+    {
+      "id": "rosette-loader",
+      "revision": "study-1",
+      "nameEn": "Ceiling rosette loader",
+      "nameKm": "",
+      "summary": "A round flower as carved on ceilings. Its two rings of petals turn against each other. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+      "basedOn": ["scattered-stars-border"],
+      "creator": "Claude (AI), for the KhmerCanvas project",
+      "contributors": [],
+      "source": "New drawing and movement, not traced or copied. The forms come from the project's own studies: scattered-stars-border.",
+      "reuseTerms": "Not decided. Demo and evaluation use only.",
+      "permissionEvidence": "Drawn by an AI at the project owner's request on 30 December 2026. No third-party artwork was copied or traced.",
+      "minimumSize": "48 px",
+      "culturalClaims": [
+        {
+          "kind": "project-choice",
+          "statement": "The two rings that turn against each other are not a traditional arrangement. The movement was made for this loader and is not a Khmer tradition.",
+          "source": "Designer's own decision for this drawing, 30 December 2026.",
+          "scope": "This drawing only"
+        }
+      ],
+      "openQuestions": [
+        "No Khmer name was found or confirmed for this animation.",
+        "A specialist should confirm whether a turning ceiling flower is suitable."
+      ],
+      "culturalReview": "not-reviewed",
+      "duration": { "default": 12000, "min": 6000, "max": 40000 },
+      "size": { "default": 96, "min": 48, "max": 512 },
+      "area": { "width": 240, "height": 240 },
+      "progress": false,
+      "color": "#96702a",
+      "importPath": "kbach-khmer/loaders/rosette-loader",
+      "exportName": "rosetteLoader",
+      "sourceSha256": "413ae3d52e943e4a31bd60a7833c3ea023a1ad6772cef36089ff11333949a92d",
+      "definitionSha256": "9cd876d50a7c997e397faba1515a87f8166bea89d0ec5d0d6223024884dcb1ec"
+    },
+    {
+      "id": "krama-loader",
+      "revision": "study-1",
+      "nameEn": "Krama weave loader",
+      "nameKm": "",
+      "summary": "The checks of a krama scarf. The weave fills in from one corner to the other. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+      "basedOn": ["krama"],
+      "creator": "Claude (AI), for the KhmerCanvas project",
+      "contributors": [],
+      "source": "New drawing and movement, not traced or copied. The forms come from the project's own studies: krama.",
+      "reuseTerms": "Not decided. Demo and evaluation use only.",
+      "permissionEvidence": "Drawn by an AI at the project owner's request on 30 December 2026. No third-party artwork was copied or traced.",
+      "minimumSize": "24 px",
+      "culturalClaims": [
+        {
+          "kind": "project-choice",
+          "statement": "The checks are simplified to five by five. Blue is the default color, as in the krama study. The movement was made for this loader and is not a Khmer tradition.",
+          "source": "Designer's own decision for this drawing, 30 December 2026.",
+          "scope": "This drawing only"
+        }
+      ],
+      "openQuestions": [
+        "No Khmer name was found or confirmed for this animation.",
+        "A weaver should check the order in which the threads appear."
+      ],
+      "culturalReview": "not-reviewed",
+      "duration": { "default": 2400, "min": 1200, "max": 8000 },
+      "size": { "default": 64, "min": 24, "max": 512 },
+      "area": { "width": 240, "height": 240 },
+      "progress": true,
+      "color": "#2f4b7c",
+      "importPath": "kbach-khmer/loaders/krama-loader",
+      "exportName": "kramaLoader",
+      "sourceSha256": "5686546dd165ae291a3bcf3b538091f5aa55576f6e69cd0ac200cbaf57f2d741",
+      "definitionSha256": "6594a863b680665076cb7b8bc8878512fc11c94c4066ff61b5e84ebdcf8cc0da"
+    },
+    {
+      "id": "cart-wheel-loader",
+      "revision": "study-1",
+      "nameEn": "Cart wheel loader",
+      "nameKm": "",
+      "summary": "The wooden wheel of an ox cart, with twelve turned spokes, rolling on. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+      "basedOn": ["ox-cart"],
+      "creator": "Claude (AI), for the KhmerCanvas project",
+      "contributors": [],
+      "source": "New drawing and movement, not traced or copied. The forms come from the project's own studies: ox-cart.",
+      "reuseTerms": "Not decided. Demo and evaluation use only.",
+      "permissionEvidence": "Drawn by an AI at the project owner's request on 30 December 2026. No third-party artwork was copied or traced.",
+      "minimumSize": "32 px",
+      "culturalClaims": [
+        {
+          "kind": "project-choice",
+          "statement": "The wheel is drawn alone and seen straight from the side, with twelve spokes. The movement was made for this loader and is not a Khmer tradition.",
+          "source": "Designer's own decision for this drawing, 30 December 2026.",
+          "scope": "This drawing only"
+        }
+      ],
+      "openQuestions": [
+        "No Khmer name was found or confirmed for this animation.",
+        "Could a turning wheel with spokes be read as a Buddhist symbol? A specialist should advise."
+      ],
+      "culturalReview": "not-reviewed",
+      "duration": { "default": 6000, "min": 3000, "max": 20000 },
+      "size": { "default": 64, "min": 32, "max": 512 },
+      "area": { "width": 240, "height": 240 },
+      "progress": false,
+      "color": "#8b5e34",
+      "importPath": "kbach-khmer/loaders/cart-wheel-loader",
+      "exportName": "cartWheelLoader",
+      "sourceSha256": "7dd6d92e9a6818e67ee3b8eaa9cd659da8c9f339b8aa91bf0221b8efedbe071f",
+      "definitionSha256": "750bac56dc7cc4a781eb892fd10c9a48244e0905c1464753d3fad36098bb5732"
+    },
+    {
+      "id": "candle-loader",
+      "revision": "study-1",
+      "nameEn": "Candle flame loader",
+      "nameKm": "",
+      "summary": "A candle on a small stand. The flame leans and flickers softly. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+      "basedOn": ["candle-flame-border"],
+      "creator": "Claude (AI), for the KhmerCanvas project",
+      "contributors": [],
+      "source": "New drawing and movement, not traced or copied. The forms come from the project's own studies: candle-flame-border.",
+      "reuseTerms": "Not decided. Demo and evaluation use only.",
+      "permissionEvidence": "Drawn by an AI at the project owner's request on 30 December 2026. No third-party artwork was copied or traced.",
+      "minimumSize": "32 px",
+      "culturalClaims": [
+        {
+          "kind": "project-choice",
+          "statement": "The stand under the flame was drawn for this loader. The movement was made for this loader and is not a Khmer tradition.",
+          "source": "Designer's own decision for this drawing, 30 December 2026.",
+          "scope": "This drawing only"
+        }
+      ],
+      "openQuestions": [
+        "No Khmer name was found or confirmed for this animation.",
+        "Is a candle suitable for everyday interfaces, given its place in ceremonies?"
+      ],
+      "culturalReview": "not-reviewed",
+      "duration": { "default": 2800, "min": 1400, "max": 9000 },
+      "size": { "default": 64, "min": 32, "max": 512 },
+      "area": { "width": 240, "height": 240 },
+      "progress": false,
+      "color": "#a3312a",
+      "importPath": "kbach-khmer/loaders/candle-loader",
+      "exportName": "candleLoader",
+      "sourceSha256": "db3f8560999a9fd3252c9ea29b0891b0052f9a02062a7b656a938e419c805f53",
+      "definitionSha256": "0419636f140afae773a1266cea770e23a686ad29a6610180c61abd714ed3126a"
+    },
+    {
+      "id": "lotus-buds-loader",
+      "revision": "study-1",
+      "nameEn": "Lotus buds loader",
+      "nameKm": "",
+      "summary": "Three lotus buds that rise one after the other, like the dots of a chat. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+      "basedOn": ["lotus-bud"],
+      "creator": "Claude (AI), for the KhmerCanvas project",
+      "contributors": [],
+      "source": "New drawing and movement, not traced or copied. The forms come from the project's own studies: lotus-bud.",
+      "reuseTerms": "Not decided. Demo and evaluation use only.",
+      "permissionEvidence": "Drawn by an AI at the project owner's request on 30 December 2026. No third-party artwork was copied or traced.",
+      "minimumSize": "40 px wide",
+      "culturalClaims": [
+        {
+          "kind": "project-choice",
+          "statement": "Three buds take the place of the three dots that many chats use. The movement was made for this loader and is not a Khmer tradition.",
+          "source": "Designer's own decision for this drawing, 30 December 2026.",
+          "scope": "This drawing only"
+        }
+      ],
+      "openQuestions": ["No Khmer name was found or confirmed for this animation."],
+      "culturalReview": "not-reviewed",
+      "duration": { "default": 1400, "min": 800, "max": 5000 },
+      "size": { "default": 96, "min": 40, "max": 768 },
+      "area": { "width": 240, "height": 120 },
+      "progress": true,
+      "color": "#b5462f",
+      "importPath": "kbach-khmer/loaders/lotus-buds-loader",
+      "exportName": "lotusBudsLoader",
+      "sourceSha256": "547000db437ac8b5183a73a70be2c696215729ee70431a7c6314053123ac876b",
+      "definitionSha256": "38e529a95cd224501287bf16a8a157fdfa3f3fe29ac327f1b8c44b984393e2bb"
+    },
+    {
+      "id": "racing-boat-loader",
+      "revision": "study-1",
+      "nameEn": "Racing boat loader",
+      "nameKm": "",
+      "summary": "A long racing boat. Its crew paddles together while the water runs past. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+      "basedOn": ["racing-boat"],
+      "creator": "Claude (AI), for the KhmerCanvas project",
+      "contributors": [],
+      "source": "New drawing and movement, not traced or copied. The forms come from the project's own studies: racing-boat.",
+      "reuseTerms": "Not decided. Demo and evaluation use only.",
+      "permissionEvidence": "Drawn by an AI at the project owner's request on 30 December 2026. No third-party artwork was copied or traced.",
+      "minimumSize": "120 px wide",
+      "culturalClaims": [
+        {
+          "kind": "project-choice",
+          "statement": "The boat is turned to face right, the direction the page reads. The movement was made for this loader and is not a Khmer tradition.",
+          "source": "Designer's own decision for this drawing, 30 December 2026.",
+          "scope": "This drawing only"
+        }
+      ],
+      "openQuestions": [
+        "No Khmer name was found or confirmed for this animation.",
+        "Someone who paddles in the Water Festival should check the stroke."
+      ],
+      "culturalReview": "not-reviewed",
+      "duration": { "default": 6000, "min": 3000, "max": 20000 },
+      "size": { "default": 160, "min": 120, "max": 768 },
+      "area": { "width": 240, "height": 216 },
+      "progress": false,
+      "color": "#8a4a2a",
+      "importPath": "kbach-khmer/loaders/racing-boat-loader",
+      "exportName": "racingBoatLoader",
+      "sourceSha256": "ffce30604d476020d3947f9699a987734c2dc8f05c8c504c33f932351ff7cc26",
+      "definitionSha256": "0d29a739a5c95796e1bc70e3305fe28280ad0c13565c9fde9dd9506e48f5c864"
+    },
+    {
+      "id": "naga-loader",
+      "revision": "study-1",
+      "nameEn": "Naga progress loader",
+      "nameKm": "",
+      "summary": "A naga with a raised head. A light runs along its scales, or the scales fill up as progress. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+      "basedOn": ["leaf-crested-naga", "naga-scale-border"],
+      "creator": "Claude (AI), for the KhmerCanvas project",
+      "contributors": [],
+      "source": "New drawing and movement, not traced or copied. The forms come from the project's own studies: leaf-crested-naga, naga-scale-border.",
+      "reuseTerms": "Not decided. Demo and evaluation use only.",
+      "permissionEvidence": "Drawn by an AI at the project owner's request on 30 December 2026. No third-party artwork was copied or traced.",
+      "minimumSize": "160 px wide",
+      "culturalClaims": [
+        {
+          "kind": "project-choice",
+          "statement": "The body is simplified to fifteen scales with a crest, so that it can show progress. The movement was made for this loader and is not a Khmer tradition.",
+          "source": "Designer's own decision for this drawing, 30 December 2026.",
+          "scope": "This drawing only"
+        }
+      ],
+      "openQuestions": [
+        "No Khmer name was found or confirmed for this animation.",
+        "Is a naga that fills up as progress respectful? A specialist should advise."
+      ],
+      "culturalReview": "not-reviewed",
+      "duration": { "default": 2600, "min": 1300, "max": 9000 },
+      "size": { "default": 320, "min": 160, "max": 1024 },
+      "area": { "width": 640, "height": 124 },
+      "progress": true,
+      "color": "#326453",
+      "importPath": "kbach-khmer/loaders/naga-loader",
+      "exportName": "nagaLoader",
+      "sourceSha256": "9c31c3ab24519d2a8dfa0a5ca1106cdd8cf65faaf8243a484860962aa30aee72",
+      "definitionSha256": "44268feb7890c90f36ff671b33267197989d66d05bb1d27b24b20a6f38d7ecf2"
+    },
+    {
+      "id": "vine-loader",
+      "revision": "study-1",
+      "nameEn": "Running vine loader",
+      "nameKm": "",
+      "summary": "A waving vine with leaves that runs between two lines without end. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+      "basedOn": ["phni-voa-border"],
+      "creator": "Claude (AI), for the KhmerCanvas project",
+      "contributors": [],
+      "source": "New drawing and movement, not traced or copied. The forms come from the project's own studies: phni-voa-border.",
+      "reuseTerms": "Not decided. Demo and evaluation use only.",
+      "permissionEvidence": "Drawn by an AI at the project owner's request on 30 December 2026. No third-party artwork was copied or traced.",
+      "minimumSize": "120 px wide",
+      "culturalClaims": [
+        {
+          "kind": "project-choice",
+          "statement": "The vine itself is the Phni Voa border study. Only the movement is new. The movement was made for this loader and is not a Khmer tradition.",
+          "source": "Designer's own decision for this drawing, 30 December 2026.",
+          "scope": "This drawing only"
+        }
+      ],
+      "openQuestions": ["No Khmer name was found or confirmed for this animation."],
+      "culturalReview": "not-reviewed",
+      "duration": { "default": 3000, "min": 1500, "max": 10000 },
+      "size": { "default": 240, "min": 120, "max": 1024 },
+      "area": { "width": 432, "height": 94 },
+      "progress": false,
+      "color": "#3f6b54",
+      "importPath": "kbach-khmer/loaders/vine-loader",
+      "exportName": "vineLoader",
+      "sourceSha256": "aeb2793ae5f2d301c60926a0539cc24420d927b336bbac60ce92eac4b65d29c2",
+      "definitionSha256": "b26cff4fd97605a290d49e22159c2a9019e2dd01119fd1a2f9f343749d686c1c"
+    }
+  ]
+}

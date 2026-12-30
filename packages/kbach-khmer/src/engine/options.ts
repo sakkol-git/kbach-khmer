@@ -2,6 +2,9 @@
 import { KbachKhmerError } from "./errors.js";
 import { isHexColor } from "./validate.js";
 
+/** Longest accepted `label` option, in characters. */
+const MAX_LABEL_LENGTH = 200;
+
 export type UnknownRecord = Record<string, unknown>;
 
 export function readOptions(value: unknown, allowed: readonly string[]): UnknownRecord {
@@ -35,4 +38,45 @@ export function resolveColor(
     );
   }
   return color.toLowerCase();
+}
+
+/** A whole number within the range that an asset declares, or the asset's default. */
+export function resolveWhole(
+  value: unknown,
+  option: string,
+  range: { readonly default: number; readonly min: number; readonly max: number },
+  unit: string,
+  owner: string,
+): number {
+  const number = value === undefined ? range.default : value;
+  if (typeof number !== "number" || !Number.isInteger(number)) {
+    throw new KbachKhmerError(
+      "INVALID_OPTION",
+      `options.${option}`,
+      `must be a whole number of ${unit}; received ${String(number)}`,
+    );
+  }
+  if (number < range.min || number > range.max) {
+    throw new KbachKhmerError(
+      "INVALID_OPTION",
+      `options.${option}`,
+      `must be between ${range.min} and ${range.max} ${unit} for ${owner}; received ${number}`,
+    );
+  }
+  return number;
+}
+
+export function resolveLabel(value: unknown): string | undefined {
+  if (value === undefined) return undefined;
+  if (typeof value !== "string" || value.trim().length === 0) {
+    throw new KbachKhmerError("INVALID_OPTION", "options.label", "must be a non-empty string");
+  }
+  if (value.length > MAX_LABEL_LENGTH) {
+    throw new KbachKhmerError(
+      "INVALID_OPTION",
+      "options.label",
+      `must be at most ${MAX_LABEL_LENGTH} characters`,
+    );
+  }
+  return value.trim();
 }

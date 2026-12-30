@@ -3,9 +3,11 @@ import {
   type BorderShape,
   type Drawing,
   ICON_SCHEMA_VERSION,
+  LOADER_SCHEMA_VERSION,
   TECHNICAL_LIMITS,
   type HorizontalBorderAsset,
   type IconAsset,
+  type LoaderAsset,
   type OutlineContour,
 } from "./contract.js";
 import { KbachKhmerError } from "./errors.js";
@@ -249,6 +251,24 @@ function validateShapes(
   }
 }
 
+function validateRange(
+  value: unknown,
+  path: string,
+  lowest: number,
+  highest: number,
+): { min: number; max: number } {
+  const range = expectObject(value, path);
+  expectKeys(range, path, ["default", "min", "max"]);
+  const min = expectFinite(range.min, `${path}.min`);
+  const max = expectFinite(range.max, `${path}.max`);
+  const def = expectFinite(range.default, `${path}.default`);
+  expectInRange(min, `${path}.min`, lowest, highest);
+  expectInRange(max, `${path}.max`, lowest, highest);
+  if (min > max) invalid(path, "min must not be greater than max");
+  expectInRange(def, `${path}.default`, min, max);
+  return { min, max };
+}
+
 function validateColor(value: unknown): void {
   const color = expectObject(value, "asset.color");
   expectKeys(color, "asset.color", ["default"]);
@@ -371,16 +391,8 @@ export function validateBorderAsset(value: unknown): HorizontalBorderAsset {
   validateShapes(asset.shapes, width, height, "repeat unit");
   validateColor(asset.color);
 
-  const size = expectObject(asset.motifSize, "asset.motifSize");
-  expectKeys(size, "asset.motifSize", ["default", "min", "max"]);
-  const min = expectFinite(size.min, "asset.motifSize.min");
-  const max = expectFinite(size.max, "asset.motifSize.max");
-  const def = expectFinite(size.default, "asset.motifSize.default");
   const { minMotifSize, maxMotifSize } = TECHNICAL_LIMITS;
-  expectInRange(min, "asset.motifSize.min", minMotifSize, maxMotifSize);
-  expectInRange(max, "asset.motifSize.max", minMotifSize, maxMotifSize);
-  if (min > max) invalid("asset.motifSize", "min must not be greater than max");
-  expectInRange(def, "asset.motifSize.default", min, max);
+  validateRange(asset.motifSize, "asset.motifSize", minMotifSize, maxMotifSize);
 
   validateProvenanceAndReview(asset);
 
@@ -434,20 +446,181 @@ export function validateIconAsset(value: unknown): IconAsset {
   }
   validateColor(asset.color);
 
-  const size = expectObject(asset.size, "asset.size");
-  expectKeys(size, "asset.size", ["default", "min", "max"]);
-  const min = expectFinite(size.min, "asset.size.min");
-  const max = expectFinite(size.max, "asset.size.max");
-  const def = expectFinite(size.default, "asset.size.default");
   const { minIconSize, maxIconSize } = TECHNICAL_LIMITS;
-  expectInRange(min, "asset.size.min", minIconSize, maxIconSize);
-  expectInRange(max, "asset.size.max", minIconSize, maxIconSize);
-  if (min > max) invalid("asset.size", "min must not be greater than max");
-  expectInRange(def, "asset.size.default", min, max);
+  validateRange(asset.size, "asset.size", minIconSize, maxIconSize);
 
   validateProvenanceAndReview(asset);
 
   return value as IconAsset;
+}
+
+/** The fields of each motion besides `type`. */
+const MOTION_FIELDS: Record<string, readonly string[]> = {
+  turn: ["center", "turns"],
+  run: ["direction", "distance", "times"],
+  swing: ["center", "from", "to", "phase", "times"],
+  grow: ["center", "from", "phase", "times"],
+  shift: ["x", "y", "phase", "times"],
+  fade: ["from", "phase", "times"],
+  trail: ["from", "phase", "times"],
+};
+
+function validateMotion(
+  raw: unknown,
+  path: string,
+  area: { width: number; height: number },
+  shortestCycle: number,
+): void {
+  const motion = expectObject(raw, path);
+  const type = String(motion.type);
+  const fields = Object.hasOwn(MOTION_FIELDS, type) ? MOTION_FIELDS[type] : undefined;
+  if (!fields) invalid(`${path}.type`, `must be one of ${Object.keys(MOTION_FIELDS).join(", ")}`);
+  expectKeys(motion, path, ["type", ...fields]);
+  const number = (key: string, min: number, max: number) =>
+    expectInRange(expectFinite(motion[key], `${path}.${key}`), `${path}.${key}`, min, max);
+
+  if (fields.includes("center")) {
+    const { center } = motion;
+    if (!Array.isArray(center) || center.length !== 2) {
+      invalid(`${path}.center`, "must be an [x, y] pair");
+    }
+    expectInRange(expectFinite(center[0], `${path}.center[0]`), `${path}.center[0]`, 0, area.width);
+    expectInRange(
+      expectFinite(center[1], `${path}.center[1]`),
+      `${path}.center[1]`,
+      0,
+      area.height,
+    );
+  }
+  if (fields.includes("times")) {
+    number("times", 1, 12);
+    if (!Number.isInteger(motion.times)) invalid(`${path}.times`, "must be a whole number");
+  }
+  if (type === "turn") {
+    number("turns", -12, 12);
+    if (!Number.isInteger(motion.turns) || motion.turns === 0) {
+      invalid(`${path}.turns`, "must be a whole number other than 0, so the cycle joins up");
+    }
+  } else if (type === "run") {
+    if (motion.direction !== "left" && motion.direction !== "right") {
+      invalid(`${path}.direction`, 'must be "left" or "right"');
+    }
+    number("distance", area.width / TECHNICAL_LIMITS.maxLoaderRepeats, area.width);
+  } else {
+    if (type === "swing") {
+      number("from", -360, 360);
+      number("to", -360, 360);
+    } else if (type === "shift") {
+      number("x", -area.width, area.width);
+      number("y", -area.height, area.height);
+    } else {
+      number("from", 0, 1);
+    }
+    number("phase", 0, 1);
+    const { minFlashInterval } = TECHNICAL_LIMITS;
+    if (
+      (type === "fade" || type === "trail") &&
+      shortestCycle / (motion.times as number) < minFlashInterval
+    ) {
+      invalid(
+        `${path}.times`,
+        `flashes more than three times a second at the shortest duration; one flash must take at least ${minFlashInterval} ms`,
+      );
+    }
+  }
+}
+
+/**
+ * Validate an unknown value against the loader contract and return it typed.
+ * Throws {@link KbachKhmerError} describing the first problem found.
+ *
+ * Every shape must lie inside the drawing area where it is drawn. A movement
+ * may carry it over the edge, where the SVG cuts it off.
+ */
+export function validateLoaderAsset(value: unknown): LoaderAsset {
+  const asset = expectObject(value, "asset");
+
+  if (asset.schemaVersion !== LOADER_SCHEMA_VERSION) {
+    throw new KbachKhmerError(
+      "UNSUPPORTED_SCHEMA_VERSION",
+      "asset.schemaVersion",
+      `schema version ${JSON.stringify(asset.schemaVersion)} is not supported; this engine supports loader version ${LOADER_SCHEMA_VERSION}`,
+    );
+  }
+
+  expectKeys(asset, "asset", [
+    "schemaVersion",
+    "kind",
+    "id",
+    "revision",
+    "label",
+    "area",
+    "parts",
+    "duration",
+    "color",
+    "size",
+    "provenance",
+    "review",
+  ]);
+
+  if (asset.kind !== "loader") invalid("asset.kind", 'must be "loader"');
+  validateIdentity(asset);
+
+  const limits = TECHNICAL_LIMITS;
+  const area = expectObject(asset.area, "asset.area");
+  expectKeys(area, "asset.area", ["width", "height"]);
+  const width = expectFinite(area.width, "asset.area.width");
+  const height = expectFinite(area.height, "asset.area.height");
+  for (const [v, p] of [
+    [width, "asset.area.width"],
+    [height, "asset.area.height"],
+  ] as const) {
+    if (v <= 0 || v > limits.maxRepeatUnitDimension) {
+      invalid(p, `must be greater than 0 and at most ${limits.maxRepeatUnitDimension}`);
+    }
+  }
+
+  const duration = validateRange(
+    asset.duration,
+    "asset.duration",
+    limits.minLoaderDuration,
+    limits.maxLoaderDuration,
+  );
+
+  const { parts } = asset;
+  if (!Array.isArray(parts) || parts.length === 0 || parts.length > limits.maxLoaderParts) {
+    invalid("asset.parts", `must contain between 1 and ${limits.maxLoaderParts} parts`);
+  }
+  parts.forEach((raw: unknown, i) => {
+    const path = `asset.parts[${i}]`;
+    const part = expectObject(raw, path);
+    expectKeys(part, path, ["shapes", "step", "motions"]);
+    validateShapes(part.shapes, width, height, "drawing area", `${path}.shapes`);
+    if (typeof part.step !== "boolean") invalid(`${path}.step`, "must be true or false");
+    const { motions } = part;
+    if (!Array.isArray(motions) || motions.length > limits.maxLoaderMotions) {
+      invalid(`${path}.motions`, `must be an array of at most ${limits.maxLoaderMotions} motions`);
+    }
+    motions.forEach((motion: unknown, j) =>
+      validateMotion(motion, `${path}.motions[${j}]`, { width, height }, duration.min),
+    );
+  });
+  const typed = value as LoaderAsset;
+  // The limits for one drawing hold for all the parts together.
+  const all = typed.parts.flatMap(({ shapes }) => shapes);
+  validateShapes(all, width, height, "drawing area", "asset.parts");
+  if (typed.parts.every(({ motions }) => motions.length === 0)) {
+    invalid("asset.parts", "must include a part that moves");
+  }
+  if (typed.parts.filter(({ step }) => step).length === 1) {
+    invalid("asset.parts", "must have no progress steps, or at least two");
+  }
+
+  validateColor(asset.color);
+  validateRange(asset.size, "asset.size", limits.minLoaderSize, limits.maxLoaderSize);
+  validateProvenanceAndReview(asset);
+
+  return typed;
 }
 
 /**
