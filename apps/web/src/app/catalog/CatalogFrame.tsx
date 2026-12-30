@@ -290,7 +290,11 @@ export function CatalogFrame({
                 const value = event.target.value;
                 setQuery(value);
                 if (timer.current) clearTimeout(timer.current);
-                timer.current = setTimeout(() => go({ ...filters, query: value, page: 0 }), 300);
+                timer.current = setTimeout(() => {
+                  // Someone who has just followed a link wants that page, not these results.
+                  if (document.querySelector("a > [data-pending]")) return;
+                  go({ ...filters, query: value, page: 0 });
+                }, 300);
               }}
               placeholder={t("search.placeholder")}
               aria-describedby="catalog-search-help"
