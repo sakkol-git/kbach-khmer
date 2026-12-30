@@ -94,7 +94,7 @@ class SourceIntegrationTests extends IntegrationTest {
     JsonNode icon = flow.artwork(Workflow.icon(uniqueId("ok"), 5), "icon");
     assertThat(icon.get("color").asString()).isEqualTo("#5a3a1b");
     JsonNode source = icon.at("/artwork/origin/source");
-    assertThat(source.get("converter").asString()).isEqualTo("kbach-khmer-svg-import/3");
+    assertThat(source.get("converter").asString()).isEqualTo("kbach-khmer-svg-import/4");
     assertThat(source.get("viewBox").asString()).isEqualTo("0 0 24 24");
     assertThat(icon.at("/artwork/drawing/shapes").size()).isEqualTo(3);
 
@@ -124,7 +124,7 @@ class SourceIntegrationTests extends IntegrationTest {
     flow.published(id, "icon", conversion);
     JsonNode asset = http.get("/api/public/assets/" + id).body();
     assertThat(asset.at("/asset/shapes/0")).as(asset.toString()).isEqualTo(outline);
-    assertThat(asset.at("/asset/provenance/note").asString()).contains("kbach-khmer-svg-import/3");
+    assertThat(asset.at("/asset/provenance/note").asString()).contains("kbach-khmer-svg-import/4");
   }
 
   @Test
@@ -150,6 +150,43 @@ class SourceIntegrationTests extends IntegrationTest {
     assertThat(asset.at("/size/default").asInt()).as("64 px high").isEqualTo(256);
     JsonNode listed = flow.ok(http.get("/api/public/assets?kind=loader&q=" + id));
     assertThat(listed.get("totalItems").asInt()).isEqualTo(1);
+  }
+
+  @Test
+  void aPatternIsPublishedAsOneRepeatUnit() {
+    Workflow flow = new Workflow(http);
+    String id = uniqueId("pattern");
+    JsonNode conversion = flow.artwork(Workflow.pattern(id), "repeating-pattern");
+    assertThat(conversion.at("/artwork/kind").asString()).isEqualTo("repeating-pattern");
+    assertThat(conversion.get("artwork").has("movement")).isFalse();
+
+    flow.published(id, "repeating-pattern", conversion);
+    JsonNode published = http.get("/api/public/assets/" + id).body();
+    assertThat(published.get("kind").asString()).isEqualTo("repeating-pattern");
+    assertThat(published.get("purpose").isNull()).isTrue();
+    JsonNode asset = published.get("asset");
+    assertThat(asset.at("/repeatUnit/width").asInt()).isEqualTo(30);
+    assertThat(asset.at("/repeatUnit/height").asInt()).isEqualTo(20);
+    assertThat(asset.get("shapes")).isEqualTo(conversion.at("/artwork/drawing/shapes"));
+    assertThat(asset.at("/motifSize/max").asInt()).isEqualTo(256);
+    JsonNode listed = flow.ok(http.get("/api/public/assets?kind=repeating-pattern&q=" + id));
+    assertThat(listed.get("totalItems").asInt()).isEqualTo(1);
+    assertThat(flow.ok(http.get("/api/public/assets?kind=horizontal-border&q=" + id)).get("totalItems").asInt())
+        .isZero();
+  }
+
+  @Test
+  void refusesABordersArtworkForAPattern() {
+    Workflow flow = new Workflow(http);
+    String id = uniqueId("mixed");
+    JsonNode border = flow.artwork(Workflow.border(id), "horizontal-border");
+    long version = Workflow.version(flow.create(id, "repeating-pattern"));
+    Http.Response refused =
+        http.post(
+            Workflow.path(id, 1) + "/submit",
+            Map.of("expectedVersion", version, "fields", Workflow.fields("repeating-pattern", border)));
+    assertThat(refused.status()).isEqualTo(422);
+    assertThat(refused.body().path("fieldErrors").has("artwork")).isTrue();
   }
 
   @Test
@@ -215,6 +252,10 @@ class SourceIntegrationTests extends IntegrationTest {
     app = flow.create(second, "icon");
     flow.submit(second, 1, Workflow.version(app), withConverter(conversion, "kbach-khmer-svg-import/2"));
 
+    String third = uniqueId("third");
+    app = flow.create(third, "icon");
+    flow.submit(third, 1, Workflow.version(app), withConverter(conversion, "kbach-khmer-svg-import/3"));
+
     String other = uniqueId("unknown");
     app = flow.create(other, "icon");
     Http.Response refused =
@@ -224,7 +265,7 @@ class SourceIntegrationTests extends IntegrationTest {
                 "expectedVersion",
                 Workflow.version(app),
                 "fields",
-                withConverter(conversion, "kbach-khmer-svg-import/4")));
+                withConverter(conversion, "kbach-khmer-svg-import/5")));
     assertThat(refused.status()).isEqualTo(422);
     assertThat(refused.body().at("/fieldErrors/artwork").asString()).contains("Import the file again");
   }

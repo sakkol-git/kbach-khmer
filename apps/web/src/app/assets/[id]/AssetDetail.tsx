@@ -5,7 +5,12 @@ import { cx } from "../../../components/ui";
 import { formatUtc } from "../../../i18n/format";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { BORDER_SCHEMA_VERSION, ICON_SCHEMA_VERSION, LOADER_SCHEMA_VERSION } from "kbach-khmer";
+import {
+  BORDER_SCHEMA_VERSION,
+  ICON_SCHEMA_VERSION,
+  LOADER_SCHEMA_VERSION,
+  PATTERN_SCHEMA_VERSION,
+} from "kbach-khmer";
 import {
   displayName,
   hasPackageExport,
@@ -15,6 +20,7 @@ import {
   type CatalogEntry,
 } from "../../../lib/catalog";
 import { packageLoaderFromSource } from "../../../lib/loaders";
+import { packagePatternFromSource } from "../../../lib/patterns";
 import { studyFromSource } from "../../../lib/studies";
 import { LIBRARY_VERSION } from "../../../lib/version";
 
@@ -141,6 +147,7 @@ const code = (chunks: ReactNode) => <code>{chunks}</code>;
 const SCHEMA_VERSION = {
   icon: ICON_SCHEMA_VERSION,
   "horizontal-border": BORDER_SCHEMA_VERSION,
+  "repeating-pattern": PATTERN_SCHEMA_VERSION,
   loader: LOADER_SCHEMA_VERSION,
 } as const;
 
@@ -198,6 +205,14 @@ function PackageVersion({ entry }: { readonly entry: CatalogEntry }) {
       path: loader.importPath,
       code,
       link: (chunks) => <Link href="/docs/loaders">{chunks}</Link>,
+    });
+  }
+  const pattern = packagePatternFromSource(entry.publication?.sourceSha256);
+  if (pattern) {
+    return t.rich("asStudy", {
+      path: pattern.importPath,
+      code,
+      link: (chunks) => <Link href="/docs/patterns">{chunks}</Link>,
     });
   }
   return study

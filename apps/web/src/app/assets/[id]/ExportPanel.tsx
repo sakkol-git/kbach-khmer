@@ -1,7 +1,7 @@
 "use client";
 import { useLocale, useTranslations } from "next-intl";
 import { useId, useState } from "react";
-import { exportBorderSvg, renderIcon, renderLoader } from "kbach-khmer";
+import { exportBorderSvg, exportPatternSvg, renderIcon, renderLoader } from "kbach-khmer";
 import { CopyButton } from "../../../components/CopyButton";
 import { OriginalText } from "../../../components/OriginalText";
 import { FIELD, FIELD_HELP, INPUT_MONO, STATUS_ERROR, buttonClass } from "../../../components/ui";
@@ -9,6 +9,9 @@ import type { CatalogEntry } from "../../../lib/catalog";
 import { stillLoader } from "../../../lib/loader-art";
 import { describeError, type ErrorDescription } from "../../../lib/errors";
 import { dimensionIssue, exportPixels, saveBlob, svgToPng } from "../../../lib/export";
+
+/** The first height of a pattern file, whose width starts at 1280. */
+const PATTERN_HEIGHT = "800";
 
 const FORMATS = ["svg", "png"] as const;
 
@@ -41,7 +44,7 @@ export function ExportPanel({ entry, color, size, tileHeight, loader, invalid, c
   const [open, setOpen] = useState(false);
   const [format, setFormat] = useState<(typeof FORMATS)[number]>("svg");
   const [width, setWidth] = useState("1280");
-  const [height, setHeight] = useState("");
+  const [height, setHeight] = useState(entry.kind === "pattern" ? PATTERN_HEIGHT : "");
   const [pngSize, setPngSize] = useState("");
   const [background, setBackground] = useState("#ffffff");
   const [transparent, setTransparent] = useState(true);
@@ -52,14 +55,16 @@ export function ExportPanel({ entry, color, size, tileHeight, loader, invalid, c
     if (status?.kind !== "working") setStatus(null);
   }
   const png = format === "png";
-  // A border fills any width and height; other pieces have one size.
-  const sized = entry.kind === "border" ? null : entry.asset;
+  // A border and a pattern fill any width and height; other pieces have one size.
+  const sized = entry.kind === "border" || entry.kind === "pattern" ? null : entry.asset;
+  // A border is one repeat high unless a height is given. A pattern has no height of its own.
+  const autoHeight = entry.kind === "border" ? Math.ceil(tileHeight ?? 0) : null;
   const side = png ? exportPixels(pngSize, size) : size;
   const ratio = sized?.kind === "loader" ? sized.area.height / sized.area.width : 1;
   const w = sized ? side : exportPixels(width);
   const h = sized
     ? Math.max(1, Math.round(side * ratio))
-    : exportPixels(height, Math.ceil(tileHeight ?? 0));
+    : exportPixels(height, autoHeight ?? undefined);
   const outside =
     sized && (!Number.isInteger(side) || side < sized.size.min || side > sized.size.max);
   const dimension = dimensionIssue(w, h, png);
@@ -72,6 +77,9 @@ export function ExportPanel({ entry, color, size, tileHeight, loader, invalid, c
   function drawFile() {
     if (entry.kind === "border") {
       return exportBorderSvg(entry.asset, { color, motifSize: size, width: w, height: h });
+    }
+    if (entry.kind === "pattern") {
+      return exportPatternSvg(entry.asset, { color, motifSize: size, width: w, height: h });
     }
     if (entry.kind === "icon") return renderIcon(entry.asset, { size: w, color });
     const value = loader?.value;
@@ -232,7 +240,7 @@ export function ExportPanel({ entry, color, size, tileHeight, loader, invalid, c
                   inputMode="numeric"
                   aria-invalid={!!sizeIssue}
                   aria-describedby={`${id}-status`}
-                  placeholder={t("auto", { height: Math.ceil(tileHeight ?? 0) })}
+                  placeholder={autoHeight === null ? undefined : t("auto", { height: autoHeight })}
                   value={height}
                   onChange={(e) => setHeight(e.target.value)}
                 />

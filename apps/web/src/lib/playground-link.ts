@@ -36,7 +36,7 @@ export function sizeFromParams(
   entry: CatalogEntry,
 ): number {
   const icon = entry.kind === "icon";
-  const bounds = entry.kind === "border" ? entry.asset.motifSize : entry.asset.size;
+  const bounds = "motifSize" in entry.asset ? entry.asset.motifSize : entry.asset.size;
   const value = Number(params.get("size"));
   return Number.isFinite(value) &&
     value >= bounds.min &&

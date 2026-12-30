@@ -31,6 +31,11 @@ export const DOCS_PAGES: readonly DocsPageEntry[] = [
     sections: [{ id: "size" }, { id: "place" }, { id: "export" }],
   },
   {
+    href: "/docs/patterns",
+    key: "patterns",
+    sections: [{ id: "size" }, { id: "place" }, { id: "export" }],
+  },
+  {
     href: "/docs/icons",
     key: "icons",
     sections: [{ id: "size" }, { id: "place" }],
@@ -84,6 +89,8 @@ export const DOCS_PAGES: readonly DocsPageEntry[] = [
     sections: [
       { id: "render-border", name: "renderBorder" },
       { id: "export-border-svg", name: "exportBorderSvg" },
+      { id: "render-pattern", name: "renderPattern" },
+      { id: "export-pattern-svg", name: "exportPatternSvg" },
       { id: "render-icon", name: "renderIcon" },
       { id: "render-loader", name: "renderLoader" },
       { id: "other-exports" },

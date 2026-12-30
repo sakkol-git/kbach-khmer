@@ -55,6 +55,8 @@ function Result({ result, color }: { readonly result: LiveResult; readonly color
     >
       {result.kind === "border" ? (
         <div role="img" aria-label={t("drawn", { name })} style={result.style} />
+      ) : result.kind === "pattern" ? (
+        <div role="img" aria-label={t("drawn", { name })} className="h-60" style={result.style} />
       ) : result.kind === "icon" ? (
         <div
           role="img"

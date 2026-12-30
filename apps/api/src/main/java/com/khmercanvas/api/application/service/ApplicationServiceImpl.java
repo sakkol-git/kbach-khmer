@@ -185,7 +185,12 @@ public class ApplicationServiceImpl implements ApplicationService {
     } catch (IllegalArgumentException ignored) {
       // reported below
     }
-    if (kind == null) errors.put("kind", FieldErrorCode.INVALID_FORMAT, "Choose icon, horizontal-border or loader.");
+    if (kind == null) {
+      errors.put(
+          "kind",
+          FieldErrorCode.INVALID_FORMAT,
+          "Choose icon, horizontal-border, repeating-pattern or loader.");
+    }
     if (!errors.isEmpty()) throw ApiException.validation("Check the ID and asset type.", errors);
 
     RevisionContent content =

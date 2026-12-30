@@ -19,6 +19,7 @@
     "label": "Category",
     "all": "All",
     "border": "Borders",
+    "pattern": "Patterns",
     "icon": "Icons",
     "loader": "Loaders"
   },
@@ -54,6 +55,12 @@
       "demo": "Border, test review only",
       "none": "Border, no cultural review"
     },
+    "pattern": {
+      "study": "Pattern, AI-drawn study, not reviewed",
+      "verified": "Pattern, culturally verified",
+      "demo": "Pattern, test review only",
+      "none": "Pattern, no cultural review"
+    },
     "functional": {
       "study": "Icon, functional, AI-drawn study, not reviewed",
       "verified": "Icon, functional, culturally verified",
@@ -74,6 +81,7 @@
     }
   },
   "borderArt": "{name}, repeated and enlarged",
+  "patternArt": "{name}, repeated over an area",
   "iconArt": "{name}, enlarged",
   "wall": {
     "view": "View",
@@ -150,6 +158,18 @@
       "name": "Student name",
       "date": "Date",
       "signature": "Signature"
+    },
+    "cover": {
+      "caption": "Book cover",
+      "label": "{name} over a book cover, with the title on a plain ground",
+      "title": "Garden notes",
+      "text": "A year in the courtyard"
+    },
+    "card": {
+      "caption": "Card",
+      "label": "{name} above the text of a card",
+      "title": "Reading room",
+      "text": "Open every day except Monday."
     },
     "sign": {
       "caption": "Sign",

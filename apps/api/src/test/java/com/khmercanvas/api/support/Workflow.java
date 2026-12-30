@@ -30,6 +30,14 @@ public final class Workflow {
       </svg>
       """;
 
+  /** One unit of a lattice that fills an area. */
+  public static final String PATTERN_SVG =
+      """
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 30 20" data-test="%s">
+        <path fill="#7a2e1f" d="M15 0L30 10L15 20L0 10Z"/>
+      </svg>
+      """;
+
   /** Two squares that light up one after the other. */
   public static final String LOADER_SVG =
       """
@@ -55,6 +63,10 @@ public final class Workflow {
 
   public static byte[] border(String tag) {
     return BORDER_SVG.formatted(tag).getBytes(StandardCharsets.UTF_8);
+  }
+
+  public static byte[] pattern(String tag) {
+    return PATTERN_SVG.formatted(tag).getBytes(StandardCharsets.UTF_8);
   }
 
   public static byte[] loader(String tag) {

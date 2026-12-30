@@ -21,6 +21,7 @@
   "kind": {
     "icon": "រូបតំណាង",
     "horizontal-border": "ស៊ុមផ្តេក",
+    "repeating-pattern": "ក្បាច់ផ្ទៃ",
     "loader": "ចលនាកំពុងផ្ទុក"
   },
   "role": {
@@ -74,6 +75,7 @@
   "unnamed": {
     "icon": "រូបតំណាងគ្មានឈ្មោះ",
     "horizontal-border": "ស៊ុមផ្តេកគ្មានឈ្មោះ",
+    "repeating-pattern": "ក្បាច់ផ្ទៃគ្មានឈ្មោះ",
     "loader": "ចលនាកំពុងផ្ទុកគ្មានឈ្មោះ"
   },
   "revision": "កំណែទី {number}",
@@ -92,6 +94,7 @@
     "all": "គ្រប់ប្រភេទ",
     "icon": "រូបតំណាង",
     "horizontal-border": "ស៊ុមផ្តេក",
+    "repeating-pattern": "ក្បាច់ផ្ទៃ",
     "loader": "ចលនាកំពុងផ្ទុក"
   },
   "artwork": {
@@ -106,7 +109,10 @@
     "unitLabel": "{name} ផ្នែកដដែលៗមួយ ពង្រីក",
     "side": "ផ្នែកដដែលៗ {count} នៅជាប់គ្នា៖ សូមពិនិត្យថាចំណុចតភ្ជាប់ត្រូវគ្នាតាមបំណង",
     "sideLabel": "{name} ផ្នែកដដែលៗ {count} នៅជាប់គ្នា",
+    "joined": "ផ្នែកដដែលៗ {columns} × {rows}៖ សូមពិនិត្យថាចំណុចតភ្ជាប់ត្រូវគ្នា ទាំងផ្តេក និងបញ្ឈរ",
+    "joinedLabel": "{name} ផ្នែកដដែលៗ {columns} × {rows} នៅជាប់គ្នា",
     "actualUnits": "ទំហំពិត៖ 48 px និង 24 px ក្នុងមួយផ្នែក",
+    "actualPatternUnits": "ទំហំពិត៖ 96 px និង 48 px ក្នុងមួយផ្នែក",
     "moving": "មានចលនា ពង្រីក",
     "movingLabel": "{name} កំពុងមានចលនា",
     "pause": "ផ្អាកចលនា",

@@ -5,10 +5,13 @@
  */
 import {
   exportBorderSvg,
+  exportPatternSvg,
   renderBorder,
   renderIcon,
   renderLoader,
+  renderPattern,
   type LoaderAsset,
+  type RepeatingPatternAsset,
 } from "kbach-khmer";
 import type { Messages } from "../i18n/messages";
 import type { BorderEntry, Exported, IconEntry } from "./catalog";
@@ -27,8 +30,16 @@ export interface LoaderSample {
   readonly asset: LoaderAsset;
 }
 
+export interface PatternSample {
+  readonly kind: "pattern";
+  readonly nameEn: string;
+  readonly importPath: string;
+  readonly exportName: string;
+  readonly asset: RepeatingPatternAsset;
+}
+
 /** A piece an example can draw. A page sends its own few, not the whole package. */
-export type LiveSample = Sample<BorderEntry> | Sample<IconEntry> | LoaderSample;
+export type LiveSample = Sample<BorderEntry> | Sample<IconEntry> | LoaderSample | PatternSample;
 
 export type OptionValue = string | number | boolean;
 
@@ -40,9 +51,10 @@ export interface LiveCall {
 
 export type LiveResult =
   | { readonly kind: "border"; readonly entry: Sample<BorderEntry>; readonly style: BorderStyle }
+  | { readonly kind: "pattern"; readonly entry: PatternSample; readonly style: PatternStyle }
   | {
       readonly kind: "file";
-      readonly entry: Sample<BorderEntry>;
+      readonly entry: Sample<BorderEntry> | PatternSample;
       readonly svg: string;
       readonly fileName: string;
       readonly width: number;
@@ -65,6 +77,11 @@ export type LiveResult =
 type BorderStyle = Pick<
   ReturnType<typeof renderBorder>,
   "backgroundImage" | "backgroundRepeat" | "backgroundSize" | "backgroundPosition" | "height"
+>;
+
+type PatternStyle = Pick<
+  ReturnType<typeof renderPattern>,
+  "backgroundImage" | "backgroundRepeat" | "backgroundSize" | "backgroundPosition"
 >;
 
 type ProblemKey = keyof Messages["docsNav"]["live"]["error"];
@@ -147,7 +164,14 @@ export function parseCall(source: string): LiveCall {
   return { name, asset, options };
 }
 
-const FUNCTIONS = ["renderBorder", "exportBorderSvg", "renderIcon", "renderLoader"];
+const FUNCTIONS = [
+  "renderBorder",
+  "exportBorderSvg",
+  "renderPattern",
+  "exportPatternSvg",
+  "renderIcon",
+  "renderLoader",
+];
 
 /** Calls the library as written, so its own checks and messages apply. */
 export function runCall(
@@ -169,10 +193,19 @@ export function runCall(
     const { dataUrl, size } = renderIcon(entry.asset, options);
     return { kind: "icon", entry, dataUrl, size };
   }
+  if (name === "renderPattern" && entry.kind === "pattern") {
+    return { kind: "pattern", entry, style: renderPattern(entry.asset, options) };
+  }
+  if (name === "exportPatternSvg" && entry.kind === "pattern") {
+    // The library reports a missing width or height itself.
+    const area = options as unknown as { width: number; height: number };
+    return { kind: "file", entry, ...exportPatternSvg(entry.asset, area) };
+  }
   if (!FUNCTIONS.includes(name)) throw new ExampleError("notFunction", { name });
   // A known function with the wrong kind of piece: say which function draws it.
   if (entry.kind === "icon") throw new ExampleError("isIcon", { name: asset });
   if (entry.kind === "loader") throw new ExampleError("isLoader", { name: asset });
+  if (entry.kind === "pattern") throw new ExampleError("isPattern", { name: asset });
   if (name !== "renderBorder" && name !== "exportBorderSvg") {
     throw new ExampleError("isBorder", { name: asset });
   }

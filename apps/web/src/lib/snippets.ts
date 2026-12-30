@@ -2,99 +2,168 @@
  * Code shown in the playground. Generated from the same settings the preview
  * uses, so a developer copies exactly what they see.
  */
-import type { BorderRender } from "kbach-khmer";
-import type { BorderEntry, Exported, IconEntry, LoaderEntry } from "./catalog";
+import type { BorderRender, PatternRender } from "kbach-khmer";
+import type { Exported, IconEntry, LoaderEntry } from "./catalog";
 
 export const INSTALL_COMMAND = "npm install kbach-khmer";
 
-/** The lines that put a rendered border on a page. */
-export const APPLY_BORDER = `const element = document.querySelector(".page-border");
-element.style.backgroundImage = border.backgroundImage;
-element.style.backgroundRepeat = border.backgroundRepeat;
-element.style.backgroundSize = border.backgroundSize;
-element.style.backgroundPosition = border.backgroundPosition;
-element.style.height = border.height;
-element.setAttribute("aria-hidden", "true"); // decorative`;
+/**
+ * A border and a pattern are placed the same way, as a CSS background. A
+ * border is an element of its own with a height. A pattern lies behind the
+ * content of an element, so it sets no height and hides nothing.
+ */
+type Repeating = "border" | "pattern";
+
+/** What a snippet needs of a piece in the package. */
+interface Importable {
+  readonly kind: Repeating;
+  readonly importPath: string;
+  readonly exportName: string;
+}
+
+const NAMES = {
+  border: { render: "renderBorder", component: "PageBorder", load: "loadBorder" },
+  pattern: { render: "renderPattern", component: "PagePattern", load: "loadPattern" },
+} as const;
+
+const backgroundFields = (kind: Repeating): readonly string[] => [
+  "backgroundImage",
+  "backgroundRepeat",
+  "backgroundSize",
+  "backgroundPosition",
+  ...(kind === "border" ? ["height"] : []),
+];
+
+/** The fields of a style object, one per line. */
+const styleObject = (kind: Repeating, indent: string): string =>
+  backgroundFields(kind)
+    .map((field) => `${indent}${field}: ${kind}.${field},`)
+    .join("\n");
+
+/** The lines that put a rendered border or pattern on a page. */
+export function applyLines(kind: Repeating): string {
+  return [
+    `const element = document.querySelector(".page-${kind}");`,
+    ...backgroundFields(kind).map((field) => `element.style.${field} = ${kind}.${field};`),
+    ...(kind === "border" ? ['element.setAttribute("aria-hidden", "true"); // decorative'] : []),
+  ].join("\n");
+}
 
 export interface SnippetSettings {
   readonly color: string;
   readonly motifSize: number;
 }
 
-export function javascriptSnippet(entry: Exported<BorderEntry>, settings: SnippetSettings): string {
-  return `import { renderBorder } from "kbach-khmer";
-import { ${entry.exportName} } from "${entry.importPath}";
+const options = ({ color, motifSize }: SnippetSettings) =>
+  `{ color: "${color}", motifSize: ${motifSize} }`;
 
-const border = renderBorder(${entry.exportName}, {
+function drawLines(kind: Repeating, name: string, settings: SnippetSettings): string {
+  return `const ${kind} = ${NAMES[kind].render}(${name}, {
   color: "${settings.color}",
   motifSize: ${settings.motifSize},
 });
 
-${APPLY_BORDER}
+${applyLines(kind)}
 `;
 }
 
-export function vueSnippet(entry: Exported<BorderEntry>, settings: SnippetSettings): string {
-  return `<script setup>
-import { computed } from "vue";
-import { renderBorder } from "kbach-khmer";
+export function javascriptSnippet(entry: Importable, settings: SnippetSettings): string {
+  return `import { ${NAMES[entry.kind].render} } from "kbach-khmer";
 import { ${entry.exportName} } from "${entry.importPath}";
 
-const border = computed(() =>
-  renderBorder(${entry.exportName}, { color: "${settings.color}", motifSize: ${settings.motifSize} }),
-);
-</script>
+${drawLines(entry.kind, entry.exportName, settings)}`;
+}
 
-<template>
-  <div
+/** A Vue template: a border of its own, or an element with content on a pattern. */
+function vueTemplate(kind: Repeating, loads: boolean): string {
+  const fields = styleObject(kind, "      ");
+  return kind === "border"
+    ? `<template>
+  <div${loads ? '\n    v-if="border"' : ""}
     aria-hidden="true"
     :style="{
-      backgroundImage: border.backgroundImage,
-      backgroundRepeat: border.backgroundRepeat,
-      backgroundSize: border.backgroundSize,
-      backgroundPosition: border.backgroundPosition,
-      height: border.height,
+${fields}
     }"
   ></div>
+</template>
+`
+    : `<template>
+  <div
+    :style="${loads ? "pattern && " : ""}{
+${fields}
+    }"
+  >
+    <slot />
+  </div>
 </template>
 `;
 }
 
-export function reactSnippet(entry: Exported<BorderEntry>, settings: SnippetSettings): string {
-  return `import { useMemo } from "react";
-import { renderBorder } from "kbach-khmer";
-import { ${entry.exportName} } from "${entry.importPath}";
+export function vueSnippet(entry: Importable, settings: SnippetSettings): string {
+  const { kind, exportName } = entry;
+  const { render } = NAMES[kind];
+  return `<script setup>
+import { computed } from "vue";
+import { ${render} } from "kbach-khmer";
+import { ${exportName} } from "${entry.importPath}";
 
-export function PageBorder() {
-  const border = useMemo(
-    () => renderBorder(${entry.exportName}, { color: "${settings.color}", motifSize: ${settings.motifSize} }),
-    [],
-  );
-  return (
+const ${kind} = computed(() =>
+  ${render}(${exportName}, ${options(settings)}),
+);
+</script>
+
+${vueTemplate(kind, false)}`;
+}
+
+/** What a React component returns. */
+function reactElement(kind: Repeating, loads: boolean): string {
+  if (kind === "border") {
+    return `  return (
     <div
       aria-hidden="true"
       style={{
-        backgroundImage: border.backgroundImage,
-        backgroundRepeat: border.backgroundRepeat,
-        backgroundSize: border.backgroundSize,
-        backgroundPosition: border.backgroundPosition,
-        height: border.height,
+${styleObject(kind, "        ")}
       }}
     />
+  );`;
+  }
+  return `  return (
+    <div
+      style={${loads ? "pattern && " : ""}{
+${styleObject(kind, "        ")}
+      }}
+    >
+      {children}
+    </div>
+  );`;
+}
+
+export function reactSnippet(entry: Importable, settings: SnippetSettings): string {
+  const { kind, exportName } = entry;
+  const { render, component } = NAMES[kind];
+  return `import { useMemo } from "react";
+import { ${render} } from "kbach-khmer";
+import { ${exportName} } from "${entry.importPath}";
+
+export function ${component}(${kind === "pattern" ? "{ children }" : ""}) {
+  const ${kind} = useMemo(
+    () => ${render}(${exportName}, ${options(settings)}),
+    [],
   );
+${reactElement(kind, false)}
 }
 `;
 }
 
 /** A CSS rule that reproduces the preview without JavaScript. */
-export function cssSnippet(render: BorderRender, selector = ".page-border"): string {
+export function cssSnippet(render: BorderRender | PatternRender): string {
   const declarations = render.cssText
     .split(/;\s*/)
     .filter(Boolean)
     .map((declaration) => `  ${declaration};`)
     .join("\n");
   return `/* ${render.assetId} @ ${render.revision}, color ${render.color}, motif size ${render.motifSize}px */
-${selector} {
+.page-${"height" in render ? "border" : "pattern"} {
 ${declarations}
 }
 `;
@@ -166,79 +235,64 @@ if (!response.ok) throw new Error(\`The catalog answered HTTP \${response.status
 const { asset } = await response.json();`.replace(/^/gm, indent);
 }
 
-/** Browser code that draws a published border. */
-export function serverBorderSnippet(assetUrl: string, settings: SnippetSettings): string {
-  return `import { renderBorder } from "kbach-khmer";
+/** Browser code that draws a published border or pattern. */
+export function serverRepeatSnippet(
+  kind: Repeating,
+  assetUrl: string,
+  settings: SnippetSettings,
+): string {
+  return `import { ${NAMES[kind].render} } from "kbach-khmer";
 
 ${loadAsset(assetUrl)}
 
-const border = renderBorder(asset, {
-  color: "${settings.color}",
-  motifSize: ${settings.motifSize},
-});
-
-${APPLY_BORDER}
-`;
+${drawLines(kind, "asset", settings)}`;
 }
 
-/** Vue component that loads and draws a published border. */
-export function serverBorderVueSnippet(assetUrl: string, settings: SnippetSettings): string {
+/** Vue component that loads and draws a published border or pattern. */
+export function serverRepeatVueSnippet(
+  kind: Repeating,
+  assetUrl: string,
+  settings: SnippetSettings,
+): string {
+  const { render } = NAMES[kind];
   return `<script setup>
 import { onMounted, ref } from "vue";
-import { renderBorder } from "kbach-khmer";
+import { ${render} } from "kbach-khmer";
 
-const border = ref(null);
+const ${kind} = ref(null);
 
 onMounted(async () => {
 ${loadAsset(assetUrl, "  ")}
-  border.value = renderBorder(asset, { color: "${settings.color}", motifSize: ${settings.motifSize} });
+  ${kind}.value = ${render}(asset, ${options(settings)});
 });
 </script>
 
-<template>
-  <div
-    v-if="border"
-    aria-hidden="true"
-    :style="{
-      backgroundImage: border.backgroundImage,
-      backgroundRepeat: border.backgroundRepeat,
-      backgroundSize: border.backgroundSize,
-      backgroundPosition: border.backgroundPosition,
-      height: border.height,
-    }"
-  ></div>
-</template>
-`;
+${vueTemplate(kind, true)}`;
 }
 
-/** React component that loads and draws a published border. */
-export function serverBorderReactSnippet(assetUrl: string, settings: SnippetSettings): string {
+/** React component that loads and draws a published border or pattern. */
+export function serverRepeatReactSnippet(
+  kind: Repeating,
+  assetUrl: string,
+  settings: SnippetSettings,
+): string {
+  const { render, component, load } = NAMES[kind];
+  const isBorder = kind === "border";
+  const set = isBorder ? "setBorder" : "setPattern";
   return `import { useEffect, useState } from "react";
-import { renderBorder } from "kbach-khmer";
+import { ${render} } from "kbach-khmer";
 
-async function loadBorder() {
+async function ${load}() {
 ${loadAsset(assetUrl, "  ")}
-  return renderBorder(asset, { color: "${settings.color}", motifSize: ${settings.motifSize} });
+  return ${render}(asset, ${options(settings)});
 }
 
-export function PageBorder() {
-  const [border, setBorder] = useState(null);
+export function ${component}(${isBorder ? "" : "{ children }"}) {
+  const [${kind}, ${set}] = useState(null);
   useEffect(() => {
-    loadBorder().then(setBorder, console.error);
+    ${load}().then(${set}, console.error);
   }, []);
-  if (!border) return null;
-  return (
-    <div
-      aria-hidden="true"
-      style={{
-        backgroundImage: border.backgroundImage,
-        backgroundRepeat: border.backgroundRepeat,
-        backgroundSize: border.backgroundSize,
-        backgroundPosition: border.backgroundPosition,
-        height: border.height,
-      }}
-    />
-  );
+${isBorder ? "  if (!border) return null;\n" : ""}${reactElement(kind, true)}
 }
 `;
 }
@@ -310,16 +364,21 @@ export function loaderHtmlSnippet(fileName: string, size: number, height: number
 `;
 }
 
-/** Node.js script that saves a published border as CSS, so a site needs no catalog server. */
-export function saveBorderSnippet(assetUrl: string, settings: SnippetSettings): string {
-  return `// Run with Node.js 22.12 or later: node border.mjs
+/** Node.js script that saves a published border or pattern as CSS, so a site needs no catalog server. */
+export function saveRepeatSnippet(
+  kind: Repeating,
+  assetUrl: string,
+  settings: SnippetSettings,
+): string {
+  const { render } = NAMES[kind];
+  return `// Run with Node.js 22.12 or later: node ${kind}.mjs
 import { writeFile } from "node:fs/promises";
-import { renderBorder } from "kbach-khmer";
+import { ${render} } from "kbach-khmer";
 
 ${loadAsset(assetUrl)}
 
-const border = renderBorder(asset, { color: "${settings.color}", motifSize: ${settings.motifSize} });
+const ${kind} = ${render}(asset, ${options(settings)});
 
-await writeFile("border.css", \`.page-border { \${border.cssText} }\\n\`);
+await writeFile("${kind}.css", \`.page-${kind} { \${${kind}.cssText} }\\n\`);
 `;
 }

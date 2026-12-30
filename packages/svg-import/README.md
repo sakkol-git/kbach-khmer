@@ -21,7 +21,7 @@ belong to the people reviewing the submission.
 import { importSvg } from "kbach-khmer-svg-import";
 import { renderDrawing } from "kbach-khmer";
 
-const result = importSvg(bytes, { kind: "icon" }); // or "horizontal-border" or "loader"
+const result = importSvg(bytes, { kind: "icon" });
 if (result.ok) {
   const { drawing, color, counts } = result.artwork;
   const preview = renderDrawing(drawing, { color, width: 96 });
@@ -32,6 +32,8 @@ if (result.ok) {
 }
 ```
 
+- `kind` is `"icon"`, `"horizontal-border"`, `"repeating-pattern"` or `"loader"`. For a border and
+  a pattern, the viewBox is one repeat unit, edge to edge.
 - Input: a `Uint8Array` (UTF-8, optional BOM) or a string.
 - Success: `{ ok: true, artwork: { kind, drawing, color, counts }, notes, details }`.
   `drawing` is `{ width, height, shapes }`, valid under the library's
@@ -41,10 +43,11 @@ if (result.ok) {
   (for example `<path id="leaf">`), `attribute` and `line`.
 - `details` always reports the `viewBox` (when readable), every fill color
   found, and the byte length, so a failed file can still be described.
-- `CONVERTER_ID` (`"kbach-khmer-svg-import/3"`) names this converter and rule
+- `CONVERTER_ID` (`"kbach-khmer-svg-import/4"`) names this converter and rule
   version. Version 2 added curves and holes; every file version 1 accepted
-  still converts to the same geometry. Version 3 added loaders and changed
-  nothing for icons and borders. Store it with the result; a server re-running the conversion should
+  still converts to the same geometry. Version 3 added loaders and
+  version 4 repeating patterns; the kinds before them convert exactly as they
+  did. Store it with the result; a server re-running the conversion should
   use the same version and compare.
 - `IMPORT_LIMITS`: at most 256 KB (checked before decoding or parsing), 4000
   elements and 32 nesting levels. The library adds its own limits (256 shapes,
@@ -144,7 +147,7 @@ Security (the file is treated as untrusted input):
 ## Samples and tests
 
 `samples/` holds original test drawings (plain geometry, not Khmer artwork):
-a supported icon, a border with space at its edges, a closed straight path,
+a supported icon, a border with space at its edges, a pattern, a closed straight path,
 a curved path and a path with a hole. `test/import.test.ts`
 covers them plus malformed input, disallowed content, multiple colors and the
 limits, and compares each accepted sample with the original by point

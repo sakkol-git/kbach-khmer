@@ -29,6 +29,9 @@ const BORDER_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 16">
   <rect x="0" y="0" width="48" height="2" fill="#7a2e1f"/>
   <polygon points="0,14 12,4 24,14 36,4 48,14 48,16 0,16" fill="#7a2e1f"/>
 </svg>`;
+const PATTERN_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+  <polygon points="12,2 22,12 12,22 2,12" fill="#5b4a8a"/>
+</svg>`;
 const LOADER_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 16" data-duration="1600">
   <g id="left" data-step="true" data-motion='[{"type":"trail","from":0.2,"phase":0,"times":1}]'>
     <circle cx="12" cy="8" r="6" fill="#326453"/>
@@ -128,6 +131,10 @@ function checkWithLibrary(entry) {
     library.validateIconAsset(asset);
     const rendered = library.renderIcon(asset, { size: 32 });
     ok(rendered.svg.startsWith("<svg"), "renderIcon returns SVG");
+  } else if (asset.kind === "repeating-pattern") {
+    library.validatePatternAsset(asset);
+    const file = library.exportPatternSvg(asset, { width: 96, height: 48, motifSize: 24 });
+    ok(file.columns === 4 && file.rows === 2, "the pattern repeats both ways");
   } else if (asset.kind === "loader") {
     library.validateLoaderAsset(asset);
     const rendered = library.renderLoader(asset);
@@ -358,6 +365,11 @@ async function run() {
     "horizontal-border",
   );
 
+  const pattern = await convertedArtwork(
+    PATTERN_SVG.replace("<svg ", `<svg data-run="${runId}" `),
+    "lattice.svg",
+    "repeating-pattern",
+  );
   const loader = await convertedArtwork(
     LOADER_SVG.replace("<svg ", `<svg data-run="${runId}" `),
     "dots.svg",
@@ -386,6 +398,7 @@ async function run() {
 
   const icon = await publishFlow(`smoke-icon-${runId}`, "icon", iconV1, iconV2);
   await publishFlow(`smoke-border-${runId}`, "horizontal-border", border, border);
+  await publishFlow(`smoke-pattern-${runId}`, "repeating-pattern", pattern, pattern);
   await publishFlow(`smoke-loader-${runId}`, "loader", loader, loader);
 
   // A newer revision in progress leaves the published one visible.
@@ -423,6 +436,16 @@ async function run() {
     loaders.items.some((e) => e.id === `smoke-loader-${runId}`) &&
       loaders.items.every((e) => e.kind === "loader"),
     "only loaders listed",
+  );
+  const patterns = expectStatus(
+    await call("GET", "/api/public/assets?kind=repeating-pattern&size=100"),
+    200,
+    "public patterns",
+  );
+  ok(
+    patterns.items.some((e) => e.id === `smoke-pattern-${runId}`) &&
+      patterns.items.every((e) => e.kind === "repeating-pattern"),
+    "only patterns listed",
   );
   ok(!list.items.some((e) => e.id === `smoke-tamper-${runId}`), "draft not listed");
   expectStatus(await call("GET", "/api/public/assets?size=1000"), 422, "page size bound");

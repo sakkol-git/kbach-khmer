@@ -13,6 +13,10 @@
       "published": "Border, published revision {revision}",
       "study": "Border, AI-drawn study from the package"
     },
+    "pattern": {
+      "published": "Pattern, published revision {revision}",
+      "study": "Pattern, AI-drawn study from the package"
+    },
     "icon": {
       "published": "Icon, published revision {revision}",
       "study": "Icon, AI-drawn study from the package"
@@ -138,6 +142,7 @@
     "width": "Preview width",
     "fit": "Fit width",
     "border": "Border at actual size",
+    "pattern": "Pattern at actual size",
     "borderArt": "{name} repeated at actual size across the preview width",
     "borderArtWidth": "{name} repeated at actual size across {width} pixels",
     "iconArt": "{name} at actual size",
@@ -145,11 +150,13 @@
     "loader": "Actual size, {width} × {height} px"
   },
   "print": {
-    "border": "{color}, one repeat {size} px wide"
+    "border": "{color}, one repeat {size} px wide",
+    "pattern": "{color}, one repeat {size} px wide"
   },
   "code": {
     "title": "Code",
     "border": "Uses the settings above, so the copied code draws the border shown at actual size.",
+    "pattern": "Uses the settings above. The pattern lies behind the content of the element, so give text a plain ground of its own.",
     "icon": "Uses the size and color above. The HTML example shows the icon hidden from assistive technology next to visible text, and alone in a button that carries the accessible name.",
     "tabs": "Code for these settings",
     "accessible": "Accessible HTML",

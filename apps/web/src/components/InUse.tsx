@@ -1,12 +1,13 @@
 import { useLocale, useTranslations } from "next-intl";
 import type { CSSProperties, ReactNode } from "react";
-import { borderFill, iconFill, inkOn } from "../lib/artwork";
+import { borderFill, iconFill, inkOn, patternFill } from "../lib/artwork";
 import {
   displayName,
   type BorderEntry,
   type CatalogEntry,
   type IconEntry,
   type LoaderEntry,
+  type PatternEntry,
 } from "../lib/catalog";
 import { LoaderArt } from "./LoaderArt";
 import { cx } from "./ui";
@@ -116,6 +117,51 @@ function borderExamples(entry: BorderEntry, name: string, color: string, t: Text
               </div>
             </div>
             {strip}
+          </div>
+        </div>
+      ),
+    },
+  ];
+}
+
+/** A pattern on a book cover and at the head of a card, in the chosen color. */
+function patternExamples(entry: PatternEntry, name: string, color: string, t: Text): UseExample[] {
+  const ink = inkOn(color);
+  return [
+    {
+      id: "cover",
+      caption: t("cover.caption"),
+      label: t("cover.label", { name }),
+      span: "md:col-span-7",
+      picture: (
+        <div
+          className="use-pattern grid min-h-72 place-items-center p-8 sm:min-h-96"
+          style={{ backgroundColor: color, ...patternFill(entry, ink) }}
+        >
+          {/* Text needs a plain ground of its own. */}
+          <div
+            className="grid gap-2 border border-current px-8 py-6 text-center"
+            style={{ backgroundColor: color, color: ink }}
+          >
+            <span className="text-title font-semibold">{t("cover.title")}</span>
+            <span className="text-small">{t("cover.text")}</span>
+          </div>
+        </div>
+      ),
+    },
+    {
+      id: "card",
+      caption: t("card.caption"),
+      label: t("card.label", { name }),
+      span: "md:col-span-5",
+      picture: (
+        <div className="grid place-items-center bg-canvas p-6 sm:p-10">
+          <div className="example-paper grid w-full max-w-85">
+            <div className="use-pattern h-40" style={patternFill(entry, color)} />
+            <div className="grid gap-1 p-6">
+              <span className="text-subheading font-medium">{t("card.title")}</span>
+              <span className="text-small">{t("card.text")}</span>
+            </div>
           </div>
         </div>
       ),
@@ -247,6 +293,7 @@ function loaderExamples(entry: LoaderEntry, name: string, color: string, t: Text
 export function useLayoutExamples(entry: CatalogEntry, color: string): UseExample[] {
   const t = useTranslations("catalog.use");
   const { name } = displayName(entry, useLocale());
+  if (entry.kind === "pattern") return patternExamples(entry, name, color, t);
   if (entry.kind === "loader") return loaderExamples(entry, name, color, t);
   return entry.kind === "border"
     ? borderExamples(entry, name, color, t)

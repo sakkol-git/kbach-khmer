@@ -97,18 +97,25 @@ function drawingStyle(drawing: Drawing, color: string, width: number) {
   };
 }
 
-function repeatStyle(drawing: Drawing, color: string, tileWidth: number, tiles: number | null) {
+function repeatStyle(
+  drawing: Drawing,
+  color: string,
+  tileWidth: number,
+  tiles: number | null,
+  rows?: number,
+) {
   const render = renderDrawing(drawing, {
     color: isHexColor(color) ? color : "#000000",
     width: tileWidth,
   });
   return {
     width: tiles === null ? "100%" : tileWidth * tiles,
-    height: render.height,
+    height: render.height * (rows ?? 1),
     backgroundImage: render.dataUrl,
     backgroundSize: `${render.width}px ${render.height}px`,
-    ...TILE_EDGE,
-    backgroundRepeat: "repeat-x",
+    // Only a border is trimmed: a pattern's rows must meet.
+    ...(rows === undefined ? TILE_EDGE : {}),
+    backgroundRepeat: rows === undefined ? "repeat-x" : "repeat",
     backgroundPosition: "left top",
   };
 }
@@ -130,7 +137,7 @@ function NoArtwork() {
 
 /**
  * A list row's artwork, drawn like the catalog's: an icon whole, a border as a
- * strip of repeats, a loader standing still. Decorative, because the row names the asset beside it.
+ * strip of repeats, a pattern over the whole square, a loader standing still. Decorative, because the row names the asset beside it.
  */
 export function ArtworkThumb({
   kind,
@@ -150,9 +157,11 @@ export function ArtworkThumb({
     );
   }
   // A loader may be a wide band or a tall column; both fit in the square.
+  const isPattern = kind === "repeating-pattern";
   const fit = kind === "icon" ? 40 : 48 * Math.min(1, drawing.width / drawing.height);
-  const style =
-    kind !== "horizontal-border"
+  const style = isPattern
+    ? { ...repeatStyle(drawing, color, fit / 1.5, null, 1), height: "100%" }
+    : kind !== "horizontal-border"
       ? drawingStyle(drawing, color, fit)
       : { ...repeatStyle(drawing, color, 48, null), backgroundPosition: "center top" };
   return (
@@ -161,8 +170,9 @@ export function ArtworkThumb({
       data-theme={stageTheme(isHexColor(color) ? color : "#000000")}
       className={cx(
         CANVAS,
-        "art-theme grid size-16 flex-none grid-cols-[minmax(0,1fr)] content-center overflow-hidden rounded-panel",
-        kind !== "horizontal-border" && "justify-items-center",
+        "art-theme grid size-16 flex-none grid-cols-[minmax(0,1fr)] overflow-hidden rounded-panel",
+        !isPattern && "content-center",
+        !isPattern && kind !== "horizontal-border" && "justify-items-center",
       )}
     >
       <div style={style} />
@@ -226,7 +236,7 @@ export function AssetName({ kind, nameEn }: { readonly kind: AssetKind; readonly
 
 /**
  * Artwork at the sizes it is used at: an icon at 16 to 48 px, a border at 48
- * and 24 px per unit, a loader 24 to 80 px high.
+ * and 24 px per unit, a pattern at 96 and 48 px per unit, a loader 24 to 80 px high.
  */
 export function ActualSizes({
   artwork,
@@ -246,6 +256,14 @@ export function ActualSizes({
       <div className="grid gap-3" role="img" aria-label={t("actualBorder", { name: label })}>
         <div style={repeatStyle(drawing, color, 48, null)} />
         <div style={repeatStyle(drawing, color, 24, null)} />
+      </div>
+    );
+  }
+  if (kind === "repeating-pattern") {
+    return (
+      <div className="grid gap-3" role="img" aria-label={t("actualBorder", { name: label })}>
+        <div style={repeatStyle(drawing, color, 96, null, 2)} />
+        <div style={repeatStyle(drawing, color, 48, null, 3)} />
       </div>
     );
   }
@@ -273,7 +291,8 @@ export function ActualSizes({
 /**
  * The artwork as it will be used. Icons: enlarged and at 16–48 px actual size.
  * Borders: one repeat unit with its edges marked, then several units side by
- * side (enlarged and at actual size) so the seam can be inspected. Loaders:
+ * side (enlarged and at actual size) so the seam can be inspected. Patterns:
+ * the same, with rows below each other too. Loaders:
  * moving, at rest and with progress.
  */
 export function ArtworkSpecimen({
@@ -318,9 +337,11 @@ export function ArtworkSpecimen({
     );
   }
 
-  // Horizontal border: one unit about 160 px wide on screen, at most 120 px tall.
+  // Border or pattern: one unit about 160 px wide on screen, at most 120 px tall.
   const tile = Math.max(48, Math.round(Math.min(160, (120 * drawing.width) / drawing.height)));
-  const repeats = 4;
+  const isPattern = artwork.kind === "repeating-pattern";
+  const repeats = isPattern ? 3 : 4;
+  const rows = isPattern ? 2 : undefined;
   return (
     <div className={cx(CANVAS, "grid min-w-0 gap-5 p-4 sm:p-6")}>
       <figure className="m-0 grid gap-2">
@@ -337,14 +358,18 @@ export function ArtworkSpecimen({
       </figure>
       <figure className="m-0 grid min-w-0 gap-2">
         <figcaption className="text-caption font-medium text-fg-muted">
-          {t("side", { count: repeats })}
+          {isPattern ? t("joined", { columns: repeats, rows: 2 }) : t("side", { count: repeats })}
         </figcaption>
         <div className="max-w-full overflow-x-auto">
           <div
             className="bg-surface-raised"
             role="img"
-            aria-label={t("sideLabel", { name: label, count: repeats })}
-            style={repeatStyle(drawing, color, tile, repeats)}
+            aria-label={
+              isPattern
+                ? t("joinedLabel", { name: label, columns: repeats, rows: 2 })
+                : t("sideLabel", { name: label, count: repeats })
+            }
+            style={repeatStyle(drawing, color, tile, repeats, rows)}
           />
           <div className="flex" aria-hidden="true" style={{ width: tile * repeats }}>
             {Array.from({ length: repeats }, (_, i) => (
@@ -359,7 +384,7 @@ export function ArtworkSpecimen({
       </figure>
       <figure className="m-0 grid min-w-0 gap-2">
         <figcaption className="text-caption font-medium text-fg-muted">
-          {t("actualUnits")}
+          {isPattern ? t("actualPatternUnits") : t("actualUnits")}
         </figcaption>
         <div className="bg-surface-raised p-2">
           <ActualSizes artwork={artwork} color={color} label={label} />

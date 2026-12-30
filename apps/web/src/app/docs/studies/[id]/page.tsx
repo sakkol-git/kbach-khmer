@@ -83,7 +83,7 @@ export default async function StudyPage({ params }: Props) {
           role="img"
           aria-label={t("drawing", { name: record.nameEn })}
           className={isBorder ? "h-32" : "h-56"}
-          style={drawingFill(drawing, isBorder, record.color)}
+          style={drawingFill(drawing, isBorder ? "row" : "once", record.color)}
         />
       </div>
       <Section id="sources" title={t("sources")}>

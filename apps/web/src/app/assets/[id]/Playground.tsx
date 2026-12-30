@@ -6,8 +6,8 @@ import { ColorField } from "./ColorField";
 import type { AssetSlots } from "./AssetDetail";
 import { ExportPanel } from "./ExportPanel";
 import { useId, useMemo, useState } from "react";
-import { isHexColor, renderBorder } from "kbach-khmer";
-import { borderStyle } from "../../../components/BorderStrip";
+import { isHexColor, renderBorder, renderPattern } from "kbach-khmer";
+import { repeatedStyle } from "../../../components/BorderStrip";
 import { CodeTabs, type CodeTab } from "../../../components/CodeTabs";
 import {
   FIELD_HELP,
@@ -19,15 +19,20 @@ import {
   cx,
 } from "../../../components/ui";
 import { DEFAULT_COLOR } from "../../../lib/artwork";
-import { displayName, hasPackageExport, type BorderEntry } from "../../../lib/catalog";
+import {
+  displayName,
+  hasPackageExport,
+  type BorderEntry,
+  type PatternEntry,
+} from "../../../lib/catalog";
 import {
   cssSnippet,
   javascriptSnippet,
   reactSnippet,
-  serverBorderReactSnippet,
-  serverBorderSnippet,
-  serverBorderVueSnippet,
-  saveBorderSnippet,
+  saveRepeatSnippet,
+  serverRepeatReactSnippet,
+  serverRepeatSnippet,
+  serverRepeatVueSnippet,
   vueSnippet,
   type SnippetSettings,
 } from "../../../lib/snippets";
@@ -56,19 +61,22 @@ function formatPx(value: number): string {
 }
 
 interface PlaygroundProps {
-  readonly entry: BorderEntry;
+  readonly entry: BorderEntry | PatternEntry;
   readonly slots: AssetSlots;
   readonly initialSize?: number;
   /** Starting color (lowercase `#rrggbb`), e.g. from a homepage link. */
   readonly initialColor?: string | null;
 }
 
+/** A pattern at actual size fills an area this many pixels high. */
+const ACTUAL_HEIGHT = 160;
+
 /**
- * Border page. The artwork fills the first screen with the controls beside it
+ * Page of a border or a pattern. The artwork fills the first screen with the controls beside it
  * (below it on a phone); code and the record follow.
  */
 export function Playground({ entry, slots, initialSize, initialColor }: PlaygroundProps) {
-  const { asset } = entry;
+  const { asset, kind } = entry;
   const t = useTranslations("asset");
   const { name } = displayName(entry, useLocale());
   const { min, max } = asset.motifSize;
@@ -92,14 +100,18 @@ export function Playground({ entry, slots, initialSize, initialColor }: Playgrou
     colorText.toLowerCase() === DEFAULT_COLOR && motifText === String(asset.motifSize.default);
 
   const render = useMemo(
-    () => renderBorder(asset, { color, motifSize }),
+    () =>
+      asset.kind === "horizontal-border"
+        ? renderBorder(asset, { color, motifSize })
+        : renderPattern(asset, { color, motifSize }),
     [asset, color, motifSize],
   );
   const settings: SnippetSettings = { color, motifSize };
+  const component = kind === "border" ? "PageBorder" : "PagePattern";
   const presetWidth = WIDTH_PRESETS.find((p) => p.id === preset)?.width ?? null;
 
   const tabs: CodeTab[] = [
-    { id: "css", label: "CSS", fileName: "border.css", code: cssSnippet(render) },
+    { id: "css", label: "CSS", fileName: `${kind}.css`, code: cssSnippet(render) },
     // Assets outside the package are loaded from the catalog server instead of imported.
     ...(hasPackageExport(entry)
       ? [
@@ -112,13 +124,13 @@ export function Playground({ entry, slots, initialSize, initialColor }: Playgrou
           {
             id: "vue",
             label: "Vue",
-            fileName: "PageBorder.vue",
+            fileName: `${component}.vue`,
             code: vueSnippet(entry, settings),
           },
           {
             id: "react",
             label: "React",
-            fileName: "PageBorder.jsx",
+            fileName: `${component}.jsx`,
             code: reactSnippet(entry, settings),
           },
         ]
@@ -127,25 +139,25 @@ export function Playground({ entry, slots, initialSize, initialColor }: Playgrou
             id: "js",
             label: "JavaScript",
             fileName: "main.js",
-            code: serverBorderSnippet(publicAssetUrl(entry.id), settings),
+            code: serverRepeatSnippet(kind, publicAssetUrl(entry.id), settings),
           },
           {
             id: "vue",
             label: "Vue",
-            fileName: "PageBorder.vue",
-            code: serverBorderVueSnippet(publicAssetUrl(entry.id), settings),
+            fileName: `${component}.vue`,
+            code: serverRepeatVueSnippet(kind, publicAssetUrl(entry.id), settings),
           },
           {
             id: "react",
             label: "React",
-            fileName: "PageBorder.jsx",
-            code: serverBorderReactSnippet(publicAssetUrl(entry.id), settings),
+            fileName: `${component}.jsx`,
+            code: serverRepeatReactSnippet(kind, publicAssetUrl(entry.id), settings),
           },
           {
             id: "node",
             label: "Node.js",
-            fileName: "border.mjs",
-            code: saveBorderSnippet(publicAssetUrl(entry.id), settings),
+            fileName: `${kind}.mjs`,
+            code: saveRepeatSnippet(kind, publicAssetUrl(entry.id), settings),
           },
         ]),
   ];
@@ -203,11 +215,15 @@ export function Playground({ entry, slots, initialSize, initialColor }: Playgrou
               <div
                 tabIndex={0}
                 role="region"
-                aria-label={t("actual.border")}
+                aria-label={t(`actual.${kind}`)}
                 className="overflow-x-auto py-3"
               >
                 <div
-                  style={{ ...borderStyle(render), width: presetWidth ?? "100%" }}
+                  style={{
+                    ...(kind === "pattern" ? { height: ACTUAL_HEIGHT } : {}),
+                    ...repeatedStyle(render),
+                    width: presetWidth ?? "100%",
+                  }}
                   role="img"
                   aria-label={
                     presetWidth
@@ -223,7 +239,7 @@ export function Playground({ entry, slots, initialSize, initialColor }: Playgrou
         <div className="asset-panel">
           {slots.title}
           <p className="hidden font-mono text-small print:block">
-            {t("print.border", { color, size: motifSize })}
+            {t(`print.${kind}`, { color, size: motifSize })}
           </p>
           <section className="grid gap-6 print:hidden" aria-labelledby={`${ids}-adjust`}>
             <div className="-my-2 flex items-center justify-between">
@@ -302,7 +318,7 @@ export function Playground({ entry, slots, initialSize, initialColor }: Playgrou
             aria-labelledby={`${ids}-code`}
           >
             <h2 id={`${ids}-code`}>{t("code.title")}</h2>
-            <p className="text-small text-fg-muted">{t("code.border")}</p>
+            <p className="text-small text-fg-muted">{t(`code.${kind}`)}</p>
             {hasPackageExport(entry) ? null : (
               <ServerCodeNote>{t("code.serverNode")}</ServerCodeNote>
             )}

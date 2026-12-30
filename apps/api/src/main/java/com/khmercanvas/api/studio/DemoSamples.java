@@ -54,6 +54,10 @@ class DemoSamples implements ApplicationRunner {
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 24"><path fill="#8b5e34" \
       d="M0 24V16H8V8H16V0H32V8H40V16H48V24Z"/></svg>""";
 
+  private static final String CHECKS = """
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><path fill="#5b4a8a" \
+      d="M0 0H8L16 8L24 0H32V8L24 16L32 24V32H24L16 24L8 32H0V24L8 16L0 8Z"/></svg>""";
+
   private static final String PULSE = """
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 16" data-duration="1200">\
       <g id="left" fill="#2f6f73" data-step="true" data-motion='[{"type":"trail","from":0.2,"phase":0,"times":1}]'>\
@@ -72,7 +76,8 @@ class DemoSamples implements ApplicationRunner {
       new Sample("demo-oval-band", "Demo oval band", AssetType.HORIZONTAL_BORDER, OVALS, Stage.SUBMITTED),
       new Sample("demo-drop", "Demo drop", AssetType.ICON, DROP, Stage.CHANGES_REQUESTED),
       new Sample("demo-step-band", "Demo step band", AssetType.HORIZONTAL_BORDER, STEPS, Stage.APPROVED),
-      new Sample("demo-square-loader", "Demo square loader", AssetType.LOADER, PULSE, Stage.SUBMITTED));
+      new Sample("demo-square-loader", "Demo square loader", AssetType.LOADER, PULSE, Stage.SUBMITTED),
+      new Sample("demo-lattice-pattern", "Demo lattice pattern", AssetType.REPEATING_PATTERN, CHECKS, Stage.SUBMITTED));
 
   private final ApplicationRepository applications;
   private final ApplicationService workflow;

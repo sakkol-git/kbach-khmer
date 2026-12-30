@@ -17,12 +17,13 @@ These terms appear on many screens or carry meaning that is easy to get wrong. D
 
 | Concept | Meaning in the product | Khmer draft | Question for the reviewer | Owner | Approved term |
 | --- | --- | --- | --- | --- | --- |
-| Catalog | The public list of icons, borders and loaders | បណ្ណាល័យ | This also means "library", and the product has a JavaScript library. Is កាតាឡុក clearer? | Documentation lead | Pending |
+| Catalog | The public list of icons, borders, patterns and loaders | បណ្ណាល័យ | This also means "library", and the product has a JavaScript library. Is កាតាឡុក clearer? | Documentation lead | Pending |
 | Library | The `kbach-khmer` JavaScript package | បណ្ណាល័យកូដ | Which term cannot be confused with the catalog? | Documentation lead | Pending |
-| Asset | One icon, border or loader, with its records | ធាតុរចនា | This reads as "design element". Does it suit both icons and borders? | Documentation lead | Pending |
+| Asset | One icon, border, pattern or loader, with its records | ធាតុរចនា | This reads as "design element". Does it suit both icons and borders? | Documentation lead | Pending |
 | Border | An asset that repeats along a line | ស៊ុម | Does this suggest a full picture frame instead of a repeating strip? | Documentation and design leads | Pending |
+| Pattern | An asset that repeats sideways and downwards, to fill an area | ក្បាច់ផ្ទៃ | The draft says "surface ornament". Does it say that the drawing repeats, and is it clearly different from ក្បាច់ for ornament in general? | Documentation and design leads | Pending |
 | Loader | A loading animation, which can also show progress | ចលនាកំពុងផ្ទុក | The draft says "loading movement". Is there a shorter word people use? | Documentation lead | Pending |
-| Motif | The repeating unit of a border | ផ្នែកដដែលៗ | The draft says "repeating part" and keeps ក្បាច់ for real ornament. Is that clear to designers? | Documentation lead | Pending |
+| Motif | The repeating unit of a border or pattern | ផ្នែកដដែលៗ | The draft says "repeating part" and keeps ក្បាច់ for real ornament. Is that clear to designers? | Documentation lead | Pending |
 | Submission | An asset sent through the Studio workflow | សំណើ | Needs a noun that also works for an unfinished draft | Documentation lead | Pending |
 | Revision | A numbered version of one submission | កំណែ | Must differ from "review" and from a software version | Documentation lead | Pending |
 | Technical review | A reviewer's check of the drawing and its records | ការពិនិត្យ; approval is អនុម័តផ្នែកបច្ចេកទេស | Must be clearly different from cultural review. Should every use say "technical"? | Documentation lead | Pending |

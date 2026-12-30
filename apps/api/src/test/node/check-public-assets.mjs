@@ -22,6 +22,17 @@ try {
         provenance: asset.provenance.kind,
       };
     }
+    if (asset.kind === "repeating-pattern") {
+      library.validatePatternAsset(asset);
+      library.renderPattern(asset);
+      const file = library.exportPatternSvg(asset, { width: 240, height: 160 });
+      return {
+        id: entry.id,
+        kind: asset.kind,
+        svg: file.svg.length,
+        provenance: asset.provenance.kind,
+      };
+    }
     if (asset.kind === "loader") {
       library.validateLoaderAsset(asset);
       return {

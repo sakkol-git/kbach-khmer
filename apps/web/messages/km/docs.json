@@ -34,6 +34,19 @@
     "examples": "គំរូ JavaScript ធម្មតា និង Vue ដែលអាចដំណើរការបាន មាននៅក្នុងថត <code>examples/</code> នៃឃ្លាំងកូដ។",
     "export": "<code>exportBorderSvg</code> ផ្តល់ឯកសារ SVG ពេញលេញដែលមានទំហំភីកសែលច្បាស់លាស់ សម្រាប់បោះពុម្ព ស្លាយ ឬកម្មវិធីរចនា។"
   },
+  "patterns": {
+    "description": "បំពេញផ្ទៃដោយក្បាច់ផ្ទៃ និងនាំចេញវា។",
+    "lead": "ក្បាច់ផ្ទៃគឺជាគំនូរតូចមួយ ដែលដដែលៗទាំងផ្តេក និងបញ្ឈរ ដូច្នេះវាបំពេញផ្ទៃណាក៏បាន។",
+    "notReviewed": "មិនទាន់ពិនិត្យ",
+    "notReviewedText": "AI បានគូរក្បាច់ផ្ទៃនេះពីឈ្មោះដែលបានបោះពុម្ពផ្សាយ។ មិនទាន់មានសិល្បករ ឬអ្នកជំនាញខ្មែរណាម្នាក់ពិនិត្យវាទេ។ សូមប្រើវាដើម្បីសាកល្បងបណ្ណាល័យកូដ ហើយកុំបង្ហាញវាជាស្នាដៃខ្មែរពិតប្រាកដ។",
+    "version": "ក្បាច់ផ្ទៃមិនមានក្នុងកំណែ 0.2.0 នៅលើ npm ទេ។ វានឹងមានក្នុងកំណែបន្ទាប់។",
+    "size": "<code>color</code> គឺជាតម្លៃ <code>#RRGGBB</code>។ <code>motifSize</code> គឺជាទទឹងនៃផ្នែកដដែលៗមួយគិតជាភីកសែល ហើយកម្ពស់ប្រែតាមវា។ ចំនួនគត់ធ្វើឱ្យចំណុចតភ្ជាប់ស្អាតបំផុត។",
+    "place": "សូមដាក់ CSS លើធាតុដែលអ្នកចង់បំពេញផ្ទៃ។ វាកំណត់តែផ្ទៃខាងក្រោយ ដូច្នេះធាតុនោះរក្សាទំហំ និងខ្លឹមសាររបស់វា។",
+    "text": "អក្សរលើក្បាច់ផ្ទៃពិបាកអាន។ សូមដាក់អក្សរលើផ្ទៃធម្មតា។",
+    "border": "ក្បាច់ផ្ទៃមិនមែនជាស៊ុមទេ៖ សម្រាប់ក្បាច់មួយបន្ទាត់ សូមប្រើ<link>ស៊ុម</link>។",
+    "frameworks": "គំរូសម្រាប់ framework",
+    "export": "<code>exportPatternSvg</code> បំពេញផ្ទៃដែលមានទំហំភីកសែលច្បាស់លាស់ ហើយផ្តល់ឯកសារ SVG ពេញលេញ។ វាត្រូវការ <code>width</code> និង <code>height</code>។"
+  },
   "icons": {
     "description": "កំណត់ពណ៌ ទំហំ និងដាក់រូបតំណាង។",
     "lead": "រូបតំណាងគឺជាគំនូររាងការ៉េមួយមានពណ៌តែមួយ ដែលផ្តល់ជា SVG ហើយអ្នកអាចដាក់វានៅកន្លែងណាក៏បាន។",
@@ -147,6 +160,10 @@
     "renderBorderReturns": "ផ្តល់ <code>tileSvg</code> <code>backgroundImage</code> <code>backgroundRepeat</code> <code>backgroundSize</code> <code>backgroundPosition</code> <code>height</code> និង <code>cssText</code> ព្រមទាំងតម្លៃចុងក្រោយនៃ <code>color</code> <code>motifSize</code> <code>tileWidth</code> និង <code>tileHeight</code>។",
     "exportBorder": "<code>exportBorderSvg(asset, options)</code> គូរស៊ុមទាំងមូលជាឯកសារ។",
     "exportBorderReturns": "ទទួលជម្រើសដូចគ្នា បូកនឹង <code>width</code> ដែលចាំបាច់ និង <code>height</code> ដែលមិនចាំបាច់ គិតជាចំនួនគត់នៃភីកសែល។ ផ្តល់ឯកសារ SVG ពេញលេញ ព្រមទាំង <code>width</code> <code>height</code> <code>tileCount</code> និង <code>fileName</code> ដែលដូចគ្នាជានិច្ចសម្រាប់ជម្រើសដូចគ្នា។",
+    "renderPattern": "<code>renderPattern(asset, options?)</code> គូរផ្នែកដដែលៗមួយនៃក្បាច់ផ្ទៃ ហើយផ្តល់ CSS ដែលបំពេញផ្ទៃដោយវា។ សូមមើល <link>ក្បាច់ផ្ទៃ</link>។",
+    "renderPatternReturns": "ទទួលជម្រើសដូច <code>renderBorder</code>។ ផ្តល់តម្លៃដូចគ្នា ដោយគ្មាន <code>height</code> ព្រោះផ្ទៃជាអ្នកកំណត់វា។",
+    "exportPattern": "<code>exportPatternSvg(asset, options)</code> គូរផ្ទៃដែលពេញដោយក្បាច់ផ្ទៃជាឯកសារ។",
+    "exportPatternReturns": "ទទួលជម្រើសដូចគ្នា បូកនឹង <code>width</code> និង <code>height</code> ដែលត្រូវតែមាន គិតជាភីកសែលគត់។ ផ្តល់ឯកសារ SVG ដាច់ដោយឡែក ជាមួយ <code>width</code>, <code>height</code>, <code>columns</code>, <code>rows</code> និង <code>fileName</code> ដែលដដែលជានិច្ច។",
     "renderIcon": "<code>renderIcon(asset, options?)</code> គូររូបតំណាង។",
     "renderIconReturns": "ផ្តល់ <code>svg</code> <code>dataUrl</code> និង <code>fileName</code> ព្រមទាំងតម្លៃចុងក្រោយនៃ <code>color</code> និង <code>size</code>។",
     "renderLoader": "<code>renderLoader(asset, options?)</code> គូរចលនាកំពុងផ្ទុក។ សូមមើល <link>ចលនាទាំងអស់</link>។",

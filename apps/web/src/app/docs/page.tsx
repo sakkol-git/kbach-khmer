@@ -7,7 +7,7 @@ import { LiveExample } from "../../components/LiveExample";
 import { NOTICE } from "../../components/ui";
 import { LIBRARY_VERSION } from "../../lib/version";
 import { DocsPage, Section, code, linkTo } from "./parts";
-import { APPLY_BORDER, INSTALL_COMMAND, serverBorderSnippet } from "../../lib/snippets";
+import { INSTALL_COMMAND, applyLines, serverRepeatSnippet } from "../../lib/snippets";
 import { publicAssetUrl } from "../../lib/api/public";
 import { STUDIES } from "../../lib/studies";
 import { liveSamples } from "../../lib/study-entries";
@@ -45,7 +45,7 @@ export default function DocsStart() {
           assign="border"
           samples={liveSamples("young-naga-border", "kbach-angkor-border", "snail-shell-border")}
           code={`renderBorder(youngNagaBorder, {\n  color: "#a3312a",\n  motifSize: 72,\n})`}
-          after={APPLY_BORDER}
+          after={applyLines("border")}
         />
         <p>{t.rich("next", { borders: linkTo("/docs/borders"), icons: linkTo("/docs/icons") })}</p>
       </Section>
@@ -53,7 +53,7 @@ export default function DocsStart() {
       <Section id="catalog">
         <p>{t.rich("catalog", { link: linkTo("/catalog") })}</p>
         <CodeBlock
-          code={serverBorderSnippet(publicAssetUrl("your-asset-id"), {
+          code={serverRepeatSnippet("border", publicAssetUrl("your-asset-id"), {
             color: "#8b5e34",
             motifSize: 96,
           })}

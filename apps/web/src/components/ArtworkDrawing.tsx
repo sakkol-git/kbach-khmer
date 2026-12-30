@@ -1,7 +1,7 @@
 import { useTranslations } from "next-intl";
 import { useMemo, type ReactNode } from "react";
 import { renderDrawing, type Drawing } from "kbach-khmer";
-import { MAX_MARKERS, drawingParts } from "../lib/drawing-view";
+import { MAX_MARKERS, drawingParts, neighborsOf, type Repeat } from "../lib/drawing-view";
 import { useDrawingSummary } from "./useDrawingSummary";
 
 /** Lines and dots keep their size on screen at any zoom. */
@@ -52,18 +52,18 @@ function Key({ children, label }: { readonly children: ReactNode; readonly label
 
 /**
  * How the artwork is drawn: its outline, points, curve handles and center
- * lines, and where a border repeats. All of it comes from the asset's own
+ * lines, and where a border or pattern repeats. All of it comes from the asset's own
  * geometry; the tint underneath is the library's normal rendering.
  */
 export function ArtworkDrawing({
   drawing,
-  repeats: border,
+  repeat,
   name,
   color,
 }: {
   readonly drawing: Drawing;
-  /** Whether the drawing is one repeat unit of a border. */
-  readonly repeats: boolean;
+  /** Whether the drawing is one repeat unit, and which way it repeats. */
+  readonly repeat: Repeat;
   readonly name: string;
   readonly color: string;
 }) {
@@ -78,23 +78,24 @@ export function ArtworkDrawing({
 
   // Room for the center lines, and for part of the neighboring repeats.
   const pad = Math.max(width, height) * 0.06;
-  const side = border ? width * 0.3 : pad;
+  const repeats = repeat !== "once";
+  const side = repeats ? width * 0.3 : pad;
+  const above = repeat === "area" ? height * 0.3 : pad;
   const summary = describe(parts);
   const markers = parts.counts.points + parts.counts.handles;
   const crowded = markers > 120;
   const showMarkers = markers <= MAX_MARKERS;
-  const neighbors = border ? [-width, width] : [];
 
   return (
     <div className="grid justify-items-center gap-4 px-4">
       <svg
         className="art-drawing"
-        viewBox={`${-side} ${-pad} ${width + 2 * side} ${height + 2 * pad}`}
+        viewBox={`${-side} ${-above} ${width + 2 * side} ${height + 2 * above}`}
         role="img"
         aria-label={t("label", { name, summary })}
       >
-        {neighbors.map((x) => (
-          <g key={x} opacity={0.4} transform={`translate(${x} 0)`}>
+        {neighborsOf(repeat).map(([x, y]) => (
+          <g key={`${x} ${y}`} opacity={0.4} transform={`translate(${x * width} ${y * height})`}>
             <image href={image} width={width} height={height} opacity={0.3} />
             <path {...FIXED} d={parts.outline} strokeWidth={1} className="stroke-fg" />
           </g>
@@ -110,13 +111,13 @@ export function ArtworkDrawing({
         <path
           {...FIXED}
           d={
-            border
+            repeat === "row"
               ? `M0 ${-pad}V${height + pad}M${width} ${-pad}V${height + pad}`
               : `M0 0H${width}V${height}H0Z`
           }
-          strokeWidth={border ? 1.5 : 1}
+          strokeWidth={repeats ? 1.5 : 1}
           strokeDasharray={EDGE_DASH}
-          className={border ? "stroke-fg" : "stroke-fg-muted"}
+          className={repeats ? "stroke-fg" : "stroke-fg-muted"}
         />
         <path
           {...FIXED}
@@ -149,12 +150,12 @@ export function ArtworkDrawing({
           <Key label={t("center")}>
             <path d="M0 6H24" strokeDasharray={CENTER_DASH} className="stroke-fg-muted" />
           </Key>
-          <Key label={border ? t("repeatEdge") : t("area")}>
+          <Key label={repeats ? t("repeatEdge") : t("area")}>
             <path
               d="M0 6H24"
-              strokeWidth={border ? 1.5 : 1}
+              strokeWidth={repeats ? 1.5 : 1}
               strokeDasharray={EDGE_DASH}
-              className={border ? "stroke-fg" : "stroke-fg-muted"}
+              className={repeats ? "stroke-fg" : "stroke-fg-muted"}
             />
           </Key>
         </ul>

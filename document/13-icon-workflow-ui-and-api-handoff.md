@@ -45,7 +45,7 @@ Every write names the exact record the screen showed: `assetId`, `revision` (num
 
 | Operation | Role | From → to | Request body | Notes |
 | --- | --- | --- | --- | --- |
-| `createDraft` | designer | — → r1 `draft` | `{ id, kind, fields }` | `id` unique, kebab-case. `kind` is `"icon"`, `"horizontal-border"` or `"loader"` and never changes. Incomplete `fields` allowed. |
+| `createDraft` | designer | — → r1 `draft` | `{ id, kind, fields }` | `id` unique, kebab-case. `kind` is `"icon"`, `"horizontal-border"`, `"repeating-pattern"` or `"loader"` and never changes. Incomplete `fields` allowed. |
 | `saveDraft` | designer | `draft` → `draft` | `{ revision, expectedVersion, fields }` | Incomplete fields allowed. If the artwork differs from the previous revision's, record an `artwork-replaced` event. |
 | `submitRevision` | designer | `draft` → `submitted` | `{ revision, expectedVersion, fields }` | Validates required fields and artwork (see below); saves nothing if invalid. Records the artwork key on the `submitted` event. |
 | `requestChanges` | reviewer | `submitted` → `changes-requested` | `{ revision, expectedVersion, reason }` | `reason` required (UI minimum 10 characters). |

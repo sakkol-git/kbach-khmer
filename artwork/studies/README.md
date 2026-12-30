@@ -20,8 +20,7 @@ To send them through Studio's test accounts on a local or demo API:
 pnpm submit:studies --api http://localhost:8085
 ```
 
-The script leaves out repeating patterns, because the API does not accept them yet. Every review it
-records says that it is simulated. A real release needs a real reviewer.
+Every review the script records says that it is simulated. A real release needs a real reviewer.
 
 ## Names
 

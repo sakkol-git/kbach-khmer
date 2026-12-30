@@ -23,6 +23,7 @@ import type { Movement } from "kbach-khmer-svg-import";
 import type { Messages } from "../../i18n/messages";
 import type { ApiError, FieldErrorCode } from "../api/client";
 import { isBlankClaim, type CulturalClaim } from "../claims";
+import type { Repeat } from "../drawing-view";
 
 /** The workflow steps, as the API labels them in the history. */
 export type WorkflowRole = "designer" | "reviewer" | "cultural-reviewer" | "publisher";
@@ -49,9 +50,30 @@ export const WORKFLOW_VIEWS: readonly {
   },
 ];
 
-export type AssetKind = "icon" | "horizontal-border" | "loader";
+export type AssetKind = "icon" | "horizontal-border" | "repeating-pattern" | "loader";
 
-export const ASSET_KINDS: readonly AssetKind[] = ["icon", "horizontal-border", "loader"];
+export const ASSET_KINDS: readonly AssetKind[] = [
+  "icon",
+  "horizontal-border",
+  "repeating-pattern",
+  "loader",
+];
+
+/** How a drawing of each kind is repeated. */
+export const KIND_REPEAT: Record<AssetKind, Repeat> = {
+  icon: "once",
+  "horizontal-border": "row",
+  "repeating-pattern": "area",
+  loader: "once",
+};
+
+/** The word an ID ends with. An icon's needs none. */
+const ID_SUFFIX: Record<AssetKind, string> = {
+  icon: "",
+  "horizontal-border": "border",
+  "repeating-pattern": "pattern",
+  loader: "loader",
+};
 
 /**
  * Status of one revision.
@@ -82,7 +104,7 @@ export interface SourceFile {
   readonly sha256: string;
   readonly byteLength: number;
   readonly mediaType: string;
-  /** Converter and rule version, e.g. "kbach-khmer-svg-import/3". */
+  /** Converter and rule version, e.g. "kbach-khmer-svg-import/4". */
   readonly converter: string;
   /** The file's own viewBox, as found, e.g. "0 0 24 24". */
   readonly viewBox: string;
@@ -396,8 +418,7 @@ export function suggestId(nameEn: string, kind: AssetKind = "icon"): string {
     .replace(/-+$/g, "");
   if (slug === "") return "";
   const id = slug.startsWith("dev-") || slug === "dev" ? `asset-${slug}` : slug;
-  if (kind === "icon") return id;
-  const suffix = kind === "loader" ? "loader" : "border";
+  const suffix = ID_SUFFIX[kind];
   return id.endsWith(suffix) ? id : `${id}-${suffix}`;
 }
 

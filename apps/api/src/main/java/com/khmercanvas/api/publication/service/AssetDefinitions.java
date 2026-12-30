@@ -12,8 +12,8 @@ import java.util.Map;
 
 /**
  * Builds the library asset definition (packages/kbach-khmer, schema version 1) for a revision
- * being published: an {@code IconAsset}, a {@code HorizontalBorderAsset} or a {@code LoaderAsset}
- * whose provenance is a {@code catalog-publication} and whose library review status is "not-reviewed".
+ * being published: an {@code IconAsset}, a {@code HorizontalBorderAsset}, a
+ * {@code RepeatingPatternAsset} or a {@code LoaderAsset} whose provenance is a {@code catalog-publication} and whose library review status is "not-reviewed".
  *
  * <p>The library reserves "approved" for assets in a package release, so a definition served by the
  * API stays "not-reviewed" even though publication requires a cultural approval. The catalog
@@ -50,7 +50,7 @@ final class AssetDefinitions {
       asset.put("duration", movement.get("duration"));
       asset.put("color", Map.of("default", revision.getColor()));
       asset.put("size", loaderSize((Number) drawing.get("width"), (Number) drawing.get("height")));
-    } else {
+    } else { // a border or a pattern: both are one repeat unit
       asset.put("repeatUnit", Map.of("width", drawing.get("width"), "height", drawing.get("height")));
       asset.put("shapes", drawing.get("shapes"));
       asset.put("color", Map.of("default", revision.getColor()));

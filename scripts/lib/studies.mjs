@@ -19,10 +19,7 @@ export const STUDY_KINDS = {
 
 /** The library definition of one study, from its record and SVG file. */
 export function studyDefinition(record, svg, { importSvg, library }) {
-  // The importer has no pattern kind yet. A pattern file follows the same rule
-  // as a border file: the viewBox is one repeat unit, edge to edge.
-  const importKind = record.kind === "icon" ? "icon" : "horizontal-border";
-  const result = importSvg(svg, { kind: importKind });
+  const result = importSvg(svg, { kind: record.kind });
   if (!result.ok) {
     throw new Error(`${record.id}: ${result.issues.map((issue) => issue.message).join(" ")}`);
   }

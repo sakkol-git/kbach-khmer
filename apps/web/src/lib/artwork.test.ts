@@ -61,7 +61,8 @@ describe("artwork images", () => {
     if (!icon) throw new Error("icon missing");
     expect(borderFill(border, "#a3312a").backgroundRepeat).toBe("repeat-x");
     expect(iconFill(icon, "#a3312a").backgroundRepeat).toBe("no-repeat");
-    expect(inheritedMask(true).maskRepeat).toBe("repeat-x");
-    expect(inheritedMask(false).maskRepeat).toBe("no-repeat");
+    expect(inheritedMask("row").maskRepeat).toBe("repeat-x");
+    expect(inheritedMask("once").maskRepeat).toBe("no-repeat");
+    expect(inheritedMask("area").maskRepeat).toBe("repeat");
   });
 });

@@ -21,6 +21,7 @@
   "kind": {
     "icon": "Icon",
     "horizontal-border": "Horizontal border",
+    "repeating-pattern": "Repeating pattern",
     "loader": "Loader"
   },
   "role": {
@@ -74,6 +75,7 @@
   "unnamed": {
     "icon": "Untitled icon",
     "horizontal-border": "Untitled horizontal border",
+    "repeating-pattern": "Untitled repeating pattern",
     "loader": "Untitled loader"
   },
   "revision": "revision {number}",
@@ -92,6 +94,7 @@
     "all": "All types",
     "icon": "Icons",
     "horizontal-border": "Horizontal borders",
+    "repeating-pattern": "Repeating patterns",
     "loader": "Loaders"
   },
   "artwork": {
@@ -106,7 +109,10 @@
     "unitLabel": "{name}, one repeat unit enlarged",
     "side": "{count} units side by side: check that the seams join as intended",
     "sideLabel": "{name}, {count} repeat units side by side",
+    "joined": "{columns} × {rows} units: check that the seams join sideways and downwards",
+    "joinedLabel": "{name}, {columns} × {rows} repeat units joined",
     "actualUnits": "Actual size: 48 px per unit and 24 px per unit",
+    "actualPatternUnits": "Actual size: 96 px per unit and 48 px per unit",
     "moving": "Moving, enlarged",
     "movingLabel": "{name}, moving",
     "pause": "Pause movement",

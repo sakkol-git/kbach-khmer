@@ -45,6 +45,7 @@ import { loaderDrawing } from "../../../lib/loader-art";
 import { isLoaderArtwork, loaderOf } from "../../../lib/workflow/movement";
 import {
   ASSET_KINDS,
+  KIND_REPEAT,
   artworkKey,
   getRevision,
   latestRevision,
@@ -240,6 +241,9 @@ function ChangesSince({
   );
 }
 
+/** The class that gives a drawing its size on the stage. */
+const ART_CLASS = { once: "art-icon", row: "art-border", area: "art-pattern" } as const;
+
 type StageView = "finished" | "drawing" | "compare";
 
 /**
@@ -286,8 +290,8 @@ function ReviewStage({
       <div
         role="img"
         aria-label={label}
-        className={kind === "icon" ? "art-icon" : "art-border"}
-        style={drawingFill(shown.drawing, kind === "horizontal-border", ink)}
+        className={ART_CLASS[KIND_REPEAT[kind]]}
+        style={drawingFill(shown.drawing, KIND_REPEAT[kind], ink)}
       />
     );
   return (
@@ -336,7 +340,7 @@ function ReviewStage({
         {view === "drawing" ? (
           <ArtworkDrawing
             drawing={isLoaderArtwork(artwork) ? loaderDrawing(loaderOf(artwork, paint)) : drawing}
-            repeats={kind === "horizontal-border"}
+            repeat={KIND_REPEAT[kind]}
             name={name}
             color={paint}
           />
@@ -364,6 +368,7 @@ function ReviewStage({
               {
                 icon: "actualIcon",
                 "horizontal-border": "actualBorder",
+                "repeating-pattern": "actualPattern",
                 loader: "actualLoader",
               } as const
             )[kind],

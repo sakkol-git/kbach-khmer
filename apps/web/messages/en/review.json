@@ -35,6 +35,7 @@
     "enlarged": "{name}, enlarged",
     "actualIcon": "Actual size",
     "actualBorder": "Actual size, 48 and 24 px per unit",
+    "actualPattern": "Actual size, 96 and 48 px per unit",
     "actualLoader": "Actual size, 24, 48 and 80 px high",
     "pause": "Pause movement"
   },
@@ -43,6 +44,7 @@
     "submitted": {
       "icon": "Revision {number}, icon, submitted {time}",
       "horizontal-border": "Revision {number}, horizontal border, submitted {time}",
+      "repeating-pattern": "Revision {number}, repeating pattern, submitted {time}",
       "loader": "Revision {number}, loader, submitted {time}"
     },
     "record": "Name, credit and terms",

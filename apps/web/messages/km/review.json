@@ -35,6 +35,7 @@
     "enlarged": "{name} ពង្រីក",
     "actualIcon": "ទំហំពិត",
     "actualBorder": "ទំហំពិត 48 និង 24 px ក្នុងមួយផ្នែក",
+    "actualPattern": "ទំហំពិត 96 និង 48 px ក្នុងមួយផ្នែក",
     "actualLoader": "ទំហំពិត កម្ពស់ 24, 48 និង 80 px",
     "pause": "ផ្អាកចលនា"
   },
@@ -43,6 +44,7 @@
     "submitted": {
       "icon": "កំណែទី {number} រូបតំណាង បានដាក់ស្នើ {time}",
       "horizontal-border": "កំណែទី {number} ស៊ុមផ្តេក បានដាក់ស្នើ {time}",
+      "repeating-pattern": "កំណែទី {number} ក្បាច់ផ្ទៃ បានដាក់ស្នើ {time}",
       "loader": "កំណែទី {number} ចលនាកំពុងផ្ទុក បានដាក់ស្នើ {time}"
     },
     "record": "ឈ្មោះ ការផ្តល់កិត្តិយស និងលក្ខខណ្ឌ",

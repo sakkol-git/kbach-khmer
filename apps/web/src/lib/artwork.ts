@@ -4,8 +4,14 @@
  */
 import type { CSSProperties } from "react";
 import { isHexColor, renderBorder, renderDrawing, renderIcon, type Drawing } from "kbach-khmer";
-import { isPackageStudy, type BorderEntry, type CatalogEntry, type IconEntry } from "./catalog";
-import { lineDrawing } from "./drawing-view";
+import {
+  isPackageStudy,
+  type BorderEntry,
+  type CatalogEntry,
+  type IconEntry,
+  type PatternEntry,
+} from "./catalog";
+import { lineDrawing, type Repeat } from "./drawing-view";
 import { loaderDrawing } from "./loader-art";
 
 /** Relative luminance (WCAG) of a `#rrggbb` color, from 0 to 1. */
@@ -73,15 +79,50 @@ export function borderFill(entry: BorderEntry, color: string): CSSProperties {
   };
 }
 
-/** Any drawing at the height of its box, repeated along it or once. For Studio, before publication. */
-export function drawingFill(drawing: Drawing, repeats: boolean, color: string): CSSProperties {
+/** How an entry's drawing is repeated. */
+export function entryRepeat({ kind }: CatalogEntry): Repeat {
+  return kind === "border" ? "row" : kind === "pattern" ? "area" : "once";
+}
+
+/**
+ * The size of one repeat unit of a pattern on this page, for `REPEAT_SIZE`. The
+ * style sheet says how large the longer side is, with `--tile-side`.
+ */
+export function patternUnit({ width, height }: Pick<Drawing, "width" | "height">): CSSProperties {
+  return { "--unit-fit": Math.min(1, width / height) } as CSSProperties;
+}
+
+/** A pattern's unit is a whole number of pixels wide, which gives the cleanest joins. */
+const REPEAT_SIZE: Record<Repeat, string> = {
+  once: "contain",
+  row: "auto 100%",
+  area: "round(calc(var(--tile-side) * var(--unit-fit)), 1px) auto",
+};
+
+const REPEAT_STYLE: Record<Repeat, string> = {
+  once: "no-repeat",
+  row: "repeat-x",
+  area: "repeat",
+};
+
+/**
+ * Any drawing in its box: once, repeated along it at its height, or repeated
+ * over all of it. For Studio, before publication, and for patterns.
+ */
+export function drawingFill(drawing: Drawing, repeat: Repeat, color: string): CSSProperties {
   const { dataUrl } = renderDrawing(drawing, { color: isHexColor(color) ? color : "#000000" });
   return {
+    ...(repeat === "area" ? patternUnit(drawing) : {}),
     backgroundImage: dataUrl,
-    backgroundRepeat: repeats ? "repeat-x" : "no-repeat",
-    backgroundPosition: repeats ? "center top" : "center",
-    backgroundSize: repeats ? "auto 100%" : "contain",
+    backgroundRepeat: REPEAT_STYLE[repeat],
+    backgroundPosition: repeat === "row" ? "center top" : "center",
+    backgroundSize: REPEAT_SIZE[repeat],
   };
+}
+
+/** A pattern over the whole of its box, for display only. */
+export function patternFill(entry: PatternEntry, color: string): CSSProperties {
+  return drawingFill(entryDrawing(entry), "area", color);
 }
 
 /** An icon that fills its box. */
@@ -95,28 +136,27 @@ export function iconFill(entry: IconEntry, color: string): CSSProperties {
 }
 
 /** How a mask sits in its box, for an element whose mask image a style sheet sets. */
-export function maskLayout(repeats: boolean): CSSProperties {
-  const size = repeats ? "auto 100%" : "contain";
-  const repeat = repeats ? "repeat-x" : "no-repeat";
+export function maskLayout(repeat: Repeat): CSSProperties {
+  const size = REPEAT_SIZE[repeat];
   return {
     backgroundColor: "currentColor",
     maskSize: size,
     WebkitMaskSize: size,
-    maskRepeat: repeat,
-    WebkitMaskRepeat: repeat,
+    maskRepeat: REPEAT_STYLE[repeat],
+    WebkitMaskRepeat: REPEAT_STYLE[repeat],
     maskPosition: "center",
     WebkitMaskPosition: "center",
   };
 }
 
 /** The mask of an element inside one that has `wallImages`, without sending its image again. */
-export function inheritedMask(repeats: boolean): CSSProperties {
-  return { ...maskLayout(repeats), maskImage: "var(--art)", WebkitMaskImage: "var(--art)" };
+export function inheritedMask(repeat: Repeat): CSSProperties {
+  return { ...maskLayout(repeat), maskImage: "var(--art)", WebkitMaskImage: "var(--art)" };
 }
 
 /** An image as a mask over the text color. The page holds the image once, in `--art`. */
-function mask(image: string, repeats: boolean): CSSProperties {
-  return { "--art": image, ...inheritedMask(repeats) } as CSSProperties;
+function mask(image: string, repeat: Repeat): CSSProperties {
+  return { "--art": image, ...inheritedMask(repeat) } as CSSProperties;
 }
 
 /** About how tall artwork is drawn on the wall, which sets the line width of its drawing. */
@@ -156,8 +196,8 @@ export function entryDrawing({ asset }: CatalogEntry): Drawing {
  * the class `line-art`, which adds room for lines on the artwork's edge.
  */
 export function lineMask(entry: CatalogEntry, height: number): CSSProperties {
-  const repeats = entry.kind === "border";
-  return mask(lineDrawing(entryDrawing(entry), { repeats, height }), repeats);
+  const repeat = entryRepeat(entry);
+  return mask(lineDrawing(entryDrawing(entry), { repeat, height }), repeat);
 }
 
 /**

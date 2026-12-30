@@ -33,7 +33,13 @@ import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseArgs, promisify } from "node:util";
 import { packageJsonFor } from "./lib/release.mjs";
-import { serveCatalog, testBorder, testIcon, testLoader } from "./test-data/catalog.mjs";
+import {
+  serveCatalog,
+  testBorder,
+  testIcon,
+  testLoader,
+  testPattern,
+} from "./test-data/catalog.mjs";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const libraryDir = join(root, "packages", "kbach-khmer");
@@ -91,8 +97,14 @@ const work = realpathSync(mkdtempSync(join(tmpdir(), "kbach-khmer-release-")));
 let server = null;
 try {
   const library = await import(pathToFileURL(join(libraryDir, "dist", "index.js")).href);
-  let items = [testBorder(), testIcon(), testLoader(), testIcon("r1", { id: "test-unreviewed" })];
-  items[3].publication.culturalReview = "not-reviewed";
+  let items = [
+    testBorder(),
+    testIcon(),
+    testLoader(),
+    testPattern(),
+    testIcon("r1", { id: "test-unreviewed" }),
+  ];
+  items[4].publication.culturalReview = "not-reviewed";
   if (!options.api) server = await serveCatalog(() => items);
   const api = options.api ?? server.url;
 
@@ -131,7 +143,10 @@ try {
         ? library.renderIcon(item.asset, { size: 32, color: "#123456" }).svg
         : kind === "loader"
           ? library.renderLoader(item.asset, { color: "#123456" }).svg
-          : library.exportBorderSvg(item.asset, { width: 360, color: "#123456" }).svg;
+          : kind === "repeating-pattern"
+            ? library.exportPatternSvg(item.asset, { width: 360, height: 240, color: "#123456" })
+                .svg
+            : library.exportBorderSvg(item.asset, { width: 360, color: "#123456" }).svg;
   }
   await server?.close();
   if (server) ok("catalog stopped");
@@ -153,7 +168,7 @@ try {
     join(consumer, "output.mjs"),
     `
 globalThis.fetch = () => { throw new Error("the package used the network"); };
-const { renderIcon, renderLoader, exportBorderSvg } = await import("kbach-khmer");
+const { renderIcon, renderLoader, exportBorderSvg, exportPatternSvg } = await import("kbach-khmer");
 const { default: manifest } = await import("kbach-khmer/release-manifest.json", { with: { type: "json" } });
 const output = {};
 for (const { id, kind, importPath, exportName } of manifest.assets) {
@@ -162,6 +177,8 @@ for (const { id, kind, importPath, exportName } of manifest.assets) {
     ? renderIcon(asset, { size: 32, color: "#123456" }).svg
     : kind === "loader"
     ? renderLoader(asset, { color: "#123456" }).svg
+    : kind === "repeating-pattern"
+    ? exportPatternSvg(asset, { width: 360, height: 240, color: "#123456" }).svg
     : exportBorderSvg(asset, { width: 360, color: "#123456" }).svg;
 }
 console.log(JSON.stringify(output));
@@ -198,7 +215,7 @@ console.log(JSON.stringify(output));
 
   if (!options.api) {
     console.log("Publishing a newer revision in the catalog");
-    items = [testBorder("r2"), testIcon(), testLoader()];
+    items = [testBorder("r2"), testIcon(), testLoader(), testPattern()];
     server = await serveCatalog(() => items);
     assert.deepEqual(await installedOutput(consumer), catalog);
     ok("the installed package still draws its own revision");

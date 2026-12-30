@@ -1,6 +1,6 @@
 # apps/api — KhmerCanvas backend
 
-A Spring Boot REST API for submitting, reviewing and publishing icons and horizontal borders. It
+A Spring Boot REST API for submitting, reviewing and publishing icons, borders, patterns and loaders. It
 stores applications, their revisions, history, original SVG files and publication records in
 PostgreSQL, and serves the published revisions as a public catalog.
 
@@ -87,7 +87,7 @@ Without the built packages the API still starts and stores files, but conversion
 submitting and publishing return `503 CONVERTER_UNAVAILABLE`. The startup log says which:
 
 ```text
-SVG converter ready: kbach-khmer-svg-import/3
+SVG converter ready: kbach-khmer-svg-import/4
 ```
 
 ## 4. Run the API
@@ -99,7 +99,7 @@ SPRING_PROFILES_ACTIVE=local KHMERCANVAS_STUDIO_MODE=simulator ./mvnw spring-boo
 ```
 
 Use `pnpm dev:web` in a second terminal at the project root. Visit http://localhost:3000/studio.
-Flyway applies V1–V8 on start. The API listens on loopback at `API_PORT` (default 8085).
+Flyway applies V1–V9 on start. The API listens on loopback at `API_PORT` (default 8085).
 Press `Ctrl+C` to stop it. Keep the same hostname (`localhost`) for both browser origins.
 
 | Mode                 | Behavior                                                                                                     |
@@ -155,7 +155,7 @@ The original smoke script uses the legacy workflow. For this script only, start 
 node scripts/smoke.mjs
 ```
 
-It runs the whole workflow for an icon, a border and a loader over HTTP (about 170 checks), checks the
+It runs the whole workflow for an icon, a border, a pattern and a loader over HTTP (about 220 checks), checks the
 public responses with the library's validator and renderer, and prints a run id. Restart the API,
 then confirm the records persisted:
 
@@ -304,9 +304,9 @@ The API uses the website's names; the database stores the Java names.
 
 | Field             | Values                                                                                                                                       |
 | ----------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `kind`            | `icon`, `horizontal-border`, `loader`                                                                                                        |
+| `kind`            | `icon`, `horizontal-border`, `repeating-pattern`, `loader`                                                                                   |
 | revision `status` | `draft`, `submitted`, `changes-requested`, `approved`, `published`, `superseded`                                                             |
-| `fields.purpose`  | `functional`, `decorative`, or `""` while unset (always `""` for borders and loaders)                                                        |
+| `fields.purpose`  | `functional`, `decorative`, or `""` while unset (always `""` for other kinds)                                                                |
 | history `kind`    | `created`, `saved`, `artwork-replaced`, `submitted`, `changes-requested`, `approved`, `culturally-approved`, `published`, `revision-started` |
 | history `by.role` | `designer`, `reviewer`, `cultural-reviewer`, `publisher` (action role)                                                                       |
 
@@ -441,7 +441,7 @@ A public entry (`GET /api/public/assets/gate-icon`):
     "review": { "status": "not-reviewed" }
   },
   "publication": {
-    "record": "gate-icon/r2", "sourceSha256": "f3aa…", "converter": "kbach-khmer-svg-import/3",
+    "record": "gate-icon/r2", "sourceSha256": "f3aa…", "converter": "kbach-khmer-svg-import/4",
     "workflowReview": { "approvedAt": "…", "scope": "Submission workflow review (visual and technical) … Not a cultural review." },
     "culturalReview": "approved",
     "culturallyReviewedOn": "2026-12-28"
@@ -589,9 +589,9 @@ notes or comments, or links to source files. An unknown ID and an unpublished on
 - Downloads are `application/octet-stream` attachments with a sanitized file name,
   `X-Content-Type-Options: nosniff` and a sandboxing CSP. Uploaded markup is never rendered.
 - When artwork is saved or submitted, the server loads the stored bytes named by
-  `origin.source.sha256`, converts them again with `packages/svg-import` (`kbach-khmer-svg-import/3`,
+  `origin.source.sha256`, converts them again with `packages/svg-import` (`kbach-khmer-svg-import/4`,
   which applies the library's technical limits), and requires the client's drawing, and a loader's
-  movement, to equal the result exactly. Artwork saved by versions 1 and 2 of the converter is still
+  movement, to equal the result exactly. Artwork saved by versions 1 to 3 of the converter is still
   accepted, because later versions give the same geometry for every file those converted. The saved artwork is rebuilt from the server's conversion; only the display file
   name and import time are taken from the client. Sample (`demo-sample`) artwork is refused.
 - Database checks require a submitted revision to name a stored source file, and the artwork's
@@ -638,6 +638,7 @@ a database, do not edit it; add the next one. Hibernate is set to `validate`.
 | V6        | Cultural reviewer role, `cultural_review` records, and the approval required for publication |
 | V7        | Cultural claims with a decision on each, in place of the notes text, and permission evidence |
 | V8        | Loaders as a third asset type                                                                |
+| V9        | Repeating patterns as a fourth asset type                                                    |
 
 ## Remaining work
 

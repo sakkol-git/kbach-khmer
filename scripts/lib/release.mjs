@@ -95,6 +95,7 @@ function checkPublication(item, library) {
   try {
     if (item.kind === "icon") asset = library.validateIconAsset(item.asset);
     else if (item.kind === "horizontal-border") asset = library.validateBorderAsset(item.asset);
+    else if (item.kind === "repeating-pattern") asset = library.validatePatternAsset(item.asset);
     else if (item.kind === "loader") asset = library.validateLoaderAsset(item.asset);
     else refuse(`${id} is a ${item.kind}, which the package cannot contain.`);
   } catch (error) {
@@ -126,6 +127,7 @@ function checkPublication(item, library) {
 function output(asset, library) {
   if (asset.kind === "icon") return library.renderIcon(asset).svg;
   if (asset.kind === "loader") return library.renderLoader(asset).svg;
+  if (asset.kind === "repeating-pattern") return library.renderPattern(asset).cssText;
   return library.renderBorder(asset).cssText;
 }
 
@@ -175,9 +177,7 @@ function releaseDefinition(asset, reviewedOn, since) {
     ...pick(asset, ["schemaVersion", "kind", "id", "revision", "label"]),
     ...drawingDefinition(asset),
     color: { default: asset.color.default },
-    ...(asset.kind === "horizontal-border"
-      ? { motifSize: range(asset.motifSize) }
-      : { size: range(asset.size) }),
+    ...("motifSize" in asset ? { motifSize: range(asset.motifSize) } : { size: range(asset.size) }),
     provenance: {
       kind: "release-snapshot",
       releaseManifest: `${PACKAGE_NAME}@${since}`,
@@ -191,6 +191,7 @@ function releaseEntry(item, asset, library, since) {
   const { culturallyReviewedOn } = item.publication;
   const definition = releaseDefinition(asset, culturallyReviewedOn, since);
   if (asset.kind === "icon") library.validateIconAsset(definition);
+  else if (asset.kind === "repeating-pattern") library.validatePatternAsset(definition);
   else if (asset.kind === "loader") library.validateLoaderAsset(definition);
   else library.validateBorderAsset(definition);
   if (output(definition, library) !== output(asset, library)) {
@@ -323,6 +324,7 @@ export function planRelease({
 export const ASSET_TYPES = {
   icon: "IconAsset",
   "horizontal-border": "HorizontalBorderAsset",
+  "repeating-pattern": "RepeatingPatternAsset",
   loader: "LoaderAsset",
 };
 

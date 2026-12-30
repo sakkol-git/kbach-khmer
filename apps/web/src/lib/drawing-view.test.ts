@@ -55,22 +55,31 @@ describe("lineDrawing", () => {
 
   it("joins a repeating unit to its neighbors, and leaves an icon alone", () => {
     const drawing = { width: 10, height: 10, shapes: [square] };
-    const tile = svgOf(lineDrawing(drawing, { repeats: true, height: 100 }));
+    const tile = svgOf(lineDrawing(drawing, { repeat: "row", height: 100 }));
     expect(tile).toContain('<use href="#a" x="-10"/><use href="#a" x="10"/>');
     expect(tile).toContain('viewBox="0 -0.8 10 11.6"');
-    expect(svgOf(lineDrawing(drawing, { repeats: false, height: 100 }))).not.toContain("<use");
+    expect(svgOf(lineDrawing(drawing, { repeat: "once", height: 100 }))).not.toContain("<use");
+  });
+
+  it("joins a pattern's unit to its eight neighbors, and marks all four edges", () => {
+    const drawing = { width: 10, height: 20, shapes: [square] };
+    const tile = svgOf(lineDrawing(drawing, { repeat: "area", height: 100 }));
+    expect(tile.match(/<use /g)).toHaveLength(8);
+    expect(tile).toContain('<use href="#a" x="10" y="20"/>');
+    expect(tile).toContain('viewBox="0 0 10 20"');
+    expect(tile).toContain("M0 0H10M0 20H10");
   });
 
   it("keeps lines the same width on screen at every size", () => {
     const drawing = { width: 10, height: 10, shapes: [square] };
-    expect(svgOf(lineDrawing(drawing, { repeats: false, height: 100 }))).toContain('width="0.15"');
-    expect(svgOf(lineDrawing(drawing, { repeats: false, height: 50 }))).toContain('width="0.3"');
+    expect(svgOf(lineDrawing(drawing, { repeat: "once", height: 100 }))).toContain('width="0.15"');
+    expect(svgOf(lineDrawing(drawing, { repeat: "once", height: 50 }))).toContain('width="0.3"');
   });
 
   it("leaves out the points of a very detailed drawing", () => {
     const many = Array.from({ length: MAX_MARKERS / 4 + 1 }, () => square);
     const svg = svgOf(
-      lineDrawing({ width: 10, height: 10, shapes: many }, { repeats: false, height: 100 }),
+      lineDrawing({ width: 10, height: 10, shapes: many }, { repeat: "once", height: 100 }),
     );
     expect(svg).not.toContain('stroke-linecap="square"');
   });

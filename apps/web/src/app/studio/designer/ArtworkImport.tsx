@@ -294,7 +294,7 @@ export function ArtworkImport({
         <p id={`${ids}-kind-help`} className="sr-only">
           {t("kindHelp")}
         </p>
-        <div className="grid gap-2 sm:grid-cols-3">
+        <div className="grid gap-2 sm:grid-cols-2">
           {ASSET_KINDS.map((value) => (
             <label
               key={value}

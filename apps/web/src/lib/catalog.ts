@@ -12,17 +12,24 @@
  *
  * Entries are a discriminated union on `kind`: a border repeats along a line
  * and is rendered with `renderBorder`; an icon is one square drawing rendered
- * with `renderIcon`; a loader is a drawing that moves, rendered with
+ * with `renderIcon`; a pattern repeats both ways and is rendered with
+ * `renderPattern`; a loader is a drawing that moves, rendered with
  * `renderLoader`. Code that needs the asset geometry checks `kind` first.
  */
-import type { HorizontalBorderAsset, IconAsset, LoaderAsset } from "kbach-khmer";
+import type {
+  HorizontalBorderAsset,
+  IconAsset,
+  LoaderAsset,
+  RepeatingPatternAsset,
+} from "kbach-khmer";
 import type { Locale } from "../i18n/config";
 import { DEMO_SITE } from "./api/config";
 import type { CulturalClaim } from "./claims";
+import type { AssetKind } from "./workflow/model";
 
-export type CategoryId = "border" | "icon" | "loader";
+export type CategoryId = "border" | "pattern" | "icon" | "loader";
 
-export const CATEGORIES: readonly CategoryId[] = ["border", "icon", "loader"];
+export const CATEGORIES: readonly CategoryId[] = ["border", "pattern", "icon", "loader"];
 
 export type ReviewFilter = "all" | "approved" | "not-reviewed";
 
@@ -107,6 +114,13 @@ export interface BorderEntry extends EntryBase {
   readonly asset: HorizontalBorderAsset;
 }
 
+/** A pattern: one repeat unit that fills an area, sideways and downwards. */
+export interface PatternEntry extends EntryBase {
+  readonly kind: "pattern";
+  readonly category: "pattern";
+  readonly asset: RepeatingPatternAsset;
+}
+
 /** An icon: one square drawing at a chosen size. */
 export interface IconEntry extends EntryBase {
   readonly kind: "icon";
@@ -126,7 +140,7 @@ export interface LoaderEntry extends EntryBase {
   readonly asset: LoaderAsset;
 }
 
-export type CatalogEntry = BorderEntry | IconEntry | LoaderEntry;
+export type CatalogEntry = BorderEntry | PatternEntry | IconEntry | LoaderEntry;
 
 /**
  * The name to show first in one language. A piece without a reviewed Khmer
@@ -160,6 +174,10 @@ export function isBorderEntry(entry: CatalogEntry): entry is BorderEntry {
   return entry.kind === "border";
 }
 
+export function isPatternEntry(entry: CatalogEntry): entry is PatternEntry {
+  return entry.kind === "pattern";
+}
+
 export function isIconEntry(entry: CatalogEntry): entry is IconEntry {
   return entry.kind === "icon";
 }
@@ -172,8 +190,9 @@ export function isLoaderEntry(entry: CatalogEntry): entry is LoaderEntry {
 export const artTransition = (id: string): string => `art-${id}`;
 
 /** The API's asset kind for a catalog category. */
-export const CATEGORY_KIND: Record<CategoryId, "icon" | "horizontal-border" | "loader"> = {
+export const CATEGORY_KIND: Record<CategoryId, AssetKind> = {
   border: "horizontal-border",
+  pattern: "repeating-pattern",
   icon: "icon",
   loader: "loader",
 };

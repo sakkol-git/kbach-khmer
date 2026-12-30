@@ -4,7 +4,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { BORDER_SCHEMA_VERSION, TECHNICAL_LIMITS } from "kbach-khmer";
 import { CodeBlock } from "../../../components/CodeBlock";
-import { inheritedMask, TILE_EDGE, wallImages } from "../../../lib/artwork";
+import { entryRepeat, inheritedMask, TILE_EDGE, wallImages } from "../../../lib/artwork";
 import { STUDIES } from "../../../lib/studies";
 import { studyEntries } from "../../../lib/study-entries";
 import { LIBRARY_VERSION } from "../../../lib/version";
@@ -105,6 +105,16 @@ export default function DocsReference() {
         <p>{t.rich("exportBorderReturns", { code })}</p>
       </Section>
 
+      <Section id="render-pattern" title="renderPattern">
+        <p>{t.rich("renderPattern", { code, link: linkTo("/docs/patterns") })}</p>
+        <p>{t.rich("renderPatternReturns", { code })}</p>
+      </Section>
+
+      <Section id="export-pattern-svg" title="exportPatternSvg">
+        <p>{t.rich("exportPattern", { code })}</p>
+        <p>{t.rich("exportPatternReturns", { code })}</p>
+      </Section>
+
       <Section id="render-icon" title="renderIcon">
         <p>{t.rich("renderIcon", { code })}</p>
         <Table
@@ -202,7 +212,7 @@ export default function DocsReference() {
               <span
                 aria-hidden="true"
                 className={entry.kind === "icon" ? "size-control" : "h-12"}
-                style={{ ...inheritedMask(entry.kind === "border"), ...TILE_EDGE }}
+                style={{ ...inheritedMask(entryRepeat(entry)), ...TILE_EDGE }}
               />
               <Link href={`/docs/studies/${entry.id}`} lang="en" className="font-medium">
                 {entry.nameEn}

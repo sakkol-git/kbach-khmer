@@ -37,7 +37,7 @@
   },
   "NOT_SQUARE": {
     "message": "An icon needs a square drawing area.",
-    "fix": "Make the artboard square and export again, or choose “Horizontal border” if this is a repeat unit."
+    "fix": "Make the artboard square and export again, or choose “Horizontal border” or “Repeating pattern” if this is a repeat unit."
   },
   "SCRIPT": {
     "message": "The file contains a script.",

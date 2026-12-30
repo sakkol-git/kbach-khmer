@@ -24,7 +24,7 @@ import {
 import { parseLength, parseNumberList, parseOpacity, parsePaint } from "./values.js";
 import type { XmlElement, XmlNode } from "./xml.js";
 
-export type ImportKind = "icon" | "horizontal-border" | "loader";
+export type ImportKind = "icon" | "horizontal-border" | "repeating-pattern" | "loader";
 
 export interface ViewBox {
   readonly minX: number;
@@ -469,7 +469,7 @@ export function convert(root: XmlElement, kind: ImportKind): ConvertOutput {
         issue(
           "NOT_SQUARE",
           `An icon needs a square drawing area; this viewBox is ${viewBox.width} × ${viewBox.height}.`,
-          "Make the artboard square (for example 24 × 24) and export again, or choose “Horizontal border” if this is a repeat unit.",
+          "Make the artboard square (for example 24 × 24) and export again, or choose “Horizontal border” or “Repeating pattern” if this is a repeat unit.",
           root,
           "viewBox",
         );

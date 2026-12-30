@@ -4,6 +4,7 @@
   "page": {
     "start": "ចាប់ផ្តើម",
     "borders": "ស៊ុម",
+    "patterns": "ក្បាច់ផ្ទៃ",
     "icons": "រូបតំណាង",
     "loaders": "ចលនាកំពុងផ្ទុក",
     "khmerText": "អក្សរខ្មែរ",
@@ -62,6 +63,7 @@
       "oneCall": "គំរូនេះដំណើរការការហៅមុខងារតែមួយប៉ុណ្ណោះ។",
       "noOrnament": "គំរូនេះគ្មានក្បាច់ឈ្មោះ «{name}» ទេ។ សូមសាក {names}។",
       "isBorder": "«{name}» ជាស៊ុម។ សូមប្រើ renderBorder។",
+      "isPattern": "«{name}» ជាក្បាច់ផ្ទៃ។ សូមប្រើ renderPattern។",
       "isIcon": "«{name}» ជារូបតំណាង។ សូមប្រើ renderIcon។",
       "isLoader": "«{name}» ជាចលនាកំពុងផ្ទុក។ សូមប្រើ renderLoader។",
       "notFunction": "«{name}» មិនមែនជាមុខងារដែលគំរូនេះអាចដំណើរការបានទេ។"

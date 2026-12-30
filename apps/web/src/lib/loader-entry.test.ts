@@ -127,7 +127,7 @@ describe("a loader in Studio", () => {
         sha256: "0".repeat(64),
         byteLength: file.byteLength,
         mediaType: "image/svg+xml",
-        converter: "kbach-khmer-svg-import/3",
+        converter: "kbach-khmer-svg-import/4",
         viewBox: "0 0 96 32",
         importedAt: "2026-01-01T00:00:00Z",
         notes: [],

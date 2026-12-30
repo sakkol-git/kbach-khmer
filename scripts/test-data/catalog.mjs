@@ -103,6 +103,30 @@ export function testIcon(revision = "r1", fields = {}) {
   });
 }
 
+export function testPattern(revision = "r1", fields = {}) {
+  return published({
+    id: "test-lattice",
+    kind: "repeating-pattern",
+    revision,
+    drawing: {
+      repeatUnit: { width: 24, height: 16 },
+      shapes: [
+        {
+          type: "polygon",
+          points: [
+            [12, 0],
+            [24, 8],
+            [12, 16],
+            [0, 8],
+          ],
+        },
+      ],
+      motifSize: { default: 48, min: 16, max: 256 },
+    },
+    ...fields,
+  });
+}
+
 export function testLoader(revision = "r1", fields = {}) {
   const dot = (cx, phase) => ({
     shapes: [{ type: "circle", cx, cy: 8, r: 6 }],

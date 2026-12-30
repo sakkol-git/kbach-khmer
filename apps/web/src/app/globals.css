@@ -372,6 +372,7 @@
 
   /* One border per row, edge to edge. */
   .border-rows,
+  .pattern-tiles,
   .icon-tiles {
     margin: 0;
     padding: 0;
@@ -394,6 +395,9 @@
   }
   .use-strip {
     height: clamp(1rem, calc(var(--unit) * 3.5rem), 4.5rem);
+  }
+  .use-pattern {
+    --tile-side: 5rem;
   }
   .wall {
     background: var(--color-bg);
@@ -444,6 +448,29 @@
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
     overflow: hidden;
+  }
+  /* A pattern fills its tile from edge to edge. --tile-side: the longer side of one repeat. */
+  .pattern-tiles {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+    overflow: hidden;
+  }
+  .pattern-tile {
+    position: relative;
+    min-width: 0;
+    padding-bottom: var(--space-5);
+    box-shadow:
+      1px 0 0 var(--color-border-subtle),
+      0 1px 0 var(--color-border-subtle);
+  }
+  .pattern-tile-art {
+    --tile-side: 7rem;
+    height: clamp(14rem, 22vw, 20rem);
+    margin-bottom: var(--space-5);
+  }
+  /* A pattern's lines continue into the next repeat, so they need no space around it. */
+  .pattern-tile-art > .piece-drawing {
+    inset-block: 0;
   }
   /* Each tile draws its right and bottom hairline, so a short last row has no filled gap. */
   .icon-tile {
@@ -566,6 +593,18 @@
   .art-border {
     height: clamp(7rem, 17vw, 16rem);
   }
+  /* A pattern takes all the room between the stage's bars. */
+  .art-pattern {
+    --tile-side: clamp(6rem, 11vw, 10rem);
+    min-height: 14rem;
+  }
+  .art-stage-main:has(> .art-pattern) {
+    align-content: stretch;
+    padding-block: var(--space-5);
+  }
+  .art-stage dialog .art-pattern {
+    height: 70dvh;
+  }
   .art-stage[data-view="use"] .art-stage-main {
     align-content: center safe;
     padding-block: var(--space-5) 0;
@@ -597,6 +636,9 @@
   .review-art .art-drawing,
   .review-art .art-icon {
     max-height: 17rem;
+  }
+  .review-art .art-pattern {
+    height: 17rem;
   }
   .review-art .art-icon {
     width: clamp(9rem, 24vw, 17rem);

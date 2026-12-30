@@ -8,9 +8,11 @@ import { SEGMENT_ITEM, SEGMENT_TRACK, SELECT_QUIET, buttonClass, cx } from "../.
 import {
   borderFill,
   entryDrawing,
+  entryRepeat,
   floodStyle,
   iconFill,
   inkOn,
+  patternFill,
   stageTheme,
 } from "../../../lib/artwork";
 import { artTransition, displayName, type CatalogEntry } from "../../../lib/catalog";
@@ -89,7 +91,7 @@ export function Stage({
     view === "drawing" ? (
       <ArtworkDrawing
         drawing={entryDrawing(entry)}
-        repeats={entry.kind === "border"}
+        repeat={entryRepeat(entry)}
         name={name}
         color={ink}
       />
@@ -101,10 +103,16 @@ export function Stage({
       finished?.(ink)
     ) : (
       <div
-        className={entry.kind === "border" ? "art-border" : "art-icon"}
+        className={`art-${entry.kind}`}
         role="img"
         aria-label={t("art", { name, color })}
-        style={entry.kind === "border" ? borderFill(entry, ink) : iconFill(entry, ink)}
+        style={
+          entry.kind === "border"
+            ? borderFill(entry, ink)
+            : entry.kind === "pattern"
+              ? patternFill(entry, ink)
+              : iconFill(entry, ink)
+        }
       />
     );
 

@@ -136,6 +136,22 @@ describe("sample files", () => {
     expect(mismatches(result.artwork.drawing.shapes, 24, 24, oracle)).toBe(0);
   });
 
+  it("reads a pattern as one repeat unit, exactly as it reads a border", () => {
+    const file = sample("pattern-lattice.svg");
+    const pattern = ok(importSvg(file, { kind: "repeating-pattern" })).artwork;
+    expect(pattern.kind).toBe("repeating-pattern");
+    expect([pattern.drawing.width, pattern.drawing.height]).toEqual([48, 32]);
+    expect(pattern.counts.polygon).toBe(5);
+    expect(pattern).not.toHaveProperty("movement");
+    const border = ok(importSvg(file, { kind: "horizontal-border" })).artwork;
+    expect(pattern.drawing).toEqual(border.drawing);
+  });
+
+  it("refuses a kind it does not know", () => {
+    const unknown = { kind: "pattern" } as unknown as Parameters<typeof importSvg>[1];
+    expect(() => importSvg(sample("icon-supported.svg"), unknown)).toThrow(TypeError);
+  });
+
   it("keeps a border's repeat unit and its edge whitespace (no trimming)", () => {
     const result = ok(
       importSvg(sample("border-with-whitespace.svg"), { kind: "horizontal-border" }),
@@ -412,7 +428,7 @@ describe("determinism", () => {
     expect(JSON.stringify(a)).toBe(JSON.stringify(b));
     const text = readFileSync(join(samples, "icon-supported.svg"), "utf8");
     expect(JSON.stringify(importSvg(text, { kind: "icon" }))).toBe(JSON.stringify(a));
-    expect(CONVERTER_ID).toBe("kbach-khmer-svg-import/3");
+    expect(CONVERTER_ID).toBe("kbach-khmer-svg-import/4");
   });
 });
 

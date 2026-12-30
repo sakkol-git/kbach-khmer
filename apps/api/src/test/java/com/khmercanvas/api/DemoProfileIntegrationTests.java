@@ -90,7 +90,8 @@ class DemoProfileIntegrationTests extends IntegrationTest {
             "demo-oval-band submitted",
             "demo-drop changes-requested",
             "demo-step-band approved",
-            "demo-square-loader submitted");
+            "demo-square-loader submitted",
+            "demo-lattice-pattern submitted");
   }
 
   @Test
@@ -98,7 +99,7 @@ class DemoProfileIntegrationTests extends IntegrationTest {
   void noSampleClaimsACulturalReviewOrIsPublished() {
     assertThat(jdbc.queryForList(
         "SELECT DISTINCT asset_type FROM application WHERE id LIKE 'demo-%'", String.class))
-        .containsExactlyInAnyOrder("ICON", "HORIZONTAL_BORDER", "LOADER");
+        .containsExactlyInAnyOrder("ICON", "HORIZONTAL_BORDER", "REPEATING_PATTERN", "LOADER");
     assertThat(jdbc.queryForObject(
         "SELECT count(*) FROM application WHERE id LIKE 'demo-%' AND published_revision IS NOT NULL", Integer.class)).isZero();
     assertThat(jdbc.queryForObject(

@@ -6,11 +6,11 @@ import {
   iconJavascriptSnippet,
   javascriptSnippet,
   reactSnippet,
-  serverBorderReactSnippet,
-  serverBorderSnippet,
-  serverBorderVueSnippet,
-  saveBorderSnippet,
+  saveRepeatSnippet,
   serverIconSnippet,
+  serverRepeatReactSnippet,
+  serverRepeatSnippet,
+  serverRepeatVueSnippet,
   vueSnippet,
 } from "./snippets";
 import { studyEntry } from "./study-entries";
@@ -69,12 +69,12 @@ describe("code snippets", () => {
   it("server snippets load the piece, then draw it with the current settings", () => {
     const url = "https://api.example/api/public/assets/some-piece";
     for (const snippet of [
-      serverBorderSnippet,
-      serverBorderVueSnippet,
-      serverBorderReactSnippet,
-      saveBorderSnippet,
+      serverRepeatSnippet,
+      serverRepeatVueSnippet,
+      serverRepeatReactSnippet,
+      saveRepeatSnippet,
     ]) {
-      const code = snippet(url, settings);
+      const code = snippet("border", url, settings);
       expect(code).toContain(`import { renderBorder } from "kbach-khmer";`);
       expect(code).toContain(`await fetch("${url}")`);
       expect(code).toContain(`color: "#123abc"`);

@@ -12,8 +12,7 @@
  * Usage: pnpm submit:studies [--loaders] [--api <url>] [--only a,b]
  *
  * A demo server also needs its access code in KHMERCANVAS_DEMO_ACCESS_CODE.
- * Drawings the server already has are left alone. Repeating patterns are left
- * out, because the API does not accept them yet.
+ * Drawings the server already has are left alone.
  */
 import { readFileSync } from "node:fs";
 import { parseArgs } from "node:util";
@@ -125,9 +124,9 @@ async function decide(id, action, body = {}) {
   });
 }
 
-const records = JSON.parse(readFileSync(new URL("records.json", artwork), "utf8"))
-  .map((record) => (options.loaders ? { ...record, kind: "loader" } : record))
-  .filter(({ kind }) => kind !== "repeating-pattern");
+const records = JSON.parse(readFileSync(new URL("records.json", artwork), "utf8")).map((record) =>
+  options.loaders ? { ...record, kind: "loader" } : record,
+);
 const only = options.only?.split(",");
 const identities = await openStudio();
 

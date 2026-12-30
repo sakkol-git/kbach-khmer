@@ -12,12 +12,15 @@ import {
   validateBorderAsset,
   validateIconAsset,
   validateLoaderAsset,
+  validatePatternAsset,
   type HorizontalBorderAsset,
   type IconAsset,
   type LoaderAsset,
+  type RepeatingPatternAsset,
 } from "kbach-khmer";
 import type { CatalogEntry, PublicationInfo } from "../catalog";
 import { RELEASED_ASSETS, type ReleasedAsset } from "../version";
+import type { AssetKind } from "../workflow/model";
 import { ApiError, apiUrl, decodeClaim, isApiError } from "./client";
 import { API_BASE_URL } from "./config";
 
@@ -95,6 +98,11 @@ export function publicEntry(
       if (asset.id !== id) bad("asset definition (ID mismatch)");
       return { ...base, kind: "border", category: "border", asset };
     }
+    if (v.kind === "repeating-pattern") {
+      const asset: RepeatingPatternAsset = validatePatternAsset(v.asset);
+      if (asset.id !== id) bad("asset definition (ID mismatch)");
+      return { ...base, kind: "pattern", category: "pattern", asset };
+    }
     if (v.kind === "loader") {
       const asset: LoaderAsset = validateLoaderAsset(v.asset);
       if (asset.id !== id) bad("asset definition (ID mismatch)");
@@ -114,7 +122,7 @@ export function publicEntry(
 
 export interface PublicQuery {
   readonly q?: string | undefined;
-  readonly kind?: "icon" | "horizontal-border" | "loader" | undefined;
+  readonly kind?: AssetKind | undefined;
   readonly culturalReview?: "approved" | "not-reviewed" | undefined;
   readonly page?: number | undefined;
   readonly size?: number | undefined;

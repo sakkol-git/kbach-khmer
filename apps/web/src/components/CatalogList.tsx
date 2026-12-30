@@ -3,7 +3,14 @@ import { ViewTransition, type CSSProperties } from "react";
 import { QuickPreview } from "./QuickPreview";
 import { cx } from "./ui";
 import { WallLink } from "./Wall";
-import { inheritedMask, maskLayout, pieceFile, wallImages } from "../lib/artwork";
+import {
+  entryRepeat,
+  inheritedMask,
+  maskLayout,
+  patternUnit,
+  pieceFile,
+  wallImages,
+} from "../lib/artwork";
 import {
   artTransition,
   displayName,
@@ -13,14 +20,24 @@ import {
   isIconEntry,
   isLoaderEntry,
   isPackageStudy,
+  isPatternEntry,
   type BorderEntry,
   type CatalogEntry,
   type IconEntry,
   type LoaderEntry,
+  type PatternEntry,
 } from "../lib/catalog";
 
 /** Icon sizes shown at actual size below the large drawing. */
 const ACTUAL_SIZES = [16, 24, 32] as const;
+
+/** The proportions of a repeat unit, for the style sheet. */
+function unitStyle(entry: CatalogEntry): CSSProperties | undefined {
+  if (entry.kind === "pattern") return patternUnit(entry.asset.repeatUnit);
+  if (entry.kind !== "border") return undefined;
+  const { width, height } = entry.asset.repeatUnit;
+  return { "--unit": height / width } as CSSProperties;
+}
 
 /** The finished artwork, with its drawing on top for pointing at it or showing every drawing. */
 function Artwork({
@@ -32,21 +49,21 @@ function Artwork({
   readonly label: string;
   readonly className: string;
 }) {
-  const unit = entry.kind === "border" ? entry.asset.repeatUnit : null;
   const moves = entry.kind === "loader";
+  const repeat = entryRepeat(entry);
   return (
     <ViewTransition name={artTransition(entry.id)} share="art" default="none">
       <div
         className={`piece-art ${className}`}
         role="img"
         aria-label={label}
-        style={unit ? ({ "--unit": unit.height / unit.width } as CSSProperties) : undefined}
+        style={unitStyle(entry)}
       >
         <div
           className={cx("piece-finished", moves && "piece-moving")}
-          style={moves ? maskLayout(false) : inheritedMask(entry.kind === "border")}
+          style={moves ? maskLayout(repeat) : inheritedMask(repeat)}
         />
-        <div className="piece-drawing" style={maskLayout(entry.kind === "border")} />
+        <div className="piece-drawing" style={maskLayout(repeat)} />
       </div>
     </ViewTransition>
   );
@@ -116,6 +133,20 @@ function BorderRow({ entry, search }: { readonly entry: BorderEntry; readonly se
   );
 }
 
+function PatternTile({ entry, search }: { readonly entry: PatternEntry; readonly search: string }) {
+  const t = useTranslations("catalog");
+  const { name } = displayName(entry, useLocale());
+  return (
+    <li className="pattern-tile" data-piece style={wallImages(entry)}>
+      <Artwork entry={entry} label={t("patternArt", { name })} className="pattern-tile-art" />
+      <div className="flex items-center justify-between gap-4 px-gutter">
+        <Name entry={entry} search={search} />
+        <Preview entry={entry} search={search} />
+      </div>
+    </li>
+  );
+}
+
 function IconTile({ entry, search }: { readonly entry: IconEntry; readonly search: string }) {
   const t = useTranslations("catalog");
   const { name } = displayName(entry, useLocale());
@@ -124,7 +155,7 @@ function IconTile({ entry, search }: { readonly entry: IconEntry; readonly searc
       <Artwork entry={entry} label={t("iconArt", { name })} className="icon-tile-art" />
       <div className="mb-6 flex items-end justify-center gap-4" aria-hidden="true">
         {ACTUAL_SIZES.map((size) => (
-          <span key={size} style={{ width: size, height: size, ...inheritedMask(false) }} />
+          <span key={size} style={{ width: size, height: size, ...inheritedMask("once") }} />
         ))}
       </div>
       <div className="flex items-center justify-between gap-4">
@@ -150,8 +181,8 @@ function LoaderTile({ entry, search }: { readonly entry: LoaderEntry; readonly s
 }
 
 /**
- * Catalog entries: borders by the width of the page or half of it, then icons
- * and loaders in a grid.
+ * Catalog entries: borders by the width of the page or half of it, then
+ * patterns, icons and loaders in a grid.
  */
 export function CatalogList({
   entries,
@@ -161,6 +192,7 @@ export function CatalogList({
   readonly search: string;
 }) {
   const borders = entries.filter(isBorderEntry);
+  const patterns = entries.filter(isPatternEntry);
   const icons = entries.filter(isIconEntry);
   const loaders = entries.filter(isLoaderEntry);
   const t = useTranslations("catalog.category");
@@ -174,6 +206,18 @@ export function CatalogList({
           <ul className="border-rows">
             {borders.map((entry) => (
               <BorderRow key={entry.id} entry={entry} search={search} />
+            ))}
+          </ul>
+        </section>
+      )}
+      {patterns.length > 0 && (
+        <section aria-labelledby="patterns-title">
+          <h2 id="patterns-title" className="sr-only">
+            {t("pattern")}
+          </h2>
+          <ul className="pattern-tiles">
+            {patterns.map((entry) => (
+              <PatternTile key={entry.id} entry={entry} search={search} />
             ))}
           </ul>
         </section>

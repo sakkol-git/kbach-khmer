@@ -6,7 +6,7 @@
 //
 //   node svg-bridge.mjs self-check
 //       Loads both packages and prints the converter id.
-//   node svg-bridge.mjs convert <icon|horizontal-border|loader>
+//   node svg-bridge.mjs convert <icon|horizontal-border|repeating-pattern|loader>
 //       stdin: the original SVG bytes. stdout: the importer's result.
 //   node svg-bridge.mjs check-asset
 //       stdin: {"asset": {...}}. Validates the asset definition with the
@@ -68,6 +68,12 @@ function checkAsset(library, asset) {
     const file = library.exportBorderSvg(asset, { width: Math.ceil(asset.motifSize.default) });
     return { kind: "horizontal-border", svgLength: file.svg.length, tileCount: file.tileCount };
   }
+  if (asset?.kind === "repeating-pattern") {
+    library.validatePatternAsset(asset);
+    const side = Math.ceil(asset.motifSize.default);
+    const file = library.exportPatternSvg(asset, { width: side, height: side });
+    return { kind: "repeating-pattern", svgLength: file.svg.length };
+  }
   if (asset?.kind === "loader") {
     library.validateLoaderAsset(asset);
     return { kind: "loader", svgLength: library.renderLoader(asset).svg.length };
@@ -87,7 +93,7 @@ async function main() {
   }
 
   if (mode === "convert") {
-    if (!["icon", "horizontal-border", "loader"].includes(kind)) {
+    if (!["icon", "horizontal-border", "repeating-pattern", "loader"].includes(kind)) {
       emit({ ok: false, error: "BAD_ARGUMENTS", message: "unknown kind" }, 2);
       return;
     }

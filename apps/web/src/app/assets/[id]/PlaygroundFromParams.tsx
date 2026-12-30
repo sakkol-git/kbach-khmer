@@ -1,7 +1,7 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import type { BorderEntry } from "../../../lib/catalog";
+import type { BorderEntry, PatternEntry } from "../../../lib/catalog";
 import { colorFromParams, sizeFromParams } from "../../../lib/playground-link";
 import type { AssetSlots } from "./AssetDetail";
 import { Playground } from "./Playground";
@@ -11,7 +11,7 @@ export function PlaygroundFromParams({
   entry,
   slots,
 }: {
-  readonly entry: BorderEntry;
+  readonly entry: BorderEntry | PatternEntry;
   readonly slots: AssetSlots;
 }) {
   const params = useSearchParams();

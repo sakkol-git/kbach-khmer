@@ -1,7 +1,7 @@
 {
   "list": {
     "title": "Submissions",
-    "text": "Icons, borders and loaders you can manage, with the most recent changes first.",
+    "text": "Icons, borders, patterns and loaders you can manage, with the most recent changes first.",
     "search": "Search",
     "placeholder": "ID, English or Khmer name",
     "status": "Status",
@@ -11,7 +11,7 @@
     "noMatchText": "Try another name or clear the filters.",
     "clear": "Clear filters",
     "empty": "No submissions yet",
-    "emptyText": "Import an SVG icon, border or loader. You can save the draft incomplete and come back later.",
+    "emptyText": "Import an SVG icon, border, pattern or loader. You can save the draft incomplete and come back later.",
     "first": "Import your first artwork",
     "public": "Public: revision {number}"
   },
@@ -150,9 +150,10 @@
   },
   "import": {
     "kind": "Asset type",
-    "kindHelp": "An icon is a single square drawing, a border file contains one horizontal repeat unit, and a loader is a drawing whose parts move.",
+    "kindHelp": "An icon is a single square drawing, a border file contains one horizontal repeat unit, a pattern file contains one repeat unit that fills an area, and a loader is a drawing whose parts move.",
     "icon": "Square artboard, one drawing.",
     "horizontal-border": "The artboard is one repeat unit; copies are placed edge to edge.",
+    "repeating-pattern": "The artboard is one repeat unit; copies fill an area, sideways and downwards.",
     "fixed": "The type is fixed after the first save.",
     "file": "SVG file",
     "another": "(choose another file to replace the artwork)",
@@ -209,11 +210,11 @@
   },
   "guide": {
     "title": "Preparing the SVG",
-    "artboard": "<strong>Artboard = drawing area.</strong> Icons: a square artboard, for example 24 × 24. Borders: exactly one repeat unit; keep any space at the edges, it sets the gap between repeats.",
+    "artboard": "<strong>Artboard = drawing area.</strong> Icons: a square artboard, for example 24 × 24. Borders: exactly one repeat unit; keep any space at the edges, it sets the gap between repeats. Patterns: the same, and the top and bottom edges must join too.",
     "filled": "<strong>Filled shapes in one color.</strong> Outline strokes and convert text to outlines before exporting. No gradients, transparency, masks, clipping or effects.",
     "curves": "<strong>Curves, holes and rounded corners.</strong> Curves are kept exactly as you drew them, and holes stay open. Arcs, ellipses and rounded corners become very close curves; a note tells you when. Outlines must not cross themselves or each other: unite or subtract them first.",
     "export": "<strong>Export settings.</strong> Illustrator: File › Export › Export As › SVG, Styling: Presentation Attributes, Object IDs: Minimal, Responsive on. Inkscape: Save As › Plain SVG. Figma: Export › SVG (outline text).",
-    "samples": "Working samples: <icon>sample icon</icon> · <border>sample border</border> · <curves>sample with curves</curves> · <loader>sample loader</loader>. Plain test shapes, not Khmer artwork.",
+    "samples": "Working samples: <icon>sample icon</icon> · <border>sample border</border> · <pattern>sample pattern</pattern> · <curves>sample with curves</curves> · <loader>sample loader</loader>. Plain test shapes, not Khmer artwork.",
     "loaders": "<strong>Loaders.</strong> Put the shapes that move together in one group and give every group its own name (Illustrator and Inkscape: a layer; Figma: a group, with “Include id attribute” on). Draw the loader complete, as it looks at rest. You choose the movement here after the import."
   },
   "movement": {

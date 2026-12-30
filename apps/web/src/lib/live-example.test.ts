@@ -3,9 +3,14 @@ import { describe, expect, it } from "vitest";
 import docsNav from "../../messages/en/docsNav.json";
 import { loaderSamples } from "./loaders";
 import { ExampleError, importsFor, parseCall, runCall } from "./live-example";
+import { patternSamples } from "./patterns";
 import { liveSamples } from "./study-entries";
 
-const samples = [...liveSamples("kbach-angkor-border", "romduol"), ...loaderSamples("naga-loader")];
+const samples = [
+  ...liveSamples("kbach-angkor-border", "romduol"),
+  ...patternSamples("jasmine-net-pattern"),
+  ...loaderSamples("naga-loader"),
+];
 const run = (source: string) => runCall(parseCall(source), samples);
 
 /** What an English reader sees when a call is refused. */
@@ -45,6 +50,9 @@ describe("live docs examples", () => {
     ["renderLoader(kbachAngkorBorder)", "is a border"],
     ["renderLoader(romduol)", "is an icon"],
     ["renderIcon(nagaLoader)", "is a loader"],
+    ["renderBorder(jasmineNetPattern)", "is a pattern"],
+    ["renderPattern(kbachAngkorBorder)", "is a border"],
+    ["exportPatternSvg(romduol)", "is an icon"],
     ["", "Expected a function name"],
   ])("explains what is wrong with %s", (source, message) => {
     expect(problemOf(source)).toContain(message);
@@ -53,6 +61,7 @@ describe("live docs examples", () => {
   it("lets the library check the options", () => {
     expect(() => run(`renderBorder(kbachAngkorBorder, { color: "red" })`)).toThrow(/#RRGGBB/i);
     expect(() => run(`exportBorderSvg(kbachAngkorBorder)`)).toThrow(/width|options/i);
+    expect(() => run(`exportPatternSvg(jasmineNetPattern, { width: 200 })`)).toThrow(/height/);
   });
 
   it("returns what the page draws", () => {
@@ -63,6 +72,13 @@ describe("live docs examples", () => {
     expect(run("exportBorderSvg(kbachAngkorBorder, { width: 480 })")).toMatchObject({
       kind: "file",
       width: 480,
+    });
+    const pattern = run("renderPattern(jasmineNetPattern, { motifSize: 96 })");
+    expect(pattern).toMatchObject({ kind: "pattern", style: { backgroundRepeat: "repeat" } });
+    expect(run("exportPatternSvg(jasmineNetPattern, { width: 480, height: 240 })")).toMatchObject({
+      kind: "file",
+      width: 480,
+      height: 240,
     });
     expect(run("renderIcon(romduol, { size: 32 })")).toMatchObject({ kind: "icon", size: 32 });
     expect(run("renderLoader(nagaLoader, { size: 320, value: 40 })")).toMatchObject({

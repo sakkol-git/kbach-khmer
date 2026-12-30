@@ -24,10 +24,11 @@ class RendererCompatibilityIntegrationTests extends IntegrationTest {
     String tag = uniqueId("render");
     flow.published(tag + "-icon", "icon", flow.artwork(Workflow.icon(tag, 5), "icon"));
     flow.published(tag + "-border", "horizontal-border", flow.artwork(Workflow.border(tag), "horizontal-border"));
+    flow.published(tag + "-pattern", "repeating-pattern", flow.artwork(Workflow.pattern(tag), "repeating-pattern"));
     flow.published(tag + "-loader", "loader", flow.artwork(Workflow.loader(tag), "loader"));
 
     Http.Response page = http.get("/api/public/assets?q=" + tag + "&size=10");
-    assertThat(page.body().get("totalItems").asInt()).isEqualTo(3);
+    assertThat(page.body().get("totalItems").asInt()).isEqualTo(4);
 
     Path library = Path.of("../../packages/kbach-khmer/dist/index.js").toAbsolutePath().normalize();
     Process node =
@@ -42,7 +43,7 @@ class RendererCompatibilityIntegrationTests extends IntegrationTest {
 
     JsonNode result = json.readTree(output);
     assertThat(result.get("ok").asBoolean()).as(result.toString()).isTrue();
-    assertThat(result.get("results").size()).isEqualTo(3);
+    assertThat(result.get("results").size()).isEqualTo(4);
     result.get("results").forEach(entry -> {
       assertThat(entry.get("provenance").asString()).isEqualTo("catalog-publication");
       assertThat(entry.get("svg").asInt()).isPositive();

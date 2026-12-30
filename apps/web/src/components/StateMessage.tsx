@@ -48,7 +48,7 @@ const TILE_IMAGE = renderDrawing(TILE, { color: "#000000" }).dataUrl;
 export function MissingTile({ className }: { readonly className?: string }) {
   const { width, height } = TILE;
   const strip = (side: "left" | "right"): CSSProperties => ({
-    ...maskLayout(true),
+    ...maskLayout("row"),
     maskImage: TILE_IMAGE,
     WebkitMaskImage: TILE_IMAGE,
     maskPosition: side,

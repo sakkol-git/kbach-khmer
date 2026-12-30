@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 32" width="48" height="32">
+  <title>Sample pattern: a plain test shape, not Khmer artwork</title>
+  <!-- One repeat unit. Copies are placed edge to edge, sideways and downwards. -->
+  <g fill="#5b4a8a">
+    <polygon points="24,2 45,16 24,30 3,16"/>
+    <polygon points="0,0 6,0 0,4"/>
+    <polygon points="48,0 48,4 42,0"/>
+    <polygon points="48,32 42,32 48,28"/>
+    <polygon points="0,32 0,28 6,32"/>
+  </g>
+</svg>

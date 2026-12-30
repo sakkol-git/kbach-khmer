@@ -35,15 +35,24 @@ export type { Movement, MovementPart, MovementSettings } from "./movement.js";
  * a server can repeat exactly the same conversion from the original file.
  *
  * Version 2 added curves and holes. Every file version 1 accepted converts to
- * the same geometry in version 2. Version 3 added loaders; icons and borders
- * convert exactly as in version 2.
+ * the same geometry in version 2. Version 3 added loaders and version 4
+ * repeating patterns; the kinds before them convert exactly as they did.
  */
-export const CONVERTER_ID = "kbach-khmer-svg-import/3";
+export const CONVERTER_ID = "kbach-khmer-svg-import/4";
+
+const IMPORT_KINDS: readonly ImportKind[] = [
+  "icon",
+  "horizontal-border",
+  "repeating-pattern",
+  "loader",
+];
 
 export interface ImportOptions {
   /**
    * `"icon"`: one square drawing; the viewBox must be square.
    * `"horizontal-border"`: one repeat unit; the viewBox is the unit, edge to edge.
+   * `"repeating-pattern"`: one repeat unit of a pattern that fills an area; the
+   * viewBox is the unit, edge to edge on all four sides.
    * `"loader"`: a loading animation of any proportion. Every top-level group is
    * a part with a name, and `data-motion` on the group says how it moves.
    */
@@ -145,8 +154,10 @@ function movementIssue(error: KbachKhmerError, parts: readonly ConvertedPart[]):
  */
 export function importSvg(source: Uint8Array | string, options: ImportOptions): ImportResult {
   const kind = options?.kind;
-  if (kind !== "icon" && kind !== "horizontal-border" && kind !== "loader") {
-    throw new TypeError('options.kind must be "icon", "horizontal-border" or "loader"');
+  if (!IMPORT_KINDS.includes(kind)) {
+    throw new TypeError(
+      'options.kind must be "icon", "horizontal-border", "repeating-pattern" or "loader"',
+    );
   }
 
   const byteLength = typeof source === "string" ? utf8Length(source) : source.byteLength;

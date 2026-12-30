@@ -4,7 +4,13 @@
  * needs repeat design/tokens.css here.
  */
 import { ImageResponse } from "next/og";
-import { KbachKhmerError, exportBorderSvg, renderDrawing, renderIcon } from "kbach-khmer";
+import {
+  KbachKhmerError,
+  exportBorderSvg,
+  exportPatternSvg,
+  renderDrawing,
+  renderIcon,
+} from "kbach-khmer";
 import type { CatalogEntry } from "./catalog";
 import { stillLoader } from "./loader-art";
 
@@ -52,13 +58,27 @@ function Artwork({ entry, color }: { readonly entry: CatalogEntry; readonly colo
       />
     );
   }
-  // Whole tiles at the strip's height, a little wider than the image.
+  // A border: whole tiles at the strip's height, a little wider than the image.
+  // A pattern: two rows in the strip.
   const { width, height } = entry.asset.repeatUnit;
   const tiles = Math.ceil(SHARE_SIZE.width / (STRIP_HEIGHT * (width / height)));
-  const motifSize = Math.min(Math.max(48, entry.asset.motifSize.min), entry.asset.motifSize.max);
+  const { min, max } = entry.asset.motifSize;
+  const motifSize = (wanted: number) => Math.min(Math.max(wanted, min), max);
+  const isPattern = entry.kind === "pattern";
   let svg: string;
   try {
-    svg = exportBorderSvg(entry.asset, { color, motifSize, width: motifSize * tiles }).svg;
+    svg = isPattern
+      ? exportPatternSvg(entry.asset, {
+          color,
+          motifSize: motifSize((STRIP_HEIGHT / 2) * (width / height)),
+          width: SHARE_SIZE.width,
+          height: STRIP_HEIGHT,
+        }).svg
+      : exportBorderSvg(entry.asset, {
+          color,
+          motifSize: motifSize(48),
+          width: motifSize(48) * tiles,
+        }).svg;
   } catch (error) {
     if (!(error instanceof KbachKhmerError && error.code === "EXPORT_TOO_LARGE")) throw error;
     // Too detailed to repeat across the image: show one repeat unit instead.
@@ -78,7 +98,7 @@ function Artwork({ entry, color }: { readonly entry: CatalogEntry; readonly colo
     // eslint-disable-next-line @next/next/no-img-element -- drawn into an image, not a page
     <img
       src={dataUrl(svg)}
-      width={Math.round(STRIP_HEIGHT * (width / height) * tiles)}
+      width={isPattern ? SHARE_SIZE.width : Math.round(STRIP_HEIGHT * (width / height) * tiles)}
       height={STRIP_HEIGHT}
       alt=""
     />

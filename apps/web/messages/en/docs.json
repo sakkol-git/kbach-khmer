@@ -34,6 +34,19 @@
     "examples": "Runnable vanilla and Vue examples live in <code>examples/</code> in the repository.",
     "export": "<code>exportBorderSvg</code> returns a complete SVG document with exact pixel dimensions, for print, slides or a design tool."
   },
+  "patterns": {
+    "description": "Fill an area with a repeating pattern, and export it.",
+    "lead": "A pattern is one small drawing that repeats sideways and downwards, so it fills any area.",
+    "notReviewed": "Not reviewed",
+    "notReviewedText": "An AI drew this pattern from a published name. No Khmer artist or specialist has checked it. Use it to test the library, and do not present it as authentic Khmer artwork.",
+    "version": "Patterns are not in version 0.2.0 on npm. They come with the next version.",
+    "size": "<code>color</code> is a <code>#RRGGBB</code> value. <code>motifSize</code> is the width of one repeat in pixels, and the height follows. A whole number gives the cleanest joins.",
+    "place": "Put the CSS on the element whose area you want to fill. It sets a background only, so the element keeps its own size and content.",
+    "text": "Text on a pattern is hard to read. Give the text a plain ground of its own.",
+    "border": "A pattern is not a border: for one line of ornament, use a <link>border</link>.",
+    "frameworks": "Framework examples",
+    "export": "<code>exportPatternSvg</code> fills an area of exact pixel dimensions and returns a complete SVG document. It needs a <code>width</code> and a <code>height</code>."
+  },
   "icons": {
     "description": "Color, size and place an icon.",
     "lead": "An icon is one square drawing in one color, returned as SVG you can place anywhere.",
@@ -147,6 +160,10 @@
     "renderBorderReturns": "Returns <code>tileSvg</code>, <code>backgroundImage</code>, <code>backgroundRepeat</code>, <code>backgroundSize</code>, <code>backgroundPosition</code>, <code>height</code> and <code>cssText</code>, plus the resolved <code>color</code>, <code>motifSize</code>, <code>tileWidth</code> and <code>tileHeight</code>.",
     "exportBorder": "<code>exportBorderSvg(asset, options)</code> draws a whole border as a file.",
     "exportBorderReturns": "Takes the same options plus a required <code>width</code> and an optional <code>height</code> in whole pixels. Returns a standalone SVG document with its <code>width</code>, <code>height</code>, <code>tileCount</code> and a deterministic <code>fileName</code>.",
+    "renderPattern": "<code>renderPattern(asset, options?)</code> draws one repeat of a pattern and returns the CSS that fills an area with it. See <link>patterns</link>.",
+    "renderPatternReturns": "Takes the same options as <code>renderBorder</code>. Returns the same values without <code>height</code>, because the area sets it.",
+    "exportPattern": "<code>exportPatternSvg(asset, options)</code> draws an area filled with a pattern as a file.",
+    "exportPatternReturns": "Takes the same options plus a required <code>width</code> and <code>height</code> in whole pixels. Returns a standalone SVG document with its <code>width</code>, <code>height</code>, <code>columns</code>, <code>rows</code> and a deterministic <code>fileName</code>.",
     "renderIcon": "<code>renderIcon(asset, options?)</code> draws an icon.",
     "renderIconReturns": "Returns <code>svg</code>, <code>dataUrl</code> and <code>fileName</code>, plus the resolved <code>color</code> and <code>size</code>.",
     "renderLoader": "<code>renderLoader(asset, options?)</code> draws a loading animation. See <link>all loaders</link>.",
