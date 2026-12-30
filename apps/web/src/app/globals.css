@@ -1611,10 +1611,25 @@ main :where(p, h1, h2, h3, dd) {
   }
   /* A clear line gets a color in this mode, so every tab would look chosen. */
   .tab-line {
+    border-color: Highlight;
     transition: none;
   }
   .tab-line:not([aria-pressed="true"], [aria-selected="true"], [aria-current="step"]) {
-    border-color: Canvas;
+    forced-color-adjust: none;
+    border-color: transparent;
+    color: ButtonText;
+  }
+  /* This mode removes backgrounds: the rail, and the fill of the current page's link. */
+  nav a[aria-current="page"]:not(.rail *, :focus-visible) {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+  .rail :is(a, button)::before {
+    background: CanvasText;
+  }
+  .rail :is([aria-current], [aria-pressed="true"])::before {
+    width: 3px;
+    background: Highlight;
   }
 }
 
