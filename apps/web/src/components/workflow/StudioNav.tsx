@@ -5,7 +5,7 @@ import { Link } from "../Link";
 import { usePathname } from "next/navigation";
 import type { StudioSession } from "../../lib/api/client";
 import { canManageTeam, onlyManagesTeam, visibleViews } from "../../lib/workflow/studio";
-import { badgeClass, buttonClass } from "../ui";
+import { badgeClass, buttonClass, cx } from "../ui";
 
 export function StudioNav({
   session,
@@ -44,17 +44,20 @@ export function StudioNav({
         ))}
       </nav>
       {member ? (
-        <div className="flex flex-wrap items-center gap-2 text-small">
-          <span className={badgeClass("warning")}>
+        <div className="flex w-full items-center gap-2 text-small sm:w-auto sm:flex-wrap">
+          <span className={cx(badgeClass("warning"), "shrink-0")}>
             {session.mode === "demo" ? t("demo") : t("simulator")}
           </span>
-          <strong className="wrap-anywhere">{member.displayName}</strong>
-          <span className="text-caption text-fg-muted">
-            {t("access", { roles: member.roles.map((role) => roles(role)).join(", ") })}
-          </span>
+          {/* One row on a phone: the access goes under the name. */}
+          <div className="grid min-w-0 flex-1 sm:contents">
+            <strong className="wrap-anywhere">{member.displayName}</strong>
+            <span className="text-caption text-fg-muted">
+              {t("access", { roles: member.roles.map((role) => roles(role)).join(", ") })}
+            </span>
+          </div>
           <button
             type="button"
-            className={buttonClass("secondary", "compact")}
+            className={cx(buttonClass("secondary", "compact"), "shrink-0")}
             disabled={signingOut}
             onClick={onSignOut}
           >
