@@ -111,7 +111,7 @@ export function IconPlayground({ entry, slots, initialSize, initialColor }: Icon
             <div className="grid gap-2 print:hidden">
               <span className="text-small text-fg-muted">{t("actual.icon")}</span>
               <ul
-                className="m-0 -ml-2 flex list-none items-end gap-2 p-0 sm:gap-4"
+                className="m-0 -ml-2 flex list-none flex-wrap items-end gap-2 p-0 sm:gap-4"
                 aria-label={t("actual.iconArt", { name })}
               >
                 {presets.map((s) => {

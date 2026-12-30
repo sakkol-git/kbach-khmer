@@ -144,10 +144,14 @@ export function ExportPanel({ entry, color, size, tileHeight, loader, invalid, c
             entry.reuseTerms ? <OriginalText>{entry.reuseTerms}</OriginalText> : t("noTerms"),
         })}
       </p>
-      <div className="grid grid-cols-[minmax(0,1fr)_auto_auto] gap-2 lg:grid-cols-2">
+      <div className="grid grid-cols-[minmax(0,1fr)_auto_auto] gap-2 max-[20rem]:grid-cols-2 lg:grid-cols-2">
         <button
           type="button"
-          className={buttonClass("primary", "standard", "px-2! lg:col-span-2")}
+          className={buttonClass(
+            "primary",
+            "standard",
+            "px-2! max-[20rem]:col-span-2 lg:col-span-2",
+          )}
           disabled={!!issue || busy}
           onClick={() => void download()}
           aria-describedby={`${id}-status`}

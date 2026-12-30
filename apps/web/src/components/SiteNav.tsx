@@ -32,8 +32,9 @@ export function SiteNav() {
         }
       }}
     >
+      {/* Below 20rem, as on a folded phone or a zoomed page, only the menu fits. It has this link too. */}
       <Link
-        className="flex min-h-control items-center px-2 text-small font-medium no-underline sm:hidden"
+        className="flex min-h-control items-center px-2 text-small font-medium no-underline max-[20rem]:hidden sm:hidden"
         href="/catalog"
         onClick={() => setOpen(false)}
       >

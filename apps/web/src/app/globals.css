@@ -118,7 +118,6 @@
   body {
     display: flex;
     flex-direction: column;
-    min-width: 320px;
     min-height: 100dvh;
     background: var(--color-bg);
     color: var(--color-text);
@@ -1040,6 +1039,11 @@
     display: flex;
     align-items: center;
     margin-left: calc(-1 * var(--space-1));
+  }
+  @media (width < 20rem) {
+    .color-dots {
+      flex-wrap: wrap;
+    }
   }
   .color-dot {
     position: relative;
