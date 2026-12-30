@@ -1595,6 +1595,29 @@ main :where(p, h1, h2, h3, dd) {
   }
 }
 
+/*
+ * High contrast (Windows): the visitor's own colors replace the site's. The artwork is a color behind a
+ * mask, so it would vanish; its color, and the colors to choose from, are content and stay. A filled area
+ * keeps its own black or white on top: floodStyle in lib/artwork.ts.
+ */
+@media (forced-colors: active) {
+  .art-flood,
+  [style*="--fill"],
+  [style*="--art-ink)"],
+  .piece-art > div,
+  .piece-moving,
+  .color-dot::before {
+    forced-color-adjust: none;
+  }
+  /* A clear line gets a color in this mode, so every tab would look chosen. */
+  .tab-line {
+    transition: none;
+  }
+  .tab-line:not([aria-pressed="true"], [aria-selected="true"], [aria-current="step"]) {
+    border-color: Canvas;
+  }
+}
+
 /* The documentation prints as a plain document, in black on white in either theme. */
 @media print {
   body:has(.docs, .asset) > :is(header, footer),

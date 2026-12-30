@@ -32,7 +32,7 @@ function Example({
 }) {
   return (
     <figure className={cx("m-0 flex min-w-0 flex-col", className)}>
-      <div role="img" aria-label={label} className="grid flex-1">
+      <div role="img" aria-label={label} className="grid flex-1 forced-color-adjust-none">
         {picture}
       </div>
       <figcaption className="mt-2 text-small text-fg-muted">{caption}</figcaption>
@@ -330,7 +330,12 @@ export function InUseStage({
   const examples = useLayoutExamples(entry, color);
   const example = examples.find(({ id }) => id === shown) ?? examples[0];
   return example ? (
-    <div role="img" aria-label={example.label} data-example={example.id} className="grid">
+    <div
+      role="img"
+      aria-label={example.label}
+      data-example={example.id}
+      className="grid forced-color-adjust-none"
+    >
       {example.picture}
     </div>
   ) : null;
