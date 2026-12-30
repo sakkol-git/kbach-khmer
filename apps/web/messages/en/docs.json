@@ -53,7 +53,8 @@
     "lead": "An icon is one square drawing in one color, returned as SVG you can place anywhere.",
     "size": "<code>size</code> is the width and height in pixels. Look at an icon at 16 px before you use it there: thin lines blur first. Try <code>hangsa</code>.",
     "place": "The SVG is marked <code>aria-hidden=\"true\"</code>, so the text or the control around it must say what it means.",
-    "placeLabel": "icon placement code",
+    "frameworks": "Icon in HTML, Vue and React",
+    "assetPage": "The <link>asset page</link> of an icon writes this code for you, in the color and size you choose.",
     "decoration": "Some icons are decoration only, including every ornament study in the package. Their page says so, and they should never stand alone in a button. See <link>accessibility</link>."
   },
   "loaders": {

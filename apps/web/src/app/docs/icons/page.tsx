@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { useTranslations } from "next-intl";
-import { CodeBlock } from "../../../components/CodeBlock";
+import { CodeTabs } from "../../../components/CodeTabs";
 import { LiveExample } from "../../../components/LiveExample";
-import { liveSamples } from "../../../lib/study-entries";
+import { iconReactSnippet, iconVueSnippet } from "../../../lib/snippets";
+import { liveSamples, studyEntry } from "../../../lib/study-entries";
 import { DocsPage, Section, code, docsMetadata, linkTo } from "../parts";
 
 export const generateMetadata = (): Promise<Metadata> => docsMetadata("icons");
@@ -16,6 +17,9 @@ const BUTTON = `<!-- Beside text: the text gives the meaning, so the icon stays 
 export default function DocsIcons() {
   const nav = useTranslations("docsNav.page");
   const t = useTranslations("docs.icons");
+  const first = studyEntry("lotus-bud");
+  if (first?.kind !== "icon") throw new Error("Missing icon");
+  const settings = { color: first.asset.color.default, size: first.asset.size.default };
   return (
     <DocsPage title={nav("icons")} lead={t("lead")}>
       <Section id="size">
@@ -31,7 +35,25 @@ export default function DocsIcons() {
 
       <Section id="place">
         <p>{t.rich("place", { code })}</p>
-        <CodeBlock code={BUTTON} title="index.html" label={t("placeLabel")} />
+        <CodeTabs
+          label={t("frameworks")}
+          tabs={[
+            { id: "html", label: "HTML", fileName: "index.html", code: BUTTON },
+            {
+              id: "vue",
+              label: "Vue",
+              fileName: "Icon.vue",
+              code: iconVueSnippet(first, settings),
+            },
+            {
+              id: "react",
+              label: "React",
+              fileName: "Icon.jsx",
+              code: iconReactSnippet(first, settings),
+            },
+          ]}
+        />
+        <p>{t.rich("assetPage", { link: linkTo(`/assets/${first.id}`) })}</p>
         <p>{t.rich("decoration", { link: linkTo("/docs/accessibility#icons") })}</p>
       </Section>
     </DocsPage>
