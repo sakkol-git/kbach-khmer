@@ -45,6 +45,7 @@ export function Stage({
   actual,
   color,
   size,
+  duration,
   invalid,
   finished,
   paused = false,
@@ -56,6 +57,8 @@ export function Stage({
   readonly actual: ReactNode;
   readonly color: string;
   readonly size: number;
+  /** The cycle of a loader, when it is not the loader's own. */
+  readonly duration?: number | undefined;
   readonly invalid: boolean;
   /** The finished view of a piece that is not a plain picture, in this color. */
   readonly finished?: (ink: string) => ReactNode;
@@ -75,7 +78,13 @@ export function Stage({
   const hydrated = useHydrated();
   // Keep catalog search terms out of shared links, but retain them for the breadcrumb.
   const href = hydrated
-    ? location.origin + location.pathname + "?color=" + color.slice(1) + "&size=" + size
+    ? location.origin +
+      location.pathname +
+      "?color=" +
+      color.slice(1) +
+      "&size=" +
+      size +
+      (duration === undefined ? "" : "&duration=" + duration)
     : "";
   const dialog = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -85,8 +94,10 @@ export function Stage({
     if (url.pathname !== playgroundHref(entry.id)) return;
     url.searchParams.set("color", color.slice(1));
     url.searchParams.set("size", String(size));
+    if (duration === undefined) url.searchParams.delete("duration");
+    else url.searchParams.set("duration", String(duration));
     if (url.href !== location.href) history.replaceState(null, "", url);
-  }, [entry.id, color, size, invalid]);
+  }, [entry.id, color, size, duration, invalid]);
 
   // The use examples bring their own grounds, so a filled stage would hide them.
   const flood = background === "color" && view !== "use";

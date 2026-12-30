@@ -10,7 +10,7 @@ import type { LoaderEntry } from "./catalog";
 import { DRAWING_FILES, drawingFile } from "./drawing-files";
 import { loaderDrawing, loaderWidths, stillLoader } from "./loader-art";
 import { LOADERS, packageLoaderFromSource } from "./loaders";
-import { sizeFromParams } from "./playground-link";
+import { durationFromParams, sizeFromParams } from "./playground-link";
 import { loaderHtmlSnippet, loaderJavascriptSnippet, serverLoaderSnippet } from "./snippets";
 import { conversionDisagreement } from "./workflow/importArtwork";
 import { suggestId } from "./workflow/model";
@@ -67,6 +67,16 @@ describe("a published loader", () => {
     expect(from(size.min)).toBe(size.min);
     expect(from(size.default + 1)).toBe(size.default + 1);
     for (const bad of [size.max + 1, size.default + 0.5, "x"]) expect(from(bad)).toBe(size.default);
+  });
+
+  it("takes any cycle in its range from a link", () => {
+    const { duration } = vine.asset;
+    const from = (value: number | string) =>
+      durationFromParams(new URLSearchParams(`duration=${value}`), duration);
+    expect(from(duration.max)).toBe(duration.max);
+    for (const bad of [duration.max + 50, duration.min - 1, "x", ""]) {
+      expect(from(bad)).toBe(duration.default);
+    }
   });
 
   it("gets code with the chosen settings, for the package and for the server", () => {

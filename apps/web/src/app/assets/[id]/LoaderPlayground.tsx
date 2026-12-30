@@ -12,7 +12,7 @@ import { DEFAULT_COLOR } from "../../../lib/artwork";
 import { setCatalogColor } from "../../../lib/catalog-color";
 import { displayName, hasPackageExport, type LoaderEntry } from "../../../lib/catalog";
 import { loaderWidths } from "../../../lib/loader-art";
-import { colorFromParams, sizeFromParams } from "../../../lib/playground-link";
+import { colorFromParams, durationFromParams, sizeFromParams } from "../../../lib/playground-link";
 import {
   loaderHtmlSnippet,
   loaderJavascriptSnippet,
@@ -32,9 +32,10 @@ interface LoaderPlaygroundProps {
   readonly initialSize?: number;
   /** Starting color (lowercase `#rrggbb`), e.g. from a shared link. */
   readonly initialColor?: string | null;
+  readonly initialDuration?: number;
 }
 
-/** Starts the playground from the color and size in the URL. */
+/** Starts the playground from the color, size and cycle in the URL. */
 export function LoaderPlaygroundFromParams(props: LoaderPlaygroundProps) {
   const params = useSearchParams();
   return (
@@ -42,6 +43,7 @@ export function LoaderPlaygroundFromParams(props: LoaderPlaygroundProps) {
       {...props}
       initialColor={colorFromParams(params)}
       initialSize={sizeFromParams(params, props.entry)}
+      initialDuration={durationFromParams(params, props.entry.asset.duration)}
     />
   );
 }
@@ -52,6 +54,7 @@ export function LoaderPlayground({
   slots,
   initialSize,
   initialColor,
+  initialDuration,
 }: LoaderPlaygroundProps) {
   const { asset } = entry;
   const t = useTranslations("asset");
@@ -64,7 +67,7 @@ export function LoaderPlayground({
   const { size } = width;
   const [colorText, setColorText] = useState(startColor);
   const [color, setColor] = useState(startColor);
-  const [duration, setDuration] = useState(asset.duration.default);
+  const [duration, setDuration] = useState(initialDuration ?? asset.duration.default);
   // `null` while it moves; a number while it shows progress.
   const [progress, setProgress] = useState<number | null>(null);
   const [paused, setPaused] = useState(false);
@@ -127,6 +130,7 @@ export function LoaderPlayground({
           breadcrumb={slots.breadcrumb}
           color={color}
           size={size}
+          duration={duration === asset.duration.default ? undefined : duration}
           invalid={invalid}
           paused={paused}
           finished={(ink) => (

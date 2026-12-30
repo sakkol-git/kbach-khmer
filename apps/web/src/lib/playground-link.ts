@@ -45,6 +45,17 @@ export function sizeFromParams(
     : bounds.default;
 }
 
+/** The cycle of a loader in milliseconds, when it is one the slider can show. */
+export function durationFromParams(
+  params: { get(name: string): string | null },
+  bounds: { readonly min: number; readonly max: number; readonly default: number },
+): number {
+  const value = Number(params.get("duration"));
+  return Number.isInteger(value) && value >= bounds.min && value <= bounds.max
+    ? value
+    : bounds.default;
+}
+
 /**
  * A color as people type or paste it, in the form the library takes: `8B5E34` gets its "#", and
  * `#abc` becomes `#aabbcc`. Three digits can be the start of six, so they wait until the text is
