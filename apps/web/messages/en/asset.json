@@ -5,6 +5,7 @@
     "unknown": "Whether “{id}” is published cannot be checked right now.",
     "back": "Back to the catalog"
   },
+  "loading": "Loading asset…",
   "notFound": "Asset not found",
   "breadcrumb": "Breadcrumb",
   "catalog": "Catalog",

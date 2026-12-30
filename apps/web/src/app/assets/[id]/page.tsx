@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
 import { Link } from "../../../components/Link";
+import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { Suspense, cache } from "react";
 import { preload } from "react-dom";
@@ -21,6 +22,7 @@ import { neighborsOf } from "../../../lib/neighbors";
 import { packageExportFromSource } from "../../../lib/studies";
 import { studyEntry } from "../../../lib/study-entries";
 import { AssetBreadcrumb, AssetRecord, AssetTitle, type AssetSlots } from "./AssetDetail";
+import { AssetLoading } from "./AssetLoading";
 import { IconPlayground } from "./IconPlayground";
 import { IconPlaygroundFromParams } from "./IconPlaygroundFromParams";
 import { LoaderPlayground, LoaderPlaygroundFromParams } from "./LoaderPlayground";
@@ -77,7 +79,22 @@ export async function generateMetadata({ params }: AssetPageProps): Promise<Meta
   };
 }
 
-export default async function AssetPage({ params, searchParams }: AssetPageProps) {
+/**
+ * Someone who opens the address sees the empty layout while the API answers. A link on this site
+ * waits instead, so the artwork can move from its card to this page. So does a request that is not
+ * from a browser window, such as a search engine's: a missing asset must answer with status 404.
+ */
+export default async function AssetPage(props: AssetPageProps) {
+  const opened = (await headers()).get("sec-fetch-dest") === "document";
+  if (!opened) return Asset(props);
+  return (
+    <Suspense fallback={<AssetLoading />}>
+      <Asset {...props} />
+    </Suspense>
+  );
+}
+
+async function Asset({ params, searchParams }: AssetPageProps) {
   const query = new URLSearchParams();
   for (const [key, value] of Object.entries(await searchParams)) {
     if (typeof value === "string") query.set(key, value);
