@@ -2,19 +2,24 @@
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useId, useRef, useState } from "react";
+import { DEFAULT_COLOR, inkFill } from "../lib/artwork";
 import { langOf } from "../lib/claims";
+import { assetHref } from "../lib/playground-link";
 import { CopyButton } from "./CopyButton";
 import { STATUS_ERROR, buttonClass } from "./ui";
+import { useWallColor } from "./Wall";
 
-/** A closer look at one piece of a wall. Its drawing loads when it is first opened. */
+/** A closer look at one piece of a wall, in its color. Its drawing loads when it is first opened. */
 export function QuickPreview({
+  id,
   name,
   file,
   isIcon,
   status,
   reuseTerms,
-  href,
+  search,
 }: {
+  readonly id: string;
   readonly name: string;
   /** Address of the SVG to show and copy. */
   readonly file: string;
@@ -22,14 +27,15 @@ export function QuickPreview({
   /** What the piece is and whether it was reviewed. */
   readonly status: string;
   readonly reuseTerms: string | null;
-  /** The piece's own page. */
-  readonly href: string;
+  /** The catalog's search terms, for the link to the piece's own page. */
+  readonly search: string;
 }) {
   const t = useTranslations("catalog.preview");
   const dialog = useRef<HTMLDialogElement>(null);
   const title = useId();
   const [svg, setSvg] = useState("");
   const [failed, setFailed] = useState(false);
+  const color = useWallColor();
   async function preview() {
     dialog.current?.showModal();
     if (svg) return;
@@ -88,11 +94,15 @@ export function QuickPreview({
           <div role="img" aria-label={name} className="grid h-48 place-items-center canvas-grid">
             {svg && (
               <div
-                className="bg-contain bg-center bg-no-repeat"
                 style={{
                   width: isIcon ? 120 : "100%",
                   height: 120,
-                  backgroundImage: `url("data:image/svg+xml,${encodeURIComponent(svg)}")`,
+                  ...inkFill({
+                    backgroundImage: `url("data:image/svg+xml,${encodeURIComponent(svg)}")`,
+                    backgroundRepeat: "no-repeat",
+                    backgroundPosition: "center",
+                    backgroundSize: "contain",
+                  }),
                 }}
               />
             )}
@@ -113,12 +123,19 @@ export function QuickPreview({
           <div className="flex flex-wrap gap-2">
             <Link
               className={buttonClass("primary")}
-              href={href}
+              href={assetHref(id, search, color === DEFAULT_COLOR ? null : color)}
               onClick={() => dialog.current?.close()}
             >
               {t("customize")}
             </Link>
-            <CopyButton text={svg} disabled={!svg} label="SVG" variant="secondary" size="standard">
+            <CopyButton
+              // The file is drawn in the default color.
+              text={svg.replaceAll(DEFAULT_COLOR, color)}
+              disabled={!svg}
+              label="SVG"
+              variant="secondary"
+              size="standard"
+            >
               {t("copySvg")}
             </CopyButton>
           </div>

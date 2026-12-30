@@ -21,7 +21,7 @@ public final class RevisionSpecifications {
 
   /**
    * Each application's working (latest) revision, optionally filtered by type, status of that
-   * revision, and text in the ID or names.
+   * revision, and words in the ID or names.
    */
   public static Specification<ApplicationRevision> current(
       AssetType kind, ApplicationStatus status, String search) {
@@ -70,12 +70,15 @@ public final class RevisionSpecifications {
       String search) {
     if (kind != null) where.add(cb.equal(application.get("assetType"), kind));
     if (search != null) {
-      String pattern = "%" + escapeLike(search.toLowerCase(Locale.ROOT)) + "%";
-      where.add(
-          cb.or(
-              cb.like(cb.lower(application.get("id")), pattern, '\\'),
-              cb.like(cb.lower(revision.get("nameEn")), pattern, '\\'),
-              cb.like(cb.lower(revision.get("nameKm")), pattern, '\\')));
+      // Every word has to be there, in any order.
+      for (String word : search.toLowerCase(Locale.ROOT).trim().split("\\s+")) {
+        String pattern = "%" + escapeLike(word) + "%";
+        where.add(
+            cb.or(
+                cb.like(cb.lower(application.get("id")), pattern, '\\'),
+                cb.like(cb.lower(revision.get("nameEn")), pattern, '\\'),
+                cb.like(cb.lower(revision.get("nameKm")), pattern, '\\')));
+      }
     }
   }
 

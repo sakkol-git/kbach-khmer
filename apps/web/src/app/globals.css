@@ -531,6 +531,10 @@
     height: 100%;
     min-height: 0;
   }
+  /* On the asset page the theme can choose a lighter ink: shownInk in lib/artwork.ts. */
+  .art-stage[data-view="finished"] .loader-art path {
+    fill: var(--art-ink);
+  }
   [data-paused] .loader-art g {
     animation-play-state: paused !important;
   }

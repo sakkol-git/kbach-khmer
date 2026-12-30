@@ -9,11 +9,13 @@ import { buttonClass } from "../../components/ui";
 import type { ApiErrorCode } from "../../lib/api/client";
 import { listPublicAssets, publicFailure, type PublicPage } from "../../lib/api/public";
 import {
+  CATEGORIES,
   CATEGORY_KIND,
   filtersFromParams,
   filtersToSearch,
   isLoaderEntry,
   type CatalogFilters,
+  type CategoryId,
 } from "../../lib/catalog";
 import { CatalogFrame } from "./CatalogFrame";
 import { CatalogList } from "../../components/CatalogList";
@@ -38,9 +40,13 @@ function toParams(raw: SearchParams): URLSearchParams {
 }
 
 type Published =
-  | { ok: true; page: PublicPage; all: number; approved: number }
+  | { ok: true; page: PublicPage; all: number; approved: number; meant: string | null }
   | { ok: false; code: ApiErrorCode; message: string };
 
+/**
+ * One page of matches. A search with a typing mistake finds nothing, so the
+ * closest one the server knows is shown instead; `meant` says which.
+ */
 async function loadPublished(filters: CatalogFilters): Promise<Published> {
   try {
     const query = {
@@ -58,10 +64,32 @@ async function loadPublished(filters: CatalogFilters): Promise<Published> {
       listPublicAssets({ ...query, page: 0, size: 1 }),
       listPublicAssets({ ...query, culturalReview: "approved", page: 0, size: 1 }),
     ]);
-    return { ok: true, page, all: all.totalItems, approved: approved.totalItems };
+    if (page.totalItems === 0 && page.closestSearch) {
+      const found = await loadPublished({ ...filters, query: page.closestSearch });
+      if (found.ok && found.page.totalItems > 0) return { ...found, meant: page.closestSearch };
+    }
+    return { ok: true, page, all: all.totalItems, approved: approved.totalItems, meant: null };
   } catch (error) {
     return { ok: false, ...publicFailure(error) };
   }
+}
+
+/**
+ * The categories with something published in them, whatever the search. A
+ * category the server did not answer for stays, so a failure hides nothing.
+ */
+async function filledCategories(): Promise<readonly CategoryId[]> {
+  const filled = await Promise.all(
+    CATEGORIES.map(async (category) => {
+      try {
+        const kind = CATEGORY_KIND[category];
+        return (await listPublicAssets({ kind, page: 0, size: 1 })).totalItems > 0;
+      } catch {
+        return true;
+      }
+    }),
+  );
+  return CATEGORIES.filter((_, index) => filled[index]);
 }
 
 /**
@@ -78,7 +106,7 @@ export default async function CatalogPage({
 }) {
   const t = await getTranslations("catalog");
   const filters = filtersFromParams(toParams(await searchParams));
-  const published = await loadPublished(filters);
+  const [published, categories] = await Promise.all([loadPublished(filters), filledCategories()]);
 
   // The API already applied the review filter to this page.
   const items = published.ok ? published.page.items : [];
@@ -94,14 +122,20 @@ export default async function CatalogPage({
 
   const search = filtersToSearch(filters);
   const unfiltered = published.ok && filtersToSearch({ ...filters, page: 0 }) === "";
+  // Nothing of this kind at all: another search would not help.
+  const emptyCategory = filters.category !== "all" && !categories.includes(filters.category);
   const outsidePage = published.ok && filters.page > 0 && filters.page >= totalPages;
-  const pageHref = (page: number) => `/catalog${filtersToSearch({ ...filters, page })}`;
+  const meant = published.ok ? published.meant : null;
+  const pageHref = (page: number) =>
+    `/catalog${filtersToSearch({ ...filters, query: meant ?? filters.query, page })}`;
   return (
     <ClientMessages also={["catalog"]}>
       <CatalogFrame
         filters={filters}
+        categories={categories}
         counts={counts}
         total={published.ok ? total : null}
+        meant={meant}
         moving={items.some(isLoaderEntry)}
         pieces={items.length > 0 && <CatalogList entries={items} search={search} />}
       >
@@ -118,13 +152,19 @@ export default async function CatalogPage({
               </p>
             )}
             {published.ok && !outsidePage && (
-              <StateMessage title={unfiltered ? t("empty.nothingTitle") : t("empty.noMatchTitle")}>
+              <StateMessage
+                title={
+                  unfiltered || emptyCategory ? t("empty.nothingTitle") : t("empty.noMatchTitle")
+                }
+              >
                 <p>
                   {unfiltered
                     ? t("empty.nothingText")
-                    : filters.review === "approved"
-                      ? t("empty.noVerified")
-                      : t("empty.tryAnother")}
+                    : emptyCategory
+                      ? t("empty.nothingOfKind")
+                      : filters.review === "approved"
+                        ? t("empty.noVerified")
+                        : t("empty.tryAnother")}
                 </p>
                 {unfiltered ? (
                   <Link className={buttonClass("secondary")} href="/docs/studies">

@@ -19,8 +19,10 @@ import {
   DEFAULT_FILTERS,
   filtersToSearch,
   type CatalogFilters,
+  type CategoryId,
   type ReviewFilter,
 } from "../../lib/catalog";
+import { catalogColor, setCatalogColor, subscribeCatalogColor } from "../../lib/catalog-color";
 import { isSideHidden, setSideHidden, subscribeSide } from "../../lib/catalog-side";
 import { CatalogOptions } from "./CatalogOptions";
 
@@ -65,21 +67,27 @@ function SideIcon() {
  *
  * Filters live in the URL: each change replaces the query string, and the
  * server asks the API for the matching published assets. Typing is debounced.
- * Color and view stay on the page.
+ * The color is kept for the visit; the view stays on the page.
  */
 export function CatalogFrame({
   filters,
+  categories,
   counts,
   total,
+  meant,
   pieces,
   moving,
   children,
 }: {
   readonly filters: CatalogFilters;
+  /** The categories that have something in them. */
+  readonly categories: readonly CategoryId[];
   /** Results per review-status option, for the current search and category. */
   readonly counts: Record<ReviewFilter, number> | null;
   /** How many pieces match, or `null` when the server did not say. */
   readonly total: number | null;
+  /** The search shown in place of the one asked for, which found nothing. */
+  readonly meant: string | null;
   /** The pieces of this page, drawn in the chosen color. */
   readonly pieces: ReactNode;
   /** Whether some of them move, so a visitor can stop them. */
@@ -88,7 +96,7 @@ export function CatalogFrame({
   readonly children: ReactNode;
 }) {
   const t = useTranslations("catalog");
-  const [color, setColor] = useState(DEFAULT_COLOR);
+  const color = useSyncExternalStore(subscribeCatalogColor, catalogColor, () => DEFAULT_COLOR);
   const [drawings, setDrawings] = useState(false);
   const [still, setStill] = useState(false);
   const [query, setQuery] = useState(filters.query);
@@ -142,6 +150,10 @@ export function CatalogFrame({
     if (piece) window.scrollBy(0, piece.getBoundingClientRect().top - before);
   }
 
+  // An empty category leads nowhere, unless it is the one being looked at.
+  const tabs = (["all", ...CATEGORIES] as const).filter(
+    (id) => id === "all" || id === filters.category || categories.includes(id),
+  );
   const isFiltered =
     query.trim() !== "" ||
     filters.category !== DEFAULT_FILTERS.category ||
@@ -150,7 +162,7 @@ export function CatalogFrame({
   const options = (
     <CatalogOptions
       color={color}
-      onColor={setColor}
+      onColor={setCatalogColor}
       drawings={drawings}
       onDrawings={setDrawings}
       still={moving ? still : null}
@@ -219,7 +231,7 @@ export function CatalogFrame({
               <SideIcon />
             </button>
             <div className="catalog-kinds" role="group" aria-label={t("category.label")}>
-              {(["all", ...CATEGORIES] as const).map((category) => (
+              {tabs.map((category) => (
                 <button
                   type="button"
                   key={category}
@@ -271,10 +283,16 @@ export function CatalogFrame({
         </dialog>
         <div
           ref={results}
-          className="container-page flex min-h-control scroll-mt-5 items-center justify-between gap-4 text-small text-fg-muted"
+          className="container-page flex min-h-control scroll-mt-5 items-center justify-between gap-4 py-1 text-small text-fg-muted"
         >
           <p role="status">
-            {pending ? t("filter.updating") : total === null ? "" : t("results", { count: total })}
+            {pending
+              ? t("filter.updating")
+              : total === null
+                ? ""
+                : meant
+                  ? t("resultsMeant", { asked: filters.query.trim(), meant, count: total })
+                  : t("results", { count: total })}
           </p>
           {isFiltered && (
             <button

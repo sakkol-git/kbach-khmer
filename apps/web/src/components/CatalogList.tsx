@@ -109,12 +109,13 @@ function Preview({ entry, search }: { readonly entry: CatalogEntry; readonly sea
   const review = isCulturallyReviewed(entry) ? t(REVIEWED_KEY) : t("review.none");
   return (
     <QuickPreview
+      id={entry.id}
       name={displayName(entry, useLocale()).name}
       file={pieceFile(entry, "preview.svg")}
       isIcon={entry.kind === "icon"}
       status={`${kind} · ${review}`}
       reuseTerms={entry.reuseTerms}
-      href={`/assets/${entry.id}${search}`}
+      search={search}
     />
   );
 }

@@ -18,7 +18,7 @@ import {
   buttonClass,
   cx,
 } from "../../../components/ui";
-import { DEFAULT_COLOR } from "../../../lib/artwork";
+import { DEFAULT_COLOR, inkFill } from "../../../lib/artwork";
 import {
   displayName,
   hasPackageExport,
@@ -221,7 +221,7 @@ export function Playground({ entry, slots, initialSize, initialColor }: Playgrou
                 <div
                   style={{
                     ...(kind === "pattern" ? { height: ACTUAL_HEIGHT } : {}),
-                    ...repeatedStyle(render),
+                    ...inkFill(repeatedStyle(render)),
                     width: presetWidth ?? "100%",
                   }}
                   role="img"

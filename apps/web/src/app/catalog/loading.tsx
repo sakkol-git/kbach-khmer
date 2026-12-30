@@ -15,7 +15,8 @@ export default function Loading() {
             ))}
           </div>
         </div>
-        <div className="catalog-main pb-16">
+        {/* A screen high at least, so the footer never shows here and then jumps away. */}
+        <div className="catalog-main min-h-dvh pb-16">
           <div className="container-page pt-8">
             <div className="h-12 w-48 animate-pulse bg-fill" />
           </div>

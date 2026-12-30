@@ -1,6 +1,13 @@
 "use client";
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useRef, useState, ViewTransition, type ReactNode } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  ViewTransition,
+  type CSSProperties,
+  type ReactNode,
+} from "react";
 import { ArtworkDrawing } from "../../../components/ArtworkDrawing";
 import { CopyButton } from "../../../components/CopyButton";
 import { InUseStage, useLayoutExamples } from "../../../components/InUse";
@@ -11,9 +18,11 @@ import {
   entryRepeat,
   floodStyle,
   iconFill,
+  inkFill,
   inkOn,
+  inkTheme,
   patternFill,
-  stageTheme,
+  shownInk,
 } from "../../../lib/artwork";
 import { artTransition, displayName, type CatalogEntry } from "../../../lib/catalog";
 import { useHydrated } from "../../../lib/useHydrated";
@@ -77,15 +86,18 @@ export function Stage({
   // The use examples bring their own grounds, so a filled stage would hide them.
   const flood = background === "color" && view !== "use";
   const ink = flood ? inkOn(color) : color;
-  const theme = background === "light" || background === "dark" ? background : stageTheme(ink);
+  // On a ground of the visitor's own choice the color stays exact, to test it there.
+  const exact = flood || background === "light" || background === "dark";
+  const theme = background === "light" || background === "dark" ? background : inkTheme(ink);
+  const shown = exact ? ink : shownInk(ink);
   const surface = cx(
     "bg-canvas",
     flood && "art-flood",
     background === "grid" && view !== "use" && "canvas-grid",
   );
-  const style = flood ? floodStyle(color) : undefined;
+  const style = { ...(flood ? floodStyle(color) : {}), "--art-ink": shown } as CSSProperties;
   const examples = useLayoutExamples(entry, color);
-  const shown = examples.some(({ id }) => id === example) ? example : (examples[0]?.id ?? "");
+  const picked = examples.some(({ id }) => id === example) ? example : (examples[0]?.id ?? "");
 
   const artwork =
     view === "drawing" ? (
@@ -97,7 +109,7 @@ export function Stage({
       />
     ) : view === "use" ? (
       <div className="px-gutter">
-        <InUseStage entry={entry} color={color} shown={shown} />
+        <InUseStage entry={entry} color={color} shown={picked} />
       </div>
     ) : entry.kind === "loader" ? (
       finished?.(ink)
@@ -106,13 +118,13 @@ export function Stage({
         className={`art-${entry.kind}`}
         role="img"
         aria-label={t("art", { name, color })}
-        style={
+        style={inkFill(
           entry.kind === "border"
             ? borderFill(entry, ink)
             : entry.kind === "pattern"
               ? patternFill(entry, ink)
-              : iconFill(entry, ink)
-        }
+              : iconFill(entry, ink),
+        )}
       />
     );
 
@@ -153,7 +165,7 @@ export function Stage({
                 key={id}
                 type="button"
                 className={SEGMENT_ITEM}
-                aria-pressed={id === shown}
+                aria-pressed={id === picked}
                 onClick={() => setExample(id)}
               >
                 {caption}
@@ -164,7 +176,12 @@ export function Stage({
         </div>
       ) : (
         <>
-          <div>{flood ? null : actual}</div>
+          <div>
+            {shown === ink ? null : (
+              <p className="in-dark-theme text-small text-fg-muted">{t("lighter", { color })}</p>
+            )}
+            {flood ? null : actual}
+          </div>
           <div className="-ml-2 flex flex-wrap items-center pt-3 pb-4">
             <select
               aria-label={t("background.label")}

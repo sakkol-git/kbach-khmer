@@ -2,6 +2,7 @@ import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { useId } from "react";
 import { ColorDots } from "../../components/ColorPresets";
+import { cx } from "../../components/ui";
 import { DEFAULT_COLOR } from "../../lib/artwork";
 import { DEMO_SITE } from "../../lib/api/config";
 import { REVIEWED_KEY, type ReviewFilter } from "../../lib/catalog";
@@ -100,15 +101,17 @@ export function CatalogOptions({
           <h2 id={colorTitle} className="text-small">
             {t("wall.color")}
           </h2>
-          {color !== DEFAULT_COLOR && (
-            <button
-              type="button"
-              className="touch-area cursor-pointer text-fg-muted hover:text-fg"
-              onClick={() => onColor(DEFAULT_COLOR)}
-            >
-              {t("wall.reset")}
-            </button>
-          )}
+          {/* Keeps its place, so the dots below do not move when it appears. */}
+          <button
+            type="button"
+            className={cx(
+              "touch-area cursor-pointer text-fg-muted hover:text-fg",
+              color === DEFAULT_COLOR && "invisible",
+            )}
+            onClick={() => onColor(DEFAULT_COLOR)}
+          >
+            {t("wall.reset")}
+          </button>
         </div>
         <ColorDots color={color} onPick={onColor} custom={t("wall.custom")} />
       </section>

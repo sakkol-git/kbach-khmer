@@ -1,6 +1,6 @@
 import { useTranslations } from "next-intl";
 import type { CSSProperties } from "react";
-import { DEFAULT_COLOR } from "../lib/artwork";
+import { DEFAULT_COLOR, shownInk } from "../lib/artwork";
 import { cx } from "./ui";
 
 /** Starting points for trying a color. Plain names: they carry no cultural meaning. */
@@ -42,7 +42,7 @@ export function ColorPresets({
   );
 }
 
-/** The same colors as small dots, with a color of one's own at the end. */
+/** The same colors as small dots, as the pieces show them, with a color of one's own at the end. */
 export function ColorDots({
   color,
   onPick,
@@ -63,7 +63,7 @@ export function ColorDots({
             key={value}
             type="button"
             className="color-dot"
-            style={{ "--dot": value } as CSSProperties}
+            style={{ "--dot": shownInk(value) } as CSSProperties}
             aria-label={`${t(name)} ${value}`}
             title={t(name)}
             aria-pressed={value === color}
@@ -72,7 +72,7 @@ export function ColorDots({
         ))}
       </div>
       <label className="color-own" data-own={own || undefined}>
-        <span className="color-dot" style={{ "--dot": color } as CSSProperties}>
+        <span className="color-dot" style={{ "--dot": shownInk(color) } as CSSProperties}>
           <input type="color" value={color} onChange={(event) => onPick(event.target.value)} />
         </span>
         {custom}

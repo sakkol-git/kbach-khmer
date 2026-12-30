@@ -138,6 +138,19 @@ describe("public requests", () => {
     expect(page.items.map((item) => item.id)).toEqual(["contract-gate"]);
   });
 
+  it.each([
+    ["lotus", "lotus"],
+    [null, null],
+    [undefined, null],
+  ])("reads the closest search %s", async (closestSearch, expected) => {
+    const none = { items: [], page: 0, size: 24, totalItems: 0, totalPages: 0, closestSearch };
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => Response.json(none)),
+    );
+    expect((await listPublicAssets({ q: "lotos" })).closestSearch).toBe(expected);
+  });
+
   describe("keeps a list for a minute", () => {
     const answer = (total: number, date?: number) =>
       Response.json(

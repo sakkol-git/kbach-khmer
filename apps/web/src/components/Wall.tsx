@@ -2,11 +2,13 @@
 
 import Link from "next/link";
 import { createContext, useContext, type CSSProperties, type ReactNode } from "react";
-import { DEFAULT_COLOR, stageTheme } from "../lib/artwork";
+import { DEFAULT_COLOR, inkTheme, shownInk } from "../lib/artwork";
 import { assetHref } from "../lib/playground-link";
 
 /** The color chosen for the whole wall. */
 const WallColor = createContext(DEFAULT_COLOR);
+
+export const useWallColor = (): string => useContext(WallColor);
 
 /**
  * Loads the lines of the piece that holds `target`, then lets globals.css show
@@ -30,7 +32,10 @@ function loadLines(target: EventTarget) {
   image.src = file;
 }
 
-/** Everything inside is drawn in one color, on a ground where that color shows. */
+/**
+ * Everything inside is drawn in one color, on a ground where that color shows.
+ * In the dark theme a dark color is shown lighter.
+ */
 export function WallSurface({
   color,
   drawings = false,
@@ -48,14 +53,14 @@ export function WallSurface({
     <WallColor.Provider value={color}>
       <div
         className="art-theme wall"
-        data-theme={stageTheme(color)}
+        data-theme={inkTheme(color)}
         data-drawings={drawings || undefined}
         data-still={still || undefined}
         onPointerOver={(event) => {
           if (event.pointerType !== "touch") loadLines(event.target);
         }}
         onFocus={(event) => loadLines(event.target)}
-        style={{ "--art-ink": color } as CSSProperties}
+        style={{ "--art-ink": shownInk(color) } as CSSProperties}
       >
         {children}
       </div>
@@ -75,7 +80,7 @@ export function WallLink({
   readonly className?: string;
   readonly children: ReactNode;
 }) {
-  const color = useContext(WallColor);
+  const color = useWallColor();
   return (
     <Link
       href={assetHref(id, search, color === DEFAULT_COLOR ? null : color)}

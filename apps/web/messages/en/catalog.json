@@ -2,11 +2,13 @@
   "title": "Catalog",
   "description": "Browse KhmerCanvas assets (first collection: Kbach Khmer), published through the submission workflow after a cultural review.",
   "results": "{count, plural, one {# result} other {# results}}",
+  "resultsMeant": "Nothing matches “{asked}”. Showing {count, plural, one {# result} other {# results}} for “{meant}”.",
   "usePackage": "Use a piece with the package",
   "outOfRange": "This page is out of range. <link>Go to the first page</link>",
   "empty": {
     "nothingTitle": "Nothing published yet",
     "nothingText": "Pieces appear here when the server publishes them. The package includes ornament studies you can try now.",
+    "nothingOfKind": "Pieces of this kind appear here when the server publishes them.",
     "studies": "See the studies",
     "noMatchTitle": "No matching assets",
     "noVerified": "No culturally verified artwork matches.",

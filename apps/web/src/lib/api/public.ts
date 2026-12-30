@@ -135,6 +135,8 @@ export interface PublicPage {
   readonly size: number;
   readonly totalItems: number;
   readonly totalPages: number;
+  /** Set when nothing matched: a search that finds something, close to what was asked. */
+  readonly closestSearch: string | null;
 }
 
 /** Seconds the website keeps a list before it asks the API for a new one. */
@@ -225,6 +227,8 @@ export async function listPublicAssets(
     size: number(v.size),
     totalItems: number(v.totalItems),
     totalPages: number(v.totalPages),
+    // An API from before this field sends none.
+    closestSearch: text(v.closestSearch, "closest search") || null,
   };
 }
 

@@ -296,7 +296,12 @@ All bodies are JSON unless noted. Times are ISO 8601 UTC instants with microseco
 Lists take `page` (from 0, at most 10000) and `size` (1–100, default 20) and return
 `{items, page, size, totalItems, totalPages}`. `q` (at most 100 characters, NFC-normalized) matches
 the ID, English name or Khmer name, case-insensitively; `%` and `_` are literal. Ties are broken by
-ID, so order is deterministic.
+ID, so order is deterministic. A `q` of several words finds entries that have all of them, in any
+order.
+
+The public list has one more field, `closestSearch`: what a search with a typing mistake most likely
+meant (`lotos` → `lotus`). It is set only when `totalItems` is 0 and that other search finds
+something with the same filters, and `null` otherwise.
 
 ### Enum values in JSON and query parameters
 

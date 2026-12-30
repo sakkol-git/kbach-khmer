@@ -11,6 +11,7 @@ import {
   type IconEntry,
   type PatternEntry,
 } from "./catalog";
+import { darkInk } from "./dark-ink";
 import { lineDrawing, type Repeat } from "./drawing-view";
 import { loaderDrawing } from "./loader-art";
 
@@ -44,6 +45,45 @@ export function stageTheme(color: string): "light" | "dark" | undefined {
   if (value < 0.093) return "light";
   if (value > 0.445) return "dark";
   return undefined;
+}
+
+/**
+ * The theme of an area whose artwork is drawn in `shownInk(color)`. Dark colors
+ * get lighter there, so only very light ones need a ground of their own.
+ */
+export function inkTheme(color: string): "dark" | undefined {
+  return stageTheme(color) === "dark" ? "dark" : undefined;
+}
+
+/** A CSS color: `color` on a light ground, and its lighter version on a dark one. */
+export function shownInk(color: string): string {
+  const lighter = darkInk(color);
+  return lighter === color ? color : `light-dark(${color}, ${lighter})`;
+}
+
+/**
+ * A fill as a mask over `--art-ink`, so the page's theme can choose the ink. The
+ * artwork is one color, so nothing else about it changes.
+ */
+export function inkFill({
+  backgroundImage,
+  backgroundRepeat,
+  backgroundPosition,
+  backgroundSize,
+  ...rest
+}: CSSProperties): CSSProperties {
+  return {
+    ...rest,
+    backgroundColor: "var(--art-ink)",
+    maskImage: backgroundImage,
+    WebkitMaskImage: backgroundImage,
+    maskRepeat: backgroundRepeat,
+    WebkitMaskRepeat: backgroundRepeat,
+    maskPosition: backgroundPosition,
+    WebkitMaskPosition: backgroundPosition,
+    maskSize: backgroundSize,
+    WebkitMaskSize: backgroundSize,
+  } as CSSProperties;
 }
 
 /**

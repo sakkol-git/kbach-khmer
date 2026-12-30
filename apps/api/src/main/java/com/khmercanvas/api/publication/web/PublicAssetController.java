@@ -2,7 +2,7 @@ package com.khmercanvas.api.publication.web;
 
 import com.khmercanvas.api.application.enums.AssetType;
 import com.khmercanvas.api.base.web.PageQuery;
-import com.khmercanvas.api.base.web.PageResponse;
+import com.khmercanvas.api.publication.dto.PublicAssetPage;
 import com.khmercanvas.api.publication.dto.PublicAssetResponse;
 import com.khmercanvas.api.publication.service.PublicAssetService;
 import lombok.RequiredArgsConstructor;
@@ -22,7 +22,7 @@ public class PublicAssetController {
 
   /** Sorted by ID. {@code culturalReview} is "approved", "test-review" or "not-reviewed". */
   @GetMapping
-  public PageResponse<PublicAssetResponse> list(
+  public PublicAssetPage list(
       @RequestParam(required = false) String q,
       @RequestParam(required = false) AssetType kind,
       @RequestParam(required = false) String culturalReview,

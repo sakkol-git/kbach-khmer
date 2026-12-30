@@ -301,6 +301,15 @@ class WorkflowIntegrationTests extends IntegrationTest {
     assertThat(ids(flow.ok(http.get("/api/public/assets?kind=horizontal-border&size=100")))).contains(border).doesNotContain(icon);
     assertThat(ids(flow.ok(http.get("/api/public/assets?q=" + icon)))).containsExactly(icon);
 
+    // The words can come in any order. A typing mistake finds nothing, and says what was meant.
+    assertThat(ids(flow.ok(http.get("/api/public/assets?q=GATE+test&size=100")))).contains(icon);
+    assertThat(flow.ok(http.get("/api/public/assets?q=gate")).get("closestSearch").isNull()).isTrue();
+    JsonNode mistyped = flow.ok(http.get("/api/public/assets?q=tset+gate"));
+    assertThat(mistyped.get("totalItems").asInt()).isZero();
+    assertThat(mistyped.get("closestSearch").asString()).isEqualTo("test gate");
+    JsonNode nothing = flow.ok(http.get("/api/public/assets?q=zzzzzzz"));
+    assertThat(nothing.get("closestSearch").isNull()).isTrue();
+
     // A newer revision in progress, and even approved, leaves the published one public.
     JsonNode app = flow.startRevision(icon, 1, version(iconApp));
     JsonNode v2 = flow.artwork(Workflow.icon(uniqueId("p4"), 3), "icon");

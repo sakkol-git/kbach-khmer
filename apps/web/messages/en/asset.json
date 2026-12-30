@@ -91,6 +91,7 @@
       "use": "In use"
     },
     "art": "{name} in {color}, enlarged",
+    "lighter": "Shown lighter on the dark page. Code and downloads keep {color}.",
     "example": "Layout example",
     "exampleNote": "Layout examples with placeholder text.",
     "background": {

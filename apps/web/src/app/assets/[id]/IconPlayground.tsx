@@ -9,7 +9,7 @@ import { useId, useMemo, useState, type CSSProperties } from "react";
 import { isHexColor, renderIcon, type IconRender } from "kbach-khmer";
 import { CodeTabs, type CodeTab } from "../../../components/CodeTabs";
 import { FIELD_HELP, FIELD_LABEL, STATUS_ERROR, buttonClass } from "../../../components/ui";
-import { DEFAULT_COLOR } from "../../../lib/artwork";
+import { DEFAULT_COLOR, inkFill } from "../../../lib/artwork";
 import { displayName, hasPackageExport, type IconEntry } from "../../../lib/catalog";
 import {
   iconAccessibilitySnippet,
@@ -141,7 +141,7 @@ export function IconPlayground({ entry, slots, initialSize, initialColor }: Icon
                         className="grid h-20 min-w-16 cursor-pointer content-between justify-items-center rounded-control px-2 pt-2 pb-1 text-small text-fg-muted hover:bg-fill aria-pressed:text-fg aria-pressed:outline-2 aria-pressed:outline-current"
                       >
                         <span className="grid h-12 place-items-center">
-                          <span style={iconBox(sample, s)} />
+                          <span style={inkFill(iconBox(sample, s))} />
                         </span>
                         <span aria-hidden="true">{s} px</span>
                       </button>

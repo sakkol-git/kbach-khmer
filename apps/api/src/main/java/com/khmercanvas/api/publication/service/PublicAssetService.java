@@ -12,6 +12,7 @@ import com.khmercanvas.api.base.error.ApiException;
 import com.khmercanvas.api.base.error.FieldErrorCode;
 import com.khmercanvas.api.base.web.PageQuery;
 import com.khmercanvas.api.base.web.PageResponse;
+import com.khmercanvas.api.publication.dto.PublicAssetPage;
 import com.khmercanvas.api.publication.dto.PublicAssetResponse;
 import com.khmercanvas.api.publication.model.CatalogPublication;
 import com.khmercanvas.api.publication.repository.CatalogPublicationRepository;
@@ -28,6 +29,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * The public catalog. Every read goes through the application's {@code publishedRevision}, so a
@@ -48,9 +50,50 @@ public class PublicAssetService {
   private final StudioSettings studio;
 
   @Transactional(readOnly = true)
-  public PageResponse<PublicAssetResponse> list(
+  public PublicAssetPage list(
       @Nullable String q, @Nullable AssetType kind, @Nullable String culturalReview, int page, int size) {
-    Specification<ApplicationRevision> published = RevisionSpecifications.published(kind, PageQuery.search(q));
+    String search = PageQuery.search(q);
+    Specification<ApplicationRevision> published = published(kind, search, culturalReview);
+    Page<ApplicationRevision> found =
+        revisions.findAll(
+            published,
+            PageQuery.of(page, size, properties.limits().maxPageSize(), Sort.by("application.id")));
+    Map<String, CatalogPublication> records =
+        publications
+            .findByApplicationIdIn(found.map(r -> r.getApplication().getId()).toList())
+            .stream()
+            .collect(Collectors.toMap(CatalogPublication::reference, Function.identity()));
+    return PublicAssetPage.of(
+        PageResponse.of(found, revision -> toResponse(revision, records.get(reference(revision)))),
+        search != null && found.getTotalElements() == 0 ? closestSearch(search, kind, culturalReview) : null);
+  }
+
+  /** What a search that found nothing most likely meant, if that finds something, or null. */
+  private @Nullable String closestSearch(
+      String search, @Nullable AssetType kind, @Nullable String culturalReview) {
+    List<String> names =
+        revisions.findPublishedNames().stream()
+            .filter(name -> kind == null || name.getAssetType() == kind)
+            .flatMap(name -> Stream.of(name.getNameEn(), name.getNameKm()))
+            .toList();
+    return ClosestWords.of(search, names)
+        .filter(closest -> revisions.count(published(kind, closest, culturalReview)) > 0)
+        .orElse(null);
+  }
+
+  @Transactional(readOnly = true)
+  public PublicAssetResponse get(String id) {
+    return revisions
+        .findOne(RevisionSpecifications.published(null, null).and(byApplication(id)))
+        .map(revision -> toResponse(revision, publications
+            .findByApplicationIdAndRevisionNumber(id, revision.getNumber())
+            .orElseThrow()))
+        .orElseThrow(() -> ApiException.notFound("No published asset has the ID " + id + "."));
+  }
+
+  private Specification<ApplicationRevision> published(
+      @Nullable AssetType kind, @Nullable String search, @Nullable String culturalReview) {
+    Specification<ApplicationRevision> published = RevisionSpecifications.published(kind, search);
     if (culturalReview != null) {
       if (!List.of(APPROVED, TEST_REVIEW, NOT_REVIEWED).contains(culturalReview)) {
         throw ApiException.field(
@@ -65,27 +108,7 @@ public class PublicAssetService {
         published = published.and((root, query, cb) -> cb.disjunction());
       }
     }
-    Page<ApplicationRevision> found =
-        revisions.findAll(
-            published,
-            PageQuery.of(page, size, properties.limits().maxPageSize(), Sort.by("application.id")));
-    Map<String, CatalogPublication> records =
-        publications
-            .findByApplicationIdIn(found.map(r -> r.getApplication().getId()).toList())
-            .stream()
-            .collect(Collectors.toMap(CatalogPublication::reference, Function.identity()));
-    return PageResponse.of(
-        found, revision -> toResponse(revision, records.get(reference(revision))));
-  }
-
-  @Transactional(readOnly = true)
-  public PublicAssetResponse get(String id) {
-    return revisions
-        .findOne(RevisionSpecifications.published(null, null).and(byApplication(id)))
-        .map(revision -> toResponse(revision, publications
-            .findByApplicationIdAndRevisionNumber(id, revision.getNumber())
-            .orElseThrow()))
-        .orElseThrow(() -> ApiException.notFound("No published asset has the ID " + id + "."));
+    return published;
   }
 
   private static Specification<ApplicationRevision> byApplication(String id) {
