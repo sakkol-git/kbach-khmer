@@ -75,10 +75,15 @@ export function saveBlob(blob: Blob, fileName: string): void {
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
-/** Validate text first so a partial number cannot silently use an automatic dimension. */
+/**
+ * Validate text first so a partial number cannot silently use an automatic dimension.
+ * `1280px` is 1280, as people copy it from a stylesheet.
+ */
 export function exportPixels(text: string, automatic?: number): number {
-  if (text === "" && automatic !== undefined) return automatic;
-  return /^\d+$/.test(text) ? Number(text) : Number.NaN;
+  const value = text.trim();
+  if (value === "" && automatic !== undefined) return automatic;
+  const digits = /^(\d+)\s*(?:px)?$/i.exec(value)?.[1];
+  return digits === undefined ? Number.NaN : Number(digits);
 }
 
 export function dimensionIssue(width: number, height: number, png: boolean): SizeIssue | null {

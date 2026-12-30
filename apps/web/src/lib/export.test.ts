@@ -43,6 +43,10 @@ describe("export form dimensions", () => {
     expect(exportPixels("", 20)).toBe(20);
     for (const bad of ["", "0x25", "-", "2.1", "2e3", " "]) expect(exportPixels(bad)).toBeNaN();
     expect(exportPixels("-", 20)).toBeNaN();
+    for (const pixels of ["1280", " 1280 ", "1280px", "1280 PX"]) {
+      expect(exportPixels(pixels)).toBe(1280);
+    }
+    for (const bad of ["px", "12 80", "80rem", "50%"]) expect(exportPixels(bad, 20)).toBeNaN();
   });
   it("distinguishes raster and vector limits", () => {
     expect(dimensionIssue(5000, 20, false)).toBeNull();
