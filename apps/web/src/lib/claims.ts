@@ -39,7 +39,14 @@ export function isCompleteClaim(claim: CulturalClaim): boolean {
   );
 }
 
-/** `lang` for text that may be in either language. */
+/** `lang` for text that may be in either language: the one with the most letters in it. */
 export function langOf(text: string): "km" | undefined {
-  return /[\u1780-\u17ff]/.test(text) ? "km" : undefined;
+  const khmer = text.match(/[\u1780-\u17ff]/g)?.length ?? 0;
+  const latin = text.match(/\p{Script=Latin}/gu)?.length ?? 0;
+  return khmer > latin ? "km" : undefined;
+}
+
+/** Splits text at its Khmer words. Every second part, from index 1, is Khmer. */
+export function khmerParts(text: string): string[] {
+  return text.split(/([\u1780-\u17ff\u200b]+(?: +[\u1780-\u17ff\u200b]+)*)/);
 }
