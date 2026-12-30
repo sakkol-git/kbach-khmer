@@ -22,11 +22,6 @@ import {
 import { CatalogFrame } from "./CatalogFrame";
 import { CatalogList } from "../../components/CatalogList";
 
-export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("catalog");
-  return { title: t("title"), description: t("description") };
-}
-
 /** Published assets per page. */
 const PAGE_SIZE = 24;
 
@@ -39,6 +34,18 @@ function toParams(raw: SearchParams): URLSearchParams {
     if (first !== undefined) params.set(key, first);
   }
   return params;
+}
+
+/** The title names the search and the category, so that tabs, bookmarks and shared links differ. */
+export async function generateMetadata({
+  searchParams,
+}: {
+  searchParams: Promise<SearchParams>;
+}): Promise<Metadata> {
+  const t = await getTranslations("catalog");
+  const { query, category } = filtersFromParams(toParams(await searchParams));
+  const parts = [query.trim(), category !== "all" && t(`category.${category}`), t("title")];
+  return { title: parts.filter(Boolean).join(" · "), description: t("description") };
 }
 
 type Published =
