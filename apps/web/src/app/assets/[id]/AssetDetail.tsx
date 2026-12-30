@@ -260,9 +260,7 @@ export function AssetRecord({ entry }: { readonly entry: CatalogEntry }) {
         </Row>
       </dl>
       <details className="border-t border-border-subtle">
-        <summary className="flex min-h-control cursor-pointer items-center font-medium">
-          {t("technical")}
-        </summary>
+        <summary className="cursor-pointer py-3 font-medium">{t("technical")}</summary>
         <dl className="m-0">
           <Row term={t("nameEn")}>
             <span lang="en">{entry.nameEn}</span>

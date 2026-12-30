@@ -534,7 +534,7 @@ export function RevisionHistory({
   const visible = [...events].reverse().filter((event) => event.kind !== "saved");
   return (
     <details className={cx(CARD, "p-4 sm:p-5")}>
-      <summary className="flex min-h-control cursor-pointer items-center text-subheading font-semibold">
+      <summary className="cursor-pointer py-3 text-subheading font-semibold">
         {t("history.title", { count: visible.length })}
       </summary>
       {visible.length === 0 ? (
