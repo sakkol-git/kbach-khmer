@@ -169,7 +169,7 @@ export function LiveExample({
         </span>
       </div>
       <pre className="m-0 overflow-x-auto px-4 pt-4 text-small text-fg-muted">
-        <Code>{imports}</Code>
+        <Code>{`${imports}\n\nconst ${assign} =`}</Code>
       </pre>
       <div className="px-2 py-3">
         <textarea
