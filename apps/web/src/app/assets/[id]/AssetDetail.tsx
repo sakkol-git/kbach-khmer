@@ -3,7 +3,7 @@ import { ClaimText } from "../../../components/ClaimText";
 import { OriginalText } from "../../../components/OriginalText";
 import { cx } from "../../../components/ui";
 import { formatUtc } from "../../../i18n/format";
-import Link from "next/link";
+import { Link } from "../../../components/Link";
 import type { ReactNode } from "react";
 import {
   BORDER_SCHEMA_VERSION,
@@ -40,6 +40,8 @@ export interface AssetSlots {
   readonly title: ReactNode;
   readonly credits: ReactNode;
   readonly record: ReactNode;
+  /** More pieces of the same kind. */
+  readonly more: ReactNode;
 }
 
 /** An asset's own words, or what to say when there are none. */

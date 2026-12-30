@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
-import Link from "next/link";
+import { Link } from "../../../components/Link";
 import { notFound } from "next/navigation";
 import { Suspense, cache } from "react";
+import { preload } from "react-dom";
 import { ClientMessages } from "../../../components/ClientMessages";
 import { PublicApiError } from "../../../components/PublicApiError";
 import { StatePage } from "../../../components/StateMessage";
@@ -14,6 +15,8 @@ import {
   filtersToSearch,
   type CatalogEntry,
 } from "../../../lib/catalog";
+import { pieceFile } from "../../../lib/artwork";
+import { neighborsOf } from "../../../lib/neighbors";
 import { studyEntry } from "../../../lib/study-entries";
 import {
   AssetBreadcrumb,
@@ -25,6 +28,7 @@ import {
 import { IconPlayground } from "./IconPlayground";
 import { IconPlaygroundFromParams } from "./IconPlaygroundFromParams";
 import { LoaderPlayground, LoaderPlaygroundFromParams } from "./LoaderPlayground";
+import { MORE_COUNT, MorePieces, Steps, StepsLoading } from "./Neighbors";
 import { Playground } from "./Playground";
 import { PlaygroundFromParams } from "./PlaygroundFromParams";
 
@@ -82,7 +86,9 @@ export default async function AssetPage({ params, searchParams }: AssetPageProps
   for (const [key, value] of Object.entries(await searchParams)) {
     if (typeof value === "string") query.set(key, value);
   }
-  const catalogHref = "/catalog" + filtersToSearch(filtersFromParams(query));
+  const filters = filtersFromParams(query);
+  const search = filtersToSearch(filters);
+  const catalogHref = "/catalog" + search;
   const { id } = await params;
   const found = await lookup(id);
   if (found.kind === "missing") notFound();
@@ -100,8 +106,26 @@ export default async function AssetPage({ params, searchParams }: AssetPageProps
     );
   }
   const { entry } = found;
+  // As the style sheet asks for it. A loader is drawn into the page instead.
+  if (entry.kind !== "loader") {
+    preload(pieceFile(entry, "drawing.svg"), { as: "image", crossOrigin: "anonymous" });
+  }
+  // Not waited for: the page does not depend on the pieces around it.
+  const near = neighborsOf(entry, filters, MORE_COUNT[entry.kind]);
   const slots: AssetSlots = {
-    breadcrumb: <AssetBreadcrumb entry={entry} catalogHref={catalogHref} />,
+    breadcrumb: (
+      <div className="flex min-w-0 items-center gap-2">
+        <AssetBreadcrumb entry={entry} catalogHref={catalogHref} />
+        <Suspense fallback={<StepsLoading />}>
+          <Steps near={near} search={search} />
+        </Suspense>
+      </div>
+    ),
+    more: (
+      <Suspense fallback={null}>
+        <MorePieces entry={entry} near={near} search={search} />
+      </Suspense>
+    ),
     title: <AssetTitle entry={entry} />,
     credits: <AssetCredits entry={entry} />,
     record: <AssetRecord entry={entry} />,

@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import Link from "next/link";
+import { Link } from "../Link";
 import { usePathname } from "next/navigation";
 import type { StudioSession } from "../../lib/api/client";
 import { canManageTeam, visibleViews } from "../../lib/workflow/studio";

@@ -122,7 +122,6 @@
     "color": "Color",
     "picker": "Color picker",
     "colorDefault": "Original color: {color}",
-    "colorDefaultIcon": "One color for the whole icon. Original color: {color}",
     "colorError": "Use a hex color in #RRGGBB format, e.g. #8B5E34.",
     "motif": "Repeat width (px)",
     "motifSlider": "Repeat width slider",
@@ -202,5 +201,18 @@
     },
     "svgLoader": "The SVG moves, and uses the size, color and speed chosen above.",
     "pngLoader": "PNG width (px). A PNG stands still."
+  },
+  "neighbors": {
+    "previous": "Previous: {name}",
+    "next": "Next: {name}",
+    "previousNone": "No previous piece",
+    "nextNone": "No next piece",
+    "all": "See all",
+    "more": {
+      "border": "More borders",
+      "pattern": "More patterns",
+      "icon": "More icons",
+      "loader": "More loaders"
+    }
   }
 }

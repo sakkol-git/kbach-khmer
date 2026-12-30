@@ -1,9 +1,10 @@
 "use client";
 import { useTranslations } from "next-intl";
-import Link from "next/link";
+import { Link } from "./Link";
 import { useId, useRef, useState } from "react";
 import { DEFAULT_COLOR, inkFill } from "../lib/artwork";
 import { langOf } from "../lib/claims";
+import { saveBlob } from "../lib/export";
 import { assetHref } from "../lib/playground-link";
 import { CopyButton } from "./CopyButton";
 import { STATUS_ERROR, buttonClass } from "./ui";
@@ -48,11 +49,13 @@ export function QuickPreview({
       setFailed(true);
     }
   }
+  // The file is drawn in the default color.
+  const colored = svg.replaceAll(DEFAULT_COLOR, color);
   return (
     <>
       <button
         type="button"
-        className="relative grid size-control flex-none cursor-pointer place-items-center rounded-control border border-border bg-bg text-fg transition-colors duration-(--duration-press) hover:border-border-control"
+        className="relative grid size-control flex-none cursor-pointer place-items-center rounded-control border border-border bg-bg text-fg transition-colors duration-(--duration-press) hover:border-border-control max-sm:in-[.icon-tile]:hidden"
         onClick={preview}
         aria-label={t("open", { name })}
         title={t("title")}
@@ -128,9 +131,16 @@ export function QuickPreview({
             >
               {t("customize")}
             </Link>
+            <button
+              type="button"
+              className={buttonClass("secondary")}
+              disabled={!svg}
+              onClick={() => saveBlob(new Blob([colored], { type: "image/svg+xml" }), `${id}.svg`)}
+            >
+              {t("downloadSvg")}
+            </button>
             <CopyButton
-              // The file is drawn in the default color.
-              text={svg.replaceAll(DEFAULT_COLOR, color)}
+              text={colored}
               disabled={!svg}
               label="SVG"
               variant="secondary"

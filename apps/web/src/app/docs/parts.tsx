@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
-import Link from "next/link";
+import { Link } from "../../components/Link";
 import type { ReactNode } from "react";
 import type { DocsPageKey, DocsSectionKey } from "./pages";
 import { LEAD, TABLE, TABLE_WRAP, TD, TH, cx } from "../../components/ui";

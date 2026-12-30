@@ -177,12 +177,12 @@ export function ExportPanel({ entry, color, size, tileHeight, loader, invalid, c
       <div
         id={`${id}-options`}
         hidden={!open}
-        className="rounded-panel border border-border p-4 text-small"
+        className="fold text-small"
         onChange={() => {
           if (!busy) setStatus(null);
         }}
       >
-        <div className="grid gap-4">
+        <div className="grid gap-4 rounded-panel border border-border p-4">
           <div role="group" aria-label={t("format")} className="grid grid-cols-2 gap-2">
             {FORMATS.map((option) => (
               <button

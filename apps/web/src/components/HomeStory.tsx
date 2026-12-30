@@ -1,7 +1,7 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import Link from "next/link";
+import { Link } from "./Link";
 import { useState, type ReactNode } from "react";
 import {
   DEFAULT_COLOR,
@@ -16,12 +16,12 @@ import { playgroundHref } from "../lib/playground-link";
 import { INSTALL_COMMAND, javascriptSnippet } from "../lib/snippets";
 import { drawingParts } from "../lib/drawing-view";
 import { CodeBlock } from "./CodeBlock";
-import { ColorPresets } from "./ColorPresets";
+import { ColorDots, OwnColorDot } from "./ColorPresets";
 import { Compare } from "./Compare";
 import { InUseGrid } from "./InUse";
 import { useDrawingSummary } from "./useDrawingSummary";
 import { WallSurface } from "./Wall";
-import { COLOR_INPUT, buttonClass } from "./ui";
+import { buttonClass } from "./ui";
 
 /** About how tall the first border is drawn, which sets the line width of its drawing. */
 const HERO_HEIGHT = 260;
@@ -54,7 +54,7 @@ export function HomeStory({
         className="art-flood pb-8 sm:pb-10"
         style={floodStyle(color)}
       >
-        <div className="container-page grid gap-x-16 gap-y-6 pt-8 pb-6 sm:pt-10 sm:pb-6 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-end">
+        <div className="grid container-page gap-x-16 gap-y-6 pt-8 pb-6 sm:pt-10 sm:pb-6 lg:grid-cols-[minmax(0,1fr)_24rem] lg:items-end">
           <div className="grid gap-3">
             {/* The collection's name. Its spelling awaits the documentation lead's check. */}
             <p lang="km" className="khmer-title text-title">
@@ -81,16 +81,9 @@ export function HomeStory({
           start={46}
           intro
           controls={
-            <div className="flex items-center gap-2">
-              <ColorPresets color={color} onPick={setColor} className="flex-1 sm:w-72" />
-              <input
-                type="color"
-                className={COLOR_INPUT}
-                value={color}
-                onChange={(event) => setColor(event.target.value)}
-                aria-label={t("hero.color")}
-              />
-            </div>
+            <ColorDots color={color} onPick={setColor} large exact>
+              <OwnColorDot color={color} onPick={setColor} label={t("hero.color")} exact />
+            </ColorDots>
           }
           label={t("hero.compare", { name })}
           beforeLabel={catalog("wall.drawing")}
@@ -140,7 +133,7 @@ export function HomeStory({
         aria-labelledby="collection-title"
         className="collection border-t border-border-subtle"
       >
-        <div className="container-page flex flex-wrap items-end justify-between gap-x-8 gap-y-4 pt-16 pb-8 lg:pt-24 lg:pb-10">
+        <div className="flex container-page flex-wrap items-end justify-between gap-x-8 gap-y-4 pt-16 pb-8 lg:pt-24 lg:pb-10">
           <div className="grid gap-2">
             <h2 id="collection-title" className="text-title">
               {t("collection.title")}
@@ -155,7 +148,7 @@ export function HomeStory({
       </section>
 
       <section aria-labelledby="developers-title" className="bg-surface">
-        <div className="container-page grid gap-8 py-16 lg:grid-cols-2 lg:gap-16 lg:py-24">
+        <div className="grid container-page gap-8 py-16 lg:grid-cols-2 lg:gap-16 lg:py-24">
           <div className="grid content-start justify-items-start gap-5">
             <h2 id="developers-title" className="text-title">
               {t("code.title")}

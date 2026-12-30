@@ -1,7 +1,7 @@
 import { useTranslations } from "next-intl";
-import Link from "next/link";
+import { Link } from "../../components/Link";
 import { useId } from "react";
-import { ColorDots } from "../../components/ColorPresets";
+import { ColorDots, OwnColorDot } from "../../components/ColorPresets";
 import { cx } from "../../components/ui";
 import { DEFAULT_COLOR } from "../../lib/artwork";
 import { DEMO_SITE } from "../../lib/api/config";
@@ -117,7 +117,8 @@ export function CatalogOptions({
             {t("wall.reset")}
           </button>
         </div>
-        <ColorDots color={color} onPick={onColor} custom={t("wall.custom")} />
+        <ColorDots color={color} onPick={onColor} />
+        <OwnColorDot color={color} onPick={onColor} label={t("wall.custom")} named />
       </section>
       {reviews.length > 1 && (
         <Choice

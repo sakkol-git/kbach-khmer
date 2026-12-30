@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { useTranslations } from "next-intl";
-import Link from "next/link";
+import { Link } from "../../../components/Link";
 import type { ReactNode } from "react";
 import { BORDER_SCHEMA_VERSION, TECHNICAL_LIMITS } from "kbach-khmer";
 import { CodeBlock } from "../../../components/CodeBlock";

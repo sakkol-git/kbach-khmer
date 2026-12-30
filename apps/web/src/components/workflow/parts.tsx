@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import Link from "next/link";
+import { Link } from "../Link";
 import { useState, type ReactNode } from "react";
 import { isHexColor, renderDrawing, type Drawing } from "kbach-khmer";
 import { isApiError, sourcesApi, type ApiError } from "../../lib/api/client";

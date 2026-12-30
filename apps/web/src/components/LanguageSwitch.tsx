@@ -120,7 +120,7 @@ export function LanguageSwitch() {
         className={buttonClass("secondary", "compact")}
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-controls={open ? menuId : undefined}
+        aria-controls={menuId}
         onClick={() => (open ? close() : setOpen(true))}
       >
         <Flag locale={current} />
@@ -140,43 +140,42 @@ export function LanguageSwitch() {
           <path d="M4 6l4 4 4-4" />
         </svg>
       </button>
-      {open && (
-        <div
-          id={menuId}
-          role="menu"
-          aria-label={t("label")}
-          className="absolute top-full left-0 z-10 mt-2 grid w-max min-w-full gap-1 rounded-panel border border-border bg-surface-raised p-1 shadow-float sm:right-0 sm:left-auto"
-        >
-          {OPTIONS.map((locale, index) => (
-            <button
-              key={locale}
-              ref={(item) => {
-                items.current[index] = item;
-              }}
-              type="button"
-              role="menuitemradio"
-              aria-checked={locale === current}
-              tabIndex={-1}
-              lang={locale}
-              className="flex min-h-control cursor-pointer items-center gap-3 rounded-control px-3 text-small font-medium text-fg-muted transition-colors duration-(--duration-press) hover:bg-fill hover:text-fg focus-visible:ring-offset-0 aria-checked:text-fg"
-              onClick={() => choose(locale)}
+      <div
+        id={menuId}
+        role="menu"
+        hidden={!open}
+        aria-label={t("label")}
+        className="drop-menu absolute top-full left-0 z-10 mt-2 grid w-max min-w-full gap-1 rounded-panel border border-border bg-surface-raised p-1 shadow-float sm:right-0 sm:left-auto"
+      >
+        {OPTIONS.map((locale, index) => (
+          <button
+            key={locale}
+            ref={(item) => {
+              items.current[index] = item;
+            }}
+            type="button"
+            role="menuitemradio"
+            aria-checked={locale === current}
+            tabIndex={-1}
+            lang={locale}
+            className="flex min-h-control cursor-pointer items-center gap-3 rounded-control px-3 text-small font-medium text-fg-muted transition-colors duration-(--duration-press) hover:bg-fill hover:text-fg focus-visible:ring-offset-0 aria-checked:text-fg"
+            onClick={() => choose(locale)}
+          >
+            <Flag locale={locale} />
+            {LOCALE_NAMES[locale]}
+            <svg
+              viewBox="0 0 16 16"
+              className={cx("ml-auto size-4", locale !== current && "invisible")}
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              aria-hidden="true"
             >
-              <Flag locale={locale} />
-              {LOCALE_NAMES[locale]}
-              <svg
-                viewBox="0 0 16 16"
-                className={cx("ml-auto size-4", locale !== current && "invisible")}
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                aria-hidden="true"
-              >
-                <path d="M3 8.5l3.5 3.5L13 4.5" />
-              </svg>
-            </button>
-          ))}
-        </div>
-      )}
+              <path d="M3 8.5l3.5 3.5L13 4.5" />
+            </svg>
+          </button>
+        ))}
+      </div>
       <p
         role="status"
         className="max-w-xs absolute top-full left-0 z-10 mt-2 w-max rounded-control border border-border bg-surface-raised px-3 py-2 text-caption text-danger-text shadow-float empty:sr-only sm:right-0 sm:left-auto"

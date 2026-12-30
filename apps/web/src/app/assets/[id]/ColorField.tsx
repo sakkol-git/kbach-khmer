@@ -2,22 +2,16 @@
 
 import { useTranslations } from "next-intl";
 import { useId } from "react";
-import { ColorPresets } from "../../../components/ColorPresets";
+import { ColorDots, OriginalColor, OwnColorDot } from "../../../components/ColorPresets";
 
-import {
-  COLOR_INPUT,
-  FIELD_HELP,
-  FIELD_LABEL,
-  INPUT_MONO,
-  STATUS_ERROR,
-} from "../../../components/ui";
+import { FIELD_LABEL, INPUT_MONO, STATUS_ERROR } from "../../../components/ui";
 
 /** Color presets, a picker and a hex field for the same value. */
 export function ColorField({
   color,
   text,
   error,
-  help,
+  original,
   onText,
 }: {
   /** Last valid color. */
@@ -25,40 +19,38 @@ export function ColorField({
   /** What is in the field, which may be part-way through typing. */
   readonly text: string;
   readonly error: string | null;
-  readonly help: string;
+  /** The color the piece was drawn in. */
+  readonly original: string;
   readonly onText: (value: string) => void;
 }) {
   const t = useTranslations("asset.edit");
   const id = useId();
+  const drawnIn = original.toLowerCase();
   return (
     <div className="grid min-w-0 gap-2">
       <label className={FIELD_LABEL} htmlFor={id}>
         {t("color")}
       </label>
-      <ColorPresets color={color} onPick={onText} />
-      <div className="flex items-center gap-2">
-        <input
-          type="color"
-          className={COLOR_INPUT}
-          value={color}
-          onChange={(event) => onText(event.target.value)}
-          aria-label={t("picker")}
-        />
-        <input
-          id={id}
-          className={INPUT_MONO}
-          value={text}
-          onChange={(event) => onText(event.target.value.trim())}
-          aria-invalid={error ? true : undefined}
-          aria-describedby={`${id}-msg`}
-          spellCheck={false}
-          autoComplete="off"
-          maxLength={7}
-        />
-      </div>
-      <span id={`${id}-msg`} className={error ? STATUS_ERROR : FIELD_HELP}>
-        {error ?? help}
-      </span>
+      <ColorDots color={color} onPick={onText} large>
+        <OwnColorDot color={color} onPick={onText} label={t("picker")} taken={color === drawnIn} />
+      </ColorDots>
+      <OriginalColor color={color} original={drawnIn} onPick={onText} />
+      <input
+        id={id}
+        className={INPUT_MONO}
+        value={text}
+        onChange={(event) => onText(event.target.value.trim())}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? `${id}-msg` : undefined}
+        spellCheck={false}
+        autoComplete="off"
+        maxLength={7}
+      />
+      {error && (
+        <span id={`${id}-msg`} role="status" className={STATUS_ERROR}>
+          {error}
+        </span>
+      )}
     </div>
   );
 }

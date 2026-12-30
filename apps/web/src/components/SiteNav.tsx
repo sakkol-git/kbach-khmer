@@ -5,7 +5,7 @@ import { useRef, useState } from "react";
 import { KHMER_UI } from "../i18n/config";
 import { LanguageSwitch } from "./LanguageSwitch";
 import { ThemeToggle } from "./ThemeToggle";
-import Link from "next/link";
+import { Link } from "./Link";
 import { usePathname } from "next/navigation";
 
 const LINKS = [
@@ -61,7 +61,8 @@ export function SiteNav() {
       </button>
       <nav
         id="main-links"
-        className={`${open ? "grid" : "hidden"} absolute inset-x-0 top-full gap-1 border-b border-border bg-bg p-4 shadow-float sm:static sm:flex sm:items-center sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none`}
+        data-open={open || undefined}
+        className="site-menu absolute inset-x-0 top-full gap-1 border-b border-border bg-bg p-4 shadow-float sm:static sm:flex sm:items-center sm:border-0 sm:bg-transparent sm:p-0 sm:shadow-none"
         aria-label={t("nav.main")}
       >
         {LINKS.map((link) => {
@@ -74,7 +75,7 @@ export function SiteNav() {
               onClick={() => setOpen(false)}
               href={link.href}
               aria-current={active ? "page" : undefined}
-              className="flex min-h-control items-center rounded-control px-3 text-small font-medium text-fg-muted no-underline transition-colors duration-(--duration-press) hover:text-fg hover:no-underline aria-[current=page]:bg-fill-active aria-[current=page]:text-fg sm:touch-area sm:min-h-control-compact"
+              className="flex min-h-control items-center rounded-control px-3 text-small font-medium text-fg-muted no-underline transition-colors duration-(--duration-press) hover:text-fg hover:no-underline has-[[data-pending]]:bg-fill has-[[data-pending]]:text-fg aria-[current=page]:bg-fill-active aria-[current=page]:text-fg sm:touch-area sm:min-h-control-compact"
             >
               {t(link.label)}
             </Link>

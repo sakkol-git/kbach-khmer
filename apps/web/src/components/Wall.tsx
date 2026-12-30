@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import { Link } from "./Link";
 import { createContext, useContext, type CSSProperties, type ReactNode } from "react";
 import { DEFAULT_COLOR, inkTheme, shownInk } from "../lib/artwork";
 import { assetHref } from "../lib/playground-link";
@@ -9,6 +9,17 @@ import { assetHref } from "../lib/playground-link";
 const WallColor = createContext(DEFAULT_COLOR);
 
 export const useWallColor = (): string => useContext(WallColor);
+
+/** Links to pieces inside keep this color. */
+export function WallColorScope({
+  color,
+  children,
+}: {
+  readonly color: string;
+  readonly children: ReactNode;
+}) {
+  return <WallColor.Provider value={color}>{children}</WallColor.Provider>;
+}
 
 /**
  * Loads the lines of the piece that holds `target`, then lets globals.css show
@@ -73,11 +84,14 @@ export function WallLink({
   id,
   search,
   className,
+  label,
   children,
 }: {
   readonly id: string;
   readonly search: string;
   readonly className?: string;
+  /** What the link is called when it holds no text. */
+  readonly label?: string;
   readonly children: ReactNode;
 }) {
   const color = useWallColor();
@@ -85,6 +99,8 @@ export function WallLink({
     <Link
       href={assetHref(id, search, color === DEFAULT_COLOR ? null : color)}
       className={className}
+      aria-label={label}
+      title={label}
     >
       {children}
     </Link>

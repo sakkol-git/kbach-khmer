@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import Link from "next/link";
+import { Link } from "../components/Link";
 import { useEffect } from "react";
 import { StatePage } from "../components/StateMessage";
 import { buttonClass } from "../components/ui";

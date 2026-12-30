@@ -140,7 +140,7 @@ function BorderRow({ entry, search, quiet }: PieceProps<BorderEntry>) {
   return (
     <li className="border-row" data-piece style={wallImages(entry)}>
       <Artwork entry={entry} label={t("borderArt", { name })} className="border-row-art" />
-      <div className="container-page flex items-center justify-between gap-4">
+      <div className="flex container-page items-start justify-between gap-4">
         <Name entry={entry} search={search} quiet={quiet} />
         <Preview entry={entry} search={search} />
       </div>
@@ -154,7 +154,7 @@ function PatternTile({ entry, search, quiet }: PieceProps<PatternEntry>) {
   return (
     <li className="pattern-tile" data-piece style={wallImages(entry)}>
       <Artwork entry={entry} label={t("patternArt", { name })} className="pattern-tile-art" />
-      <div className="flex items-center justify-between gap-4 px-gutter">
+      <div className="flex items-start justify-between gap-4 px-gutter">
         <Name entry={entry} search={search} quiet={quiet} />
         <Preview entry={entry} search={search} />
       </div>
@@ -168,12 +168,12 @@ function IconTile({ entry, search, quiet }: PieceProps<IconEntry>) {
   return (
     <li className="icon-tile" data-piece style={wallImages(entry)}>
       <Artwork entry={entry} label={t("iconArt", { name })} className="icon-tile-art" />
-      <div className="mb-6 flex items-end justify-center gap-4" aria-hidden="true">
+      <div className="piece-sizes" aria-hidden="true">
         {ACTUAL_SIZES.map((size) => (
           <span key={size} style={{ width: size, height: size, ...inheritedMask("once") }} />
         ))}
       </div>
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex items-start justify-between gap-4">
         <Name entry={entry} search={search} quiet={quiet} />
         <Preview entry={entry} search={search} />
       </div>
@@ -187,7 +187,7 @@ function LoaderTile({ entry, search, quiet }: PieceProps<LoaderEntry>) {
   return (
     <li className="icon-tile" data-piece style={wallImages(entry)}>
       <Artwork entry={entry} label={t("loaderArt", { name })} className="loader-tile-art" />
-      <div className="flex items-center justify-between gap-4">
+      <div className="flex items-start justify-between gap-4">
         <Name entry={entry} search={search} quiet={quiet} />
         <Preview entry={entry} search={search} />
       </div>

@@ -86,13 +86,13 @@ export function Compare({
         </span>
       </div>
       {controls ? (
-        <div className="container-page grid grid-cols-2 items-center gap-4 pt-3 text-small font-medium sm:grid-cols-[1fr_auto_1fr]">
+        <div className="grid container-page grid-cols-2 items-center gap-4 pt-3 text-small font-medium sm:grid-cols-[1fr_auto_1fr]">
           <span>{beforeLabel}</span>
           <div className="max-sm:order-last max-sm:col-span-2">{controls}</div>
           <span className="text-right">{afterLabel}</span>
         </div>
       ) : (
-        <div className="container-page flex items-center gap-4 pt-3 text-small font-medium">
+        <div className="flex container-page items-center gap-4 pt-3 text-small font-medium">
           <label htmlFor={id}>{beforeLabel}</label>
           {slider}
           <span>{afterLabel}</span>

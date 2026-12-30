@@ -1,8 +1,7 @@
 import { useTranslations } from "next-intl";
-import Link from "next/link";
+import { Link } from "./Link";
 import type { ReactNode } from "react";
 import { pageItems, pageRange } from "../lib/pagination";
-import { LinkPending } from "./LinkPending";
 import { buttonClass, cx } from "./ui";
 
 function Chevron({ d }: { readonly d: string }) {
@@ -70,8 +69,9 @@ export function Pagination({
       );
     }
     return "href" in go ? (
-      <Link {...shared} href={go.href(to)}>
-        <LinkPending>{content}</LinkPending>
+      // Not loaded ahead by itself: that brings the empty page, which would flash before the pieces.
+      <Link {...shared} href={go.href(to)} prefetch={false}>
+        {content}
       </Link>
     ) : (
       <button {...shared} type="button" onClick={() => go.onPage(to)}>

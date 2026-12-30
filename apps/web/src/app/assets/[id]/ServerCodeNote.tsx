@@ -1,5 +1,5 @@
 import { useTranslations } from "next-intl";
-import Link from "next/link";
+import { Link } from "../../../components/Link";
 import type { ReactNode } from "react";
 
 /** How the code of a published piece works, for pieces the package does not contain. */

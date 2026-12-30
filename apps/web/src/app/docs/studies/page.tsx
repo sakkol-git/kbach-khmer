@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { useTranslations } from "next-intl";
 import { getTranslations } from "next-intl/server";
-import Link from "next/link";
+import { Link } from "../../../components/Link";
 import type { CSSProperties } from "react";
 import { CANVAS, cx } from "../../../components/ui";
 import { inkFill, inkTheme, shownInk } from "../../../lib/artwork";

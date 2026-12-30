@@ -1,5 +1,5 @@
 import { getTranslations } from "next-intl/server";
-import Link from "next/link";
+import { Link } from "../components/Link";
 import { CatalogList } from "../components/CatalogList";
 import { ClientMessages } from "../components/ClientMessages";
 import { HomeStory } from "../components/HomeStory";
@@ -31,7 +31,7 @@ export default async function HomePage() {
         }
       />
       <section className="border-t border-border-subtle" aria-labelledby="people-title">
-        <div className="container-page grid gap-x-16 gap-y-8 py-16 lg:grid-cols-2 lg:py-24">
+        <div className="grid container-page gap-x-16 gap-y-8 py-16 lg:grid-cols-2 lg:py-24">
           <div className="grid content-start justify-items-start gap-5">
             <h2 id="people-title" className="text-title">
               {t("title")}

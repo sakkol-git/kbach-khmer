@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import Link from "next/link";
+import { Link } from "../../../components/Link";
 import { useRef, useState, type ReactNode } from "react";
 import { CARD, FIELD_HELP, STATUS_ERROR, buttonClass, cx } from "../../../components/ui";
 import { OriginalText } from "../../../components/OriginalText";

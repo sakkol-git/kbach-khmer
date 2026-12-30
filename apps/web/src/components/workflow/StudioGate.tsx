@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import Link from "next/link";
+import { Link } from "../Link";
 import { usePathname, useRouter } from "next/navigation";
 import {
   createContext,

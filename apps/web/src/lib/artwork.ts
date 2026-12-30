@@ -74,9 +74,11 @@ export function inkFill({
 }: CSSProperties): CSSProperties {
   return {
     ...rest,
+    // The page holds the image once, for both names of the property.
+    "--fill": backgroundImage,
     backgroundColor: "var(--art-ink)",
-    maskImage: backgroundImage,
-    WebkitMaskImage: backgroundImage,
+    maskImage: "var(--fill)",
+    WebkitMaskImage: "var(--fill)",
     maskRepeat: backgroundRepeat,
     WebkitMaskRepeat: backgroundRepeat,
     maskPosition: backgroundPosition,

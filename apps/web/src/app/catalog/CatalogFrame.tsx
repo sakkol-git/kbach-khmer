@@ -5,6 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { flushSync } from "react-dom";
 import {
   useEffect,
+  useOptimistic,
   useRef,
   useState,
   useSyncExternalStore,
@@ -12,7 +13,7 @@ import {
   type ReactNode,
 } from "react";
 import { WallSurface } from "../../components/Wall";
-import { buttonClass, cx } from "../../components/ui";
+import { TAB, TAB_LIST, buttonClass, cx } from "../../components/ui";
 import { DEFAULT_COLOR } from "../../lib/artwork";
 import {
   CATEGORIES,
@@ -70,10 +71,11 @@ function SideIcon() {
  * The color is kept for the visit; the view stays on the page.
  */
 export function CatalogFrame({
-  filters,
+  filters: loaded,
   categories,
   counts,
   total,
+  everywhere,
   meant,
   notice,
   pieces,
@@ -87,6 +89,8 @@ export function CatalogFrame({
   readonly counts: Record<ReviewFilter, number> | null;
   /** How many pieces match, or `null` when the server did not say. */
   readonly total: number | null;
+  /** How many match in all categories, when that is more than in the chosen one. */
+  readonly everywhere: number | null;
   /** The search shown in place of the one asked for, which found nothing. */
   readonly meant: string | null;
   /** What all pieces on this page are, when one sentence can say it. */
@@ -99,12 +103,18 @@ export function CatalogFrame({
   readonly children: ReactNode;
 }) {
   const t = useTranslations("catalog");
+  // What was chosen last, so a tab answers at once while its pieces load.
+  const [filters, setFilters] = useOptimistic(loaded);
+  // A new list fades in. The first one does not: artwork may be moving back into it.
+  const list = filtersToSearch(loaded);
+  const [seen, setSeen] = useState({ list, changed: false });
+  if (seen.list !== list) setSeen({ list, changed: true });
   const color = useSyncExternalStore(subscribeCatalogColor, catalogColor, () => DEFAULT_COLOR);
   const [drawings, setDrawings] = useState(false);
   const [still, setStill] = useState(false);
-  const [query, setQuery] = useState(filters.query);
+  const [query, setQuery] = useState(loaded.query);
   // On small screens the field opens from a button, and stays while it is in use.
-  const [searchOpen, setSearchOpen] = useState(filters.query !== "");
+  const [searchOpen, setSearchOpen] = useState(loaded.query !== "");
   const searching = searchOpen || query !== "";
   const field = useRef<HTMLInputElement>(null);
   const results = useRef<HTMLDivElement>(null);
@@ -115,10 +125,10 @@ export function CatalogFrame({
   const [pending, startTransition] = useTransition();
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   // External navigation (e.g. the no-results reset link) can reuse this form.
-  const [lastQuery, setLastQuery] = useState(filters.query);
-  if (lastQuery !== filters.query) {
-    setLastQuery(filters.query);
-    if (!pending) setQuery(filters.query);
+  const [lastQuery, setLastQuery] = useState(loaded.query);
+  if (lastQuery !== loaded.query) {
+    setLastQuery(loaded.query);
+    if (!pending) setQuery(loaded.query);
   }
 
   useEffect(
@@ -135,6 +145,7 @@ export function CatalogFrame({
     const start = results.current;
     if (start && start.getBoundingClientRect().top < 0) start.scrollIntoView();
     startTransition(() => {
+      setFilters(next);
       router.replace(`${pathname}${filtersToSearch(next)}`, { scroll: false });
     });
   }
@@ -234,13 +245,17 @@ export function CatalogFrame({
             >
               <SideIcon />
             </button>
-            <div className="catalog-kinds" role="group" aria-label={t("category.label")}>
+            <div
+              className={cx(TAB_LIST, "catalog-kinds")}
+              role="group"
+              aria-label={t("category.label")}
+            >
               {tabs.map((category) => (
                 <button
                   type="button"
                   key={category}
                   aria-pressed={filters.category === category}
-                  className="tab-line"
+                  className={TAB}
                   onClick={() => go({ ...filters, query, category, page: 0 })}
                 >
                   {t(`category.${category}`)}
@@ -287,7 +302,7 @@ export function CatalogFrame({
         </dialog>
         <div
           ref={results}
-          className="container-page flex min-h-control scroll-mt-5 items-center justify-between gap-4 py-1 text-small text-fg-muted"
+          className="flex min-h-control container-page scroll-mt-5 flex-wrap items-center justify-between gap-x-4 py-1 text-small text-fg-muted"
         >
           <p role="status">
             {pending
@@ -295,28 +310,45 @@ export function CatalogFrame({
               : total === null
                 ? ""
                 : meant
-                  ? t("resultsMeant", { asked: filters.query.trim(), meant, count: total })
+                  ? t("resultsMeant", { asked: loaded.query.trim(), meant, count: total })
                   : t("results", { count: total })}
           </p>
-          {isFiltered && (
-            <button
-              type="button"
-              className={buttonClass("ghost", "compact", "-mr-3")}
-              onClick={() => {
-                setQuery("");
-                go(DEFAULT_FILTERS);
-              }}
-            >
-              {t("filter.clear")}
-            </button>
-          )}
+          <div className="-mr-3 flex flex-wrap max-sm:-ml-3">
+            {everywhere !== null && !pending && (
+              <button
+                type="button"
+                className={buttonClass("ghost", "compact")}
+                onClick={() => go({ ...filters, query, category: "all", page: 0 })}
+              >
+                {t("filter.everywhere", { count: everywhere })}
+              </button>
+            )}
+            {isFiltered && (
+              <button
+                type="button"
+                className={buttonClass("ghost", "compact")}
+                onClick={() => {
+                  setQuery("");
+                  go(DEFAULT_FILTERS);
+                }}
+              >
+                {t("filter.clear")}
+              </button>
+            )}
+          </div>
         </div>
-        {pieces && (
-          <WallSurface color={color} drawings={drawings} still={still}>
-            {pieces}
-          </WallSurface>
-        )}
-        {children}
+        <div
+          key={list}
+          className={cx("catalog-results", seen.changed && "soft-in")}
+          data-busy={pending || undefined}
+        >
+          {pieces && (
+            <WallSurface color={color} drawings={drawings} still={still}>
+              {pieces}
+            </WallSurface>
+          )}
+          {children}
+        </div>
       </div>
     </div>
   );

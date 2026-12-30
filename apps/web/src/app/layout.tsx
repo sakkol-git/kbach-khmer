@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { getLocale, getTranslations } from "next-intl/server";
-import Link from "next/link";
+import { Link } from "../components/Link";
 import type { ReactNode } from "react";
 
 import "@fontsource-variable/geist";
@@ -59,7 +59,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             {t("skipToContent")}
           </a>
           <header className="site-header sticky top-0 z-10 border-b border-border-subtle bg-bg/82 backdrop-blur-md backdrop-saturate-150">
-            <div className="container-page flex min-h-header items-center gap-2 sm:gap-6">
+            <div className="flex min-h-header container-page items-center gap-2 sm:gap-6">
               <Link
                 href="/"
                 className="inline-flex items-center gap-2 text-body font-semibold whitespace-nowrap text-fg no-underline hover:no-underline"
@@ -76,7 +76,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
             {children}
           </main>
           <footer className="border-t border-border-subtle py-12 text-small text-fg-muted lg:py-16">
-            <div className="container-page grid gap-x-16 gap-y-10 md:grid-cols-[minmax(0,2fr)_minmax(0,2fr)_minmax(0,1fr)]">
+            <div className="grid container-page gap-x-16 gap-y-10 md:grid-cols-[minmax(0,2fr)_minmax(0,2fr)_minmax(0,1fr)]">
               <div className="grid content-start gap-3">
                 <strong className="text-subheading text-fg">KhmerCanvas</strong>
                 <p>{t("footer.summary", { version: LIBRARY_VERSION })}</p>

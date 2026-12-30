@@ -15,7 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default function StudioLayout({ children }: { children: ReactNode }) {
   return (
-    <div className="container-page grid grid-cols-[minmax(0,1fr)] gap-6 pt-3 pb-24 sm:gap-8 sm:pt-4">
+    <div className="grid container-page max-w-xl grid-cols-[minmax(0,1fr)] gap-6 pt-3 pb-24 sm:gap-8 sm:pt-4">
       <ClientMessages also={["catalog", "workflow", "studio", "designer", "review", "svgImport"]}>
         <StudioGate>{children}</StudioGate>
       </ClientMessages>

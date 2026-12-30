@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import Link from "next/link";
+import { Link } from "../../components/Link";
 import { usePathname } from "next/navigation";
 import { useRef } from "react";
 import { cx } from "../../components/ui";

@@ -87,10 +87,9 @@ export const STATUS = "min-h-lh text-small text-fg-muted";
 export const STATUS_ERROR = "min-h-lh text-small font-medium text-danger-text";
 export const STATUS_SUCCESS = "min-h-lh text-small text-success-text";
 
-/** Segmented control and tab list. Items are compact and carry their own touch area. */
-export const SEGMENT_TRACK = "-my-1 flex w-fit max-w-full gap-1 overflow-x-auto py-1";
-export const SEGMENT_ITEM =
-  "touch-area min-h-control-compact cursor-pointer rounded-control border-0 bg-transparent px-3 text-small font-medium whitespace-nowrap text-fg-muted transition-colors duration-(--duration-control) hover:text-fg aria-pressed:bg-fill-active aria-pressed:text-fg aria-selected:bg-fill-active aria-selected:text-fg";
+/** Tabs, and choices between views of one thing: a line under the open one (globals.css). */
+export const TAB_LIST = "tab-list";
+export const TAB = "tab-line";
 
 /** Compact framed tables. */
 export const TABLE_WRAP = "overflow-x-auto rounded-panel border border-border";

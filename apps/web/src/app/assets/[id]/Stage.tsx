@@ -11,20 +11,21 @@ import {
 import { ArtworkDrawing } from "../../../components/ArtworkDrawing";
 import { CopyButton } from "../../../components/CopyButton";
 import { InUseStage, useLayoutExamples } from "../../../components/InUse";
-import { SEGMENT_ITEM, SEGMENT_TRACK, SELECT_QUIET, buttonClass, cx } from "../../../components/ui";
+import { WallColorScope } from "../../../components/Wall";
+import { SELECT_QUIET, TAB, TAB_LIST, buttonClass, cx } from "../../../components/ui";
 import {
-  borderFill,
   entryDrawing,
   entryRepeat,
   floodStyle,
-  iconFill,
-  inkFill,
+  inheritedMask,
   inkOn,
   inkTheme,
-  patternFill,
+  patternUnit,
+  pieceFile,
   shownInk,
 } from "../../../lib/artwork";
 import { artTransition, displayName, type CatalogEntry } from "../../../lib/catalog";
+import { playgroundHref } from "../../../lib/playground-link";
 import { useHydrated } from "../../../lib/useHydrated";
 
 const VIEWS = ["finished", "drawing", "use"] as const;
@@ -66,6 +67,8 @@ export function Stage({
   const t = useTranslations("asset.stage");
   const { name } = displayName(entry, useLocale());
   const [view, setView] = useState<View>("finished");
+  // Only a change fades in: at first the artwork moves here from the catalog.
+  const [changed, setChanged] = useState(false);
   const [example, setExample] = useState("");
   const [background, setBackground] = useState<Background>("auto");
   const [scale, setScale] = useState(1);
@@ -78,10 +81,12 @@ export function Stage({
   useEffect(() => {
     if (invalid) return;
     const url = new URL(location.href);
+    // Someone who goes back at once is already at another address.
+    if (url.pathname !== playgroundHref(entry.id)) return;
     url.searchParams.set("color", color.slice(1));
     url.searchParams.set("size", String(size));
     if (url.href !== location.href) history.replaceState(null, "", url);
-  }, [color, size, invalid]);
+  }, [entry.id, color, size, invalid]);
 
   // The use examples bring their own grounds, so a filled stage would hide them.
   const flood = background === "color" && view !== "use";
@@ -95,7 +100,12 @@ export function Stage({
     flood && "art-flood",
     background === "grid" && view !== "use" && "canvas-grid",
   );
-  const style = { ...(flood ? floodStyle(color) : {}), "--art-ink": shown } as CSSProperties;
+  const style = {
+    ...(flood ? floodStyle(color) : {}),
+    "--art-ink": shown,
+    // The file the catalog shows too, once for the stage and the actual sizes.
+    "--art": `url("${pieceFile(entry, "drawing.svg")}")`,
+  } as CSSProperties;
   const examples = useLayoutExamples(entry, color);
   const picked = examples.some(({ id }) => id === example) ? example : (examples[0]?.id ?? "");
 
@@ -118,13 +128,11 @@ export function Stage({
         className={`art-${entry.kind}`}
         role="img"
         aria-label={t("art", { name, color })}
-        style={inkFill(
-          entry.kind === "border"
-            ? borderFill(entry, ink)
-            : entry.kind === "pattern"
-              ? patternFill(entry, ink)
-              : iconFill(entry, ink),
-        )}
+        style={{
+          ...(entry.kind === "pattern" ? patternUnit(entry.asset.repeatUnit) : {}),
+          ...inheritedMask(entryRepeat(entry)),
+          backgroundColor: "var(--art-ink)",
+        }}
       />
     );
 
@@ -139,15 +147,18 @@ export function Stage({
       style={style}
     >
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3 pt-5">
-        {breadcrumb}
-        <div role="group" aria-label={t("view")} className={cx(SEGMENT_TRACK, "max-sm:-ml-3")}>
+        <WallColorScope color={color}>{breadcrumb}</WallColorScope>
+        <div role="group" aria-label={t("view")} className={TAB_LIST}>
           {VIEWS.map((id) => (
             <button
               key={id}
               type="button"
-              className={SEGMENT_ITEM}
+              className={TAB}
               aria-pressed={view === id}
-              onClick={() => setView(id)}
+              onClick={() => {
+                setView(id);
+                setChanged(true);
+              }}
             >
               {t(`views.${id}`)}
             </button>
@@ -155,16 +166,21 @@ export function Stage({
         </div>
       </div>
       <ViewTransition name={artTransition(entry.id)} share="art" default="none">
-        <div className="art-stage-main">{artwork}</div>
+        <div
+          key={view === "use" ? picked : view}
+          className={cx("art-stage-main", changed && "soft-in")}
+        >
+          {artwork}
+        </div>
       </ViewTransition>
       {view === "use" ? (
         <div className="pt-3 pb-4">
-          <div role="group" aria-label={t("example")} className={cx(SEGMENT_TRACK, "-ml-3")}>
+          <div role="group" aria-label={t("example")} className={TAB_LIST}>
             {examples.map(({ id, caption }) => (
               <button
                 key={id}
                 type="button"
-                className={SEGMENT_ITEM}
+                className={TAB}
                 aria-pressed={id === picked}
                 onClick={() => setExample(id)}
               >

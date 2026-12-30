@@ -3,13 +3,14 @@
 import { useLocale, useTranslations } from "next-intl";
 import { Stage } from "./Stage";
 import { ColorField } from "./ColorField";
+import { WallSurface } from "../../../components/Wall";
 import type { AssetSlots } from "./AssetDetail";
 import { ExportPanel } from "./ExportPanel";
-import { useId, useMemo, useState, type CSSProperties } from "react";
-import { isHexColor, renderIcon, type IconRender } from "kbach-khmer";
+import { useId, useMemo, useState } from "react";
+import { isHexColor, renderIcon } from "kbach-khmer";
 import { CodeTabs, type CodeTab } from "../../../components/CodeTabs";
 import { FIELD_HELP, FIELD_LABEL, STATUS_ERROR, buttonClass } from "../../../components/ui";
-import { DEFAULT_COLOR, inkFill } from "../../../lib/artwork";
+import { DEFAULT_COLOR, inheritedMask } from "../../../lib/artwork";
 import { displayName, hasPackageExport, type IconEntry } from "../../../lib/catalog";
 import {
   iconAccessibilitySnippet,
@@ -20,17 +21,6 @@ import { publicAssetUrl } from "../../../lib/api/public";
 import { ServerCodeNote } from "./ServerCodeNote";
 
 import { ICON_SIZE_PRESETS } from "../../../lib/playground-link";
-
-/** Paints a rendered icon as a background image at a fixed box size. */
-function iconBox(render: IconRender, box: number): CSSProperties {
-  return {
-    width: box,
-    height: box,
-    backgroundImage: render.dataUrl,
-    backgroundSize: "100% 100%",
-    backgroundRepeat: "no-repeat",
-  };
-}
 
 interface IconPlaygroundProps {
   readonly entry: IconEntry;
@@ -66,12 +56,7 @@ export function IconPlayground({ entry, slots, initialSize, initialColor }: Icon
   const invalid = colorError !== null;
   const isDefault = colorText.toLowerCase() === DEFAULT_COLOR && size === asset.size.default;
 
-  // One render per size; every preview, copy and download uses these.
-  const renders = useMemo(
-    () => new Map(presets.map((s) => [s, renderIcon(asset, { size: s, color })])),
-    [asset, color, presets],
-  );
-  const render = renders.get(size) ?? renderIcon(asset, { size, color });
+  const render = useMemo(() => renderIcon(asset, { size, color }), [asset, size, color]);
 
   // Assets outside the package are loaded from the catalog server instead of imported.
   const tabs: CodeTab[] = [
@@ -129,8 +114,6 @@ export function IconPlayground({ entry, slots, initialSize, initialColor }: Icon
                 aria-label={t("actual.iconArt", { name })}
               >
                 {presets.map((s) => {
-                  const sample = renders.get(s);
-                  if (!sample) return null;
                   return (
                     <li key={s}>
                       <button
@@ -141,7 +124,14 @@ export function IconPlayground({ entry, slots, initialSize, initialColor }: Icon
                         className="grid h-20 min-w-16 cursor-pointer content-between justify-items-center rounded-control px-2 pt-2 pb-1 text-small text-fg-muted hover:bg-fill aria-pressed:text-fg aria-pressed:outline-2 aria-pressed:outline-current"
                       >
                         <span className="grid h-12 place-items-center">
-                          <span style={inkFill(iconBox(sample, s))} />
+                          <span
+                            style={{
+                              width: s,
+                              height: s,
+                              ...inheritedMask("once"),
+                              backgroundColor: "var(--art-ink)",
+                            }}
+                          />
                         </span>
                         <span aria-hidden="true">{s} px</span>
                       </button>
@@ -176,7 +166,7 @@ export function IconPlayground({ entry, slots, initialSize, initialColor }: Icon
               color={color}
               text={colorText}
               error={colorError}
-              help={t("edit.colorDefaultIcon", { color: asset.color.default.toLowerCase() })}
+              original={asset.color.default}
               onText={onColorText}
             />
             <div className="grid min-w-0 gap-2">
@@ -213,7 +203,7 @@ export function IconPlayground({ entry, slots, initialSize, initialColor }: Icon
       </div>
 
       <div>
-        <div className="container-page grid gap-x-16 gap-y-12 py-12 lg:grid-cols-2 lg:py-16">
+        <div className="grid container-page gap-x-16 gap-y-12 py-12 lg:grid-cols-2 lg:py-16">
           <section
             className="grid min-w-0 content-start gap-4 print:hidden"
             aria-labelledby={`${ids}-code`}
@@ -232,6 +222,7 @@ export function IconPlayground({ entry, slots, initialSize, initialColor }: Icon
           {slots.record}
         </div>
       </div>
+      <WallSurface color={color}>{slots.more}</WallSurface>
     </div>
   );
 }

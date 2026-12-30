@@ -17,6 +17,7 @@ import {
   loaderJavascriptSnippet,
   serverLoaderSnippet,
 } from "../../../lib/snippets";
+import { WallSurface } from "../../../components/Wall";
 import type { AssetSlots } from "./AssetDetail";
 import { ColorField } from "./ColorField";
 import { ExportPanel } from "./ExportPanel";
@@ -188,7 +189,7 @@ export function LoaderPlayground({
               color={color}
               text={colorText}
               error={colorError}
-              help={t("edit.colorDefault", { color: asset.color.default })}
+              original={asset.color.default}
               onText={onColorText}
             />
             <div className="grid min-w-0 gap-2">
@@ -274,7 +275,7 @@ export function LoaderPlayground({
       </div>
 
       <div>
-        <div className="container-page grid gap-x-16 gap-y-12 py-12 lg:grid-cols-2 lg:py-16">
+        <div className="grid container-page gap-x-16 gap-y-12 py-12 lg:grid-cols-2 lg:py-16">
           <section
             className="grid min-w-0 content-start gap-4 print:hidden"
             aria-labelledby={`${ids}-code`}
@@ -293,6 +294,7 @@ export function LoaderPlayground({
           {slots.record}
         </div>
       </div>
+      <WallSurface color={color}>{slots.more}</WallSurface>
     </div>
   );
 }

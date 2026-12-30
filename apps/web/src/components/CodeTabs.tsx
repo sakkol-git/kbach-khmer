@@ -6,7 +6,7 @@ import { useId, useRef, useState, type KeyboardEvent } from "react";
 import { Code } from "./Code";
 import { CODE_BAR, CODE_FRAME, CODE_PRE } from "./CodeBlock";
 import { CopyButton } from "./CopyButton";
-import { SEGMENT_ITEM, SEGMENT_TRACK, cx } from "./ui";
+import { TAB, TAB_LIST, cx } from "./ui";
 
 export interface CodeTab {
   readonly id: string;
@@ -27,9 +27,16 @@ export function CodeTabs({ tabs, label, wrap = false }: CodeTabsProps) {
   const t = useTranslations("shell.copy");
   const baseId = useId();
   const [selected, setSelected] = useState(0);
+  // Only a change fades in, not the page's first look.
+  const [changed, setChanged] = useState(false);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const current = tabs[Math.min(selected, tabs.length - 1)];
   if (!current) return null;
+
+  function choose(index: number) {
+    setSelected(index);
+    setChanged(true);
+  }
 
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     const last = tabs.length - 1;
@@ -40,14 +47,14 @@ export function CodeTabs({ tabs, label, wrap = false }: CodeTabsProps) {
     else if (event.key === "End") next = last;
     if (next === null) return;
     event.preventDefault();
-    setSelected(next);
+    choose(next);
     tabRefs.current[next]?.focus();
   }
 
   return (
     <div className="min-w-0">
       <div className="flex items-center justify-between gap-3">
-        <div className={SEGMENT_TRACK} role="tablist" aria-label={label} onKeyDown={onKeyDown}>
+        <div className={TAB_LIST} role="tablist" aria-label={label} onKeyDown={onKeyDown}>
           {tabs.map((tab, index) => (
             <button
               key={tab.id}
@@ -60,8 +67,8 @@ export function CodeTabs({ tabs, label, wrap = false }: CodeTabsProps) {
               aria-selected={index === selected}
               aria-controls={`${baseId}-panel`}
               tabIndex={index === selected ? 0 : -1}
-              className={SEGMENT_ITEM}
-              onClick={() => setSelected(index)}
+              className={TAB}
+              onClick={() => choose(index)}
             >
               {tab.label}
             </button>
@@ -78,7 +85,11 @@ export function CodeTabs({ tabs, label, wrap = false }: CodeTabsProps) {
           <span>{current.fileName}</span>
           <CopyButton text={current.code} label={t("code", { name: current.label })} />
         </div>
-        <pre tabIndex={0} className={cx(CODE_PRE, wrap && "break-all whitespace-pre-wrap")}>
+        <pre
+          key={current.id}
+          tabIndex={0}
+          className={cx(CODE_PRE, wrap && "break-all whitespace-pre-wrap", changed && "soft-in")}
+        >
           <Code>{current.code}</Code>
         </pre>
       </div>

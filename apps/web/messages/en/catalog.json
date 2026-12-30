@@ -43,7 +43,8 @@
     "verified": "Verified",
     "notReviewed": "Not reviewed",
     "clear": "Clear filters",
-    "updating": "Updating…"
+    "updating": "Updating…",
+    "everywhere": "Search all kinds ({count})"
   },
   "review": {
     "verified": "Culturally verified",
@@ -115,7 +116,8 @@
     "terms": "Reuse terms: <terms></terms>",
     "noTerms": "Reuse terms: Undecided. No reuse rights granted.",
     "customize": "Customize",
-    "copySvg": "Copy SVG"
+    "copySvg": "Copy SVG",
+    "downloadSvg": "Download SVG"
   },
   "claim": {
     "noStatement": "No statement",

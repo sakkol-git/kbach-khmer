@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import Link from "next/link";
+import { Link } from "../../components/Link";
 import { ClientMessages } from "../../components/ClientMessages";
 import { Pagination } from "../../components/Pagination";
 import { PublicApiError } from "../../components/PublicApiError";
@@ -42,7 +42,15 @@ function toParams(raw: SearchParams): URLSearchParams {
 }
 
 type Published =
-  | { ok: true; page: PublicPage; all: number; approved: number; meant: string | null }
+  | {
+      ok: true;
+      page: PublicPage;
+      all: number;
+      approved: number;
+      /** Matches in every category, when the search looks in one of them. */
+      everywhere: number;
+      meant: string | null;
+    }
   | { ok: false; code: ApiErrorCode; message: string };
 
 /**
@@ -51,26 +59,37 @@ type Published =
  */
 async function loadPublished(filters: CatalogFilters): Promise<Published> {
   try {
+    const culturalReview = filters.review === "all" ? undefined : filters.review;
     const query = {
       q: filters.query.trim() || undefined,
       kind: filters.category === "all" ? undefined : CATEGORY_KIND[filters.category],
     };
-    const [page, all, approved] = await Promise.all([
+    const [page, all, approved, everywhere] = await Promise.all([
       listPublicAssets({
         ...query,
-        culturalReview: filters.review === "all" ? undefined : filters.review,
+        culturalReview,
         page: filters.page,
         size: PAGE_SIZE,
       }),
       // Totals for the review filter's options.
       listPublicAssets({ ...query, page: 0, size: 1 }),
       listPublicAssets({ ...query, culturalReview: "approved", page: 0, size: 1 }),
+      query.q && query.kind
+        ? listPublicAssets({ q: query.q, culturalReview, page: 0, size: 1 })
+        : null,
     ]);
     if (page.totalItems === 0 && page.closestSearch) {
       const found = await loadPublished({ ...filters, query: page.closestSearch });
       if (found.ok && found.page.totalItems > 0) return { ...found, meant: page.closestSearch };
     }
-    return { ok: true, page, all: all.totalItems, approved: approved.totalItems, meant: null };
+    return {
+      ok: true,
+      page,
+      all: all.totalItems,
+      approved: approved.totalItems,
+      everywhere: everywhere?.totalItems ?? 0,
+      meant: null,
+    };
   } catch (error) {
     return { ok: false, ...publicFailure(error) };
   }
@@ -138,6 +157,7 @@ export default async function CatalogPage({
         categories={categories}
         counts={counts}
         total={published.ok ? total : null}
+        everywhere={published.ok && published.everywhere > total ? published.everywhere : null}
         meant={meant}
         moving={items.some(isLoaderEntry)}
         notice={quiet ? t(DEMO_SITE ? "notice.demo" : "notice.study") : null}

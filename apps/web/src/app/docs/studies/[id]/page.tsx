@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import Link from "next/link";
+import { Link } from "../../../../components/Link";
 import { notFound } from "next/navigation";
 import type { CSSProperties, ReactNode } from "react";
 import { ClaimText } from "../../../../components/ClaimText";

@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useState, type CSSProperties } from "react";
-import { ColorPresets } from "../../../components/ColorPresets";
+import { ColorDots } from "../../../components/ColorPresets";
 import { CopyButton } from "../../../components/CopyButton";
 import { CANVAS, buttonClass, cx } from "../../../components/ui";
 import { DEFAULT_COLOR, inkTheme, shownInk } from "../../../lib/artwork";
@@ -25,7 +25,7 @@ export function LoaderGallery({ loaders }: { readonly loaders: readonly GalleryL
   return (
     <div className="grid gap-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <ColorPresets color={color} onPick={setColor} className="w-72 max-w-full" />
+        <ColorDots color={color} onPick={setColor} large />
         <button
           type="button"
           className={buttonClass("secondary", "compact")}

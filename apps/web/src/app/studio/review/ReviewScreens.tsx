@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import Link from "next/link";
+import { Link } from "../../../components/Link";
 import { useId, useRef, useState, type ReactNode } from "react";
 import { isHexColor } from "kbach-khmer";
 import { ArtworkDrawing } from "../../../components/ArtworkDrawing";
@@ -12,8 +12,8 @@ import {
   FIELD_HELP,
   FIELD_LABEL,
   INPUT,
-  SEGMENT_ITEM,
-  SEGMENT_TRACK,
+  TAB,
+  TAB_LIST,
   SELECT,
   STATUS_ERROR,
   buttonClass,
@@ -302,12 +302,12 @@ function ReviewStage({
       data-paused={paused || undefined}
     >
       <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 p-4">
-        <div role="group" aria-label={t("view")} className={SEGMENT_TRACK}>
+        <div role="group" aria-label={t("view")} className={TAB_LIST}>
           {views.map((id) => (
             <button
               key={id}
               type="button"
-              className={SEGMENT_ITEM}
+              className={TAB}
               aria-pressed={view === id}
               onClick={() => setView(id)}
             >

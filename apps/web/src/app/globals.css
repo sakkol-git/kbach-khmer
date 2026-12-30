@@ -234,6 +234,20 @@
   }
 }
 
+@keyframes page-line {
+  from {
+    transform: scaleX(0.06);
+  }
+  to {
+    transform: scaleX(0.94);
+  }
+}
+@keyframes soft-in {
+  from {
+    opacity: 0;
+  }
+}
+
 /* A piece keeps its identity when its page opens: its artwork moves into place. */
 ::view-transition-group(.art) {
   animation-duration: var(--duration-page);
@@ -267,11 +281,9 @@
     -8px 0;
 }
 
-/* Page width and side padding shared by every section. */
+/* The side padding of every section, so all pages start in line with the logo. */
 @utility container-page {
   width: 100%;
-  max-width: var(--page-width, var(--container-xl));
-  margin-inline: auto;
   padding-inline: var(--gutter);
 }
 
@@ -302,9 +314,33 @@
 /* Full-bleed artwork, hairlines and square artwork stages. */
 @layer components {
   .site-header {
-    /* As wide as the window on every page, so the logo and menu never move. */
-    --page-width: 100%;
     view-transition-name: site-header;
+  }
+  /* A page or a new list is on its way. One line for every link, menu and filter. */
+  .site-header::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 -1px;
+    height: 2px;
+    background: var(--color-text);
+    opacity: 0;
+    transform-origin: 0 50%;
+    transition: opacity var(--duration-control);
+    pointer-events: none;
+  }
+  body:has(a > [data-pending], .site-header [aria-busy="true"], .catalog-bar[aria-busy="true"])
+    .site-header::after {
+    opacity: 1;
+    animation: page-line 8s var(--ease-out) forwards; /* design-ok: as long as a page may take */
+  }
+  /* The link itself answers too: its text, or the artwork of its piece. */
+  a:has(> [data-pending]),
+  [data-piece]:has(a > [data-pending]) .piece-art {
+    opacity: 0.5;
+  }
+  a,
+  [data-piece] .piece-art {
+    transition: opacity var(--duration-press);
   }
   /* Shown in one theme only: the visitor's choice, or the system's. */
   :root:not([data-theme="dark"]) .in-dark-theme,
@@ -327,13 +363,38 @@
     font-size: var(--text-body);
     font-weight: var(--weight-medium);
     cursor: pointer;
-    transition: color var(--duration-press);
+    transition:
+      color var(--duration-press),
+      border-color var(--duration-control);
   }
-  .tab-line:is(:hover, [aria-pressed="true"], [aria-current="step"]) {
+  .tab-line:is(:hover, [aria-pressed="true"], [aria-selected="true"], [aria-current="step"]) {
     color: var(--color-text);
   }
-  .tab-line:is([aria-pressed="true"], [aria-current="step"]) {
+  .tab-line:is([aria-pressed="true"], [aria-selected="true"], [aria-current="step"]) {
     border-color: currentColor;
+  }
+  /* One line in every language: tabs that do not fit slide sideways. */
+  .tab-list {
+    display: flex;
+    gap: var(--space-4);
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
+    white-space: nowrap;
+    scrollbar-width: none;
+  }
+  .tab-list > .tab-line {
+    flex: none;
+    margin-bottom: 0;
+  }
+  /* Inside the tab, because the sliding edge would cut a ring around it. */
+  .tab-list > :focus-visible {
+    @apply ring-inset ring-offset-0;
+  }
+  @media (min-width: 40rem) {
+    .tab-list {
+      gap: var(--space-6);
+    }
   }
 
   /* The catalog: a bar that chooses pieces, and options beside them. */
@@ -343,34 +404,13 @@
   .catalog-main {
     min-width: 0;
   }
-  /* The catalog uses the window's whole width, so its options line up with the logo. */
-  body:has(.catalog) {
-    --page-width: 100%;
-  }
   .catalog-tabs {
     display: flex;
     align-items: center;
     justify-content: space-between;
   }
-  /* One line in every language: on phones, kinds that do not fit slide sideways. */
   .catalog-kinds {
-    display: flex;
-    gap: var(--space-6);
-    min-width: 0;
     margin-bottom: -1px;
-    overflow-x: auto;
-    white-space: nowrap;
-    scrollbar-width: none;
-  }
-  .catalog-kinds > .tab-line {
-    flex: none;
-    margin-bottom: 0;
-  }
-  /* Inside the tab, because the sliding edge would cut a ring around it. */
-  @media (max-width: 63.99rem) {
-    .catalog-kinds > :focus-visible {
-      @apply ring-inset ring-offset-0;
-    }
   }
   .catalog-bar {
     display: flex;
@@ -385,6 +425,97 @@
   }
   .catalog-main .border-rows {
     border-top: 0;
+  }
+  /* The pieces step back while others are on their way. */
+  .catalog-results {
+    transition: opacity var(--duration-control);
+  }
+  .catalog-results[data-busy] {
+    opacity: 0.4;
+  }
+
+  /* New content in the same place: another view, tab or list. */
+  .soft-in {
+    animation: soft-in var(--duration-control) var(--ease-out);
+  }
+
+  /* Menus that drop from a button. */
+  .drop-menu {
+    transition:
+      opacity var(--duration-control) var(--ease-out),
+      translate var(--duration-control) var(--ease-out),
+      display var(--duration-control) allow-discrete;
+  }
+  .drop-menu[hidden] {
+    opacity: 0;
+    translate: 0 calc(-1 * var(--space-2));
+  }
+  @starting-style {
+    .drop-menu:not([hidden]) {
+      opacity: 0;
+      translate: 0 calc(-1 * var(--space-2));
+    }
+  }
+  /* The site's links on phones, which are a plain row on wider screens. */
+  @media (max-width: 39.99rem) {
+    .site-menu {
+      display: none;
+      opacity: 0;
+      translate: 0 calc(-1 * var(--space-2));
+      transition:
+        opacity var(--duration-control) var(--ease-out),
+        translate var(--duration-control) var(--ease-out),
+        display var(--duration-control) allow-discrete;
+    }
+    .site-menu[data-open] {
+      display: grid;
+      opacity: 1;
+      translate: 0 0;
+    }
+    @starting-style {
+      .site-menu[data-open] {
+        opacity: 0;
+        translate: 0 calc(-1 * var(--space-2));
+      }
+    }
+  }
+
+  /* Panels that unfold in the page. Browsers that cannot animate to a height only fade them. */
+  .fold {
+    interpolate-size: allow-keywords;
+    height: auto;
+    overflow: clip;
+    transition:
+      height var(--duration-panel) var(--ease-out),
+      opacity var(--duration-panel) var(--ease-out),
+      display var(--duration-panel) allow-discrete;
+  }
+  .fold[hidden] {
+    height: 0;
+    opacity: 0;
+  }
+  @starting-style {
+    .fold:not([hidden]) {
+      height: 0;
+      opacity: 0;
+    }
+  }
+  @supports (interpolate-size: allow-keywords) {
+    details {
+      interpolate-size: allow-keywords;
+    }
+    details::details-content {
+      height: 0;
+      overflow: clip;
+      /* Room for focus rings. */
+      overflow-clip-margin: var(--space-2);
+      transition:
+        height var(--duration-panel) var(--ease-out),
+        content-visibility var(--duration-panel) allow-discrete;
+    }
+    details[open]::details-content {
+      height: auto;
+    }
   }
   html:has(.catalog) {
     scroll-padding-top: calc(var(--header) + var(--control) + var(--space-6));
@@ -469,11 +600,7 @@
     grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
     overflow: hidden;
   }
-  /* The homepage's collection runs from edge to edge, so its titles start where
-     its pieces do. Its icons are a multiple of four, which leaves no empty tile. */
-  .collection {
-    --page-width: 100%;
-  }
+  /* A few chosen pieces. Their icons are a multiple of four, which leaves no empty tile. */
   @media (min-width: 40rem) {
     .collection .icon-tiles {
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -512,7 +639,8 @@
     position: relative;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    align-content: space-between;
+    /* From the top, so the names in a row start on one line, however long they are. */
+    align-content: start;
     padding: var(--space-10) var(--gutter) var(--space-5);
     box-shadow:
       1px 0 0 var(--color-border-subtle),
@@ -526,6 +654,33 @@
   .loader-tile-art {
     height: clamp(6rem, 10vw, 8rem);
     margin-block: var(--space-4) var(--space-10);
+  }
+  /* The actual sizes, in the color of the drawing above them. */
+  .piece-sizes {
+    display: flex;
+    align-items: end;
+    justify-content: center;
+    gap: var(--space-4);
+    margin-bottom: var(--space-6);
+    color: var(--art-ink, var(--color-text));
+  }
+  /* Two to a row on phones, with only the drawing and its name: QuickPreview hides its button there. */
+  @media (max-width: 39.99rem) {
+    .icon-tiles {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .icon-tile {
+      padding: var(--space-6) var(--space-4) var(--space-4);
+    }
+    .icon-tile .piece-sizes {
+      display: none;
+    }
+    .icon-tile-art {
+      margin-bottom: var(--space-5);
+    }
+    .loader-tile-art {
+      margin-block: var(--space-2) var(--space-5);
+    }
   }
   /* A loader on the wall: its moving picture, or the still one when the visitor stops it. */
   .piece-moving {
@@ -560,7 +715,7 @@
     clip-path: inset(1.5px 0);
   }
 
-  /* Asset page: artwork to the left edge, controls in line with the page container. */
+  /* Asset page: artwork to the left edge, controls in line with the page edge. */
   .asset-top {
     border-bottom: 1px solid var(--color-border-subtle);
   }
@@ -829,11 +984,12 @@
     outline: 1px solid var(--color-text);
     outline-offset: -2px;
   }
+  /* Every color picker: small dots in the middle of areas that are easy to hit. */
   .color-dots {
     display: flex;
+    align-items: center;
     margin-left: calc(-1 * var(--space-1));
   }
-  /* A small dot in the middle of an area that is easy to hit. */
   .color-dot {
     position: relative;
     flex: none;
@@ -848,6 +1004,31 @@
     border: 1px solid color-mix(in srgb, var(--color-text) 25%, transparent);
     border-radius: 50%;
     background: var(--dot);
+    transition: scale var(--duration-press) var(--ease-out);
+  }
+  .color-dot:active::before {
+    scale: 0.88;
+  }
+  .color-dots-large {
+    margin-left: calc(-1 * var(--space-2));
+  }
+  :is(.color-dots-large, .catalog-sheet) .color-dot {
+    width: var(--control);
+    height: var(--control);
+  }
+  :is(.color-dots-large, .catalog-sheet) .color-dot::before {
+    inset: var(--space-2);
+  }
+  /* A dot with its name: a color of one's own, or the one the piece was drawn in. */
+  .color-named {
+    display: flex;
+    align-items: center;
+    gap: var(--space-1);
+    width: fit-content;
+    margin-left: calc(-1 * var(--space-1));
+    color: var(--color-text-muted);
+    font-size: var(--text-small);
+    cursor: pointer;
   }
   /* Empty until a color of one's own is in use. */
   .color-own:not([data-own]) .color-dot::before {
@@ -855,6 +1036,7 @@
     background: none;
   }
   .color-dot[aria-pressed="true"]::before,
+  .color-named[aria-pressed="true"] > .color-dot::before,
   .color-own[data-own] .color-dot::before {
     outline: 2px solid var(--color-text);
     outline-offset: 2px;
@@ -867,32 +1049,12 @@
     opacity: 0;
     cursor: pointer;
   }
-  .color-own {
-    display: flex;
-    align-items: center;
-    gap: var(--space-1);
-    width: fit-content;
-    margin-left: calc(-1 * var(--space-1));
-    color: var(--color-text-muted);
-    font-size: var(--text-small);
-    cursor: pointer;
-  }
-  .color-own:is(:hover, [data-own]) {
+  .color-named:is(:hover, [data-own], [aria-pressed="true"]) {
     color: var(--color-text);
   }
   .color-own:focus-within .color-dot {
     outline: 2px solid var(--color-text);
     border-radius: var(--radius-control);
-  }
-  .color-preset {
-    height: var(--control);
-    border: 1px solid color-mix(in srgb, var(--color-text) 25%, transparent);
-    border-radius: var(--radius-control);
-    cursor: pointer;
-  }
-  .color-preset[aria-pressed="true"] {
-    outline: 2px solid var(--color-text);
-    outline-offset: 2px;
   }
 
   /* Documentation. Contents, title, then sections; on wide screens the contents
@@ -1076,8 +1238,17 @@
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+    /* Two borders side by side share their rows: one for the artwork, one for the names. */
     .border-row {
+      display: grid;
+      grid-row: span 2;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: subgrid;
+      align-items: center;
       padding-top: var(--space-12);
+    }
+    .border-row > .container-page {
+      align-self: start;
     }
     .border-row:is(:nth-child(3n + 1), :nth-child(3n + 2):last-child) {
       grid-column: 1 / -1;
@@ -1142,12 +1313,8 @@
     .catalog-tabs {
       flex: none;
     }
-    .catalog-kinds {
-      overflow: visible;
-    }
     /* The menu lines up with the logo, and the text stays centered as on other pages. */
     .docs {
-      --page-width: 100%;
       display: grid;
       grid-template:
         "nav header" auto "nav content" 1fr /
@@ -1181,9 +1348,8 @@
       padding-block: var(--space-1);
     }
     .asset-top {
-      --page-inset: max(var(--gutter), calc((100% - var(--container-xl)) / 2 + var(--gutter)));
       display: grid;
-      grid-template-columns: var(--page-inset) minmax(0, 1fr) 22rem var(--page-inset);
+      grid-template-columns: var(--gutter) minmax(0, 1fr) 22rem var(--gutter);
     }
     .art-stage {
       grid-column: 1 / 3;
@@ -1250,12 +1416,53 @@
 body:has(dialog[open]) {
   overflow: hidden;
 }
+/* Dialogs rise into place, and leave a little faster than they came. */
+dialog {
+  --from: 0 var(--space-4);
+  opacity: 0;
+  translate: var(--from);
+  transition:
+    opacity var(--duration-control) var(--ease-out),
+    translate var(--duration-control) var(--ease-out),
+    overlay var(--duration-control) allow-discrete,
+    display var(--duration-control) allow-discrete;
+}
+dialog[open] {
+  opacity: 1;
+  translate: 0 0;
+  transition-duration: var(--duration-panel);
+}
+dialog::backdrop {
+  background: var(--color-backdrop);
+  opacity: 0;
+  transition:
+    opacity var(--duration-control),
+    overlay var(--duration-control) allow-discrete,
+    display var(--duration-control) allow-discrete;
+}
+dialog[open]::backdrop {
+  opacity: 1;
+}
+@starting-style {
+  dialog[open] {
+    opacity: 0;
+    translate: var(--from);
+  }
+  dialog[open]::backdrop {
+    opacity: 0;
+  }
+}
+/* It fills the window, so it only fades. */
+.art-stage dialog {
+  --from: 0 0;
+}
 main :where(p, h1, h2, h3, dd) {
   overflow-wrap: anywhere;
 }
 
 /* The options on small screens. No dark layer: the pieces change behind it. */
 .catalog-sheet {
+  --from: 0 100%;
   margin: auto auto 0;
   background: var(--color-bg);
   color: var(--color-text);
@@ -1282,16 +1489,6 @@ main :where(p, h1, h2, h3, dd) {
 .catalog-sheet .color-dots {
   max-width: 24rem;
   justify-content: space-between;
-}
-.catalog-sheet .color-dot {
-  width: var(--control);
-  height: var(--control);
-}
-.catalog-sheet .color-dot::before {
-  inset: var(--space-2);
-}
-dialog::backdrop {
-  background: var(--color-backdrop);
 }
 @media (max-height: 42rem) {
   .export-dock {
