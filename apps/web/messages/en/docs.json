@@ -8,9 +8,9 @@
     "installNote": "The package is ESM-only, ships TypeScript declarations and has no runtime dependencies.",
     "first": "<code>renderBorder</code> draws one repeat of a border and returns the CSS that repeats it. Try <code>kbachAngkorBorder</code>, another color, or <code>motifSize: 96</code>.",
     "next": "The library never touches your page by itself, so you apply the values. Next: <borders>more about borders</borders> or <icons>icons</icons>.",
-    "catalog": "The <link>catalog</link> comes live from our server. The server stores each drawing as data, and the package draws it. Any website may load the data. Each asset page fills in the address, color and size for you.",
+    "catalog": "Each piece in the <link>catalog</link> has a page with code for it, in your color and size. A border or icon that comes with the package needs one more import, like the one above. Other pieces come live from our server as data, which any website may load, and the package draws them:",
     "catalogLabel": "catalog example",
-    "catalogNote": "This page then needs our server. To avoid that, use the Node.js script on the asset page, which saves the border as CSS. Check the reuse terms there first.",
+    "catalogNote": "This page then needs our server. To avoid that, copy the CSS or download the SVG on the asset page. Check the reuse terms there first.",
     "prerelease": "Pre-release",
     "prereleaseText": "The package is an early version, and it includes no reviewed Khmer artwork. The library code uses the MIT License. The ornament studies do not: their reuse terms are not decided, so use them for demos and evaluation only.",
     "status": "The rendering engine, asset contract and this website work. The package contains {count} unreviewed <link>ornament studies</link>, so you can build and test before reviewed artwork arrives. Assets published through the submission workflow appear in the catalog after a cultural review, but are not part of the package."

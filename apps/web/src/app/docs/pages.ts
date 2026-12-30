@@ -23,7 +23,7 @@ export const DOCS_PAGES: readonly DocsPageEntry[] = [
   {
     href: "/docs",
     key: "start",
-    sections: [{ id: "install" }, { id: "quick-start" }, { id: "status" }],
+    sections: [{ id: "install" }, { id: "quick-start" }, { id: "catalog" }, { id: "status" }],
   },
   {
     href: "/docs/borders",
