@@ -447,6 +447,11 @@
     }
   }
 
+  /* The browser's own button that clears a search is blue. Only artwork has color here. */
+  ::-webkit-search-cancel-button {
+    filter: grayscale(1);
+    cursor: pointer;
+  }
   /* The catalog: a bar that chooses pieces, and options beside them. */
   .catalog-side {
     display: none;
@@ -464,7 +469,7 @@
   }
   .catalog-bar {
     display: flex;
-    flex-direction: column-reverse;
+    flex-direction: column;
     margin-top: var(--space-3);
     padding-inline: var(--gutter);
     position: sticky;
@@ -1360,7 +1365,7 @@
       border-left: 0;
     }
     .catalog-bar {
-      flex-direction: row-reverse;
+      flex-direction: row;
       justify-content: space-between;
       gap: var(--space-6);
       margin-top: var(--space-5);

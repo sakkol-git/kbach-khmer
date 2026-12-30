@@ -214,38 +214,6 @@ export function CatalogFrame({
             go({ ...filters, query, page: 0 });
           }}
         >
-          <div
-            className={cx(
-              "relative max-lg:-mx-gutter max-lg:border-t max-lg:border-border-subtle max-lg:px-gutter lg:w-80 lg:min-w-0",
-              !searching && "max-lg:hidden",
-            )}
-          >
-            <label className="sr-only" htmlFor="catalog-search">
-              {t("search.label")}
-            </label>
-            <SearchIcon className="pointer-events-none absolute top-3 text-fg" />
-            <input
-              ref={field}
-              id="catalog-search"
-              className="h-control w-full bg-transparent pl-8 text-body text-ellipsis text-fg placeholder:text-fg-muted"
-              type="search"
-              value={query}
-              maxLength={100}
-              onChange={(event) => {
-                const value = event.target.value;
-                setQuery(value);
-                if (timer.current) clearTimeout(timer.current);
-                timer.current = setTimeout(() => go({ ...filters, query: value, page: 0 }), 300);
-              }}
-              placeholder={t("search.placeholder")}
-              aria-describedby="catalog-search-help"
-              autoComplete="off"
-              spellCheck={false}
-            />
-            <span id="catalog-search-help" className="sr-only">
-              {t("search.help")}
-            </span>
-          </div>
           <div className="catalog-tabs">
             <button
               type="button"
@@ -300,6 +268,38 @@ export function CatalogFrame({
                   : t("options.titleActive", { count: 1 })}
               </button>
             </div>
+          </div>
+          <div
+            className={cx(
+              "relative max-lg:-mx-gutter max-lg:border-t max-lg:border-border-subtle max-lg:px-gutter lg:w-80 lg:min-w-0",
+              !searching && "max-lg:hidden",
+            )}
+          >
+            <label className="sr-only" htmlFor="catalog-search">
+              {t("search.label")}
+            </label>
+            <SearchIcon className="pointer-events-none absolute top-3 text-fg" />
+            <input
+              ref={field}
+              id="catalog-search"
+              className="h-control w-full bg-transparent pl-8 text-body text-ellipsis text-fg placeholder:text-fg-muted"
+              type="search"
+              value={query}
+              maxLength={100}
+              onChange={(event) => {
+                const value = event.target.value;
+                setQuery(value);
+                if (timer.current) clearTimeout(timer.current);
+                timer.current = setTimeout(() => go({ ...filters, query: value, page: 0 }), 300);
+              }}
+              placeholder={t("search.placeholder")}
+              aria-describedby="catalog-search-help"
+              autoComplete="off"
+              spellCheck={false}
+            />
+            <span id="catalog-search-help" className="sr-only">
+              {t("search.help")}
+            </span>
           </div>
         </form>
         <dialog ref={sheet} aria-label={t("options.title")} className="catalog-sheet">
