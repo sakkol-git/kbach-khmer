@@ -3,6 +3,8 @@
   "description": "Find Khmer borders, patterns, icons and loaders. Each piece shows whether it has passed a cultural review.",
   "results": "{count, plural, one {# result} other {# results}}",
   "resultsMeant": "Nothing matches “{asked}”. Showing {count, plural, one {# result} other {# results}} for “{meant}”.",
+  "resultsWithin": "“{search}” in {category}: {count, plural, one {# result} other {# results}}",
+  "resultsCategory": "All {category}: {count, plural, one {# result} other {# results}}",
   "usePackage": "Use these pieces in code",
   "outOfRange": "This page is out of range. <link>Go to the first page</link>",
   "unavailable": {

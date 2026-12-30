@@ -11,6 +11,7 @@ import { DEMO_SITE } from "../../lib/api/config";
 import { listPublicAssets, publicFailure, type PublicPage } from "../../lib/api/public";
 import {
   CATEGORIES,
+  categoryInSearch,
   CATEGORY_KIND,
   filtersFromParams,
   filtersToSearch,
@@ -57,12 +58,16 @@ type Published =
       /** Matches in every category, when the search looks in one of them. */
       everywhere: number;
       meant: string | null;
+      /** The category a word of the search names, and the rest of the search. */
+      within: ReturnType<typeof categoryInSearch>;
     }
   | { ok: false; code: ApiErrorCode; message: string };
 
 /**
  * One page of matches. A search with a typing mistake finds nothing, so the
- * closest one the server knows is shown instead; `meant` says which.
+ * closest one the server knows is shown instead; `meant` says which. The
+ * server searches names, so "lotus icon" is looked up as "lotus" in the icons
+ * too, and shown that way when it finds more.
  */
 async function loadPublished(filters: CatalogFilters): Promise<Published> {
   try {
@@ -71,7 +76,10 @@ async function loadPublished(filters: CatalogFilters): Promise<Published> {
       q: filters.query.trim() || undefined,
       kind: filters.category === "all" ? undefined : CATEGORY_KIND[filters.category],
     };
-    const [page, all, approved, everywhere] = await Promise.all([
+    const asked = categoryInSearch(filters.query);
+    const within =
+      filters.category === "all" || filters.category === asked?.category ? asked : null;
+    const [page, all, approved, everywhere, inCategory] = await Promise.all([
       listPublicAssets({
         ...query,
         culturalReview,
@@ -84,7 +92,16 @@ async function loadPublished(filters: CatalogFilters): Promise<Published> {
       query.q && query.kind
         ? listPublicAssets({ q: query.q, culturalReview, page: 0, size: 1 })
         : null,
+      within ? loadPublished({ ...filters, ...within }) : null,
     ]);
+    if (within && inCategory?.ok && inCategory.page.totalItems > page.totalItems) {
+      return {
+        ...inCategory,
+        everywhere: 0,
+        within: { ...within, query: inCategory.meant ?? within.query },
+        meant: null,
+      };
+    }
     if (page.totalItems === 0 && page.closestSearch) {
       const found = await loadPublished({ ...filters, query: page.closestSearch });
       if (found.ok && found.page.totalItems > 0) return { ...found, meant: page.closestSearch };
@@ -96,6 +113,7 @@ async function loadPublished(filters: CatalogFilters): Promise<Published> {
       approved: approved.totalItems,
       everywhere: everywhere?.totalItems ?? 0,
       meant: null,
+      within: null,
     };
   } catch (error) {
     return { ok: false, ...publicFailure(error) };
@@ -149,14 +167,16 @@ export default async function CatalogPage({
     : null;
   const totalPages = published.ok ? published.page.totalPages : 0;
 
-  const search = filtersToSearch(filters);
   const unfiltered = published.ok && filtersToSearch({ ...filters, page: 0 }) === "";
   // Nothing of this kind at all: another search would not help.
   const emptyCategory = filters.category !== "all" && !categories.includes(filters.category);
   const outsidePage = published.ok && filters.page > 0 && filters.page >= totalPages;
   const meant = published.ok ? published.meant : null;
-  const pageHref = (page: number) =>
-    `/catalog${filtersToSearch({ ...filters, query: meant ?? filters.query, page })}`;
+  const within = published.ok ? published.within : null;
+  // Pages and pieces link to the search that found them.
+  const shown = { ...filters, query: meant ?? filters.query, ...within };
+  const search = filtersToSearch(shown);
+  const pageHref = (page: number) => `/catalog${filtersToSearch({ ...shown, page })}`;
   return (
     <ClientMessages also={["catalog"]}>
       <CatalogFrame
@@ -166,6 +186,7 @@ export default async function CatalogPage({
         total={published.ok ? total : null}
         everywhere={published.ok && published.everywhere > total ? published.everywhere : null}
         meant={meant}
+        within={within}
         moving={items.some(isLoaderEntry)}
         notice={quiet ? t(DEMO_SITE ? "notice.demo" : "notice.study") : null}
         pieces={items.length > 0 && <CatalogList entries={items} search={search} quiet={quiet} />}

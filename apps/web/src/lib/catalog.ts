@@ -250,6 +250,41 @@ export function filtersFromParams(params: { get(name: string): string | null }):
   };
 }
 
+/** Words people use for a category, beside its pieces' names. English ones without a final "s". */
+const CATEGORY_WORDS: Record<CategoryId, readonly string[]> = {
+  border: ["border", "divider", "frame", "ស៊ុម"],
+  pattern: ["pattern", "background", "texture", "ក្បាច់ផ្ទៃ"],
+  icon: ["icon", "រូបតំណាង"],
+  loader: ["loader", "loading", "spinner", "ចលនាកំពុងផ្ទុក"],
+};
+
+/**
+ * The category a search asks for, and the rest of the search: "lotus icons" is
+ * "lotus" among the icons. Khmer has no spaces between words, and the category
+ * comes first.
+ */
+export function categoryInSearch(
+  query: string,
+): { readonly category: CategoryId; readonly query: string } | null {
+  const words = query
+    .normalize("NFC")
+    .toLowerCase()
+    .split(/[\s\u200b]+/)
+    .filter(Boolean);
+  for (const category of CATEGORIES) {
+    const names = CATEGORY_WORDS[category];
+    const rest = words.map((word) => {
+      if (names.includes(word.replace(/s$/, ""))) return "";
+      const start = names.find((name) => /\p{Script=Khmer}/u.test(name) && word.startsWith(name));
+      return word.slice(start?.length ?? 0);
+    });
+    if (rest.some((word, index) => word !== words[index])) {
+      return { category, query: rest.filter(Boolean).join(" ") };
+    }
+  }
+  return null;
+}
+
 /** Query string for the filters; default values are left out. */
 export function filtersToSearch(filters: CatalogFilters): string {
   const params = new URLSearchParams();

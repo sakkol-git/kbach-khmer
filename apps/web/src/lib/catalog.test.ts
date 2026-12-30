@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { CATEGORY_KIND, DEFAULT_FILTERS, filtersFromParams, filtersToSearch } from "./catalog";
+import {
+  categoryInSearch,
+  CATEGORY_KIND,
+  DEFAULT_FILTERS,
+  filtersFromParams,
+  filtersToSearch,
+} from "./catalog";
 
 describe("URL filters", () => {
   it("round-trips filters through the query string", () => {
@@ -46,5 +52,22 @@ describe("catalog pages", () => {
       icon: "icon",
       loader: "loader",
     });
+  });
+});
+
+describe("a category in the search", () => {
+  it.each([
+    ["icons", "icon", ""],
+    ["Lotus  ICON", "icon", "lotus"],
+    ["loading spinner", "loader", ""],
+    ["frames", "border", ""],
+    ["ស៊ុម", "border", ""],
+    ["ស៊ុមផ្កាឈូក", "border", "ផ្កាឈូក"],
+    ["រូបតំណាង\u200bនាគ", "icon", "នាគ"],
+  ])("finds it in %s", (search, category, query) => {
+    expect(categoryInSearch(search)).toEqual({ category, query });
+  });
+  it.each(["", "lotus", "iconic", "នាគ"])("leaves %s alone", (search) => {
+    expect(categoryInSearch(search)).toBeNull();
   });
 });

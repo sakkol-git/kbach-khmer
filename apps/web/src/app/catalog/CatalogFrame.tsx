@@ -77,6 +77,7 @@ export function CatalogFrame({
   total,
   everywhere,
   meant,
+  within,
   notice,
   pieces,
   moving,
@@ -93,6 +94,8 @@ export function CatalogFrame({
   readonly everywhere: number | null;
   /** The search shown in place of the one asked for, which found nothing. */
   readonly meant: string | null;
+  /** The category a word of the search names, and what is searched for in it. */
+  readonly within: { readonly category: CategoryId; readonly query: string } | null;
   /** What all pieces on this page are, when one sentence can say it. */
   readonly notice: string | null;
   /** The pieces of this page, drawn in the chosen color. */
@@ -325,9 +328,15 @@ export function CatalogFrame({
               ? t("filter.updating")
               : total === null
                 ? ""
-                : meant
-                  ? t("resultsMeant", { asked: loaded.query.trim(), meant, count: total })
-                  : t("results", { count: total })}
+                : within
+                  ? t(within.query ? "resultsWithin" : "resultsCategory", {
+                      category: t(`category.${within.category}`),
+                      search: within.query,
+                      count: total,
+                    })
+                  : meant
+                    ? t("resultsMeant", { asked: loaded.query.trim(), meant, count: total })
+                    : t("results", { count: total })}
           </p>
           <div className="-mr-3 flex flex-wrap max-sm:-ml-3">
             {everywhere !== null && !pending && (
