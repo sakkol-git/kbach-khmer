@@ -212,7 +212,8 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    *,
+    /* The faded edge of a tab list follows its scroll position and never plays by itself. */
+    *:not(.tab-list),
     *::before,
     *::after {
       scroll-behavior: auto !important;
@@ -240,6 +241,33 @@
   }
   to {
     transform: scaleX(0.94);
+  }
+}
+/* How far each edge of a tab list fades: only where more tabs follow. */
+@property --fade-start {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --fade-end {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@keyframes tab-edges {
+  0% {
+    --fade-start: 0px;
+    --fade-end: 2rem;
+  }
+  20%,
+  80% {
+    --fade-start: 2rem;
+    --fade-end: 2rem;
+  }
+  99%,
+  100% {
+    --fade-start: 2rem;
+    --fade-end: 0px;
   }
 }
 @keyframes soft-in {
@@ -382,6 +410,29 @@
     overflow-x: auto;
     white-space: nowrap;
     scrollbar-width: none;
+  }
+  /* The timeline is inactive while all tabs fit, and then nothing fades. */
+  @supports (animation-timeline: scroll()) {
+    .tab-list {
+      -webkit-mask-image: linear-gradient(
+        to right,
+        transparent,
+        black var(--fade-start),
+        black calc(100% - var(--fade-end)),
+        transparent
+      );
+      mask-image: linear-gradient(
+        to right,
+        transparent,
+        black var(--fade-start),
+        black calc(100% - var(--fade-end)),
+        transparent
+      );
+      animation: tab-edges linear both;
+      animation-timeline: scroll(self inline);
+      /* Never finished: a finished one would keep its fade when the window grows and all tabs fit. */
+      animation-range-end: 101%;
+    }
   }
   .tab-list > .tab-line {
     flex: none;

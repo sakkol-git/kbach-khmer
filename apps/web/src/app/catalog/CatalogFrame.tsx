@@ -120,6 +120,7 @@ export function CatalogFrame({
   const results = useRef<HTMLDivElement>(null);
   const sideHidden = useSyncExternalStore(subscribeSide, isSideHidden, () => false);
   const sheet = useRef<HTMLDialogElement>(null);
+  const kinds = useRef<HTMLDivElement>(null);
   const router = useRouter();
   const pathname = usePathname();
   const [pending, startTransition] = useTransition();
@@ -137,6 +138,16 @@ export function CatalogFrame({
     },
     [],
   );
+
+  // On small screens the chosen tab may be past the edge, for example after a link to it.
+  useEffect(() => {
+    const list = kinds.current;
+    const tab = list?.querySelector('[aria-pressed="true"]');
+    if (!list || !tab) return;
+    const inside = list.getBoundingClientRect();
+    const chosen = tab.getBoundingClientRect();
+    list.scrollBy({ left: chosen.left + chosen.width / 2 - (inside.left + inside.width / 2) });
+  }, [filters.category]);
 
   function go(next: CatalogFilters) {
     if (timer.current) clearTimeout(timer.current);
@@ -246,6 +257,7 @@ export function CatalogFrame({
               <SideIcon />
             </button>
             <div
+              ref={kinds}
               className={cx(TAB_LIST, "catalog-kinds")}
               role="group"
               aria-label={t("category.label")}
