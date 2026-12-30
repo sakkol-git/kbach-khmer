@@ -69,6 +69,7 @@ class CulturalReviewIntegrationTests extends IntegrationTest {
         .doesNotContain("Test cultural reviewer", "Private meeting notes", "Private cultural note");
     assertThat(queue("/api/public/assets?size=100&culturalReview=approved&q=" + id)).contains(id);
     assertThat(queue("/api/public/assets?size=100&culturalReview=not-reviewed&q=" + id)).doesNotContain(id);
+    assertThat(queue("/api/public/assets?size=100&culturalReview=test-review&q=" + id)).doesNotContain(id);
     assertThat(http.get("/api/public/assets?culturalReview=maybe").status()).isEqualTo(422);
   }
 

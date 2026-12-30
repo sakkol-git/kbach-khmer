@@ -208,7 +208,7 @@ Differences from this handoff, for whoever connects the website:
 - **Versions start at 0** and increase by one per action.
 - **Artwork comes from the server.** Upload the file, then call `conversions`: the returned `artwork` is what to put in `fields.artwork`. The server re-converts the stored bytes on every save and submit, requires an exact geometry match, and rebuilds the artwork object itself. `demo-sample` artwork is refused.
 - **Extra error codes:** `BAD_REQUEST` 400, `PAYLOAD_TOO_LARGE` 413, `UNSUPPORTED_MEDIA_TYPE` 415, `METHOD_NOT_ALLOWED` 405, `CONVERTER_UNAVAILABLE` 503, `CONVERTER_FAILED` 502, `INTERNAL` 500. `VALIDATION` may carry `issues` (the importer's list) besides `fieldErrors`.
-- **Public entries** carry the validated library definition (`asset`) and publication evidence (`publication`: record, source SHA-256, converter, workflow approval time and scope, `culturalReview` as `"approved"` or `"not-reviewed"`, and `culturallyReviewedOn`), and the accepted `culturalClaims`. They omit other claims, `permissionEvidence`, history, comments, source links and the cultural reviewer's name and evidence.
+- **Public entries** carry the validated library definition (`asset`) and publication evidence (`publication`: record, source SHA-256, converter, workflow approval time and scope, `culturalReview` as `"approved"`, `"not-reviewed"` or, on a demo server, `"test-review"`, and `culturallyReviewedOn`), and the accepted `culturalClaims`. They omit other claims, `permissionEvidence`, history, comments, source links and the cultural reviewer's name and evidence.
 
 ## Website integration
 

@@ -2,6 +2,7 @@ package com.khmercanvas.api;
 
 import com.khmercanvas.api.support.Http;
 import com.khmercanvas.api.support.IntegrationTest;
+import com.khmercanvas.api.support.Workflow;
 import org.junit.jupiter.api.MethodOrderer;
 import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
@@ -128,9 +129,33 @@ class DemoProfileIntegrationTests extends IntegrationTest {
     assertThat(signedIn.get("/api/applications").status()).isEqualTo(200);
   }
 
-  /** Last: it uses up the attempts that every browser shares. */
+  /** Anyone with the code can record an approval here, so the public API never calls it one. */
   @Test
   @Order(6)
+  void aRecordedApprovalIsPublishedAsATestReview() {
+    String id = "label-check";
+    var designer = new Workflow(signIn("Dara"));
+    JsonNode app = designer.create(id, "icon");
+    app = designer.submit(id, 1, Workflow.version(app),
+        Workflow.fields("icon", designer.artwork(Workflow.icon(id, 5), "icon")));
+    app = new Workflow(signIn("Rotha")).approve(id, 1, Workflow.version(app));
+    app = new Workflow(signIn("Chanthy")).approveCulturally(id, 1, Workflow.version(app));
+    new Workflow(signIn("Vicheka")).publish(id, 1, Workflow.version(app));
+
+    var entry = http.get("/api/public/assets/" + id).body();
+    assertThat(entry.at("/publication/culturalReview").asString()).isEqualTo("test-review");
+    assertThat(entry.at("/publication/culturallyReviewedOn").asString()).isEqualTo("2026-12-01");
+    String list = "/api/public/assets?q=" + id;
+    assertThat(http.get(list).body().at("/items/0/publication/culturalReview").asString()).isEqualTo("test-review");
+    assertThat(http.get(list + "&culturalReview=test-review").body().get("totalItems").asInt()).isEqualTo(1);
+    for (String other : List.of("approved", "not-reviewed")) {
+      assertThat(http.get(list + "&culturalReview=" + other).body().get("totalItems").asInt()).as(other).isZero();
+    }
+  }
+
+  /** Last: it uses up the attempts that every browser shares. */
+  @Test
+  @Order(7)
   void repeatedWrongCodesAreStoppedForEveryone() {
     Http guesser = browser();
     int status = 0;
@@ -148,6 +173,16 @@ class DemoProfileIntegrationTests extends IntegrationTest {
 
   private Http.Response unlocked() {
     return browser().post(ACCESS, Map.of("code", CODE));
+  }
+
+  /** A new browser, signed in as the test account with this name. */
+  private Http signIn(String name) {
+    Http visitor = browser();
+    JsonNode session = visitor.post(ACCESS, Map.of("code", CODE)).body();
+    for (int i = 0; i < session.get("identities").size(); i++) {
+      if (session.at("/identities/" + i).toString().contains(name)) return signIn(visitor, session, i);
+    }
+    throw new AssertionError("No test account is called " + name);
   }
 
   private static Http signIn(Http browser, JsonNode session, int account) {

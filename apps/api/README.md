@@ -290,7 +290,7 @@ All bodies are JSON unless noted. Times are ISO 8601 UTC instants with microseco
 | GET    | `/api/sources/{sha256}`                                   | The exact stored bytes, as an attachment                                                                     |
 | GET    | `/api/sources/{sha256}/info`                              | Stored file metadata                                                                                         |
 | POST   | `/api/sources/{sha256}/conversions?kind=`                 | Convert the stored file; returns artwork ready to save, or issues                                            |
-| GET    | `/api/public/assets?q&kind&culturalReview&page&size`      | Published assets, sorted by ID. `culturalReview` is `approved` or `not-reviewed`                             |
+| GET    | `/api/public/assets?q&kind&culturalReview&page&size`      | Published assets, sorted by ID. `culturalReview` is `approved`, `not-reviewed` or, on a demo, `test-review`  |
 | GET    | `/api/public/assets/{id}`                                 | One published asset; 404 when unknown or unpublished                                                         |
 
 Lists take `page` (from 0, at most 10000) and `size` (1–100, default 20) and return
@@ -568,7 +568,8 @@ already published). It never creates a second record or event.
 **Provenance and review.** Published assets have `provenance.kind = "catalog-publication"` and
 `review.status = "not-reviewed"`, because the library accepts `"approved"` only for package
 releases. The cultural decision is sent beside the definition, in `publication.culturalReview` and
-`publication.culturallyReviewedOn`. Assets are served by this API only. No npm release, import path
+`publication.culturallyReviewedOn`. A demo server sends `"test-review"` instead of `"approved"`,
+because anyone with its code can record an approval. Assets are served by this API only. No npm release, import path
 or licence is created or implied; `reuseTerms` is the submitter's
 own text.
 
@@ -682,6 +683,8 @@ It needs the variables of [step 7](#7-deploy-the-public-catalog) and one more:
   passed.
 - **Restarts:** a restart or new deployment signs everyone out. Records stay in the database.
 - **Changing the code:** set a new value and redeploy.
+- **Public API:** a recorded cultural approval is sent as `"test-review"`, never as `"approved"`.
+  The filter `culturalReview=approved` finds nothing.
 - **Packages:** `pnpm release:assets` refuses a demo catalog, because its reviews are test records.
 
 On Railway, set the API service's root directory to `/`, its Dockerfile path to

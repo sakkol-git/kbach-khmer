@@ -34,7 +34,8 @@ public record StudioSettings(
     return mode == Mode.SIMULATOR || mode == Mode.DEMO;
   }
 
-  boolean demo() {
+  /** A public test server: every review recorded here is a test, not a real decision. */
+  public boolean demo() {
     return mode == Mode.DEMO;
   }
 

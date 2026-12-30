@@ -44,8 +44,9 @@ public record PublicAssetResponse(
   /**
    * Evidence for the publication. {@code workflowReview} is the submission workflow's visual and
    * technical review. {@code culturalReview} is "approved", with the date the reviewer decided,
-   * or "not-reviewed" for a publication older than that requirement. The reviewer's name, evidence
-   * and note are never public.
+   * or "not-reviewed" for a publication older than that requirement. A demo server says
+   * "test-review" instead of "approved", because its approvals are not real. The reviewer's name,
+   * evidence and note are never public.
    */
   public record Publication(
       String record,

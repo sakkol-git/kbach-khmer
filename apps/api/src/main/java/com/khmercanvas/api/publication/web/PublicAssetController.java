@@ -20,7 +20,7 @@ public class PublicAssetController {
 
   private final PublicAssetService assets;
 
-  /** Sorted by ID. {@code culturalReview} is "approved" or "not-reviewed". */
+  /** Sorted by ID. {@code culturalReview} is "approved", "test-review" or "not-reviewed". */
   @GetMapping
   public PageResponse<PublicAssetResponse> list(
       @RequestParam(required = false) String q,
