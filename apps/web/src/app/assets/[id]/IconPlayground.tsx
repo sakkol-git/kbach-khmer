@@ -3,20 +3,14 @@
 import { useLocale, useTranslations } from "next-intl";
 import { Stage } from "./Stage";
 import { ColorField } from "./ColorField";
+import { SizeField, useSize } from "./SizeField";
 import { WallSurface } from "../../../components/Wall";
 import type { AssetSlots } from "./AssetDetail";
 import { ExportPanel } from "./ExportPanel";
 import { useId, useMemo, useState } from "react";
 import { isHexColor, renderIcon } from "kbach-khmer";
 import { CodeTabs, type CodeTab } from "../../../components/CodeTabs";
-import {
-  FIELD_HELP,
-  FIELD_LABEL,
-  INPUT_MONO,
-  STATUS_ERROR,
-  buttonClass,
-  cx,
-} from "../../../components/ui";
+import { STATUS_ERROR, buttonClass } from "../../../components/ui";
 import { DEFAULT_COLOR, inheritedMask } from "../../../lib/artwork";
 import { displayName, hasPackageExport, type IconEntry } from "../../../lib/catalog";
 import {
@@ -26,7 +20,6 @@ import {
   iconVueSnippet,
   serverIconSnippet,
 } from "../../../lib/snippets";
-import { exportPixels } from "../../../lib/export";
 import { publicAssetUrl } from "../../../lib/api/public";
 import { PackageCodeNote, ServerCodeNote } from "./ServerCodeNote";
 
@@ -56,20 +49,16 @@ export function IconPlayground({ entry, slots, initialSize, initialColor }: Icon
     [asset],
   );
 
-  // Field text is kept apart from the last valid value, so the preview stays
+  const chosenSize = useSize(asset.size, initialSize);
+  const { size } = chosenSize;
+  // Field text is kept apart from the last valid color, so the preview stays
   // on screen while someone is part-way through typing.
-  const [size, setSize] = useState<number>(initialSize ?? asset.size.default);
-  const [sizeText, setSizeText] = useState(String(size));
   const [colorText, setColorText] = useState(startColor);
   const [color, setColor] = useState(startColor);
 
   const colorError = isHexColor(colorText) ? null : t("edit.colorError");
-  const { min, max } = asset.size;
-  const allowed = (value: number) => value >= min && value <= max;
-  const sizeError = allowed(exportPixels(sizeText)) ? null : t("edit.sizeError", { min, max });
-  const invalid = colorError !== null || sizeError !== null;
-  const isDefault =
-    colorText.toLowerCase() === DEFAULT_COLOR && sizeText === String(asset.size.default);
+  const invalid = colorError !== null || !chosenSize.valid;
+  const isDefault = colorText.toLowerCase() === DEFAULT_COLOR && chosenSize.isDefault;
 
   const render = useMemo(() => renderIcon(asset, { size, color }), [asset, size, color]);
 
@@ -119,16 +108,10 @@ export function IconPlayground({ entry, slots, initialSize, initialColor }: Icon
     if (isHexColor(value)) setColor(value.toLowerCase());
   }
 
-  function onSizeText(value: string) {
-    setSizeText(value);
-    const pixels = exportPixels(value);
-    if (allowed(pixels)) setSize(pixels);
-  }
-
   function reset() {
     setColorText(DEFAULT_COLOR);
     setColor(DEFAULT_COLOR);
-    onSizeText(String(asset.size.default));
+    chosenSize.reset();
   }
 
   return (
@@ -154,7 +137,7 @@ export function IconPlayground({ entry, slots, initialSize, initialColor }: Icon
                         type="button"
                         aria-pressed={s === size}
                         aria-label={t("actual.choose", { size: s })}
-                        onClick={() => onSizeText(String(s))}
+                        onClick={() => chosenSize.onText(String(s))}
                         className="grid h-20 min-w-16 cursor-pointer content-between justify-items-center rounded-control px-2 pt-2 pb-1 text-small text-fg-muted hover:bg-fill aria-pressed:text-fg aria-pressed:outline-2 aria-pressed:outline-current"
                       >
                         <span className="grid h-12 place-items-center">
@@ -203,45 +186,13 @@ export function IconPlayground({ entry, slots, initialSize, initialColor }: Icon
               original={asset.color.default}
               onText={onColorText}
             />
-            <div className="grid min-w-0 gap-2">
-              <div className="flex items-center justify-between gap-3">
-                <label id={`${ids}-size-label`} className={FIELD_LABEL} htmlFor={`${ids}-size`}>
-                  {t("edit.iconSize")}
-                </label>
-                <input
-                  id={`${ids}-size`}
-                  className={cx(INPUT_MONO, "w-24! flex-none")}
-                  type="number"
-                  inputMode="numeric"
-                  min={min}
-                  max={max}
-                  value={sizeText}
-                  onChange={(event) => onSizeText(event.target.value)}
-                  aria-invalid={sizeError ? true : undefined}
-                  aria-describedby={`${ids}-size-msg`}
-                />
-              </div>
-              <div
-                className="grid grid-cols-4 gap-2"
-                role="group"
-                aria-labelledby={`${ids}-size-label`}
-              >
-                {presets.map((s) => (
-                  <button
-                    key={s}
-                    type="button"
-                    className="choice"
-                    aria-pressed={s === size}
-                    onClick={() => onSizeText(String(s))}
-                  >
-                    {s} px
-                  </button>
-                ))}
-              </div>
-              <span id={`${ids}-size-msg`} className={sizeError ? STATUS_ERROR : FIELD_HELP}>
-                {sizeError ?? t("edit.iconSizeHelp", { min, max })}
-              </span>
-            </div>
+            <SizeField
+              label={t("edit.iconSize")}
+              help={t("edit.iconSizeHelp", asset.size)}
+              presets={presets}
+              bounds={asset.size}
+              value={chosenSize}
+            />
           </section>
           <div className="contents print:hidden">
             <ExportPanel

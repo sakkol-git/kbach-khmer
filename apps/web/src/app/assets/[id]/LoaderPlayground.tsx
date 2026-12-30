@@ -22,6 +22,7 @@ import type { AssetSlots } from "./AssetDetail";
 import { ColorField } from "./ColorField";
 import { ExportPanel } from "./ExportPanel";
 import { NextVersionNote } from "./ServerCodeNote";
+import { SizeField, useSize } from "./SizeField";
 import { Stage } from "./Stage";
 
 interface LoaderPlaygroundProps {
@@ -56,10 +57,10 @@ export function LoaderPlayground({
   const { name } = displayName(entry, useLocale());
   const ids = useId();
   const startColor = initialColor ?? DEFAULT_COLOR;
-  const widths = loaderWidths(asset);
   const hasSteps = asset.parts.some(({ step }) => step);
 
-  const [size, setSize] = useState(initialSize ?? asset.size.default);
+  const width = useSize(asset.size, initialSize);
+  const { size } = width;
   const [colorText, setColorText] = useState(startColor);
   const [color, setColor] = useState(startColor);
   const [duration, setDuration] = useState(asset.duration.default);
@@ -68,11 +69,11 @@ export function LoaderPlayground({
   const [paused, setPaused] = useState(false);
 
   const colorError = isHexColor(colorText) ? null : t("edit.colorError");
-  const invalid = colorError !== null;
+  const invalid = colorError !== null || !width.valid;
   const value = progress ?? undefined;
   const isDefault =
     colorText.toLowerCase() === DEFAULT_COLOR &&
-    size === asset.size.default &&
+    width.isDefault &&
     duration === asset.duration.default &&
     progress === null;
   const settings = { size, color, duration, value };
@@ -110,7 +111,7 @@ export function LoaderPlayground({
   function reset() {
     setColorText(DEFAULT_COLOR);
     setColor(DEFAULT_COLOR);
-    setSize(asset.size.default);
+    width.reset();
     setDuration(asset.duration.default);
     setProgress(null);
   }
@@ -192,25 +193,13 @@ export function LoaderPlayground({
               original={asset.color.default}
               onText={onColorText}
             />
-            <div className="grid min-w-0 gap-2">
-              <span id={`${ids}-size`} className={FIELD_LABEL}>
-                {t("edit.widthTitle")}
-              </span>
-              <div className="grid grid-cols-4 gap-2" role="group" aria-labelledby={`${ids}-size`}>
-                {widths.map((width) => (
-                  <button
-                    key={width}
-                    type="button"
-                    className="choice"
-                    aria-pressed={width === size}
-                    onClick={() => setSize(width)}
-                  >
-                    {width} px
-                  </button>
-                ))}
-              </div>
-              <span className={FIELD_HELP}>{t("edit.widthHelp")}</span>
-            </div>
+            <SizeField
+              label={t("edit.loaderWidth")}
+              help={t("edit.loaderWidthHelp", asset.size)}
+              presets={loaderWidths(asset)}
+              bounds={asset.size}
+              value={width}
+            />
             <div className="grid min-w-0">
               <div className="flex items-center justify-between gap-3 text-small">
                 <label className={FIELD_LABEL} htmlFor={`${ids}-duration`}>
