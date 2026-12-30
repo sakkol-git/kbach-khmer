@@ -137,7 +137,7 @@
   },
   "reference": {
     "description": "Every function, option, limit and error of the Kbach Khmer library.",
-    "lead": "Every function, option, limit and error in version {version}.",
+    "lead": "Every function, option, limit and error. A note marks what is not in version {version} on npm yet.",
     "column": {
       "option": "Option",
       "type": "Type",
