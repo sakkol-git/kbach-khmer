@@ -273,7 +273,6 @@ export function PublishAsset({ id }: { readonly id: string }) {
         />
       ) : null}
 
-      <RevisionDetails asset={app} revision={revision} />
       {publishable ? (
         <section className={cx(CARD, "grid gap-2 p-4 sm:p-5")} aria-busy={pending}>
           <button
@@ -311,6 +310,7 @@ export function PublishAsset({ id }: { readonly id: string }) {
         </section>
       ) : null}
 
+      <RevisionDetails asset={app} revision={revision} />
       <RevisionHistory events={app.history} />
     </div>
   );
