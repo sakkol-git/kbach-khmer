@@ -60,7 +60,7 @@ describe("homepage color hand-off to the playground", () => {
 it("restores valid editor sizes and rejects unsupported values", () => {
   for (const entry of homeCollection()) {
     const bounds = entry.kind === "icon" ? entry.asset.size : entry.asset.motifSize;
-    const size = entry.kind === "icon" ? 48 : 36.5;
+    const size = entry.kind === "icon" ? 128 : 36.5;
     expect(sizeFromParams(new URLSearchParams("size=" + size), entry)).toBe(size);
     for (const params of ["size=0", "size=Infinity", "size=-3", "size=90000", ""]) {
       expect(sizeFromParams(new URLSearchParams(params), entry)).toBe(bounds.default);
