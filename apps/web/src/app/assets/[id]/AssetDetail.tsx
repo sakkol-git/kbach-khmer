@@ -38,7 +38,6 @@ import { LIBRARY_VERSION } from "../../../lib/version";
 export interface AssetSlots {
   readonly breadcrumb: ReactNode;
   readonly title: ReactNode;
-  readonly credits: ReactNode;
   readonly record: ReactNode;
   /** More pieces of the same kind. */
   readonly more: ReactNode;
@@ -129,29 +128,6 @@ function Row({ term, children }: { readonly term: ReactNode; readonly children: 
       <dt className="text-fg-muted">{term}</dt>
       <dd className="m-0 min-w-0">{children}</dd>
     </div>
-  );
-}
-
-/** Who made it, where it comes from and who checked it, beside the artwork. */
-export function AssetCredits({ entry }: { readonly entry: CatalogEntry }) {
-  const t = useTranslations("asset.record");
-  return (
-    <section className="grid gap-1 text-small" aria-labelledby="credits-title">
-      <h2 id="credits-title" className="text-body">
-        {t("credits")}
-      </h2>
-      <dl className="m-0">
-        <Row term={t("creator")}>{original(entry.creator, t("notRecorded"))}</Row>
-        <Row term={t("source")}>{original(entry.source, t("none"))}</Row>
-        <Row term={t("review")}>
-          <Review entry={entry} />
-        </Row>
-        <Row term={t("terms")}>{original(entry.reuseTerms, t("noTerms"))}</Row>
-      </dl>
-      <a href="#credits" className="flex min-h-control w-fit items-center">
-        {t("full")}
-      </a>
-    </section>
   );
 }
 

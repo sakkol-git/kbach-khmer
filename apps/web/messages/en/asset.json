@@ -32,8 +32,6 @@
     "unreviewed": "No Khmer artist or specialist has reviewed it."
   },
   "record": {
-    "credits": "Credits",
-    "full": "Full record",
     "about": "About this asset",
     "creator": "Creator",
     "notRecorded": "Not recorded",
@@ -44,7 +42,6 @@
     "noReview": "None recorded",
     "reviewedOn": "{review} ({date})",
     "terms": "Reuse terms",
-    "noTerms": "Not decided. No reuse rights granted.",
     "noTermsPage": "Not decided. Nothing on this page grants reuse rights.",
     "nameKm": "Khmer name",
     "noNameKm": "No Khmer name yet.",

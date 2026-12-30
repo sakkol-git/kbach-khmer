@@ -305,7 +305,6 @@ export function Playground({ entry, slots, initialSize, initialColor }: Playgrou
               copyText={cssSnippet(render)}
             />
           </div>
-          <div className="contents print:hidden">{slots.credits}</div>
         </div>
       </div>
 

@@ -137,7 +137,7 @@ export function ExportPanel({ entry, color, size, tileHeight, loader, invalid, c
       aria-label={t("label")}
       className="export-dock lg:border-t lg:border-border-subtle lg:pt-6"
     >
-      <p className="min-w-0 text-caption text-fg-muted lg:hidden">
+      <p className="min-w-0 text-caption text-fg-muted">
         {t.rich("terms", {
           link: (chunks) => <a href="#credits">{chunks}</a>,
           terms: () =>

@@ -270,7 +270,6 @@ export function LoaderPlayground({
               copyText={render.svg}
             />
           </div>
-          <div className="contents print:hidden">{slots.credits}</div>
         </div>
       </div>
 

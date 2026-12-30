@@ -199,7 +199,6 @@ export function IconPlayground({ entry, slots, initialSize, initialColor }: Icon
               copyText={render.svg}
             />
           </div>
-          <div className="contents print:hidden">{slots.credits}</div>
         </div>
       </div>
 

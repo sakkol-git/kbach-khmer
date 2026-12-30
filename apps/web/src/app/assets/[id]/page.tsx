@@ -20,13 +20,7 @@ import { pieceFile } from "../../../lib/artwork";
 import { neighborsOf } from "../../../lib/neighbors";
 import { packageExportFromSource } from "../../../lib/studies";
 import { studyEntry } from "../../../lib/study-entries";
-import {
-  AssetBreadcrumb,
-  AssetCredits,
-  AssetRecord,
-  AssetTitle,
-  type AssetSlots,
-} from "./AssetDetail";
+import { AssetBreadcrumb, AssetRecord, AssetTitle, type AssetSlots } from "./AssetDetail";
 import { IconPlayground } from "./IconPlayground";
 import { IconPlaygroundFromParams } from "./IconPlaygroundFromParams";
 import { LoaderPlayground, LoaderPlaygroundFromParams } from "./LoaderPlayground";
@@ -130,7 +124,6 @@ export default async function AssetPage({ params, searchParams }: AssetPageProps
       </Suspense>
     ),
     title: <AssetTitle entry={entry} />,
-    credits: <AssetCredits entry={entry} />,
     record: <AssetRecord entry={entry} />,
     packageExport: packageExportFromSource(entry.publication?.sourceSha256),
   };
