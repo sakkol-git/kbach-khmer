@@ -12,6 +12,11 @@ describe("matchesSearch", () => {
     expect(matchesSearch(about, "Border YOUNG")).toBe(true);
     expect(matchesSearch(about, "young lotus")).toBe(false);
   });
+  it("finds a word in the plural", () => {
+    expect(matchesSearch(about, "borders")).toBe(true);
+    expect(matchesSearch(about, "nagas forms")).toBe(true);
+    expect(matchesSearch(about, "icons")).toBe(false);
+  });
   it("finds an ID typed with hyphens", () => {
     expect(matchesSearch(about, "young-naga")).toBe(true);
   });

@@ -6,6 +6,7 @@ import { Suspense, type CSSProperties } from "react";
 import { ClientMessages } from "../../../components/ClientMessages";
 import { CANVAS, cx } from "../../../components/ui";
 import { inkFill, inkTheme, shownInk } from "../../../lib/artwork";
+import { CATEGORY_WORDS } from "../../../lib/catalog";
 import { STUDIES, STUDY_FAMILIES, type Study } from "../../../lib/studies";
 import { DocsPage, Section } from "../parts";
 import { StudyNotice } from "./StudyNotice";
@@ -61,7 +62,9 @@ const FAMILIES = STUDY_FAMILIES.map((family) => ({
     [
       record.id,
       record.nameEn,
-      record.nameKm,
+      // The Khmer word for the category comes last and joins the name, as people type them.
+      CATEGORY_WORDS[record.kind === "horizontal-border" ? "border" : "icon"].join(" ") +
+        (record.nameKm ?? ""),
       record.romanization,
       ...record.aliases,
       family.title,

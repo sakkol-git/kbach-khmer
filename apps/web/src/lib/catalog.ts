@@ -251,7 +251,7 @@ export function filtersFromParams(params: { get(name: string): string | null }):
 }
 
 /** Words people use for a category, beside its pieces' names. English ones without a final "s". */
-const CATEGORY_WORDS: Record<CategoryId, readonly string[]> = {
+export const CATEGORY_WORDS: Record<CategoryId, readonly string[]> = {
   border: ["border", "divider", "frame", "ស៊ុម"],
   pattern: ["pattern", "background", "texture", "ក្បាច់ផ្ទៃ"],
   icon: ["icon", "រូបតំណាង"],

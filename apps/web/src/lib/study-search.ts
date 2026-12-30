@@ -15,10 +15,10 @@ const plain = (text: string) =>
     .replaceAll("-", " ")
     .toLowerCase();
 
-/** Whether each word of the search is somewhere in the text about a study. */
+/** Whether each word of the search, or its singular, is somewhere in the text about a study. */
 export function matchesSearch(about: string, query: string): boolean {
   const text = plain(about);
   return plain(query)
     .split(/\s+/)
-    .every((word) => text.includes(word));
+    .every((word) => text.includes(word) || text.includes(word.replace(/(\w{3})s$/, "$1")));
 }
