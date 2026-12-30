@@ -4,6 +4,7 @@ import {
   COLOR_PARAM,
   assetHref,
   colorFromParams,
+  completeHex,
   playgroundHref,
   sizeFromParams,
 } from "./playground-link";
@@ -13,6 +14,24 @@ import { homeCollection } from "./study-entries";
 function paramsOf(href: string): URLSearchParams {
   return new URL(href, "http://localhost").searchParams;
 }
+
+describe("a color typed or pasted into the field", () => {
+  it.each([
+    ["8B5E34", "#8B5E34"],
+    [" #8b5e34; ", "#8b5e34"],
+    ["#abc", "#aabbcc"],
+    ["F0c", "#FF00cc"],
+    ["#8B5E", "#8B5E"],
+    ["red", "red"],
+    ["", ""],
+  ])("reads %j as %j", (text, color) => {
+    expect(completeHex(text, true)).toBe(color);
+  });
+
+  it("does not finish three digits while someone types six", () => {
+    expect(completeHex("#abc", false)).toBe("#abc");
+  });
+});
 
 describe("homepage color hand-off to the playground", () => {
   it("carries a chosen color through the link and back, for every piece", () => {

@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useId } from "react";
 import { ColorDots, OriginalColor, OwnColorDot } from "../../../components/ColorPresets";
-
+import { completeHex } from "../../../lib/playground-link";
 import { FIELD_LABEL, INPUT_MONO, STATUS_ERROR } from "../../../components/ui";
 
 /** Color presets, a picker and a hex field for the same value. */
@@ -39,12 +39,15 @@ export function ColorField({
         id={id}
         className={INPUT_MONO}
         value={text}
-        onChange={(event) => onText(event.target.value.trim())}
+        onChange={(event) => {
+          const { inputType } = event.nativeEvent as InputEvent;
+          onText(completeHex(event.target.value, inputType === "insertFromPaste"));
+        }}
+        onBlur={() => onText(completeHex(text, true))}
         aria-invalid={error ? true : undefined}
         aria-describedby={error ? `${id}-msg` : undefined}
         spellCheck={false}
         autoComplete="off"
-        maxLength={7}
       />
       {error && (
         <span id={`${id}-msg`} role="status" className={STATUS_ERROR}>

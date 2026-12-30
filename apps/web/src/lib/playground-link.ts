@@ -45,6 +45,19 @@ export function sizeFromParams(
     : bounds.default;
 }
 
+/**
+ * A color as people type or paste it, in the form the library takes: `8B5E34` gets its "#", and
+ * `#abc` becomes `#aabbcc`. Three digits can be the start of six, so they wait until the text is
+ * `complete`. Any other text comes back without the spaces around it.
+ */
+export function completeHex(text: string, complete: boolean): string {
+  const value = text.trim().replace(/;$/, "");
+  const digits = /^#?((?:[0-9a-f]{3}){1,2})$/i.exec(value)?.[1];
+  if (digits?.length === 6) return `#${digits}`;
+  if (digits && complete) return `#${digits.replace(/./g, "$&$&")}`;
+  return value;
+}
+
 /** Asset page URL that keeps the catalog's search terms and a color chosen there. */
 export function assetHref(assetId: string, search: string, color: string | null): string {
   const params = new URLSearchParams(search);
