@@ -18,6 +18,20 @@ interface CopyButtonProps {
 
 type CopyState = "idle" | "copied" | "failed";
 
+/** The older way to copy, for browsers inside other apps that refuse the clipboard. */
+function copyByCommand(text: string): boolean {
+  let done = false;
+  function fill(event: ClipboardEvent) {
+    event.preventDefault();
+    event.clipboardData?.setData("text/plain", text);
+    done = event.clipboardData !== null;
+  }
+  document.addEventListener("copy", fill, { once: true });
+  const allowed = document.execCommand("copy");
+  document.removeEventListener("copy", fill);
+  return allowed && done;
+}
+
 export function CopyButton({
   text,
   disabled,
@@ -39,7 +53,7 @@ export function CopyButton({
       await navigator.clipboard.writeText(text);
       setState("copied");
     } catch {
-      setState("failed");
+      setState(copyByCommand(text) ? "copied" : "failed");
     }
     timer.current = setTimeout(() => setState("idle"), 2000);
   }
