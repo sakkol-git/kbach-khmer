@@ -22,7 +22,7 @@ import type { CatalogEntry, PublicationInfo } from "../catalog";
 import { RELEASED_ASSETS, type ReleasedAsset } from "../version";
 import type { AssetKind } from "../workflow/model";
 import { ApiError, apiUrl, decodeClaim, isApiError } from "./client";
-import { API_BASE_URL } from "./config";
+import { API_BASE_URL, RECORDED_REVIEW } from "./config";
 
 type Json = Record<string, unknown>;
 
@@ -58,7 +58,7 @@ export function publicEntry(
     approvedAt: text(review.approvedAt, "approval time") || null,
     reviewScope: text(review.scope, "review scope"),
     culturallyReviewedOn:
-      publication.culturalReview === "approved"
+      publication.culturalReview === RECORDED_REVIEW
         ? text(publication.culturallyReviewedOn, "cultural review date")
         : null,
   };
@@ -123,6 +123,7 @@ export function publicEntry(
 export interface PublicQuery {
   readonly q?: string | undefined;
   readonly kind?: AssetKind | undefined;
+  /** "approved" means any recorded approval, whatever the API calls it. */
   readonly culturalReview?: "approved" | "not-reviewed" | undefined;
   readonly page?: number | undefined;
   readonly size?: number | undefined;
@@ -206,7 +207,7 @@ export async function listPublicAssets(
     apiUrl(API_BASE_URL, "/api/public/assets", {
       q: query.q,
       kind: query.kind,
-      culturalReview: query.culturalReview,
+      culturalReview: query.culturalReview === "approved" ? RECORDED_REVIEW : query.culturalReview,
       page: query.page,
       size: query.size,
     }),

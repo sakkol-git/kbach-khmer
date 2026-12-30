@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import { studioForwarding } from "./config";
@@ -63,4 +64,27 @@ it("calls a recorded review a verification only outside a demo site", async () =
   vi.resetModules();
   vi.stubEnv("NEXT_PUBLIC_KHMERCANVAS_DEMO", "true");
   expect((await import("../catalog")).REVIEWED_TEXT).toBe("Test review only");
+});
+
+it.each([
+  [undefined, "approved", "test-review"],
+  ["true", "test-review", "approved"],
+])("shows only its own kind of recorded review, demo %s", async (demo, own, other) => {
+  vi.stubEnv("NEXT_PUBLIC_KHMERCANVAS_DEMO", demo);
+  const recorded = JSON.parse(
+    readFileSync(new URL("./recorded/public-asset.json", import.meta.url), "utf8"),
+  ) as { publication: object };
+  const { listPublicAssets, publicEntry } = await import("./public");
+  const reviewedOn = (culturalReview: string) =>
+    publicEntry({ ...recorded, publication: { ...recorded.publication, culturalReview } })
+      .publication?.culturallyReviewedOn;
+  expect(reviewedOn(own)).toBe("2026-12-28");
+  expect(reviewedOn(other)).toBeNull();
+
+  const fetched = vi
+    .fn<(url: string) => Promise<never>>()
+    .mockRejectedValue(new TypeError("offline"));
+  vi.stubGlobal("fetch", fetched);
+  await listPublicAssets({ culturalReview: "approved" }).catch(() => undefined);
+  expect(fetched.mock.calls[0]?.[0]).toContain(`culturalReview=${own}`);
 });

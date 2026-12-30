@@ -21,6 +21,9 @@ export const API_BASE_URL = (
  */
 export const DEMO_SITE = process.env.NEXT_PUBLIC_KHMERCANVAS_DEMO === "true";
 
+/** What the API calls a recorded cultural approval: a demo's are only tests. */
+export const RECORDED_REVIEW = DEMO_SITE ? "test-review" : "approved";
+
 /**
  * Where the browser sends Studio requests. On a demo site that is the website's
  * own address, which next.config.ts forwards to the API: the website and the
