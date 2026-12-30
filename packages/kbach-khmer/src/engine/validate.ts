@@ -3,10 +3,12 @@ import {
   type BorderShape,
   type Drawing,
   ICON_SCHEMA_VERSION,
+  PATTERN_SCHEMA_VERSION,
   TECHNICAL_LIMITS,
   type HorizontalBorderAsset,
   type IconAsset,
   type OutlineContour,
+  type RepeatingPatternAsset,
 } from "./contract.js";
 import { KbachKhmerError } from "./errors.js";
 import { shapeBounds, type ShapeBounds } from "./geometry.js";
@@ -318,25 +320,11 @@ function validateProvenanceAndReview(asset: UnknownRecord): void {
   }
 }
 
-/**
- * Validate an unknown value against the horizontal border contract and return
- * it typed. Throws {@link KbachKhmerError} describing the first problem found.
- *
- * Shapes must lie inside the repeat unit so that tiles join edge to edge
- * without depending on overflow behaviour.
- */
-export function validateBorderAsset(value: unknown): HorizontalBorderAsset {
-  const asset = expectObject(value, "asset");
-
-  // Check the schema version first so a future schema reports the real problem.
-  if (asset.schemaVersion !== BORDER_SCHEMA_VERSION) {
-    throw new KbachKhmerError(
-      "UNSUPPORTED_SCHEMA_VERSION",
-      "asset.schemaVersion",
-      `schema version ${JSON.stringify(asset.schemaVersion)} is not supported; this engine supports version ${BORDER_SCHEMA_VERSION}`,
-    );
-  }
-
+/** The fields that borders and patterns share: one repeat unit and its motif sizes. */
+function validateRepeatingAsset(
+  asset: UnknownRecord,
+  kind: "horizontal-border" | "repeating-pattern",
+): void {
   expectKeys(asset, "asset", [
     "schemaVersion",
     "kind",
@@ -351,7 +339,7 @@ export function validateBorderAsset(value: unknown): HorizontalBorderAsset {
     "review",
   ]);
 
-  if (asset.kind !== "horizontal-border") invalid("asset.kind", 'must be "horizontal-border"');
+  if (asset.kind !== kind) invalid("asset.kind", `must be "${kind}"`);
 
   validateIdentity(asset);
 
@@ -383,8 +371,50 @@ export function validateBorderAsset(value: unknown): HorizontalBorderAsset {
   expectInRange(def, "asset.motifSize.default", min, max);
 
   validateProvenanceAndReview(asset);
+}
 
+/**
+ * Validate an unknown value against the horizontal border contract and return
+ * it typed. Throws {@link KbachKhmerError} describing the first problem found.
+ *
+ * Shapes must lie inside the repeat unit so that tiles join edge to edge
+ * without depending on overflow behaviour.
+ */
+export function validateBorderAsset(value: unknown): HorizontalBorderAsset {
+  const asset = expectObject(value, "asset");
+
+  // Check the schema version first so a future schema reports the real problem.
+  if (asset.schemaVersion !== BORDER_SCHEMA_VERSION) {
+    throw new KbachKhmerError(
+      "UNSUPPORTED_SCHEMA_VERSION",
+      "asset.schemaVersion",
+      `schema version ${JSON.stringify(asset.schemaVersion)} is not supported; this engine supports version ${BORDER_SCHEMA_VERSION}`,
+    );
+  }
+  validateRepeatingAsset(asset, "horizontal-border");
   return value as HorizontalBorderAsset;
+}
+
+/**
+ * Validate an unknown value against the repeating pattern contract and return
+ * it typed. Throws {@link KbachKhmerError} describing the first problem found.
+ *
+ * Shapes must lie inside the repeat unit. A motif that crosses an edge is
+ * therefore cut there, with the rest of it at the opposite edge. This function
+ * cannot tell whether such halves match: that needs a look at the drawing.
+ */
+export function validatePatternAsset(value: unknown): RepeatingPatternAsset {
+  const asset = expectObject(value, "asset");
+
+  if (asset.schemaVersion !== PATTERN_SCHEMA_VERSION) {
+    throw new KbachKhmerError(
+      "UNSUPPORTED_SCHEMA_VERSION",
+      "asset.schemaVersion",
+      `schema version ${JSON.stringify(asset.schemaVersion)} is not supported; this engine supports pattern version ${PATTERN_SCHEMA_VERSION}`,
+    );
+  }
+  validateRepeatingAsset(asset, "repeating-pattern");
+  return value as RepeatingPatternAsset;
 }
 
 /**

@@ -10,9 +10,19 @@ import { definitionSha256, exportNameFor } from "./release.mjs";
 const MOTIF_SIZE = { default: 96, min: 16, max: 256 };
 const ICON_SIZE = { default: 48, min: 16, max: 256 };
 
+/** The library type and check of each kind of study. */
+export const STUDY_KINDS = {
+  icon: { type: "IconAsset", validate: "validateIconAsset" },
+  "horizontal-border": { type: "HorizontalBorderAsset", validate: "validateBorderAsset" },
+  "repeating-pattern": { type: "RepeatingPatternAsset", validate: "validatePatternAsset" },
+};
+
 /** The library definition of one study, from its record and SVG file. */
 export function studyDefinition(record, svg, { importSvg, library }) {
-  const result = importSvg(svg, { kind: record.kind });
+  // The importer has no pattern kind yet. A pattern file follows the same rule
+  // as a border file: the viewBox is one repeat unit, edge to edge.
+  const importKind = record.kind === "icon" ? "icon" : "horizontal-border";
+  const result = importSvg(svg, { kind: importKind });
   if (!result.ok) {
     throw new Error(`${record.id}: ${result.issues.map((issue) => issue.message).join(" ")}`);
   }
@@ -38,7 +48,7 @@ export function studyDefinition(record, svg, { importSvg, library }) {
     },
     review: { status: "not-reviewed" },
   };
-  return (isIcon ? library.validateIconAsset : library.validateBorderAsset)(definition);
+  return library[STUDY_KINDS[record.kind].validate](definition);
 }
 
 /** The public record of one study: everything known about it, and what is not. */
@@ -58,7 +68,7 @@ export function studyEntry(record, svg, definition) {
 }
 
 export function studySource(entry, definition) {
-  const type = definition.kind === "icon" ? "IconAsset" : "HorizontalBorderAsset";
+  const { type } = STUDY_KINDS[definition.kind];
   return `/**
  * ${entry.nameEn}${entry.nameKm ? ` (${entry.nameKm})` : ""}: an AI-drawn study, NOT culturally reviewed.
  *
@@ -69,6 +79,19 @@ import type { ${type} } from "../engine/contract.js";
 
 export const ${entry.exportName}: ${type} = ${JSON.stringify(definition)};
 `;
+}
+
+/**
+ * The content of studies.json. Patterns have their own list, so that a reader
+ * of `studies` made for borders and icons never meets a kind it cannot draw.
+ */
+export function studiesFile(entries) {
+  const isPattern = ({ kind }) => kind === "repeating-pattern";
+  return {
+    studiesVersion: 1,
+    studies: entries.filter((entry) => !isPattern(entry)),
+    patterns: entries.filter(isPattern),
+  };
 }
 
 /** package.json with one export for each study. */

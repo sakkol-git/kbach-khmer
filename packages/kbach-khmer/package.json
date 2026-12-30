@@ -140,6 +140,10 @@
       "types": "./dist/studies/jasmine-net-border.d.ts",
       "import": "./dist/studies/jasmine-net-border.js"
     },
+    "./studies/jasmine-net-pattern": {
+      "types": "./dist/studies/jasmine-net-pattern.d.ts",
+      "import": "./dist/studies/jasmine-net-pattern.js"
+    },
     "./studies/water-ripple-border": {
       "types": "./dist/studies/water-ripple-border.d.ts",
       "import": "./dist/studies/water-ripple-border.js"

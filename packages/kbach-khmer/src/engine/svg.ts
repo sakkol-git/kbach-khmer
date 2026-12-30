@@ -4,6 +4,7 @@ import {
   type HorizontalBorderAsset,
   type IconAsset,
   type OutlineContour,
+  type RepeatingPatternAsset,
 } from "./contract.js";
 import { KbachKhmerError } from "./errors.js";
 import { escapeXmlAttribute, formatNumber as n } from "./format.js";
@@ -13,22 +14,26 @@ export const SVG_NAMESPACE = "http://www.w3.org/2000/svg";
 
 type Point = readonly [number, number];
 
-/** Placement of one repeat unit: user-space point (x, y) maps to (dx + x·scale, y·scale). */
+/** What a border and a pattern have in common for drawing. */
+type RepeatingAsset = HorizontalBorderAsset | RepeatingPatternAsset;
+
+/** Placement of one repeat unit: user-space point (x, y) maps to (dx + x·scale, dy + y·scale). */
 interface Placement {
   readonly dx: number;
+  readonly dy: number;
   readonly scale: number;
 }
 
-function polygonPath(points: readonly Point[], { dx, scale }: Placement): string {
+function polygonPath(points: readonly Point[], { dx, dy, scale }: Placement): string {
   // Wind every subpath clockwise so that overlapping shapes form a union under
   // the default `nonzero` fill rule instead of cancelling each other out.
   const ordered = polygonArea2(points) < 0 ? [...points].reverse() : points;
-  const coords = ordered.map(([x, y]) => `${n(dx + x * scale)} ${n(y * scale)}`);
+  const coords = ordered.map(([x, y]) => `${n(dx + x * scale)} ${n(dy + y * scale)}`);
   return `M${coords.join("L")}Z`;
 }
 
-function contourPath(contour: OutlineContour, { dx, scale }: Placement): string {
-  const at = (x: number, y: number) => `${n(dx + x * scale)} ${n(y * scale)}`;
+function contourPath(contour: OutlineContour, { dx, dy, scale }: Placement): string {
+  const at = (x: number, y: number) => `${n(dx + x * scale)} ${n(dy + y * scale)}`;
   // Solid contours wind clockwise like every other shape, holes the other way.
   // Under `nonzero` a hole then cuts its own outline only: another shape drawn
   // over the opening still shows, as it does when shapes are painted in turn.
@@ -59,9 +64,9 @@ function shapePath(shape: BorderShape, placement: Placement): string {
     case "outline":
       return shape.contours.map((contour) => contourPath(contour, placement)).join("");
     case "circle": {
-      const { dx, scale } = placement;
+      const { dx, dy, scale } = placement;
       const cx = dx + shape.cx * scale;
-      const cy = shape.cy * scale;
+      const cy = dy + shape.cy * scale;
       const r = n(shape.r * scale);
       // Two clockwise half-circle arcs (sweep-flag 1).
       return (
@@ -79,7 +84,7 @@ function shapesPath(shapes: readonly BorderShape[], placement: Placement): strin
 }
 
 /** Path data for every shape of one repeat unit at the given placement. */
-function repeatUnitPath(asset: HorizontalBorderAsset, placement: Placement): string {
+function repeatUnitPath(asset: RepeatingAsset, placement: Placement): string {
   return shapesPath(asset.shapes, placement);
 }
 
@@ -99,7 +104,7 @@ function pathElement(color: string, d: string): string {
  * assets can share a document without collisions.
  */
 export function tileSvg(
-  asset: HorizontalBorderAsset,
+  asset: RepeatingAsset,
   color: string,
   tileWidth: number,
   tileHeight: number,
@@ -122,7 +127,7 @@ export function spacedTileSvg(
 }
 
 function unitSvg(
-  asset: HorizontalBorderAsset,
+  asset: RepeatingAsset,
   color: string,
   imageWidth: number,
   imageHeight: number,
@@ -130,7 +135,52 @@ function unitSvg(
 ): string {
   return (
     `<svg xmlns="${SVG_NAMESPACE}" width="${n(imageWidth)}" height="${n(imageHeight)}" viewBox="0 0 ${n(asset.repeatUnit.width)} ${n(viewHeight)}">` +
-    pathElement(color, repeatUnitPath(asset, { dx: 0, scale: 1 })) +
+    pathElement(color, repeatUnitPath(asset, { dx: 0, dy: 0, scale: 1 })) +
+    `</svg>`
+  );
+}
+
+/**
+ * Path data for `rows` rows of `columns` repeat units, row by row. Stops with
+ * an error as soon as the file would pass the size limit, before working out
+ * the rest. `remedy` tells the caller what to change.
+ */
+function repeatedPath(
+  asset: RepeatingAsset,
+  tileWidth: number,
+  tileHeight: number,
+  columns: number,
+  rows: number,
+  remedy: string,
+): string {
+  const scale = tileWidth / asset.repeatUnit.width;
+  const tileCount = columns * rows;
+  const parts: string[] = [];
+  let length = 0;
+  for (let i = 0; i < tileCount; i += 1) {
+    const dx = (i % columns) * tileWidth;
+    const dy = Math.floor(i / columns) * tileHeight;
+    const part = repeatUnitPath(asset, { dx, dy, scale });
+    // Path data is plain ASCII, so its length is its size in bytes.
+    length += part.length;
+    if (length > TECHNICAL_LIMITS.maxExportBytes) {
+      const megabytes = (bytes: number) => (bytes / 1e6).toFixed(1);
+      const estimate = Math.max((length / (i + 1)) * tileCount, length);
+      throw new KbachKhmerError(
+        "EXPORT_TOO_LARGE",
+        "options.width",
+        `${tileCount} repeats of this motif would make a file of about ${megabytes(estimate)} MB; the limit is ${megabytes(TECHNICAL_LIMITS.maxExportBytes)} MB. ${remedy}`,
+      );
+    }
+    parts.push(part);
+  }
+  return parts.join("");
+}
+
+function repeatedSvg(color: string, d: string, width: number, height: number): string {
+  return (
+    `<svg xmlns="${SVG_NAMESPACE}" width="${n(width)}" height="${n(height)}" viewBox="0 0 ${n(width)} ${n(height)}">` +
+    pathElement(color, d) +
     `</svg>`
   );
 }
@@ -153,30 +203,31 @@ export function borderSvg(
   outputWidth: number,
   outputHeight: number,
 ): { svg: string; tileCount: number } {
-  const scale = tileWidth / asset.repeatUnit.width;
   const tileCount = Math.ceil(outputWidth / tileWidth);
-  const parts: string[] = [];
-  let length = 0;
-  for (let i = 0; i < tileCount; i += 1) {
-    const part = repeatUnitPath(asset, { dx: i * tileWidth, scale });
-    // Path data is plain ASCII, so its length is its size in bytes.
-    length += part.length;
-    if (length > TECHNICAL_LIMITS.maxExportBytes) {
-      const megabytes = (bytes: number) => (bytes / 1e6).toFixed(1);
-      const estimate = Math.max((length / (i + 1)) * tileCount, length);
-      throw new KbachKhmerError(
-        "EXPORT_TOO_LARGE",
-        "options.width",
-        `${tileCount} repeats of this motif would make a file of about ${megabytes(estimate)} MB; the limit is ${megabytes(TECHNICAL_LIMITS.maxExportBytes)} MB. Use a larger motif size or a narrower border`,
-      );
-    }
-    parts.push(part);
-  }
-  const svg =
-    `<svg xmlns="${SVG_NAMESPACE}" width="${n(outputWidth)}" height="${n(outputHeight)}" viewBox="0 0 ${n(outputWidth)} ${n(outputHeight)}">` +
-    pathElement(color, parts.join("")) +
-    `</svg>`;
-  return { svg, tileCount };
+  const remedy = "Use a larger motif size or a narrower border";
+  const d = repeatedPath(asset, tileWidth, 0, tileCount, 1, remedy);
+  return { svg: repeatedSvg(color, d, outputWidth, outputHeight), tileCount };
+}
+
+/**
+ * A surface of `outputWidth` × `outputHeight` pixels filled with a pattern, row
+ * by row from the top-left corner, matching `background-repeat: repeat`. Units
+ * at the right and bottom are clipped by the SVG viewport. Coordinates are
+ * written out as in {@link borderSvg}.
+ */
+export function patternSvg(
+  asset: RepeatingPatternAsset,
+  color: string,
+  tileWidth: number,
+  tileHeight: number,
+  outputWidth: number,
+  outputHeight: number,
+): { svg: string; columns: number; rows: number } {
+  const columns = Math.ceil(outputWidth / tileWidth);
+  const rows = Math.ceil(outputHeight / tileHeight);
+  const remedy = "Use a larger motif size or a smaller area";
+  const d = repeatedPath(asset, tileWidth, tileHeight, columns, rows, remedy);
+  return { svg: repeatedSvg(color, d, outputWidth, outputHeight), columns, rows };
 }
 
 /**
@@ -200,7 +251,7 @@ export function iconSvg(
       : `role="img" aria-label="${escapeXmlAttribute(label)}"`;
   return (
     `<svg xmlns="${SVG_NAMESPACE}" width="${n(size)}" height="${n(size)}" viewBox="0 0 ${grid} ${grid}" ${a11y}>` +
-    pathElement(color, shapesPath(asset.shapes, { dx: 0, scale: 1 })) +
+    pathElement(color, shapesPath(asset.shapes, { dx: 0, dy: 0, scale: 1 })) +
     `</svg>`
   );
 }
@@ -219,7 +270,7 @@ export function drawingSvg(
 ): string {
   return (
     `<svg xmlns="${SVG_NAMESPACE}" width="${n(outputWidth)}" height="${n(outputHeight)}" viewBox="0 0 ${n(width)} ${n(height)}" aria-hidden="true">` +
-    pathElement(color, shapesPath(shapes, { dx: 0, scale: 1 })) +
+    pathElement(color, shapesPath(shapes, { dx: 0, dy: 0, scale: 1 })) +
     `</svg>`
   );
 }

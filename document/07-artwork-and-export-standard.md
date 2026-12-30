@@ -11,7 +11,7 @@
 | Corner | Declare intended corner, anchor and permitted transformations; review mirroring or rotation before supporting them |
 | Textile pattern | Declare tile bounds and supported repetition axes; verify every repeating edge |
 
-The first implementation supports the pilot horizontal border. Add other types with their own representative artwork and acceptance examples.
+The first implementation supports the pilot horizontal border. Since 30 December 2026 the library also supports textile and other surface patterns as `repeating-pattern`, which always repeats in both directions. The API and the website do not support it yet. An asset that repeats along a line is a border; one that repeats in both directions is a pattern. Add other types with their own representative artwork and acceptance examples.
 
 ## Source preparation
 

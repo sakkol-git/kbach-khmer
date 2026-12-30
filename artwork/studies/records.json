@@ -1043,6 +1043,47 @@
     "culturalReview": "not-reviewed"
   },
   {
+    "id": "jasmine-net-pattern",
+    "revision": "study-1",
+    "kind": "repeating-pattern",
+    "nameEn": "Jasmine net pattern",
+    "nameKm": "ក្បាច់ក្រឡាផ្កាម្លិះ",
+    "romanization": "Kbach Krala Phka Mlis",
+    "aliases": ["jasmine lattice"],
+    "family": "Weaving patterns",
+    "summary": "A diagonal net of jasmine buds with a flower at each crossing, repeating in every direction. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+    "creator": "Claude (AI), for the KhmerCanvas project",
+    "contributors": [],
+    "source": "New drawing, not traced or copied. The flower comes from this project's own study jasmine-net-border; the buds and diamonds were redrawn. Reference for the form: the name itself and its French name. The pattern in the book was not copied, and its plate was not checked.",
+    "reuseTerms": "Not decided. Demo and evaluation use only.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 30 December 2026. No third-party artwork was copied or traced.",
+    "minimumSize": "64 px per repeat",
+    "culturalClaims": [
+      {
+        "kind": "documented",
+        "statement": "The Khmer name ក្បាច់ក្រឡាផ្កាម្លិះ is recorded for an embroidery pattern, with the French name “Filet en pétales de jasmin”.",
+        "source": "Princess Norodom Rasmi Sobbhana, Motifs décoratifs khmers (Khmer embroidery patterns), Angkor Database edition: https://angkordatabase.asia/books/motifs-decoratifs-khmers-a-lusage-de-la-broderie-khmer-embroidery-patterns (Part II, no. 30, stitch list)",
+        "scope": "The name as used in this embroidery pattern book"
+      },
+      {
+        "kind": "project-choice",
+        "statement": "Two buds make each side of the net, tip to tip, so that no shape is cut where the pattern repeats.",
+        "source": "Designer's own decision for this drawing, 30 December 2026.",
+        "scope": "This drawing only"
+      },
+      {
+        "kind": "project-choice",
+        "statement": "Every second flower is turned upside down, so the pattern has no top or bottom.",
+        "source": "Designer's own decision for this drawing, 30 December 2026.",
+        "scope": "This drawing only"
+      }
+    ],
+    "openQuestions": [
+      "The source gives the name but does not say whether the net fills a surface or only a band. A specialist should confirm the usual form."
+    ],
+    "culturalReview": "not-reviewed"
+  },
+  {
     "id": "water-ripple-border",
     "revision": "study-1",
     "kind": "horizontal-border",

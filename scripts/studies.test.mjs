@@ -7,13 +7,14 @@ import { readdirSync, readFileSync } from "node:fs";
 import { test } from "node:test";
 import * as library from "../packages/kbach-khmer/dist/index.js";
 import { importSvg } from "../packages/svg-import/dist/index.js";
-import { studyDefinition, studyEntry } from "./lib/studies.mjs";
+import { studiesFile, studyDefinition, studyEntry } from "./lib/studies.mjs";
 
 const artwork = new URL("../artwork/studies/", import.meta.url);
 const target = new URL("../packages/kbach-khmer/", import.meta.url);
 const read = (path, base) => JSON.parse(readFileSync(new URL(path, base), "utf8"));
 const records = read("records.json", artwork);
-const { studies } = read("studies.json", target);
+const published = read("studies.json", target);
+const studies = [...published.studies, ...published.patterns];
 
 test("every record has one drawing, one source file and one package export", () => {
   const ids = records.map(({ id }) => id).sort();
@@ -31,14 +32,22 @@ test("every record has one drawing, one source file and one package export", () 
 });
 
 test("the package holds exactly what the drawings and records give", async () => {
-  for (const [index, record] of records.entries()) {
+  const entries = [];
+  for (const record of records) {
     const svg = readFileSync(new URL(`${record.id}.svg`, artwork));
     const definition = studyDefinition(record, svg, { importSvg, library });
     const entry = studyEntry(record, svg, definition);
-    assert.deepEqual(studies[index], entry);
+    entries.push(entry);
     const module = await import(new URL(`src/studies/${record.id}.ts`, target).href);
     assert.deepEqual(module[entry.exportName], definition);
   }
+  assert.deepEqual(published, studiesFile(entries));
+});
+
+test("patterns are listed apart from the borders and icons", () => {
+  const kinds = (list) => [...new Set(list.map(({ kind }) => kind))].sort();
+  assert.deepEqual(kinds(published.studies), ["horizontal-border", "icon"]);
+  assert.deepEqual(kinds(published.patterns), ["repeating-pattern"]);
 });
 
 test("every study has a complete record and says that nobody reviewed it", () => {

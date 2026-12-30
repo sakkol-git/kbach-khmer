@@ -51,6 +51,10 @@ describe("Node.js import and rendering without browser globals", () => {
       lib.KbachKhmerError,
     );
 
+    const { devBrickPattern } = await import("./fixtures/dev-brick-pattern.js");
+    expect(lib.renderPattern(devBrickPattern).backgroundRepeat).toBe("repeat");
+    expect(lib.exportPatternSvg(devBrickPattern, { width: 80, height: 40 }).rows).toBe(2);
+
     const { devDoorway } = await import("./fixtures/dev-doorway.js");
     const icon = lib.renderIcon(devDoorway, { size: 32, color: "#224466" });
     expect(icon.svg).toContain('width="32" height="32"');
@@ -62,16 +66,20 @@ describe("Node.js import and rendering without browser globals", () => {
       "BORDER_SCHEMA_VERSION",
       "ICON_SCHEMA_VERSION",
       "KbachKhmerError",
+      "PATTERN_SCHEMA_VERSION",
       "TECHNICAL_LIMITS",
       "exportBorderSvg",
+      "exportPatternSvg",
       "isHexColor",
       "renderBorder",
       "renderDrawing",
       "renderIcon",
+      "renderPattern",
       "shapeBounds",
       "validateBorderAsset",
       "validateDrawing",
       "validateIconAsset",
+      "validatePatternAsset",
     ]);
   });
 });

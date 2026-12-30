@@ -1,9 +1,10 @@
 # Studies
 
-128 drawings of named Khmer ornaments and national or heritage objects, made by an AI to test the whole path from an SVG file to the
+129 drawings of named Khmer ornaments and national or heritage objects, made by an AI to test the whole path from an SVG file to the
 catalog and the package. **No Khmer artist or specialist has reviewed them.**
 
-- `<id>.svg` is the drawing: one color, filled shapes only. A border file holds one repeat unit.
+- `<id>.svg` is the drawing: one color, filled shapes only. A border or pattern file holds one
+  repeat unit. A pattern also joins from top to bottom.
 - `records.json` is the record of each piece: names, family, summary, creator, source, reuse terms,
   permission, cultural statements with source and scope, open questions and smallest size.
 
@@ -19,7 +20,8 @@ To send them through Studio's test accounts on a local or demo API:
 pnpm submit:studies --api http://localhost:8085
 ```
 
-Every review the script records says that it is simulated. A real release needs a real reviewer.
+The script leaves out repeating patterns, because the API does not accept them yet. Every review it
+records says that it is simulated. A real release needs a real reviewer.
 
 ## Names
 
@@ -81,6 +83,7 @@ Each question below needs a Khmer specialist or proofreader.
 - `scattered-stars-border` (ក្បាច់រាយផ្កាយ): The Khmer name speaks of stars and the French name of a ceiling rose. A specialist should confirm the usual form.
 - `chan-lantern-border` (ក្បាច់គោមផ្កាចន្ទន៍): The book uses this name twice, in Part I no. 5 and Part II no. 26, with different French names. One drawing stands for both.
 - `checkered-border` (ក្បាច់ប្រចាំយាម): The Khmer name may also mean one flower set at fixed points. A specialist should confirm the usual form.
+- `jasmine-net-pattern` (ក្បាច់ក្រឡាផ្កាម្លិះ): The source gives the name but does not say whether the net fills a surface or only a band. A specialist should confirm the usual form.
 - `embroidered-screen-border` (ក្បាច់ភុតតាន): The source gives the name but does not describe the shape. A specialist should confirm the usual form.
 - `jewelled-tiara-border` (ក្បាច់មណីពន្ធ): The source gives the name but does not describe the shape. A specialist should confirm the usual form.
 - `peacock-wing-border` (ក្បាច់គ្រីបក្ងោក): The Khmer name speaks of a peacock and the French name of a climbing flower. A specialist should confirm what the pattern shows.

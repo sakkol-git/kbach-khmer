@@ -12,12 +12,20 @@ export type {
   BorderRender,
   BorderSvgExport,
 } from "./engine/render.js";
+export { renderPattern, exportPatternSvg } from "./engine/pattern.js";
+export type {
+  RenderPatternOptions,
+  ExportPatternSvgOptions,
+  PatternRender,
+  PatternSvgExport,
+} from "./engine/pattern.js";
 export { renderIcon } from "./engine/icon.js";
 export type { RenderIconOptions, IconRender } from "./engine/icon.js";
 export { renderDrawing } from "./engine/drawing.js";
 export type { RenderDrawingOptions, DrawingRender } from "./engine/drawing.js";
 export {
   validateBorderAsset,
+  validatePatternAsset,
   validateIconAsset,
   validateDrawing,
   isHexColor,
@@ -26,9 +34,15 @@ export { shapeBounds } from "./engine/geometry.js";
 export type { ShapeBounds } from "./engine/geometry.js";
 export { KbachKhmerError } from "./engine/errors.js";
 export type { KbachKhmerErrorCode } from "./engine/errors.js";
-export { BORDER_SCHEMA_VERSION, ICON_SCHEMA_VERSION, TECHNICAL_LIMITS } from "./engine/contract.js";
+export {
+  BORDER_SCHEMA_VERSION,
+  PATTERN_SCHEMA_VERSION,
+  ICON_SCHEMA_VERSION,
+  TECHNICAL_LIMITS,
+} from "./engine/contract.js";
 export type {
   HorizontalBorderAsset,
+  RepeatingPatternAsset,
   BorderShape,
   OutlineContour,
   OutlineSegment,

@@ -146,6 +146,41 @@ export interface HorizontalBorderAsset {
   readonly review: { readonly status: AssetReviewStatus };
 }
 
+/** The only pattern schema version this release of the engine understands. */
+export const PATTERN_SCHEMA_VERSION = 1;
+
+/**
+ * A single-color pattern that repeats both sideways and downwards, to fill a
+ * surface. This is the difference from a border, which repeats sideways only:
+ * a border has a top and a bottom, and a pattern has neither.
+ *
+ * The same motif may exist as both. They are separate assets, because the
+ * edge lines of a border become stripes when it is stacked in rows.
+ */
+export interface RepeatingPatternAsset {
+  readonly schemaVersion: typeof PATTERN_SCHEMA_VERSION;
+  readonly kind: "repeating-pattern";
+  /** Stable machine identifier, kept across revisions. Lowercase kebab-case. */
+  readonly id: string;
+  /** Identifier of this exact geometry and metadata revision. */
+  readonly revision: string;
+  /** Plain technical label for developers. Not a reviewed Khmer or English name. */
+  readonly label: string;
+  /**
+   * Size of one repeat unit in user units. The SVG viewBox of a single tile is
+   * `0 0 width height`. Tiles join on all four edges: left to right and top to
+   * bottom.
+   */
+  readonly repeatUnit: { readonly width: number; readonly height: number };
+  readonly shapes: readonly BorderShape[];
+  /** The single editable color slot. */
+  readonly color: { readonly default: string };
+  /** Supported motif sizes, as for a border: the rendered width of ONE repeat unit. */
+  readonly motifSize: { readonly default: number; readonly min: number; readonly max: number };
+  readonly provenance: AssetProvenance;
+  readonly review: { readonly status: AssetReviewStatus };
+}
+
 /** The only icon schema version this release of the engine understands. */
 export const ICON_SCHEMA_VERSION = 1;
 
@@ -211,7 +246,7 @@ export const TECHNICAL_LIMITS = Object.freeze({
   /** Largest standalone export width or height, in pixels. */
   maxExportDimension: 8192,
   /**
-   * Largest SVG file `exportBorderSvg` writes, in bytes. A detailed motif
+   * Largest SVG file `exportBorderSvg` or `exportPatternSvg` writes, in bytes. A detailed motif
    * repeated thousands of times would otherwise produce a file that browsers
    * and drawing programs struggle to open.
    */

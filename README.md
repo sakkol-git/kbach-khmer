@@ -10,9 +10,9 @@ reviewed Khmer ornament and documented design principles in digital interfaces. 
 the core product. A website provides discovery, documentation and customization. A future
 backend will manage artwork, metadata, review and publication.
 
-> **Current stage: first web client on the engineering foundation.** The library renders a
-> horizontal repeating border from a validated asset definition, and the website in `apps/web`
-> offers a catalog, playground and documentation. The package's only artwork is 128
+> **Current stage: first web client on the engineering foundation.** The library renders
+> horizontal borders, repeating patterns and icons from validated asset definitions, and the website in `apps/web`
+> offers a catalog, playground and documentation. The package's only artwork is 129
 > **AI-drawn studies** of named Khmer ornaments. **No Khmer artist or specialist has reviewed
 > them.** Reviewed Khmer artwork in the package is still to come. See the
 > [foundation implementation record](document/11-foundation-implementation-record.md) and the
@@ -137,7 +137,7 @@ Anyone with access to the simulator can select its administrator. No live MEAKEA
 ## Status and open decisions
 
 - **Artwork and cultural review.** No approved Khmer artwork exists in the repository yet.
-  [`artwork/studies`](artwork/studies/README.md) holds 128 AI-drawn studies of named Khmer ornaments
+  [`artwork/studies`](artwork/studies/README.md) holds 129 AI-drawn studies of named Khmer ornaments
   and heritage. No Khmer artist or specialist has reviewed them. The pilot motif, permissions and
   reviewers are pending (documents 06 and 10).
 - **Future work.** Live provider approval and connection, object storage, deployment, a Khmer

@@ -8,8 +8,8 @@
  * 3. Install the tarball into a temporary consumer project OUTSIDE the
  *    workspace with npm, so no workspace link or source alias is involved.
  * 4. In a bare Node.js process with browser/network globals made to throw,
- *    import the root, every study and released asset, render borders
- *    and icons, and check restricted exports. Released assets and studies must
+ *    import the root, every study and released asset, render borders,
+ *    patterns and icons, and check restricted exports. Released assets and studies must
  *    match their recorded checksums, and studies must say they are unreviewed.
  * 5. Type-check a TypeScript consumer against the packed declarations using
  *    `moduleResolution: "nodenext"`.
@@ -46,7 +46,8 @@ const keep = options.keep || options.work !== undefined;
 const { assets: released } = JSON.parse(
   readFileSync(join(pkgDir, "release-manifest.json"), "utf8"),
 );
-const { studies } = JSON.parse(readFileSync(join(pkgDir, "studies.json"), "utf8"));
+const studiesFile = JSON.parse(readFileSync(join(pkgDir, "studies.json"), "utf8"));
+const studies = [...studiesFile.studies, ...studiesFile.patterns];
 
 function run(cmd, args, cwd, options = {}) {
   console.log(`$ ${cmd} ${args.join(" ")}  (in ${cwd})`);
@@ -100,6 +101,7 @@ try {
     "package/dist/engine/geometry.d.ts",
     "package/dist/engine/icon.d.ts",
     "package/dist/engine/options.d.ts",
+    "package/dist/engine/pattern.d.ts",
     "package/dist/engine/render.d.ts",
     "package/dist/engine/svg.d.ts",
     "package/dist/engine/validate.d.ts",
@@ -177,24 +179,31 @@ for (const entry of manifest.assets) {
 }
 console.log("  ✓ " + manifest.assets.length + " released assets import, match the manifest and render");
 
-const { default: { studies } } = await import("kbach-khmer/studies.json", { with: { type: "json" } });
+const { default: { studies: bordersAndIcons, patterns } } = await import("kbach-khmer/studies.json", { with: { type: "json" } });
+const studies = [...bordersAndIcons, ...patterns];
+const checks = {
+  icon: (asset) => [lib.validateIconAsset(asset), lib.renderIcon(asset).svg],
+  "horizontal-border": (asset) => [lib.validateBorderAsset(asset), lib.renderBorder(asset).cssText],
+  "repeating-pattern": (asset) => [lib.validatePatternAsset(asset), lib.renderPattern(asset).cssText],
+};
 for (const entry of studies) {
   const { [entry.exportName]: asset, ...rest } = await import(entry.importPath);
   assert.deepEqual(Object.keys(rest), [], entry.id + " exports only " + entry.exportName);
-  const isIcon = entry.kind === "icon";
-  assert.equal((isIcon ? lib.validateIconAsset : lib.validateBorderAsset)(asset), asset);
+  const [validated, output] = checks[entry.kind](asset);
+  assert.equal(validated, asset);
+  assert.ok(output);
   assert.equal(asset.provenance.kind, "development-fixture");
   assert.equal(asset.review.status, "not-reviewed");
   assert.equal(entry.culturalReview, "not-reviewed");
   assert.equal(createHash("sha256").update(canonicalJson(asset)).digest("hex"), entry.definitionSha256);
-  assert.ok(isIcon ? lib.renderIcon(asset).svg : lib.renderBorder(asset).cssText);
 }
 console.log("  ✓ " + studies.length + " studies import, match their records, render and say they are unreviewed");
 
 assert.deepEqual(Object.keys(lib).sort(), [
-  "BORDER_SCHEMA_VERSION", "ICON_SCHEMA_VERSION", "KbachKhmerError", "TECHNICAL_LIMITS",
-  "exportBorderSvg", "isHexColor", "renderBorder", "renderDrawing", "renderIcon",
-  "shapeBounds", "validateBorderAsset", "validateDrawing", "validateIconAsset",
+  "BORDER_SCHEMA_VERSION", "ICON_SCHEMA_VERSION", "KbachKhmerError", "PATTERN_SCHEMA_VERSION",
+  "TECHNICAL_LIMITS", "exportBorderSvg", "exportPatternSvg", "isHexColor", "renderBorder",
+  "renderDrawing", "renderIcon", "renderPattern", "shapeBounds", "validateBorderAsset",
+  "validateDrawing", "validateIconAsset", "validatePatternAsset",
 ]);
 console.log("  ✓ root exports the public API only (no artwork)");
 
@@ -209,6 +218,12 @@ const file = lib.exportBorderSvg(kbachAngkorBorder, { width: 1280, motifSize: 47
 assert.equal(file.tileCount, 28);
 assert.ok(file.svg.includes(\`width="1280" height="\${file.height}" viewBox="0 0 1280 \${file.height}"\`));
 console.log("  ✓ exportBorderSvg works from the packed package");
+
+const { jasmineNetPattern } = await import("kbach-khmer/studies/jasmine-net-pattern");
+assert.equal(lib.renderPattern(jasmineNetPattern, { motifSize: 72 }).backgroundSize, "72px 72px");
+const area = lib.exportPatternSvg(jasmineNetPattern, { width: 1280, height: 720 });
+assert.deepEqual([area.columns, area.rows, area.fileName], [14, 8, "jasmine-net-pattern_study-1_1280x720.svg"]);
+console.log("  ✓ renderPattern and exportPatternSvg work from the packed package (README example)");
 
 // The README example.
 const { svg } = lib.renderIcon(romduol, { size: 48, color: "#8B5E34" });
@@ -256,12 +271,13 @@ console.log("  ✓ internal paths and test shapes are not importable (exports ma
     join(consumer, "consumer.ts"),
     `
 import {
-  renderBorder, exportBorderSvg, renderIcon, KbachKhmerError, TECHNICAL_LIMITS,
+  renderBorder, exportBorderSvg, renderIcon, renderPattern, KbachKhmerError, TECHNICAL_LIMITS,
   type BorderRender, type BorderSvgExport, type HorizontalBorderAsset,
-  type IconAsset, type IconRender, type RenderIconOptions,
+  type IconAsset, type IconRender, type RenderIconOptions, type RepeatingPatternAsset,
 } from "kbach-khmer";
 import { kbachAngkorBorder } from "kbach-khmer/studies/kbach-angkor-border";
 import { romduol } from "kbach-khmer/studies/romduol";
+import { jasmineNetPattern } from "kbach-khmer/studies/jasmine-net-pattern";
 ${released.map((a, i) => `import { ${a.exportName} as released${i} } from "${a.importPath}";`).join("\n")}
 
 ${released.map((a, i) => `export const typed${i}: ${a.kind === "icon" ? "IconAsset" : "HorizontalBorderAsset"} = released${i};`).join("\n")}
@@ -275,6 +291,12 @@ const purpose: "functional" | "decorative" = rendered.purpose;
 renderBorder(romduol);
 // @ts-expect-error a border is not an icon
 renderIcon(kbachAngkorBorder);
+const pattern: RepeatingPatternAsset = jasmineNetPattern;
+const both: "repeat" = renderPattern(pattern, { motifSize: 72 }).backgroundRepeat;
+// @ts-expect-error a pattern is not a border
+renderBorder(jasmineNetPattern);
+// @ts-expect-error a border is not a pattern
+renderPattern(kbachAngkorBorder);
 // @ts-expect-error unknown icon options are rejected by the types
 renderIcon(icon, { motifSize: 24 });
 
@@ -292,7 +314,7 @@ exportBorderSvg(asset, {});
 // @ts-expect-error artwork is not exported from the package root
 import { kbachAngkorBorder as notAtRoot } from "kbach-khmer";
 
-export { repeat, file, max, err, notAtRoot, iconSvg, purpose };
+export { repeat, both, file, max, err, notAtRoot, iconSvg, purpose };
 `,
   );
   run(join(root, "node_modules", ".bin", "tsc"), ["-p", "tsconfig.json"], consumer, {

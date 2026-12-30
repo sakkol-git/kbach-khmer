@@ -17,6 +17,7 @@ import * as library from "../packages/kbach-khmer/dist/index.js";
 import { importSvg } from "../packages/svg-import/dist/index.js";
 import {
   packageJsonWithStudies,
+  studiesFile,
   studyDefinition,
   studyEntry,
   studySource,
@@ -44,7 +45,7 @@ for (const { entry, definition } of studies) {
   await write(`src/studies/${entry.id}.ts`, studySource(entry, definition), "typescript");
 }
 const entries = studies.map(({ entry }) => entry);
-await write("studies.json", JSON.stringify({ studiesVersion: 1, studies: entries }), "json");
+await write("studies.json", JSON.stringify(studiesFile(entries)), "json");
 const current = JSON.parse(readFileSync(join(target, "package.json"), "utf8"));
 const packageJson = packageJsonWithStudies(current, entries);
 await write("package.json", JSON.stringify(packageJson, null, 2), "json-stringify");

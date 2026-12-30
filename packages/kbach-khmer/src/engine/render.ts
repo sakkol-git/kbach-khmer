@@ -2,7 +2,7 @@ import { TECHNICAL_LIMITS, type HorizontalBorderAsset } from "./contract.js";
 import { KbachKhmerError } from "./errors.js";
 import { formatNumber, toCssDataUrl } from "./format.js";
 import { borderSvg, spacedTileSvg, tileSvg } from "./svg.js";
-import { readOptions, resolveColor, type UnknownRecord } from "./options.js";
+import { readOptions, resolveDimension, resolveTile } from "./options.js";
 import { validateBorderAsset } from "./validate.js";
 
 /**
@@ -87,47 +87,6 @@ export interface BorderSvgExport {
   readonly mimeType: "image/svg+xml";
   /** Suggested deterministic file name, e.g. `kbach-angkor-border_study-1_1280x120.svg`. */
   readonly fileName: string;
-}
-
-function resolveMotifSize(asset: HorizontalBorderAsset, value: unknown): number {
-  const size = value === undefined ? asset.motifSize.default : value;
-  if (typeof size !== "number" || !Number.isFinite(size)) {
-    throw new KbachKhmerError(
-      "INVALID_OPTION",
-      "options.motifSize",
-      `must be a finite number of CSS pixels; received ${String(size)}`,
-    );
-  }
-  const { min, max } = asset.motifSize;
-  if (size < min || size > max) {
-    throw new KbachKhmerError(
-      "INVALID_OPTION",
-      "options.motifSize",
-      `must be between ${min} and ${max} CSS pixels for asset "${asset.id}"; received ${size}`,
-    );
-  }
-  return size;
-}
-
-function resolveDimension(value: unknown, path: string): number {
-  const max = TECHNICAL_LIMITS.maxExportDimension;
-  if (typeof value !== "number" || !Number.isInteger(value) || value < 1 || value > max) {
-    throw new KbachKhmerError(
-      "INVALID_OPTION",
-      path,
-      `must be a whole number of pixels between 1 and ${max}; received ${String(value)}`,
-    );
-  }
-  return value;
-}
-
-function resolveTile(asset: HorizontalBorderAsset, options: UnknownRecord) {
-  const color = resolveColor(asset, options.color);
-  const motifSize = resolveMotifSize(asset, options.motifSize);
-  const tileWidth = motifSize;
-  // Aspect ratio is preserved: height scales by the same factor as width.
-  const tileHeight = (motifSize * asset.repeatUnit.height) / asset.repeatUnit.width;
-  return { color, motifSize, tileWidth, tileHeight };
 }
 
 /**
