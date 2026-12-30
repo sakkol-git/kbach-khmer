@@ -975,7 +975,7 @@ function DraftForm({
             color={fields.color}
             label={fields.nameEn || t("form.newArtwork")}
           />
-          <FieldList kind={kind} fields={fields} />
+          <FieldList kind={kind} fields={fields} draft />
           <p className="text-small text-fg-muted">{t("form.reviewText")}</p>
         </section>
       )}
@@ -1080,19 +1080,23 @@ export function FieldList({
   kind,
   fields,
   review = null,
+  draft = false,
 }: {
   readonly kind: AssetKind;
   readonly fields: AssetFields;
   readonly review?: CulturalReview | null;
+  /** Still being written: an empty field says when it is needed to submit. */
+  readonly draft?: boolean;
 }) {
   const t = useTranslations("designer");
   const names = useTranslations("workflow.field");
   const kinds = useTranslations("workflow.kind");
-  const original = (text: string, missing = "") =>
+  const original = (text: string, missing: string) =>
     text ? <OriginalText>{text}</OriginalText> : missing;
+  const needed = (missing: string) => (draft ? `${missing} ${t("form.required")}` : missing);
   const rows: [string, ReactNode][] = [
     [names("kind"), kinds(kind)],
-    [names("nameEn"), original(fields.nameEn)],
+    [names("nameEn"), original(fields.nameEn, needed(t("record.notProvided")))],
     [
       names("nameKm"),
       fields.nameKm ? <span lang="km">{fields.nameKm}</span> : t("record.notProvided"),
@@ -1101,7 +1105,7 @@ export function FieldList({
       ? ([
           [
             names("purpose"),
-            fields.purpose === "" ? t("record.notChosen") : t(`fields.${fields.purpose}`),
+            fields.purpose === "" ? needed(t("record.notChosen")) : t(`fields.${fields.purpose}`),
           ],
         ] as [string, ReactNode][])
       : []),
@@ -1114,10 +1118,13 @@ export function FieldList({
         t("record.none")
       ),
     ],
-    [names("creator"), original(fields.creator)],
-    [names("source"), original(fields.source)],
-    [names("reuseTerms"), original(fields.reuseTerms)],
-    [t("record.permissionEvidence"), original(fields.permissionEvidence, t("record.notRecorded"))],
+    [names("creator"), original(fields.creator, needed(t("record.notProvided")))],
+    [names("source"), original(fields.source, needed(t("record.notProvided")))],
+    [names("reuseTerms"), original(fields.reuseTerms, needed(t("record.notProvided")))],
+    [
+      t("record.permissionEvidence"),
+      original(fields.permissionEvidence, needed(t("record.notRecorded"))),
+    ],
     [names("color"), <code key="c">{fields.color}</code>],
   ];
   return (
