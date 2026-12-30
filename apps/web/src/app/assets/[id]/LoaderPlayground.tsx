@@ -9,6 +9,7 @@ import { LoaderArt } from "../../../components/LoaderArt";
 import { FIELD_HELP, FIELD_LABEL, STATUS_ERROR, buttonClass, cx } from "../../../components/ui";
 import { publicAssetUrl } from "../../../lib/api/public";
 import { DEFAULT_COLOR } from "../../../lib/artwork";
+import { setCatalogColor } from "../../../lib/catalog-color";
 import { displayName, hasPackageExport, type LoaderEntry } from "../../../lib/catalog";
 import { loaderWidths } from "../../../lib/loader-art";
 import { colorFromParams, sizeFromParams } from "../../../lib/playground-link";
@@ -105,12 +106,14 @@ export function LoaderPlayground({
 
   function onColorText(text: string) {
     setColorText(text);
-    if (isHexColor(text)) setColor(text.toLowerCase());
+    if (!isHexColor(text)) return;
+    setColor(text.toLowerCase());
+    // The catalog follows, so the next piece opens in this color too.
+    setCatalogColor(text);
   }
 
   function reset() {
-    setColorText(DEFAULT_COLOR);
-    setColor(DEFAULT_COLOR);
+    onColorText(DEFAULT_COLOR);
     width.reset();
     setDuration(asset.duration.default);
     setProgress(null);

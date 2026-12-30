@@ -12,6 +12,7 @@ import { isHexColor, renderIcon } from "kbach-khmer";
 import { CodeTabs, type CodeTab } from "../../../components/CodeTabs";
 import { STATUS_ERROR, buttonClass } from "../../../components/ui";
 import { DEFAULT_COLOR, inheritedMask } from "../../../lib/artwork";
+import { setCatalogColor } from "../../../lib/catalog-color";
 import { displayName, hasPackageExport, type IconEntry } from "../../../lib/catalog";
 import {
   iconAccessibilitySnippet,
@@ -105,12 +106,14 @@ export function IconPlayground({ entry, slots, initialSize, initialColor }: Icon
 
   function onColorText(value: string) {
     setColorText(value);
-    if (isHexColor(value)) setColor(value.toLowerCase());
+    if (!isHexColor(value)) return;
+    setColor(value.toLowerCase());
+    // The catalog follows, so the next piece opens in this color too.
+    setCatalogColor(value);
   }
 
   function reset() {
-    setColorText(DEFAULT_COLOR);
-    setColor(DEFAULT_COLOR);
+    onColorText(DEFAULT_COLOR);
     chosenSize.reset();
   }
 

@@ -1,7 +1,8 @@
 /**
  * The color the catalog's pieces are drawn in. It is kept for the visit, so it
  * is still there after looking at a piece, on the next page of results and
- * after a reload. A new visit starts in the default color again.
+ * after a reload. A color chosen on a piece's own page counts too. A new visit
+ * starts in the default color again.
  */
 import { isHexColor } from "kbach-khmer";
 import { DEFAULT_COLOR } from "./artwork";

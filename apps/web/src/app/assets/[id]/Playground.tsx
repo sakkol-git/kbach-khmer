@@ -20,6 +20,7 @@ import {
   cx,
 } from "../../../components/ui";
 import { DEFAULT_COLOR, inkFill } from "../../../lib/artwork";
+import { setCatalogColor } from "../../../lib/catalog-color";
 import {
   displayName,
   hasPackageExport,
@@ -162,7 +163,10 @@ export function Playground({ entry, slots, initialSize, initialColor }: Playgrou
 
   function onColorText(value: string) {
     setColorText(value);
-    if (isHexColor(value)) setColor(value.toLowerCase());
+    if (!isHexColor(value)) return;
+    setColor(value.toLowerCase());
+    // The catalog follows, so the next piece opens in this color too.
+    setCatalogColor(value);
   }
 
   function onMotifText(value: string) {
@@ -173,8 +177,7 @@ export function Playground({ entry, slots, initialSize, initialColor }: Playgrou
   }
 
   function reset() {
-    setColorText(DEFAULT_COLOR);
-    setColor(DEFAULT_COLOR);
+    onColorText(DEFAULT_COLOR);
     setMotifText(String(asset.motifSize.default));
     setMotifSize(asset.motifSize.default);
   }
