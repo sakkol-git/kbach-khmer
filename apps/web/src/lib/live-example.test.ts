@@ -77,14 +77,14 @@ describe("live docs examples", () => {
   it("returns what the page draws", () => {
     expect(run("renderBorder(kbachAngkorBorder, { motifSize: 96 })")).toMatchObject({
       kind: "border",
-      style: { height: "120px" },
+      render: { height: "120px" },
     });
     expect(run("exportBorderSvg(kbachAngkorBorder, { width: 480 })")).toMatchObject({
       kind: "file",
       width: 480,
     });
     const pattern = run("renderPattern(jasmineNetPattern, { motifSize: 96 })");
-    expect(pattern).toMatchObject({ kind: "pattern", style: { backgroundRepeat: "repeat" } });
+    expect(pattern).toMatchObject({ kind: "pattern", render: { backgroundRepeat: "repeat" } });
     expect(run("exportPatternSvg(jasmineNetPattern, { width: 480, height: 240 })")).toMatchObject({
       kind: "file",
       width: 480,

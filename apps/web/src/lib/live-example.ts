@@ -10,7 +10,9 @@ import {
   renderIcon,
   renderLoader,
   renderPattern,
+  type BorderRender,
   type LoaderAsset,
+  type PatternRender,
   type RepeatingPatternAsset,
 } from "kbach-khmer";
 import type { Messages } from "../i18n/messages";
@@ -50,8 +52,8 @@ export interface LiveCall {
 }
 
 export type LiveResult =
-  | { readonly kind: "border"; readonly entry: Sample<BorderEntry>; readonly style: BorderStyle }
-  | { readonly kind: "pattern"; readonly entry: PatternSample; readonly style: PatternStyle }
+  | { readonly kind: "border"; readonly entry: Sample<BorderEntry>; readonly render: BorderRender }
+  | { readonly kind: "pattern"; readonly entry: PatternSample; readonly render: PatternRender }
   | {
       readonly kind: "file";
       readonly entry: Sample<BorderEntry> | PatternSample;
@@ -73,16 +75,6 @@ export type LiveResult =
       readonly width: number;
       readonly height: number;
     };
-
-type BorderStyle = Pick<
-  ReturnType<typeof renderBorder>,
-  "backgroundImage" | "backgroundRepeat" | "backgroundSize" | "backgroundPosition" | "height"
->;
-
-type PatternStyle = Pick<
-  ReturnType<typeof renderPattern>,
-  "backgroundImage" | "backgroundRepeat" | "backgroundSize" | "backgroundPosition"
->;
 
 type ProblemKey = keyof Messages["docsNav"]["live"]["error"];
 
@@ -201,7 +193,7 @@ export function runCall(
     return { kind: "icon", entry, dataUrl, size };
   }
   if (name === "renderPattern" && entry.kind === "pattern") {
-    return { kind: "pattern", entry, style: renderPattern(entry.asset, options) };
+    return { kind: "pattern", entry, render: renderPattern(entry.asset, options) };
   }
   if (name === "exportPatternSvg" && entry.kind === "pattern") {
     // The library reports a missing width or height itself.
@@ -217,7 +209,7 @@ export function runCall(
     throw new ExampleError("isBorder", { name: asset });
   }
   if (name === "renderBorder") {
-    return { kind: "border", entry, style: renderBorder(entry.asset, options) };
+    return { kind: "border", entry, render: renderBorder(entry.asset, options) };
   }
   // The library reports a missing width itself.
   const file = exportBorderSvg(entry.asset, options as unknown as { width: number });

@@ -13,6 +13,7 @@ import {
   type LiveResult,
   type LiveSample,
 } from "../lib/live-example";
+import { repeatedStyle } from "./BorderStrip";
 import { Code } from "./Code";
 import { CODE_BAR, CODE_FRAME } from "./CodeBlock";
 import { CopyButton } from "./CopyButton";
@@ -67,13 +68,17 @@ function Result({ result, color }: { readonly result: LiveResult; readonly color
       style={{ "--art-ink": ink } as CSSProperties}
     >
       {result.kind === "border" ? (
-        <div role="img" aria-label={t("drawn", { name })} style={inkFill(result.style)} />
+        <div
+          role="img"
+          aria-label={t("drawn", { name })}
+          style={inkFill(repeatedStyle(result.render))}
+        />
       ) : result.kind === "pattern" ? (
         <div
           role="img"
           aria-label={t("drawn", { name })}
           className="h-60"
-          style={inkFill(result.style)}
+          style={inkFill(repeatedStyle(result.render))}
         />
       ) : result.kind === "icon" ? (
         <div
