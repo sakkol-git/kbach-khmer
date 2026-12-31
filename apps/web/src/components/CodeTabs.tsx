@@ -2,7 +2,8 @@
 
 import { useTranslations } from "next-intl";
 
-import { useId, useRef, useState, type KeyboardEvent } from "react";
+import { useId, useRef, useState, useSyncExternalStore, type KeyboardEvent } from "react";
+import { chooseCode, chosenTab, codeChoice, subscribeCodeChoice } from "../lib/code-choice";
 import { Code } from "./Code";
 import { CODE_BAR, CODE_FRAME, CODE_PRE } from "./CodeBlock";
 import { CopyButton } from "./CopyButton";
@@ -26,15 +27,21 @@ interface CodeTabsProps {
 export function CodeTabs({ tabs, label, wrap = false }: CodeTabsProps) {
   const t = useTranslations("shell.copy");
   const baseId = useId();
-  const [selected, setSelected] = useState(0);
+  const choice = useSyncExternalStore(subscribeCodeChoice, codeChoice, () => "");
+  const selected = chosenTab(
+    choice,
+    tabs.map(({ id }) => id),
+  );
   // Only a change fades in, not the page's first look.
   const [changed, setChanged] = useState(false);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
-  const current = tabs[Math.min(selected, tabs.length - 1)];
+  const current = tabs[selected];
   if (!current) return null;
 
   function choose(index: number) {
-    setSelected(index);
+    const tab = tabs[index];
+    if (!tab) return;
+    chooseCode(tab.id);
     setChanged(true);
   }
 
