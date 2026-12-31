@@ -3491,7 +3491,7 @@
     "romanization": "Chohva",
     "aliases": ["jahva", "jofa", "chofa"],
     "family": "Roof ornaments",
-    "summary": "A swaying neck with a beak, an eye, back fins and a long pointed tip. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+    "summary": "A swaying neck with a beak, an eye, a short beard, long flame fins down the back and a long pointed tip. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
     "source": "New drawing, not traced or copied. Reference for the form: the article’s description of a naga-like form with a neck, a beard, an eye and a bent tip. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
@@ -3667,7 +3667,7 @@
     "romanization": "Kalasa",
     "aliases": ["water pot", "kalash"],
     "family": "Temple tops",
-    "summary": "A round water pot on a foot, with curling leaves in its mouth. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+    "summary": "A round water pot on a foot, with large hooked leaves spilling from its mouth and lotus petals around its base. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
     "source": "New drawing, not traced or copied. Reference for the form: the article’s description, and general knowledge of the form. For the redraw, the form was compared by eye with photos of kalasha vases on Wikimedia Commons, which are not Khmer pieces. Nothing was traced.",
@@ -3683,8 +3683,8 @@
       },
       {
         "kind": "project-choice",
-        "statement": "The lotus bud and the bands were added for decoration.",
-        "source": "Designer's own decision for this drawing, 29 December 2026.",
+        "statement": "The leaves, lotus petals and bands were added for decoration.",
+        "source": "Designer's own decision for this drawing, 31 December 2026.",
         "scope": "This drawing only"
       }
     ],
@@ -3737,7 +3737,7 @@
     "romanization": "Vajra",
     "aliases": ["thunderbolt", "vachr"],
     "family": "Temple tops",
-    "summary": "A double-ended thunderbolt with three prongs at each end. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+    "summary": "A double-ended thunderbolt with three prongs at each end and small flames on the outer prongs. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
     "source": "New drawing, not traced or copied. Reference for the form: the article’s description, and general knowledge of the form. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
@@ -4484,7 +4484,7 @@
     "romanization": "Singha",
     "aliases": ["singh", "lion", "temple guardian"],
     "family": "Mythical figures",
-    "summary": "A seated temple lion in profile, with open jaws, a mane of small pointed locks and a raised tail, on a base with a row of dots. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+    "summary": "A seated temple lion in profile, with open jaws, a mane of small pointed locks and a raised flame tail, on a base with a row of dots. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
     "source": "New drawing, not traced or copied. Reference for the form: the general form of Khmer stone lions, such as https://www.metmuseum.org/art/collection/search/38449. For the redraw, the form was compared by eye with photos of Khmer guardian lion statues on Wikimedia Commons. Nothing was traced.",
@@ -4500,8 +4500,8 @@
       },
       {
         "kind": "project-choice",
-        "statement": "The flame mane, chest lines and haunch curl are simplified for a one-color icon.",
-        "source": "Designer's own decision for this drawing, 29 December 2026.",
+        "statement": "The mane, flame tail, chest lines and haunch curl are simplified for a one-color icon.",
+        "source": "Designer's own decision for this drawing, 31 December 2026.",
         "scope": "This drawing only"
       }
     ],

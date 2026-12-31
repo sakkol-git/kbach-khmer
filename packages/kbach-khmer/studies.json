@@ -4028,7 +4028,7 @@
       "romanization": "Chohva",
       "aliases": ["jahva", "jofa", "chofa"],
       "family": "Roof ornaments",
-      "summary": "A swaying neck with a beak, an eye, back fins and a long pointed tip. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+      "summary": "A swaying neck with a beak, an eye, a short beard, long flame fins down the back and a long pointed tip. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
       "source": "New drawing, not traced or copied. Reference for the form: the article’s description of a naga-like form with a neck, a beard, an eye and a bent tip. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
@@ -4056,8 +4056,8 @@
       "color": "#8b5e34",
       "importPath": "kbach-khmer/studies/roof-finial",
       "exportName": "roofFinial",
-      "sourceSha256": "1cb8717f26dedb48e2fd90aa6ffe10413cac36305e26db16bde41f4f909e72f7",
-      "definitionSha256": "074998815b8c49be549f50145fb56f692412913ed9c9ecf30b6a0852b00dd6fc"
+      "sourceSha256": "8abdd1d1654d4cb76c4f82ddf37beecd27969c78b2dbae7be4f2f63a0cbc1ce2",
+      "definitionSha256": "87a37404bcc26bd58d2383f5e1d837bede76bbc856898555147cd186866bd8ec"
     },
     {
       "id": "leaf-crested-naga",
@@ -4234,7 +4234,7 @@
       "romanization": "Kalasa",
       "aliases": ["water pot", "kalash"],
       "family": "Temple tops",
-      "summary": "A round water pot on a foot, with curling leaves in its mouth. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+      "summary": "A round water pot on a foot, with large hooked leaves spilling from its mouth and lotus petals around its base. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
       "source": "New drawing, not traced or copied. Reference for the form: the article’s description, and general knowledge of the form. For the redraw, the form was compared by eye with photos of kalasha vases on Wikimedia Commons, which are not Khmer pieces. Nothing was traced.",
@@ -4250,8 +4250,8 @@
         },
         {
           "kind": "project-choice",
-          "statement": "The lotus bud and the bands were added for decoration.",
-          "source": "Designer's own decision for this drawing, 29 December 2026.",
+          "statement": "The leaves, lotus petals and bands were added for decoration.",
+          "source": "Designer's own decision for this drawing, 31 December 2026.",
           "scope": "This drawing only"
         }
       ],
@@ -4262,8 +4262,8 @@
       "color": "#b5462f",
       "importPath": "kbach-khmer/studies/kalasa",
       "exportName": "kalasa",
-      "sourceSha256": "bcfd7aa1693d33260439cd8f4a0cdd67fb75f177a3e9a78ea72a2362fe6533f4",
-      "definitionSha256": "098dec8a7d5ea7cabd6ff7f32941fcb0b8ad99f07409ed678384c9e9a2b5fdfa"
+      "sourceSha256": "b15978846a686c5e0f0209baa980c9b8915ad5c7bd04c0ebb93c2f2d09b6b4bd",
+      "definitionSha256": "e129ccb7be45d505092412e99b520b7309fa5eeca285200387c173189848ea1d"
     },
     {
       "id": "trident",
@@ -4316,7 +4316,7 @@
       "romanization": "Vajra",
       "aliases": ["thunderbolt", "vachr"],
       "family": "Temple tops",
-      "summary": "A double-ended thunderbolt with three prongs at each end. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+      "summary": "A double-ended thunderbolt with three prongs at each end and small flames on the outer prongs. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
       "source": "New drawing, not traced or copied. Reference for the form: the article’s description, and general knowledge of the form. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
@@ -4346,8 +4346,8 @@
       "color": "#326453",
       "importPath": "kbach-khmer/studies/vajra",
       "exportName": "vajra",
-      "sourceSha256": "3e381e7f8f7809925c41712585cbfc9baf95b24ee4caa4043f53e9176993afec",
-      "definitionSha256": "78b69af61d8fd906807837a1f75095ff8b03b53279408413303ff380845fe544"
+      "sourceSha256": "078614f7c4aeab6dc4157f68cbb1f563c453ce2e1ac7f72a010da7686741650e",
+      "definitionSha256": "3bf662ffbbbdfb29bff16cefe8ecbe28a048d40e1fa33e58e03a6b48854fee70"
     },
     {
       "id": "triratna",
@@ -5187,7 +5187,7 @@
       "romanization": "Singha",
       "aliases": ["singh", "lion", "temple guardian"],
       "family": "Mythical figures",
-      "summary": "A seated temple lion in profile, with open jaws, a mane of small pointed locks and a raised tail, on a base with a row of dots. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+      "summary": "A seated temple lion in profile, with open jaws, a mane of small pointed locks and a raised flame tail, on a base with a row of dots. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
       "source": "New drawing, not traced or copied. Reference for the form: the general form of Khmer stone lions, such as https://www.metmuseum.org/art/collection/search/38449. For the redraw, the form was compared by eye with photos of Khmer guardian lion statues on Wikimedia Commons. Nothing was traced.",
@@ -5203,8 +5203,8 @@
         },
         {
           "kind": "project-choice",
-          "statement": "The flame mane, chest lines and haunch curl are simplified for a one-color icon.",
-          "source": "Designer's own decision for this drawing, 29 December 2026.",
+          "statement": "The mane, flame tail, chest lines and haunch curl are simplified for a one-color icon.",
+          "source": "Designer's own decision for this drawing, 31 December 2026.",
           "scope": "This drawing only"
         }
       ],
@@ -5217,8 +5217,8 @@
       "color": "#6b5a48",
       "importPath": "kbach-khmer/studies/guardian-lion",
       "exportName": "guardianLion",
-      "sourceSha256": "f3607c84154d0db17ea7c3af53028cb4286d3d10731648213f4bcd32ac2efe4c",
-      "definitionSha256": "e7d8ee960811ae7e1078f4c3b062a0de0feb812941f73b7cf05524cd191f1981"
+      "sourceSha256": "d3b570581744399f0920dfc802c3280f5c528d42069f5ac8997d04bc3ee7e57c",
+      "definitionSha256": "5e26b62a50709ce517c8bab1e0db94f0003e0a3be966e63ccc24915849707106"
     },
     {
       "id": "baysey",
