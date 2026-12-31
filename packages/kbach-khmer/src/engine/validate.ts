@@ -50,6 +50,26 @@ function expectKeys(value: UnknownRecord, path: string, allowed: readonly string
   }
 }
 
+/** The function that draws each kind of asset. */
+const DRAWN_BY = new Map<unknown, string>([
+  ["horizontal-border", "renderBorder"],
+  ["repeating-pattern", "renderPattern"],
+  ["icon", "renderIcon"],
+  ["loader", "renderLoader"],
+]);
+
+/** Call it before the other fields: they differ between kinds and hide the real problem. */
+function expectKind(asset: UnknownRecord, kind: string): void {
+  // `expectKeys` reports a missing kind.
+  if (!("kind" in asset) || asset.kind === kind) return;
+  const drawnBy = DRAWN_BY.get(asset.kind);
+  invalid(
+    "asset.kind",
+    `must be "${kind}"; received ${JSON.stringify(asset.kind)}` +
+      (drawnBy ? `, which ${drawnBy} draws` : ""),
+  );
+}
+
 function expectFinite(value: unknown, path: string): number {
   if (typeof value !== "number" || !Number.isFinite(value)) {
     invalid(path, "must be a finite number");
@@ -345,6 +365,7 @@ function validateRepeatingAsset(
   asset: UnknownRecord,
   kind: "horizontal-border" | "repeating-pattern",
 ): void {
+  expectKind(asset, kind);
   expectKeys(asset, "asset", [
     "schemaVersion",
     "kind",
@@ -358,8 +379,6 @@ function validateRepeatingAsset(
     "provenance",
     "review",
   ]);
-
-  if (asset.kind !== kind) invalid("asset.kind", `must be "${kind}"`);
 
   validateIdentity(asset);
 
@@ -447,6 +466,7 @@ export function validateIconAsset(value: unknown): IconAsset {
     );
   }
 
+  expectKind(asset, "icon");
   expectKeys(asset, "asset", [
     "schemaVersion",
     "kind",
@@ -462,7 +482,6 @@ export function validateIconAsset(value: unknown): IconAsset {
     "review",
   ]);
 
-  if (asset.kind !== "icon") invalid("asset.kind", 'must be "icon"');
   validateIdentity(asset);
 
   const grid = expectFinite(asset.grid, "asset.grid");
@@ -578,6 +597,7 @@ export function validateLoaderAsset(value: unknown): LoaderAsset {
     );
   }
 
+  expectKind(asset, "loader");
   expectKeys(asset, "asset", [
     "schemaVersion",
     "kind",
@@ -593,7 +613,6 @@ export function validateLoaderAsset(value: unknown): LoaderAsset {
     "review",
   ]);
 
-  if (asset.kind !== "loader") invalid("asset.kind", 'must be "loader"');
   validateIdentity(asset);
 
   const limits = TECHNICAL_LIMITS;
