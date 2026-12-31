@@ -22,8 +22,8 @@ interface Importable {
 }
 
 const NAMES = {
-  border: { render: "renderBorder", component: "PageBorder", load: "loadBorder" },
-  pattern: { render: "renderPattern", component: "PagePattern", load: "loadPattern" },
+  border: { render: "renderBorder", load: "loadBorder" },
+  pattern: { render: "renderPattern", load: "loadPattern" },
 } as const;
 
 const backgroundFields = (kind: Repeating): readonly string[] => [
@@ -146,8 +146,15 @@ const REACT_USE = `
 // </PagePattern>
 `;
 
+/** The start of a React component. Its code is JavaScript, where a type is an error. */
+const reactComponent = (kind: Repeating) =>
+  kind === "border"
+    ? "export function PageBorder() {"
+    : `// In TypeScript: ({ children }: { children: React.ReactNode })
+export function PagePattern({ children }) {`;
+
 /** What a React component returns. */
-function reactElement(kind: Repeating, loads: boolean): string {
+function reactElement(kind: Repeating): string {
   if (kind === "border") {
     return `  return (
     <div
@@ -160,7 +167,7 @@ ${styleObject(kind, "        ")}
   }
   return `  return (
     <div
-      style={${loads ? "pattern && " : ""}{
+      style={{
 ${styleObject(kind, "        ")}
       }}
     >
@@ -171,17 +178,17 @@ ${styleObject(kind, "        ")}
 
 export function reactSnippet(entry: Importable, settings: SnippetSettings): string {
   const { kind, exportName } = entry;
-  const { render, component } = NAMES[kind];
+  const { render } = NAMES[kind];
   return `import { useMemo } from "react";
 import { ${render} } from "kbach-khmer";
 import { ${exportName} } from "${entry.importPath}";
 
-export function ${component}(${kind === "pattern" ? "{ children }" : ""}) {
+${reactComponent(kind)}
   const ${kind} = useMemo(
     () => ${render}(${exportName}, ${options(settings)}),
     [],
   );
-${reactElement(kind, false)}
+${reactElement(kind)}
 }
 ${kind === "pattern" ? REACT_USE : ""}`;
 }
@@ -365,29 +372,37 @@ ${loadAsset(assetUrl, "  ")}
 ${vueTemplate(kind, true)}${kind === "pattern" ? VUE_USE : ""}`;
 }
 
-/** React component that loads and draws a published border or pattern. */
+/**
+ * React component that loads and draws a published border or pattern. Its state
+ * starts as an empty style, not null, so TypeScript finds every type by itself.
+ */
 export function serverRepeatReactSnippet(
   kind: Repeating,
   assetUrl: string,
   settings: SnippetSettings,
 ): string {
-  const { render, component, load } = NAMES[kind];
-  const isBorder = kind === "border";
-  const set = isBorder ? "setBorder" : "setPattern";
+  const { render, load } = NAMES[kind];
   return `import { useEffect, useState } from "react";
 import { ${render} } from "kbach-khmer";
 
 async function ${load}() {
 ${loadAsset(assetUrl, "  ")}
-  return ${render}(asset, ${options(settings)});
+  const ${kind} = ${render}(asset, ${options(settings)});
+  return {
+${styleObject(kind, "    ")}
+  };
 }
 
-export function ${component}(${isBorder ? "" : "{ children }"}) {
-  const [${kind}, ${set}] = useState(null);
+${reactComponent(kind)}
+  const [style, setStyle] = useState({});
   useEffect(() => {
-    ${load}().then(${set}, console.error);
+    ${load}().then(setStyle, console.error);
   }, []);
-${isBorder ? "  if (!border) return null;\n" : ""}${reactElement(kind, true)}
+  return ${
+    kind === "border"
+      ? '<div aria-hidden="true" style={style} />'
+      : "<div style={style}>{children}</div>"
+  };
 }
 ${kind === "pattern" ? REACT_USE : ""}`;
 }

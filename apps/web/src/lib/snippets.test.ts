@@ -128,6 +128,8 @@ describe("code snippets", () => {
       expect(code).toContain(`color: "#123abc"`);
       expect(code).toContain("motifSize: 40.5");
     }
+    // TypeScript cannot work out the type of a state that starts as null.
+    expect(serverRepeatReactSnippet("border", url, settings)).toContain("useState({})");
     const icon = serverIconSnippet(url, functional, { size: 32, color: "#123abc" });
     expect(icon).toContain(`await fetch("${url}")`);
     expect(icon).toContain(`renderIcon(asset, { size: 32, color: "#123abc" })`);
