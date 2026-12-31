@@ -1,7 +1,7 @@
 [
   {
     "id": "phni-tes-border",
-    "revision": "study-1",
+    "revision": "study-2",
     "kind": "horizontal-border",
     "nameEn": "Phni Tes border",
     "nameKm": "ក្បាច់ភ្ញីទេស",
@@ -11,9 +11,9 @@
     "summary": "Broad curling leaves on a waving stem, alternating above and below it. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
-    "source": "New drawing, not traced or copied. Reference for the form: the leaf forms in Kbach: A Study of Khmer Ornament (Chan Vitharin and Preap Chanmara, Reyum, 2005), seen as a page scan at http://websitebook-kbach-khmer.blogspot.com/. The printed book was not checked.",
+    "source": "New drawing, not traced or copied. Reference for the form: the leaf forms in Kbach: A Study of Khmer Ornament (Chan Vitharin and Preap Chanmara, Reyum, 2005), seen as a page scan at http://websitebook-kbach-khmer.blogspot.com/. The printed book was not checked. For the redraw, the leaf and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
     "reuseTerms": "Not decided. Demo and evaluation use only.",
-    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
     "minimumSize": "64 px per repeat",
     "culturalClaims": [
       {
@@ -42,7 +42,7 @@
   },
   {
     "id": "phni-phleung-border",
-    "revision": "study-1",
+    "revision": "study-2",
     "kind": "horizontal-border",
     "nameEn": "Phni Phleung border",
     "nameKm": "ក្បាច់ភ្ញីភ្លើង",
@@ -52,9 +52,9 @@
     "summary": "Tall and short tongues of flame rising from a beaded band. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
-    "source": "New drawing, not traced or copied. Reference for the form: the opening of the Kbach Phni Pleung chapter in Kbach: A Study of Khmer Ornament (Chan Vitharin and Preap Chanmara, Reyum, 2005), seen as a page scan at http://websitebook-kbach-khmer.blogspot.com/. The printed book was not checked.",
+    "source": "New drawing, not traced or copied. Reference for the form: the opening of the Kbach Phni Pleung chapter in Kbach: A Study of Khmer Ornament (Chan Vitharin and Preap Chanmara, Reyum, 2005), seen as a page scan at http://websitebook-kbach-khmer.blogspot.com/. The printed book was not checked. For the redraw, the leaf and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
     "reuseTerms": "Not decided. Demo and evaluation use only.",
-    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
     "minimumSize": "48 px per repeat",
     "culturalClaims": [
       {
@@ -83,7 +83,7 @@
   },
   {
     "id": "lotus-petal-border",
-    "revision": "study-1",
+    "revision": "study-2",
     "kind": "horizontal-border",
     "nameEn": "Lotus petal border",
     "nameKm": "ក្បាច់ត្របកឈូក",
@@ -93,9 +93,9 @@
     "summary": "Upright lotus petals seen from the front, with a divided inner heart and smaller petals behind. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
-    "source": "New drawing, not traced or copied. Reference for the form: the frontal lotus petal shapes in Kbach: A Study of Khmer Ornament (Chan Vitharin and Preap Chanmara, Reyum, 2005), seen as a page scan at http://websitebook-kbach-khmer.blogspot.com/. The printed book was not checked.",
+    "source": "New drawing, not traced or copied. Reference for the form: the frontal lotus petal shapes in Kbach: A Study of Khmer Ornament (Chan Vitharin and Preap Chanmara, Reyum, 2005), seen as a page scan at http://websitebook-kbach-khmer.blogspot.com/. The printed book was not checked. For the redraw, the leaf and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
     "reuseTerms": "Not decided. Demo and evaluation use only.",
-    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
     "minimumSize": "48 px per repeat",
     "culturalClaims": [
       {
@@ -122,7 +122,7 @@
   },
   {
     "id": "chan-flower-border",
-    "revision": "study-1",
+    "revision": "study-2",
     "kind": "horizontal-border",
     "nameEn": "Chan flower border",
     "nameKm": "ក្បាច់ផ្កាចន្ទន៍",
@@ -132,9 +132,9 @@
     "summary": "Square flowers with a round center and eight petals, separated by columns of beads. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
-    "source": "New drawing, not traced or copied. Reference for the form: the Chan flower shapes in Kbach: A Study of Khmer Ornament (Chan Vitharin and Preap Chanmara, Reyum, 2005), seen as a page scan at http://websitebook-kbach-khmer.blogspot.com/. The printed book was not checked.",
+    "source": "New drawing, not traced or copied. Reference for the form: the Chan flower shapes in Kbach: A Study of Khmer Ornament (Chan Vitharin and Preap Chanmara, Reyum, 2005), seen as a page scan at http://websitebook-kbach-khmer.blogspot.com/. The printed book was not checked. For the redraw, the leaf and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
     "reuseTerms": "Not decided. Demo and evaluation use only.",
-    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
     "minimumSize": "64 px per repeat",
     "culturalClaims": [
       {
@@ -161,7 +161,7 @@
   },
   {
     "id": "goose-tail-border",
-    "revision": "study-1",
+    "revision": "study-2",
     "kind": "horizontal-border",
     "nameEn": "Goose tail border",
     "nameKm": "កន្ទុយហង្ស",
@@ -171,9 +171,9 @@
     "summary": "Side-curving tails made of nested flame tongues, each growing from a curl. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
-    "source": "New drawing, not traced or copied. Reference for the form: the tail of the mythical goose in Kbach: A Study of Khmer Ornament (Chan Vitharin and Preap Chanmara, Reyum, 2005), page 282, seen as a page scan at http://websitebook-kbach-khmer.blogspot.com/. The printed book was not checked.",
+    "source": "New drawing, not traced or copied. Reference for the form: the tail of the mythical goose in Kbach: A Study of Khmer Ornament (Chan Vitharin and Preap Chanmara, Reyum, 2005), page 282, seen as a page scan at http://websitebook-kbach-khmer.blogspot.com/. The printed book was not checked. For the redraw, the leaf and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
     "reuseTerms": "Not decided. Demo and evaluation use only.",
-    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
     "minimumSize": "64 px per repeat",
     "culturalClaims": [
       {
@@ -229,7 +229,7 @@
   },
   {
     "id": "naga-back-border",
-    "revision": "study-1",
+    "revision": "study-2",
     "kind": "horizontal-border",
     "nameEn": "Naga's back border",
     "nameKm": "",
@@ -239,9 +239,9 @@
     "summary": "A crest of flames above rows of overlapping scales and a line of belly plates. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
-    "source": "New drawing, not traced or copied. Reference for the form: the shape name \"Spine of the Neak\" at https://cambodianornament.blogspot.com. No drawing of that shape was available.",
+    "source": "New drawing, not traced or copied. Reference for the form: the shape name \"Spine of the Neak\" at https://cambodianornament.blogspot.com. No drawing of that shape was available. For the redraw, the leaf and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
     "reuseTerms": "Not decided. Demo and evaluation use only.",
-    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
     "minimumSize": "48 px per repeat",
     "culturalClaims": [
       {
@@ -264,7 +264,7 @@
   },
   {
     "id": "naga-head",
-    "revision": "study-1",
+    "revision": "study-2",
     "kind": "icon",
     "nameEn": "Naga head",
     "nameKm": "ក្បាលនាគ",
@@ -274,9 +274,9 @@
     "summary": "The head of the mythical serpent in profile, with a flame crest and a scaled neck. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
-    "source": "New drawing, not traced or copied. Reference for the form: the head of the neak in Kbach: A Study of Khmer Ornament (Chan Vitharin and Preap Chanmara, Reyum, 2005), page 314, seen as a page scan at http://websitebook-kbach-khmer.blogspot.com/. The printed book was not checked.",
+    "source": "New drawing, not traced or copied. Reference for the form: the head of the neak in Kbach: A Study of Khmer Ornament (Chan Vitharin and Preap Chanmara, Reyum, 2005), page 314, seen as a page scan at http://websitebook-kbach-khmer.blogspot.com/. The printed book was not checked. For the redraw, the leaf and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
     "reuseTerms": "Not decided. Demo and evaluation use only.",
-    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
     "minimumSize": "24 px",
     "culturalClaims": [
       {
@@ -298,7 +298,7 @@
   },
   {
     "id": "garuda",
-    "revision": "study-1",
+    "revision": "study-2",
     "kind": "icon",
     "nameEn": "Garuda",
     "nameKm": "គ្រុឌ",
@@ -308,9 +308,9 @@
     "summary": "The mythical bird facing forward with raised arms, spread wings and a tiered crown. Use it at 32 px or larger. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
-    "source": "New drawing, not traced or copied. Reference for the form: the general form of garuda figures in Khmer carving, such as https://www.clevelandart.org/art/1967.37",
+    "source": "New drawing, not traced or copied. Reference for the form: the general form of garuda figures in Khmer carving, such as https://www.clevelandart.org/art/1967.37. For the redraw, the form was compared by eye with photos of Khmer garuda carvings on Wikimedia Commons. Nothing was traced.",
     "reuseTerms": "Not decided. Demo and evaluation use only.",
-    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
     "minimumSize": "32 px",
     "culturalClaims": [
       {
@@ -415,19 +415,19 @@
   },
   {
     "id": "phni-voa-border",
-    "revision": "study-1",
+    "revision": "study-2",
     "kind": "horizontal-border",
     "nameEn": "Phni Voa border",
     "nameKm": "ក្បាច់ភ្ញីវល្លិ",
     "romanization": "Kbach Phni Voa",
     "aliases": ["phni voar", "vine pattern", "ភ្ញីវល្លិ"],
     "family": "Phni Voa",
-    "summary": "One long vine with circling tendrils and small veined leaves. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+    "summary": "One long vine with circling tendrils and small lobed leaves. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
-    "source": "New drawing, not traced or copied. Reference for the form: published descriptions of Phni Voa as a joined, climbing plant. The printed Reyum study was not checked.",
+    "source": "New drawing, not traced or copied. Reference for the form: published descriptions of Phni Voa as a joined, climbing plant. The printed Reyum study was not checked. For the redraw, the leaf and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
     "reuseTerms": "Not decided. Demo and evaluation use only.",
-    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
     "minimumSize": "96 px per repeat",
     "culturalClaims": [
       {
@@ -832,7 +832,7 @@
   },
   {
     "id": "dok-chan-angkor-border",
-    "revision": "study-1",
+    "revision": "study-2",
     "kind": "horizontal-border",
     "nameEn": "Dok Chan Angkor border",
     "nameKm": "ក្បាច់ដកចាន់អង្គរ",
@@ -842,9 +842,9 @@
     "summary": "Half flowers that alternate from the top edge and the bottom edge. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
-    "source": "New drawing, not traced or copied. Reference for the form: the name, and general descriptions of the chan flower in Kbach Angkor. The printed Reyum study was not checked.",
+    "source": "New drawing, not traced or copied. Reference for the form: the name, and general descriptions of the chan flower in Kbach Angkor. The printed Reyum study was not checked. For the redraw, the leaf and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
     "reuseTerms": "Not decided. Demo and evaluation use only.",
-    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
     "minimumSize": "64 px per repeat",
     "culturalClaims": [
       {
@@ -1256,19 +1256,19 @@
   },
   {
     "id": "young-naga-border",
-    "revision": "study-1",
+    "revision": "study-2",
     "kind": "horizontal-border",
     "nameEn": "Young naga border",
     "nameKm": "ក្បាច់កូននាគ",
     "romanization": "Kbach Kon Neak",
     "aliases": ["young cobra", "kaun neak"],
     "family": "Naga forms",
-    "summary": "Pairs of small nagas rearing up to face each other, with leaf buds between. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+    "summary": "Pairs of small nagas rearing up to face each other, with flame-shaped buds between. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
-    "source": "New drawing, not traced or copied. Reference for the form: the name itself and its French name. The pattern in the book was not copied, and its plate was not checked.",
+    "source": "New drawing, not traced or copied. Reference for the form: the name itself and its French name. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
     "reuseTerms": "Not decided. Demo and evaluation use only.",
-    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
     "minimumSize": "64 px per repeat",
     "culturalClaims": [
       {
@@ -1359,7 +1359,7 @@
   },
   {
     "id": "vine-flower-border",
-    "revision": "study-1",
+    "revision": "study-2",
     "kind": "horizontal-border",
     "nameEn": "Flowering vine border",
     "nameKm": "ក្បាច់ភ្ញីវល្លិក្លាយ",
@@ -1369,9 +1369,9 @@
     "summary": "A waving vine with a five-petal flower and small leaves in each curve. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
-    "source": "New drawing, not traced or copied. Reference for the form: the name itself and its French name. The pattern in the book was not copied, and its plate was not checked.",
+    "source": "New drawing, not traced or copied. Reference for the form: the name itself and its French name. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
     "reuseTerms": "Not decided. Demo and evaluation use only.",
-    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
     "minimumSize": "96 px per repeat",
     "culturalClaims": [
       {
@@ -1404,7 +1404,7 @@
     "summary": "A waving vine with one large lobed leaf in each curve. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
-    "source": "New drawing, not traced or copied. Reference for the form: the name itself and its French name. The pattern in the book was not copied, and its plate was not checked.",
+    "source": "New drawing, not traced or copied. Reference for the form: the name itself and its French name. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
     "reuseTerms": "Not decided. Demo and evaluation use only.",
     "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
     "minimumSize": "64 px per repeat",
@@ -1427,7 +1427,7 @@
   },
   {
     "id": "phni-stem-border",
-    "revision": "study-1",
+    "revision": "study-2",
     "kind": "horizontal-border",
     "nameEn": "Phni stem border",
     "nameKm": "ក្បាច់ទងភ្ញី",
@@ -1437,9 +1437,9 @@
     "summary": "Upright stems held by pairs of curling leaves, ending in a flame-shaped bud. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
-    "source": "New drawing, not traced or copied. Reference for the form: the name itself and its French name. The pattern in the book was not copied, and its plate was not checked.",
+    "source": "New drawing, not traced or copied. Reference for the form: the name itself and its French name. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
     "reuseTerms": "Not decided. Demo and evaluation use only.",
-    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
     "minimumSize": "64 px per repeat",
     "culturalClaims": [
       {
@@ -1462,7 +1462,7 @@
   },
   {
     "id": "candle-flame-border",
-    "revision": "study-1",
+    "revision": "study-2",
     "kind": "horizontal-border",
     "nameEn": "Candle flame border",
     "nameKm": "ក្បាច់ភ្ញីទៀន",
@@ -1472,9 +1472,9 @@
     "summary": "Tall candle flames above short candles, with smaller flames between. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
-    "source": "New drawing, not traced or copied. Reference for the form: the name itself and its French name. The pattern in the book was not copied, and its plate was not checked.",
+    "source": "New drawing, not traced or copied. Reference for the form: the name itself and its French name. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
     "reuseTerms": "Not decided. Demo and evaluation use only.",
-    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
     "minimumSize": "64 px per repeat",
     "culturalClaims": [
       {
@@ -1769,7 +1769,7 @@
   },
   {
     "id": "roof-serpent-border",
-    "revision": "study-1",
+    "revision": "study-2",
     "kind": "horizontal-border",
     "nameEn": "Roof serpent border",
     "nameKm": "ដងក្តារ",
@@ -1779,9 +1779,9 @@
     "summary": "A naga’s spine of rising flame fins above a row of scales. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
-    "source": "New drawing, not traced or copied. Reference for the form: the article’s description of a naga body along the slope of the gable, with its spine showing.",
+    "source": "New drawing, not traced or copied. Reference for the form: the article’s description of a naga body along the slope of the gable, with its spine showing. For the redraw, the leaf and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
     "reuseTerms": "Not decided. Demo and evaluation use only.",
-    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
     "minimumSize": "48 px per repeat",
     "culturalClaims": [
       {
@@ -3160,10 +3160,10 @@
     "romanization": "Kbach Moha Hang",
     "aliases": ["hamsa", "hong", "ហង្ស"],
     "family": "Mythical figures",
-    "summary": "A standing swan with a curved neck, a crest and a tail of curling leaves. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+    "summary": "A standing swan with a curved neck, a crest and a tail of flame-like feathers. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
-    "source": "New drawing, not traced or copied. Reference for the form: general descriptions of the mythical swan. The plate for this pattern was not checked.",
+    "source": "New drawing, not traced or copied. Reference for the form: general descriptions of the mythical swan. The plate for this pattern was not checked. For the redraw, the leaf and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
     "reuseTerms": "Not decided. Demo and evaluation use only.",
     "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
     "minimumSize": "24 px",
@@ -3200,10 +3200,10 @@
     "romanization": "Kbach Tep Robam",
     "aliases": ["apsara", "ទេពរបាំ"],
     "family": "Mythical figures",
-    "summary": "A crowned dancer with bent knees and raised hands. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+    "summary": "A crowned dancer with bent knees and one arm arched over the head, on a row of lotus petals. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
-    "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the dancer’s pose. The plate for this pattern was not checked.",
+    "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the dancer’s pose. The plate for this pattern was not checked. For the redraw, the form was compared by eye with photos of dancers carved at Angkor on Wikimedia Commons. Nothing was traced.",
     "reuseTerms": "Not decided. Demo and evaluation use only.",
     "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
     "minimumSize": "32 px",
@@ -3276,7 +3276,7 @@
     "summary": "A seated lion with a flame mane and a curling tail. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
-    "source": "New drawing, not traced or copied. Reference for the form: general knowledge of seated guardian lions. The plate for this pattern was not checked.",
+    "source": "New drawing, not traced or copied. Reference for the form: general knowledge of seated guardian lions. The plate for this pattern was not checked. For the redraw, the form was compared by eye with photos of Khmer guardian lion statues on Wikimedia Commons. Nothing was traced.",
     "reuseTerms": "Not decided. Demo and evaluation use only.",
     "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
     "minimumSize": "24 px",
@@ -3528,7 +3528,7 @@
     "summary": "A naga head that rises from a scaled neck, with a crest of three curling leaves. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
-    "source": "New drawing, not traced or copied. Reference for the form: the article’s description of the lower end of the gable, which turns up into a naga head.",
+    "source": "New drawing, not traced or copied. Reference for the form: the article’s description of the lower end of the gable, which turns up into a naga head. For the redraw, the leaf and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
     "reuseTerms": "Not decided. Demo and evaluation use only.",
     "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
     "minimumSize": "24 px",
@@ -3588,19 +3588,19 @@
   },
   {
     "id": "shoot",
-    "revision": "study-1",
+    "revision": "study-2",
     "kind": "icon",
     "nameEn": "Shoot-shaped top",
     "nameKm": "ក្បាច់កំពូលរាងពន្លក",
     "romanization": "Kbach Kampoul Reang Ponlok",
     "aliases": ["ridge finial", "epi de faitage"],
     "family": "Temple tops",
-    "summary": "A tall pointed shoot between two pairs of low leaves. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+    "summary": "A tall pointed shoot between three pairs of leaves. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
-    "source": "New drawing, not traced or copied. Reference for the form: the article’s description, and general knowledge of the form.",
+    "source": "New drawing, not traced or copied. Reference for the form: the article’s description, and general knowledge of the form. For the redraw, the leaf and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
     "reuseTerms": "Not decided. Demo and evaluation use only.",
-    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
     "minimumSize": "24 px",
     "culturalClaims": [
       {
@@ -3660,19 +3660,19 @@
   },
   {
     "id": "kalasa",
-    "revision": "study-1",
+    "revision": "study-2",
     "kind": "icon",
     "nameEn": "Kalasa",
     "nameKm": "កលស",
     "romanization": "Kalasa",
     "aliases": ["water pot", "kalash"],
     "family": "Temple tops",
-    "summary": "A round water pot on a foot, with a lotus bud in its mouth. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+    "summary": "A round water pot on a foot, with curling leaves in its mouth. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
-    "source": "New drawing, not traced or copied. Reference for the form: the article’s description, and general knowledge of the form.",
+    "source": "New drawing, not traced or copied. Reference for the form: the article’s description, and general knowledge of the form. For the redraw, the form was compared by eye with photos of kalasha vases on Wikimedia Commons, which are not Khmer pieces. Nothing was traced.",
     "reuseTerms": "Not decided. Demo and evaluation use only.",
-    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
     "minimumSize": "24 px",
     "culturalClaims": [
       {
@@ -3776,7 +3776,7 @@
     "summary": "Three round jewels inside a flame, on a lotus base. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
-    "source": "New drawing, not traced or copied. Reference for the form: the article’s description, and general knowledge of the form.",
+    "source": "New drawing, not traced or copied. Reference for the form: the article’s description, and general knowledge of the form. For the redraw, the leaf and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
     "reuseTerms": "Not decided. Demo and evaluation use only.",
     "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
     "minimumSize": "24 px",
@@ -3809,10 +3809,10 @@
     "romanization": "Makara",
     "aliases": ["makor", "sea creature"],
     "family": "Mythical figures",
-    "summary": "The head of a sea creature with a curled trunk, open jaws and a leaf crest. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+    "summary": "The head of a sea creature with a curled trunk, open jaws and a flame crest. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
-    "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the figure in Khmer and nearby art. No single carving was copied.",
+    "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the figure in Khmer and nearby art. No single carving was copied. For the redraw, the form was compared by eye with photos of Khmer lintel carvings on Wikimedia Commons. Nothing was traced.",
     "reuseTerms": "Not decided. Demo and evaluation use only.",
     "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
     "minimumSize": "24 px",
@@ -3838,19 +3838,19 @@
   },
   {
     "id": "kala-face",
-    "revision": "study-1",
+    "revision": "study-2",
     "kind": "icon",
     "nameEn": "Kala face",
     "nameKm": "ក្បាលខាប",
     "romanization": "Kbal Khab",
     "aliases": ["kala", "kirtimukha"],
     "family": "Mythical figures",
-    "summary": "A frontal face with wide eyes, bared teeth and a flame crest. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+    "summary": "A frontal face with wide eyes, bared teeth and a flame crest, above two hands that hold a leafy garland. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
-    "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the figure in Khmer and nearby art. No single carving was copied.",
+    "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the figure in Khmer and nearby art. No single carving was copied. For the redraw, the form was compared by eye with photos of Khmer kala carvings on Wikimedia Commons. Nothing was traced.",
     "reuseTerms": "Not decided. Demo and evaluation use only.",
-    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
     "minimumSize": "32 px",
     "culturalClaims": [
       {
@@ -3875,7 +3875,7 @@
   },
   {
     "id": "rahu",
-    "revision": "study-1",
+    "revision": "study-2",
     "kind": "icon",
     "nameEn": "Rahu",
     "nameKm": "រាហូ",
@@ -3885,9 +3885,9 @@
     "summary": "A crowned face with fangs that holds a round disc in both hands. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
-    "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the figure in Khmer and nearby art. No single carving was copied.",
+    "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the figure in Khmer and nearby art. No single carving was copied. For the redraw, the form was compared by eye with photos of Khmer kala carvings on Wikimedia Commons, a related face and not Rahu itself. Nothing was traced.",
     "reuseTerms": "Not decided. Demo and evaluation use only.",
-    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
     "minimumSize": "32 px",
     "culturalClaims": [
       {
@@ -4210,7 +4210,7 @@
   },
   {
     "id": "apsara-dancer",
-    "revision": "study-1",
+    "revision": "study-2",
     "kind": "icon",
     "nameEn": "Apsara dancer",
     "nameKm": "អប្សរា",
@@ -4220,9 +4220,9 @@
     "summary": "A dancer facing forward in a tall crown and long pleated skirt, with one hand raised and both hands bent back. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
-    "source": "New drawing, not traced or copied. Reference for the form: general descriptions of the costume at https://en.wikipedia.org/wiki/Royal_Ballet_of_Cambodia",
+    "source": "New drawing, not traced or copied. Reference for the form: general descriptions of the costume at https://en.wikipedia.org/wiki/Royal_Ballet_of_Cambodia. For the redraw, the form was compared by eye with photos of Cambodian dancers on Wikimedia Commons. Nothing was traced.",
     "reuseTerms": "Not decided. Demo and evaluation use only.",
-    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
     "minimumSize": "48 px",
     "culturalClaims": [
       {
@@ -4441,7 +4441,7 @@
   },
   {
     "id": "sacred-goose",
-    "revision": "study-1",
+    "revision": "study-2",
     "kind": "icon",
     "nameEn": "Sacred goose",
     "nameKm": "ហង្ស",
@@ -4451,9 +4451,9 @@
     "summary": "The sacred goose in profile, with a curved neck, flame-like tail feathers and a sprig of flowers in its bill. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
-    "source": "New drawing, not traced or copied. Reference for the form: the general form of the hamsa in Southeast Asian ornament",
+    "source": "New drawing, not traced or copied. Reference for the form: the general form of the hamsa in Southeast Asian ornament. For the redraw, the leaf and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
     "reuseTerms": "Not decided. Demo and evaluation use only.",
-    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
     "minimumSize": "24 px",
     "culturalClaims": [
       {
@@ -4477,19 +4477,19 @@
   },
   {
     "id": "guardian-lion",
-    "revision": "study-1",
+    "revision": "study-2",
     "kind": "icon",
     "nameEn": "Guardian lion",
     "nameKm": "សិង្ហ",
     "romanization": "Singha",
     "aliases": ["singh", "lion", "temple guardian"],
     "family": "Mythical figures",
-    "summary": "A seated temple lion in profile, with open jaws, a mane of flames and a raised tail, on a plain base. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+    "summary": "A seated temple lion in profile, with open jaws, a mane of small curls and a raised tail, on a plain base. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
-    "source": "New drawing, not traced or copied. Reference for the form: the general form of Khmer stone lions, such as https://www.metmuseum.org/art/collection/search/38449",
+    "source": "New drawing, not traced or copied. Reference for the form: the general form of Khmer stone lions, such as https://www.metmuseum.org/art/collection/search/38449. For the redraw, the form was compared by eye with photos of Khmer guardian lion statues on Wikimedia Commons. Nothing was traced.",
     "reuseTerms": "Not decided. Demo and evaluation use only.",
-    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
     "minimumSize": "24 px",
     "culturalClaims": [
       {
@@ -4549,7 +4549,7 @@
   },
   {
     "id": "popil",
-    "revision": "study-1",
+    "revision": "study-2",
     "kind": "icon",
     "nameEn": "Popil",
     "nameKm": "ពពិល",
@@ -4559,9 +4559,9 @@
     "summary": "A leaf-shaped metal candle holder with a handle and a burning candle above its point. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
-    "source": "New drawing, not traced or copied. Reference for the form: descriptions at https://en.wikipedia.org/wiki/Popil and https://intocambodia.org/content/traditional-khmer-wedding",
+    "source": "New drawing, not traced or copied. Reference for the form: descriptions at https://en.wikipedia.org/wiki/Popil and https://intocambodia.org/content/traditional-khmer-wedding. For the redraw, the leaf and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
     "reuseTerms": "Not decided. Demo and evaluation use only.",
-    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
     "minimumSize": "24 px",
     "culturalClaims": [
       {
