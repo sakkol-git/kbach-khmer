@@ -1,6 +1,6 @@
 # 20. Connect MEAKEA
 
-31 December 2026 · Built and tested against a stand-in gateway. Not yet tested with real MEAKEA credentials.
+1 January 2027 · Built and tested against a stand-in gateway. Not yet tested with real MEAKEA credentials.
 
 People open KhmerCanvas from the MEAKEA portal and arrive in Studio signed in, or scan a [QR code](#qr-sign-in) on the Studio page with the MEAKEA app. The first way follows steps 1 to 3 of the [MEAKEA collaboration guide](https://sit-meakea.site/collab).
 
@@ -15,14 +15,14 @@ Studio has five roles: Designer, Reviewer, Cultural reviewer, Publisher and Admi
 1. Complete the organization check at [/corporate/kyb](https://sit-meakea.site/corporate/kyb).
 2. Register the app at [/corporate/apps](https://sit-meakea.site/corporate/apps). Give the website's Studio page, `https://<website>/studio`, as the address to open. The guide does not say where this is entered, so ask MEAKEA if the form has no field for it.
 3. Upload [`apps/api/meakea/swagger.json`](../apps/api/meakea/swagger.json) as the OpenAPI file. **First replace `https://replace-with-your-api-address.example` in it** with the deployed API's `https://` address, without a slash at the end. MEAKEA's gateway forwards requests to that address. The file describes only the two public catalog reads. Never upload the full `/v3/api-docs`, which describes private routes.
-4. After approval, note the `appId` and the `verificationKey` (`mk_app_...`), and ask for the gateway's address. The guide only shows `your-gateway-host`.
+4. After approval, note the `appId` and the `verificationKey` (`mk_app_...`). The guide only shows `your-gateway-host` for the gateway. On MEAKEA's test server it is `https://sit-meakea.site/api/backend/gateway`.
 
 ## 2. Set the API
 
 | Variable | Value |
 | --- | --- |
 | `KHMERCANVAS_STUDIO_MODE` | `meakea` |
-| `KHMERCANVAS_MEAKEA_GATEWAY` | The gateway's `https://` address, without a path |
+| `KHMERCANVAS_MEAKEA_GATEWAY` | MEAKEA's `https://` address and its gateway prefix, for example `https://sit-meakea.site/api/backend/gateway`. Without `/api/v1` or the `appId` |
 | `KHMERCANVAS_MEAKEA_APP_ID` | The `appId` |
 | `KHMERCANVAS_MEAKEA_APP_KEY` | The `mk_app_...` key. A secret: never commit it or put it in a `NEXT_PUBLIC_` variable |
 
@@ -68,7 +68,7 @@ If sign-in fails, read the API's log. It has MEAKEA's status and answer, never t
 | MEAKEA did not accept the sign-in request | `MEAKEA refused app` (401 or 403) | `KHMERCANVAS_MEAKEA_APP_KEY` |
 | The sign-in expired or was already used | `MEAKEA refused a sign-in code` | Open the app from MEAKEA again |
 | The sign-in expired or was already used | `Refused a MEAKEA launch for app` | `KHMERCANVAS_MEAKEA_APP_ID` |
-| Could not get a QR code | `QR request` with 401 | `KHMERCANVAS_MEAKEA_APP_KEY`, or MEAKEA's server does not have the QR endpoints yet |
+| Could not get a QR code | `QR request` with 401 | `KHMERCANVAS_MEAKEA_APP_KEY` |
 | MEAKEA did not accept the sign-in request | `without a code` | MEAKEA names the code differently: see [QR sign-in](#qr-sign-in) |
 | Could not confirm sign-in | `code exchange` | `KHMERCANVAS_MEAKEA_GATEWAY`, or MEAKEA is down |
 
@@ -85,7 +85,7 @@ MEAKEA cannot reach an API on your own computer. Without credentials, `./mvnw ve
 
 Only the browser that asked for a code can sign in with it.
 
-MEAKEA gave the four addresses but not their contents. On 31 December 2026 its test server did not have the two `qr/tenant` addresses yet: they answered like any unknown address. The rest follows MEAKEA's own portal and app. **Confirm these with MEAKEA:**
+MEAKEA gave the four addresses but not their contents. On 1 January 2027 its test server had all four behind the gateway prefix, and refused a wrong key with 401 and `CLIENT_INVALID`. The rest follows MEAKEA's own portal and app. **Confirm these with MEAKEA:**
 
 | Assumed | Seen in |
 | --- | --- |

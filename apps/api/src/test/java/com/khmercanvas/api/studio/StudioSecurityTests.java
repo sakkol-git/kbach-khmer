@@ -34,10 +34,12 @@ class StudioSecurityTests {
         new MeakeaSettings("https://gateway.example", "studio", ""),
         new MeakeaSettings("https://gateway.example", "studio", "${KHMERCANVAS_MEAKEA_APP_KEY}"),
         new MeakeaSettings("http://gateway.example", "studio", "key"),
+        new MeakeaSettings("https://gateway.example/prefix?key=1", "studio", "key"),
         new MeakeaSettings("gateway.example", "studio", "key")}) {
       assertThatThrownBy(() -> live(app)).isInstanceOf(IllegalArgumentException.class);
     }
-    var app = new MeakeaSettings("https://gateway.example", "studio", "secret-key");
+    var app = new MeakeaSettings("https://gateway.example/api/backend/gateway/", "studio", "secret-key");
+    assertThat(app.gateway()).isEqualTo("https://gateway.example/api/backend/gateway");
     assertThat(live(app).toString()).doesNotContain("secret-key");
 
     var env = new MockEnvironment().withProperty("server.address", "0.0.0.0");

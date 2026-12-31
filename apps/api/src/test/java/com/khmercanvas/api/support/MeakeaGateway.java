@@ -16,6 +16,8 @@ public final class MeakeaGateway {
 
   public static final String APP = "khmercanvas";
   public static final String KEY = "mk_app_test-only";
+  /** MEAKEA's gateway is below its website, not at the root of the address. */
+  private static final String PREFIX = "/api/backend/gateway";
 
   private final Map<String, String> answers = new ConcurrentHashMap<>();
   private final Map<String, Qr> requests = new ConcurrentHashMap<>();
@@ -30,8 +32,8 @@ public final class MeakeaGateway {
     } catch (IOException e) {
       throw new IllegalStateException(e);
     }
-    server.createContext("/api/v1/auth/sso/exchange", this::exchange);
-    server.createContext("/api/v1/auth/qr/", this::qr);
+    server.createContext(PREFIX + "/api/v1/auth/sso/exchange", this::exchange);
+    server.createContext(PREFIX + "/api/v1/auth/qr/", this::qr);
     server.start();
   }
 
@@ -59,7 +61,7 @@ public final class MeakeaGateway {
   }
 
   public String address() {
-    return "http://127.0.0.1:" + server.getAddress().getPort();
+    return "http://127.0.0.1:" + server.getAddress().getPort() + PREFIX;
   }
 
   /** What the portal adds to the address when this person opens Studio. */
@@ -83,21 +85,21 @@ public final class MeakeaGateway {
       boolean trusted = KEY.equals(exchange.getRequestHeaders().getFirst("X-Tenant-App-Key"));
       boolean known = trusted && code != null;
       if (known) answer(exchange, 200, answers.remove(code));
-      else answer(exchange, 401, refusal(trusted ? "INVALID_TOKEN" : "UNAUTHENTICATED"));
+      else answer(exchange, 401, refusal(trusted ? "INVALID_TOKEN" : "CLIENT_INVALID"));
     }
   }
 
   private void qr(HttpExchange exchange) throws IOException {
     try (exchange) {
       String request = new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
-      String[] path = exchange.getRequestURI().getPath().substring("/api/v1/auth/qr/".length()).split("/");
+      String[] path = exchange.getRequestURI().getPath().substring((PREFIX + "/api/v1/auth/qr/").length()).split("/");
       String call = exchange.getRequestMethod() + " " + path[path.length - 1];
       if (call.equals("POST cancel")) {
         boolean cancelled = requests.computeIfPresent(path[0], (id, qr) ->
             request.contains(qr.nonce()) ? new Qr(qr.nonce(), "REJECTED", "") : qr) != null;
         answer(exchange, cancelled ? 200 : 404, "{}");
       } else if (!KEY.equals(exchange.getRequestHeaders().getFirst("X-Tenant-App-Key"))) {
-        answer(exchange, 401, refusal("UNAUTHENTICATED"));
+        answer(exchange, 401, refusal("CLIENT_INVALID"));
       } else if (call.equals("POST init") && request.contains("\"" + APP + "\"")) {
         String id = UUID.randomUUID().toString();
         String nonce = UUID.randomUUID().toString().replace("-", "");
