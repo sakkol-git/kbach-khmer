@@ -63,6 +63,13 @@ class StudioMembers {
         "SELECT id FROM studio_member WHERE active AND 'ADMIN' = ANY(roles) ORDER BY id FOR UPDATE",
         UUID.class);
     if (!admins.contains(actor)) access.deny();
+    // Saving without a change is not a decision to record, and must not end the member's sessions.
+    Optional<StudioMember> unchanged =
+        jdbc.query("SELECT * FROM studio_member WHERE id = ?", this::read, id).stream()
+            .filter(member -> member.displayName().equals(name)
+                && member.active() == change.active() && member.roles().equals(change.roles()))
+            .findFirst();
+    if (unchanged.isPresent()) return unchanged.get();
 
     String roles = change.roles().stream().sorted().map(Enum::name).collect(Collectors.joining(","));
     StudioMember saved = jdbc.queryForObject("""

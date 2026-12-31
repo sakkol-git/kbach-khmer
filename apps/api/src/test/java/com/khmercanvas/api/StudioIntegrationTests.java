@@ -187,6 +187,22 @@ class StudioIntegrationTests extends IntegrationTest {
   }
 
   @Test
+  void savingAMemberWithoutAChangeKeepsThemSignedIn() {
+    Http manager = login(admin);
+    Http artist = login(designer);
+    var member = artist.get(SESSION).body().get("member");
+    String history = "select count(*) from studio_member_change where member_id = ?";
+    Integer before = jdbc.queryForObject(history, Integer.class, UUID.fromString(designer));
+
+    var same = manager.put(MEMBERS + "/" + designer,
+        membership(member.get("displayName").asString(), true, "DESIGNER"));
+    assertThat(same.status()).isEqualTo(200);
+    assertThat(same.body()).isEqualTo(member);
+    assertThat(artist.get(APPLICATIONS).status()).isEqualTo(200);
+    assertThat(jdbc.queryForObject(history, Integer.class, UUID.fromString(designer))).isEqualTo(before);
+  }
+
+  @Test
   void designersCannotReadOrLinkAnotherDesignersDraftOrSource() {
     Http artist = login(designer);
     Http other = login(secondDesigner);
