@@ -167,6 +167,24 @@ Loaders go on the page like icons. The SVG text is safe to insert: it holds only
 checked numbers and colors, and your `label` is escaped. If the color or size can
 change, call the render function inside the component, in `useMemo` or `computed`.
 
+### A page without a build step
+
+Import from a CDN, such as esm.sh. The browser downloads only the ornaments that
+you name:
+
+```html
+<!doctype html>
+<div class="page-border" aria-hidden="true"></div>
+
+<script type="module">
+  import { renderBorder } from "https://esm.sh/kbach-khmer@0.2.0";
+  import { kbachAngkorBorder } from "https://esm.sh/kbach-khmer@0.2.0/studies/kbach-angkor-border";
+
+  const { cssText } = renderBorder(kbachAngkorBorder, { motifSize: 96 });
+  document.querySelector(".page-border").style.cssText = cssText;
+</script>
+```
+
 ### Border or pattern?
 
 A border repeats along a line, and a pattern repeats in both directions. A border
