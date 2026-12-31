@@ -64,7 +64,7 @@
     "notReviewedText": "An AI drew these from the forms of the ornament studies. No Khmer artist or specialist has checked them, and the movements are new. They are not a Khmer tradition.",
     "version": "Loaders are not in version 0.2.0 on npm. They come with the next version.",
     "waiting": "<code>renderLoader</code> returns an SVG that moves by itself, without a script. <code>duration</code> is the time of one cycle in milliseconds. Try <code>kramaLoader</code>.",
-    "file": "The same SVG also moves as a file in an <code>img</code> element or as a CSS background.",
+    "file": "The same SVG also moves as a file in an <code>img</code> element or as a CSS background. For a loader that takes the color of the text around it, as in a button, copy “SVG in text color” on its asset page and place it in the HTML.",
     "progress": "When you know how much is done, give a <code>value</code> from 0 to 100. The loader stands still, and its petals or scales fill up in order.",
     "progressLabel": "progress code",
     "label": "With a <code>label</code>, screen readers announce the loader as a progress bar. See <link>accessibility</link>."

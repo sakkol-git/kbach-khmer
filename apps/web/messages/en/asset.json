@@ -174,7 +174,7 @@
     },
     "server": "The JavaScript loads this piece from the catalog server and draws it with <link>kbach-khmer from npm</link>. CSS, HTML and SVG need neither.",
     "serverNode": "The Node.js script saves it as CSS instead, so your site keeps working if the server is down.",
-    "loader": "Uses the settings above. The SVG moves by itself, also as a file in an image. Give it a name, or a visible text beside it, and it rests for people who asked for less motion."
+    "loader": "Uses the settings above. The SVG moves by itself, also as a file in an image. Give it a name, or a visible text beside it, and it rests for people who asked for less motion. “SVG in text color” takes the color of the text around it instead, for example inside a button."
   },
   "export": {
     "label": "Export",

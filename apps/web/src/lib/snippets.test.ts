@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { renderBorder, renderIcon } from "kbach-khmer";
+import { renderBorder, renderIcon, renderLoader } from "kbach-khmer";
 import {
   cssSnippet,
   iconAccessibilitySnippet,
@@ -16,6 +16,7 @@ import {
   vueSnippet,
   textColorSvg,
 } from "./snippets";
+import { LOADERS } from "./loaders";
 import { STUDIES } from "./studies";
 import { studyEntry } from "./study-entries";
 
@@ -88,6 +89,17 @@ describe("code snippets", () => {
       const svg = textColorSvg(renderIcon(icon, { size: 24, color: "#ABCDEF" }));
       expect(svg).toContain('fill="currentColor"');
       expect(svg).not.toMatch(/#[0-9a-f]{3,8}"/i);
+    }
+  });
+
+  it("text color SVG leaves no color of its own, for every loader, moving or with progress", () => {
+    for (const { asset } of LOADERS) {
+      const progress = asset.parts.some(({ step }) => step) ? [{}, { value: 40 }] : [{}];
+      for (const extra of progress) {
+        const svg = textColorSvg(renderLoader(asset, { color: "#ABCDEF", ...extra }));
+        expect(svg).toContain('fill="currentColor"');
+        expect(svg).not.toMatch(/#[0-9a-f]{3,8}"/i);
+      }
     }
   });
 

@@ -296,7 +296,7 @@ ${alone}
 `;
 }
 
-/** The icon in the color of the text around it, so it follows links, hover and dark pages. */
+/** An icon or loader in the color of the text around it, so it follows links, buttons, hover and dark pages. */
 export function textColorSvg({ svg, color }: { readonly svg: string; readonly color: string }) {
   return svg.replaceAll(`fill="${color}"`, 'fill="currentColor"');
 }

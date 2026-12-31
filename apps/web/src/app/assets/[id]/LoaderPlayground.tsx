@@ -17,6 +17,7 @@ import {
   loaderHtmlSnippet,
   loaderJavascriptSnippet,
   serverLoaderSnippet,
+  textColorSvg,
 } from "../../../lib/snippets";
 import { WallSurface } from "../../../components/Wall";
 import type { AssetSlots } from "./AssetDetail";
@@ -105,6 +106,12 @@ export function LoaderPlayground({
         : serverLoaderSnippet(publicAssetUrl(entry.id), settings),
     },
     { id: "svg", label: "SVG", fileName: render.fileName, code: render.svg },
+    {
+      id: "text-color",
+      label: t("code.textColor"),
+      fileName: `${entry.id}.svg`,
+      code: textColorSvg(render),
+    },
   ];
 
   function onColorText(text: string) {
