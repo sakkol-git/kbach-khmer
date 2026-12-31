@@ -53,7 +53,7 @@ export default function DocsIcons() {
             },
           ]}
         />
-        <p>{t.rich("assetPage", { link: linkTo(`/assets/${first.id}`) })}</p>
+        <p>{t.rich("assetPage", { link: linkTo(`/assets/${first.id}`), code })}</p>
         <p>{t.rich("decoration", { link: linkTo("/docs/accessibility#icons") })}</p>
       </Section>
     </DocsPage>

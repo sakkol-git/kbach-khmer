@@ -19,6 +19,7 @@ import {
   iconJavascriptSnippet,
   iconReactSnippet,
   iconVueSnippet,
+  textColorSvg,
   serverIconSnippet,
 } from "../../../lib/snippets";
 import { publicAssetUrl } from "../../../lib/api/public";
@@ -110,6 +111,12 @@ export function IconPlayground({ entry, slots, initialSize, initialColor }: Icon
       code: iconAccessibilitySnippet(entry, render.svg),
     },
     { id: "svg", label: "SVG", fileName: render.fileName, code: render.svg },
+    {
+      id: "text-color",
+      label: t("code.textColor"),
+      fileName: `${entry.id}.svg`,
+      code: textColorSvg(render),
+    },
   ];
 
   function onColorText(value: string) {

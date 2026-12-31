@@ -14,7 +14,9 @@ import {
   serverRepeatSnippet,
   serverRepeatVueSnippet,
   vueSnippet,
+  textColorSvg,
 } from "./snippets";
+import { STUDIES } from "./studies";
 import { studyEntry } from "./study-entries";
 
 const entry = studyEntry("phni-tes-border");
@@ -77,6 +79,16 @@ describe("code snippets", () => {
     const plain = iconAccessibilitySnippet(decorative, other);
     expect(plain).toContain("This icon is decorative");
     expect(plain).not.toContain("<button");
+  });
+
+  it("text color SVG leaves no color of its own, for every icon", () => {
+    const icons = STUDIES.flatMap(({ asset }) => (asset.kind === "icon" ? [asset] : []));
+    expect(icons.length).toBeGreaterThan(50);
+    for (const icon of icons) {
+      const svg = textColorSvg(renderIcon(icon, { size: 24, color: "#ABCDEF" }));
+      expect(svg).toContain('fill="currentColor"');
+      expect(svg).not.toMatch(/#[0-9a-f]{3,8}"/i);
+    }
   });
 
   it("server snippets load the piece, then draw it with the current settings", () => {

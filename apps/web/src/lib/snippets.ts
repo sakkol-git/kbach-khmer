@@ -296,6 +296,11 @@ ${alone}
 `;
 }
 
+/** The icon in the color of the text around it, so it follows links, hover and dark pages. */
+export function textColorSvg({ svg, color }: { readonly svg: string; readonly color: string }) {
+  return svg.replaceAll(`fill="${color}"`, 'fill="currentColor"');
+}
+
 /**
  * Code for a published piece the package does not contain: load its data from
  * the catalog server, which any website may read, and draw it with the npm
