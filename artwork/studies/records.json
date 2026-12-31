@@ -4487,10 +4487,10 @@
     "romanization": "Singha",
     "aliases": ["singh", "lion", "temple guardian"],
     "family": "Mythical figures",
-    "summary": "A seated temple lion in profile, with open jaws, a mane of small pointed locks and a raised flame tail, on a base with a row of dots. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+    "summary": "A seated temple lion in profile, with open jaws, a close cap of small locks, a scaled chest, straight front legs and a raised flame tail, on a base with a row of dots. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
-    "source": "New drawing, not traced or copied. Reference for the form: the general form of Khmer stone lions, such as https://www.metmuseum.org/art/collection/search/38449. For the redraw, the form was compared by eye with photos of Khmer guardian lion statues on Wikimedia Commons. Nothing was traced.",
+    "source": "New drawing, not traced or copied. Reference for the form: the general form of Khmer stone lions, such as https://www.metmuseum.org/art/collection/search/38449. For the redraw, the form was compared by eye with photos of Khmer guardian lion statues on Wikimedia Commons. Nothing was traced. For the redraw, the leaf and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced. For the redraw of 31 December 2026, the head, mane, chest and stance were compared by eye with a photo of an Angkor Wat style stone lion in the Honolulu Museum of Art at https://commons.wikimedia.org/wiki/File:Guardian_lion,_one_of_pair,_Cambodia,_Angkor_Wat_style,_11th-12th_century,_sandstone.jpg. Nothing was traced.",
     "reuseTerms": "Not decided. Demo and evaluation use only.",
     "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
     "minimumSize": "24 px",
@@ -4503,7 +4503,7 @@
       },
       {
         "kind": "project-choice",
-        "statement": "The mane, flame tail, chest lines and haunch curl are simplified for a one-color icon.",
+        "statement": "The flame tail, the leg band and the base are simplified inventions for a one-color icon.",
         "source": "Designer's own decision for this drawing, 31 December 2026.",
         "scope": "This drawing only"
       }
