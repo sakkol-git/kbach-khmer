@@ -134,7 +134,7 @@ export function Stage({
       />
     ) : view === "use" ? (
       <div className="px-gutter">
-        <InUseStage entry={entry} color={color} shown={picked} />
+        <InUseStage entry={entry} color={color} settings={{ size, duration }} shown={picked} />
       </div>
     ) : entry.kind === "loader" ? (
       finished?.(ink)

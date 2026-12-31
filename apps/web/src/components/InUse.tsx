@@ -1,5 +1,6 @@
 import { useLocale, useTranslations } from "next-intl";
 import type { CSSProperties, ReactNode } from "react";
+import { renderLoader } from "kbach-khmer";
 import { borderFill, iconFill, inkOn, patternFill } from "../lib/artwork";
 import {
   displayName,
@@ -247,9 +248,26 @@ function iconExamples(entry: IconEntry, name: string, color: string, t: Text): U
   ];
 }
 
-/** A loader on a page that waits, and on a card where work goes on, in the chosen color. */
-function loaderExamples(entry: LoaderEntry, name: string, color: string, t: Text): UseExample[] {
+/** The size and speed chosen for a loader. */
+export interface LoaderSettings {
+  readonly size: number;
+  readonly duration?: number | undefined;
+}
+
+/**
+ * A loader on a page that waits, and on a card where work goes on, in the chosen
+ * color and speed. The page shows the chosen size too; the card has its own.
+ */
+function loaderExamples(
+  entry: LoaderEntry,
+  name: string,
+  color: string,
+  t: Text,
+  settings: LoaderSettings | undefined,
+): UseExample[] {
   const { asset } = entry;
+  const speed = settings?.duration === undefined ? {} : { duration: settings.duration };
+  const { width, height } = renderLoader(asset, settings ? { size: settings.size } : {});
   const steps = asset.parts.some(({ step }) => step);
   return [
     {
@@ -258,8 +276,10 @@ function loaderExamples(entry: LoaderEntry, name: string, color: string, t: Text
       label: t("waiting.label", { name }),
       span: "md:col-span-7",
       picture: (
-        <div className="grid min-h-64 content-center justify-items-center gap-4 bg-canvas p-6 sm:min-h-96">
-          <LoaderArt asset={asset} color={color} className="h-24 w-full max-w-85" />
+        <div className="grid min-h-64 grid-cols-[minmax(0,1fr)] content-center justify-items-center gap-4 bg-canvas p-6 sm:min-h-96">
+          <div className="max-w-full" style={{ width, aspectRatio: `${width} / ${height}` }}>
+            <LoaderArt asset={asset} color={color} {...speed} className="size-full" />
+          </div>
           <span className="text-small">{t("waiting.text")}</span>
         </div>
       ),
@@ -276,6 +296,7 @@ function loaderExamples(entry: LoaderEntry, name: string, color: string, t: Text
             <LoaderArt
               asset={asset}
               color={color}
+              {...speed}
               value={steps ? 60 : undefined}
               className="h-20 w-full"
             />
@@ -290,11 +311,15 @@ function loaderExamples(entry: LoaderEntry, name: string, color: string, t: Text
   ];
 }
 
-export function useLayoutExamples(entry: CatalogEntry, color: string): UseExample[] {
+export function useLayoutExamples(
+  entry: CatalogEntry,
+  color: string,
+  settings?: LoaderSettings,
+): UseExample[] {
   const t = useTranslations("catalog.use");
   const { name } = displayName(entry, useLocale());
   if (entry.kind === "pattern") return patternExamples(entry, name, color, t);
-  if (entry.kind === "loader") return loaderExamples(entry, name, color, t);
+  if (entry.kind === "loader") return loaderExamples(entry, name, color, t, settings);
   return entry.kind === "border"
     ? borderExamples(entry, name, color, t)
     : iconExamples(entry, name, color, t);
@@ -321,13 +346,15 @@ export function InUseGrid({
 export function InUseStage({
   entry,
   color,
+  settings,
   shown,
 }: {
   readonly entry: CatalogEntry;
   readonly color: string;
+  readonly settings: LoaderSettings;
   readonly shown: string;
 }) {
-  const examples = useLayoutExamples(entry, color);
+  const examples = useLayoutExamples(entry, color, settings);
   const example = examples.find(({ id }) => id === shown) ?? examples[0];
   return example ? (
     <div
