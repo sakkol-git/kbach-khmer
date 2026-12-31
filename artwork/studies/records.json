@@ -129,7 +129,7 @@
     "romanization": "Kbach Phka Chan",
     "aliases": ["phka chan", "pka chhan", "dok chan", "ដកចាន់"],
     "family": "Kbach Angkor shapes",
-    "summary": "Square flowers with a round center and eight petals, separated by columns of beads. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+    "summary": "Square flowers with a ringed centre, a petal on each diagonal and hooked leaves that fill the square, separated by columns of beads. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
     "source": "New drawing, not traced or copied. Reference for the form: the Chan flower shapes in Kbach: A Study of Khmer Ornament (Chan Vitharin and Preap Chanmara, Reyum, 2005), seen as a page scan at http://websitebook-kbach-khmer.blogspot.com/. The printed book was not checked. For the redraw, the leaf and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
@@ -168,7 +168,7 @@
     "romanization": "Kantuy Hang",
     "aliases": ["hamsa tail", "hang", "ហង្ស"],
     "family": "Phni Phleung",
-    "summary": "Side-curving tails made of nested flame tongues, each growing from a curl. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+    "summary": "Side-curving tails of long flame tongues that run side by side and rise to a point, each from a banded root. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
     "source": "New drawing, not traced or copied. Reference for the form: the tail of the mythical goose in Kbach: A Study of Khmer Ornament (Chan Vitharin and Preap Chanmara, Reyum, 2005), page 282, seen as a page scan at http://websitebook-kbach-khmer.blogspot.com/. The printed book was not checked. For the redraw, the leaf and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
@@ -340,7 +340,7 @@
   },
   {
     "id": "bodhi-leaf",
-    "revision": "study-1",
+    "revision": "study-2",
     "kind": "icon",
     "nameEn": "Bodhi leaf",
     "nameKm": "ស្លឹកឈើ",
@@ -350,9 +350,9 @@
     "summary": "A sacred fig leaf with a long tip, divided inside into nested leaves around a heart. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
-    "source": "New drawing, not traced or copied. Reference for the form: the general shape of a Ficus religiosa leaf",
+    "source": "New drawing, not traced or copied. Reference for the form: the general shape of a Ficus religiosa leaf. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
     "reuseTerms": "Not decided. Demo and evaluation use only.",
-    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
     "minimumSize": "24 px",
     "culturalClaims": [
       {
@@ -376,19 +376,19 @@
   },
   {
     "id": "kbach-angkor-border",
-    "revision": "study-1",
+    "revision": "study-2",
     "kind": "horizontal-border",
     "nameEn": "Kbach Angkor border",
     "nameKm": "ក្បាច់អង្គរ",
     "romanization": "Kbach Angkor",
     "aliases": ["angkor pattern"],
     "family": "Kbach Angkor shapes",
-    "summary": "Tall lotus petals filled with paired curls, with smaller petals between them. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+    "summary": "Tall lotus petals filled with hooked leaves around a ringed centre, with smaller petals between them. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
-    "source": "New drawing, not traced or copied. Reference for the form: published descriptions of Kbach Angkor as a style built from lotus petals and snail curls. The printed Reyum study was not checked.",
+    "source": "New drawing, not traced or copied. Reference for the form: published descriptions of Kbach Angkor as a style built from lotus petals and snail curls. The printed Reyum study was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
     "reuseTerms": "Not decided. Demo and evaluation use only.",
-    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
     "minimumSize": "64 px per repeat",
     "culturalClaims": [
       {
@@ -490,19 +490,19 @@
   },
   {
     "id": "snail-shell-border",
-    "revision": "study-1",
+    "revision": "study-2",
     "kind": "horizontal-border",
     "nameEn": "Snail shell border",
     "nameKm": "ក្បាច់គូទខ្យង",
     "romanization": "Kbach Kout Khyong",
     "aliases": ["vong hien", "hien", "snail spiral"],
     "family": "Kbach Angkor shapes",
-    "summary": "Running snail-shell spirals joined by a rising wave. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+    "summary": "Running snail-shell spirals on a wave, each with a hooked leaf at its back. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
-    "source": "New drawing, not traced or copied. Reference for the form: published descriptions of the spiral snail shell as a basic shape.",
+    "source": "New drawing, not traced or copied. Reference for the form: published descriptions of the spiral snail shell as a basic shape. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
     "reuseTerms": "Not decided. Demo and evaluation use only.",
-    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
     "minimumSize": "48 px per repeat",
     "culturalClaims": [
       {
@@ -570,19 +570,19 @@
   },
   {
     "id": "buffalo-teeth-border",
-    "revision": "study-1",
+    "revision": "study-2",
     "kind": "horizontal-border",
     "nameEn": "Buffalo teeth border",
     "nameKm": "ក្បាច់ធ្មេញក្របី",
     "romanization": "Kbach Thmenh Krabey",
     "aliases": ["water buffalo tooth"],
     "family": "Small border forms",
-    "summary": "Broad, rounded teeth in one even row. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+    "summary": "Broad, rounded teeth with a dipped edge, in one even row with small points between them. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
-    "source": "New drawing, not traced or copied. Reference for the form: the object the name describes. No source with a clear picture of this form was found.",
+    "source": "New drawing, not traced or copied. Reference for the form: the object the name describes. No source with a clear picture of this form was found. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
     "reuseTerms": "Not decided. Demo and evaluation use only.",
-    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
     "minimumSize": "48 px per repeat",
     "culturalClaims": [
       {
@@ -1186,19 +1186,19 @@
   },
   {
     "id": "jewelled-tiara-border",
-    "revision": "study-1",
+    "revision": "study-2",
     "kind": "horizontal-border",
     "nameEn": "Jewelled tiara border",
     "nameKm": "ក្បាច់មណីពន្ធ",
     "romanization": "Kbach Maniphoan",
     "aliases": ["tiara", "jewelled band"],
     "family": "Weaving patterns",
-    "summary": "Rising crests set with stones above a jewelled band. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+    "summary": "Rising leafy crests, each set with a stone, above a jewelled band. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
-    "source": "New drawing, not traced or copied. Reference for the form: the name itself and its French name. The pattern in the book was not copied, and its plate was not checked.",
+    "source": "New drawing, not traced or copied. Reference for the form: the name itself and its French name. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
     "reuseTerms": "Not decided. Demo and evaluation use only.",
-    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
     "minimumSize": "64 px per repeat",
     "culturalClaims": [
       {
@@ -1221,7 +1221,7 @@
   },
   {
     "id": "peacock-wing-border",
-    "revision": "study-1",
+    "revision": "study-2",
     "kind": "horizontal-border",
     "nameEn": "Peacock wing border",
     "nameKm": "ក្បាច់គ្រីបក្ងោក",
@@ -1231,9 +1231,9 @@
     "summary": "Upright peacock feathers with ringed eyes, in two sizes. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
-    "source": "New drawing, not traced or copied. Reference for the form: the name itself and its French name. The pattern in the book was not copied, and its plate was not checked.",
+    "source": "New drawing, not traced or copied. Reference for the form: the name itself and its French name. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
     "reuseTerms": "Not decided. Demo and evaluation use only.",
-    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
     "minimumSize": "48 px per repeat",
     "culturalClaims": [
       {
@@ -1598,19 +1598,19 @@
   },
   {
     "id": "hem-border",
-    "revision": "study-1",
+    "revision": "study-2",
     "kind": "horizontal-border",
     "nameEn": "Silk hem border",
     "nameKm": "រងជើង",
     "romanization": "Rong Choeung",
     "aliases": ["ជរជើង", "chor choeung", "hem band"],
     "family": "Silk patterns",
-    "summary": "Rising points above a band of dots and a band of flowers. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+    "summary": "Upright pointed petals above a band of dots and a band of flowers. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
-    "source": "New drawing, not traced or copied. Reference for the form: the article’s account of a decorated band at the foot of the cloth.",
+    "source": "New drawing, not traced or copied. Reference for the form: the article’s account of a decorated band at the foot of the cloth. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
     "reuseTerms": "Not decided. Demo and evaluation use only.",
-    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
     "minimumSize": "48 px per repeat",
     "culturalClaims": [
       {
@@ -1802,7 +1802,7 @@
   },
   {
     "id": "water-chestnut-flower",
-    "revision": "study-1",
+    "revision": "study-2",
     "kind": "icon",
     "nameEn": "Water chestnut flower",
     "nameKm": "ក្បាច់ក្រចាប់",
@@ -1812,9 +1812,9 @@
     "summary": "A four-petal flower in a ring of eight toothed floating leaves. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
-    "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked.",
+    "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
     "reuseTerms": "Not decided. Demo and evaluation use only.",
-    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
     "minimumSize": "32 px",
     "culturalClaims": [
       {
@@ -1838,7 +1838,7 @@
   },
   {
     "id": "kapok-flower",
-    "revision": "study-1",
+    "revision": "study-2",
     "kind": "icon",
     "nameEn": "Kapok flower",
     "nameKm": "ក្បាច់ផ្ការកា",
@@ -1848,9 +1848,9 @@
     "summary": "Five thick petals around ten long stamens. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
-    "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked.",
+    "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
     "reuseTerms": "Not decided. Demo and evaluation use only.",
-    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
     "minimumSize": "32 px",
     "culturalClaims": [
       {
@@ -1882,7 +1882,7 @@
     "summary": "Five round petals with three curved stamens hanging from the centre. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
-    "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked.",
+    "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
     "reuseTerms": "Not decided. Demo and evaluation use only.",
     "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
     "minimumSize": "32 px",
@@ -1908,7 +1908,7 @@
   },
   {
     "id": "barringtonia-flower",
-    "revision": "study-1",
+    "revision": "study-2",
     "kind": "icon",
     "nameEn": "Barringtonia flower",
     "nameKm": "ក្បាច់ផ្ការាំង",
@@ -1918,9 +1918,9 @@
     "summary": "Four petals inside a burst of long stamens. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
-    "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked.",
+    "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
     "reuseTerms": "Not decided. Demo and evaluation use only.",
-    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
     "minimumSize": "48 px",
     "culturalClaims": [
       {
@@ -1942,7 +1942,7 @@
   },
   {
     "id": "pumpkin-flower",
-    "revision": "study-1",
+    "revision": "study-2",
     "kind": "icon",
     "nameEn": "Pumpkin flower",
     "nameKm": "ក្បាច់ផ្ការពៅ",
@@ -1952,9 +1952,9 @@
     "summary": "A wide five-pointed flower with deep ribs. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
-    "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked.",
+    "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
     "reuseTerms": "Not decided. Demo and evaluation use only.",
-    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
     "minimumSize": "24 px",
     "culturalClaims": [
       {
@@ -1988,7 +1988,7 @@
     "summary": "An upright spike of fine stamens above two leaves. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
-    "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked.",
+    "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
     "reuseTerms": "Not decided. Demo and evaluation use only.",
     "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
     "minimumSize": "48 px",
@@ -2060,7 +2060,7 @@
     "summary": "A hanging string of round peppercorns with two leaves. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
-    "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked.",
+    "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
     "reuseTerms": "Not decided. Demo and evaluation use only.",
     "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
     "minimumSize": "32 px",
@@ -2096,7 +2096,7 @@
     "summary": "A tall trumpet flower with a five-pointed edge, between two leaves. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
-    "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked.",
+    "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
     "reuseTerms": "Not decided. Demo and evaluation use only.",
     "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
     "minimumSize": "24 px",
@@ -2122,7 +2122,7 @@
   },
   {
     "id": "thorn-apple-variant",
-    "revision": "study-1",
+    "revision": "study-2",
     "kind": "icon",
     "nameEn": "Thorn apple variant",
     "nameKm": "ក្បាច់ហួតែងក្លាយ",
@@ -2132,9 +2132,9 @@
     "summary": "A five-petal flower whose tips all turn the same way. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
-    "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked.",
+    "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
     "reuseTerms": "Not decided. Demo and evaluation use only.",
-    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
     "minimumSize": "24 px",
     "culturalClaims": [
       {
@@ -2159,7 +2159,7 @@
   },
   {
     "id": "mulberry-flower",
-    "revision": "study-1",
+    "revision": "study-2",
     "kind": "icon",
     "nameEn": "Mulberry flower",
     "nameKm": "ផ្កាមន",
@@ -2169,9 +2169,9 @@
     "summary": "A hanging cluster of round fruits under two lobed leaves. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
-    "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked.",
+    "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
     "reuseTerms": "Not decided. Demo and evaluation use only.",
-    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
     "minimumSize": "32 px",
     "culturalClaims": [
       {
@@ -2193,7 +2193,7 @@
   },
   {
     "id": "kadamba-flower",
-    "revision": "study-1",
+    "revision": "study-2",
     "kind": "icon",
     "nameEn": "Kadamba flower",
     "nameKm": "ផ្កាក្ទម្ព",
@@ -2203,9 +2203,9 @@
     "summary": "A round flower head with fine stamens all around it, above two leaves. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
-    "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked.",
+    "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
     "reuseTerms": "Not decided. Demo and evaluation use only.",
-    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
     "minimumSize": "48 px",
     "culturalClaims": [
       {
@@ -2229,19 +2229,19 @@
   },
   {
     "id": "morning-star",
-    "revision": "study-1",
+    "revision": "study-2",
     "kind": "icon",
     "nameEn": "Morning star",
     "nameKm": "ផ្កាព្រឹក",
     "romanization": "Phka Proek",
     "aliases": ["dawn star"],
     "family": "Flower forms",
-    "summary": "An eight-point star with one dark side and one light side on each point. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+    "summary": "An eight-point star with one dark side and one light side on each point, around a flower centre, with small leaves between the points. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
-    "source": "New drawing, not traced or copied. Reference for the form: the French name, which means morning star. The pattern in the book was not copied, and its plate was not checked.",
+    "source": "New drawing, not traced or copied. Reference for the form: the French name, which means morning star. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
     "reuseTerms": "Not decided. Demo and evaluation use only.",
-    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
     "minimumSize": "24 px",
     "culturalClaims": [
       {
@@ -2275,7 +2275,7 @@
     "summary": "A tall flower spike held by an open hood. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
-    "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked.",
+    "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
     "reuseTerms": "Not decided. Demo and evaluation use only.",
     "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
     "minimumSize": "24 px",
@@ -2299,7 +2299,7 @@
   },
   {
     "id": "elephant-trunk-flower",
-    "revision": "study-1",
+    "revision": "study-2",
     "kind": "icon",
     "nameEn": "Elephant trunk flower",
     "nameKm": "ក្បាច់ផ្កាប្រមោយដំរី",
@@ -2309,9 +2309,9 @@
     "summary": "A stem that curls like an elephant’s trunk, with buds along its outer side. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
-    "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked.",
+    "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
     "reuseTerms": "Not decided. Demo and evaluation use only.",
-    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
     "minimumSize": "32 px",
     "culturalClaims": [
       {
@@ -2335,7 +2335,7 @@
   },
   {
     "id": "caper-flower",
-    "revision": "study-1",
+    "revision": "study-2",
     "kind": "icon",
     "nameEn": "Caper flower",
     "nameKm": "ក្បាច់ផ្កាផ្កុលកញ្ចុំ",
@@ -2345,9 +2345,9 @@
     "summary": "Four round petals behind long stamens that spread upward. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
-    "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked.",
+    "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
     "reuseTerms": "Not decided. Demo and evaluation use only.",
-    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
     "minimumSize": "32 px",
     "culturalClaims": [
       {
@@ -2379,7 +2379,7 @@
     "summary": "Five narrow petals around a crown of short stamens. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
-    "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked.",
+    "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
     "reuseTerms": "Not decided. Demo and evaluation use only.",
     "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
     "minimumSize": "24 px",
@@ -2403,7 +2403,7 @@
   },
   {
     "id": "cotton-flower",
-    "revision": "study-1",
+    "revision": "study-2",
     "kind": "icon",
     "nameEn": "Cotton flower",
     "nameKm": "ក្បាច់ផ្កាកប្បាស",
@@ -2413,9 +2413,9 @@
     "summary": "An open cotton boll held by leafy bracts. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
-    "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked.",
+    "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
     "reuseTerms": "Not decided. Demo and evaluation use only.",
-    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
     "minimumSize": "24 px",
     "culturalClaims": [
       {
@@ -2437,7 +2437,7 @@
   },
   {
     "id": "popech-changva-flower",
-    "revision": "study-1",
+    "revision": "study-2",
     "kind": "icon",
     "nameEn": "Popech Changva flower",
     "nameKm": "ក្បាច់ផ្កាពពេចចង្វា",
@@ -2447,9 +2447,9 @@
     "summary": "Four broad petals around a ring of round stamens. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
-    "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked.",
+    "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
     "reuseTerms": "Not decided. Demo and evaluation use only.",
-    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
     "minimumSize": "24 px",
     "culturalClaims": [
       {
@@ -2473,7 +2473,7 @@
   },
   {
     "id": "mangosteen-flower",
-    "revision": "study-1",
+    "revision": "study-2",
     "kind": "icon",
     "nameEn": "Mangosteen flower",
     "nameKm": "ក្បាច់ផ្កាមង្ឈុត",
@@ -2483,9 +2483,9 @@
     "summary": "The round fruit with its seven-part star, between four petals. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
-    "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked.",
+    "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
     "reuseTerms": "Not decided. Demo and evaluation use only.",
-    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
     "minimumSize": "24 px",
     "culturalClaims": [
       {
@@ -2519,7 +2519,7 @@
     "summary": "A tree with curling branches, leaves and hanging drops. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
-    "source": "New drawing, not traced or copied. Reference for the form: the name, which means a mythical wishing tree. The pattern in the book was not copied, and its plate was not checked.",
+    "source": "New drawing, not traced or copied. Reference for the form: the name, which means a mythical wishing tree. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
     "reuseTerms": "Not decided. Demo and evaluation use only.",
     "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
     "minimumSize": "48 px",
@@ -2581,7 +2581,7 @@
   },
   {
     "id": "jasmine-flower",
-    "revision": "study-1",
+    "revision": "study-2",
     "kind": "icon",
     "nameEn": "Jasmine flower",
     "nameKm": "ក្បាច់ផ្កាម្លិះ",
@@ -2591,9 +2591,9 @@
     "summary": "A seven-petal jasmine with two buds and two leaves. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
-    "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked.",
+    "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
     "reuseTerms": "Not decided. Demo and evaluation use only.",
-    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
     "minimumSize": "24 px",
     "culturalClaims": [
       {
@@ -2615,7 +2615,7 @@
   },
   {
     "id": "hollyhock-flower",
-    "revision": "study-1",
+    "revision": "study-2",
     "kind": "icon",
     "nameEn": "Hollyhock flower",
     "nameKm": "ក្បាច់ផ្កាបារិច្ឆត្តកព្រឹក្ស",
@@ -2625,9 +2625,9 @@
     "summary": "A wide, ruffled flower of five overlapping petals. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
-    "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked.",
+    "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
     "reuseTerms": "Not decided. Demo and evaluation use only.",
-    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
     "minimumSize": "24 px",
     "culturalClaims": [
       {
@@ -2651,7 +2651,7 @@
   },
   {
     "id": "tuberose-flower",
-    "revision": "study-1",
+    "revision": "study-2",
     "kind": "icon",
     "nameEn": "Tuberose flower",
     "nameKm": "ក្បាច់ផ្កាម្លិះផ្កុល",
@@ -2661,9 +2661,9 @@
     "summary": "A tall stem with small star flowers in pairs and buds at the top. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
-    "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked.",
+    "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
     "reuseTerms": "Not decided. Demo and evaluation use only.",
-    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
     "minimumSize": "48 px",
     "culturalClaims": [
       {
@@ -2697,7 +2697,7 @@
     "summary": "A pea flower with two large upper petals and a pointed keel. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
-    "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked.",
+    "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
     "reuseTerms": "Not decided. Demo and evaluation use only.",
     "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
     "minimumSize": "24 px",
@@ -2733,7 +2733,7 @@
     "summary": "Eight stems in a circle, each ending in a small fan of dots. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
-    "source": "New drawing, not traced or copied. Reference for the form: the French name, and the plate for this pattern, which was looked at for its general type only. It was not traced or copied.",
+    "source": "New drawing, not traced or copied. Reference for the form: the French name, and the plate for this pattern, which was looked at for its general type only. It was not traced or copied. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
     "reuseTerms": "Not decided. Demo and evaluation use only.",
     "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
     "minimumSize": "48 px",
@@ -2759,7 +2759,7 @@
   },
   {
     "id": "hibiscus-flower",
-    "revision": "study-1",
+    "revision": "study-2",
     "kind": "icon",
     "nameEn": "Hibiscus flower",
     "nameKm": "ក្បាច់ផ្កាមាលតី",
@@ -2769,9 +2769,9 @@
     "summary": "Five wide petals with a long column of stamens. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
-    "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked.",
+    "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
     "reuseTerms": "Not decided. Demo and evaluation use only.",
-    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
     "minimumSize": "24 px",
     "culturalClaims": [
       {
@@ -2805,7 +2805,7 @@
     "summary": "An arrow-shaped leaf with a three-petal flower in front. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
-    "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked.",
+    "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
     "reuseTerms": "Not decided. Demo and evaluation use only.",
     "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
     "minimumSize": "24 px",
@@ -2831,7 +2831,7 @@
   },
   {
     "id": "chili-flower",
-    "revision": "study-1",
+    "revision": "study-2",
     "kind": "icon",
     "nameEn": "Chili flower",
     "nameKm": "ក្បាច់ផ្កាម្ទេស",
@@ -2841,9 +2841,9 @@
     "summary": "A six-petal flower above three hanging chilies. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
-    "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked.",
+    "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
     "reuseTerms": "Not decided. Demo and evaluation use only.",
-    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
     "minimumSize": "24 px",
     "culturalClaims": [
       {
@@ -2871,7 +2871,7 @@
   },
   {
     "id": "gardenia-flower",
-    "revision": "study-1",
+    "revision": "study-2",
     "kind": "icon",
     "nameEn": "Gardenia flower",
     "nameKm": "ក្បាច់ផ្កាមាលតីក្លាយ",
@@ -2881,9 +2881,9 @@
     "summary": "Two layers of six pointed petals around a turned bud. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
-    "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked.",
+    "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
     "reuseTerms": "Not decided. Demo and evaluation use only.",
-    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
     "minimumSize": "24 px",
     "culturalClaims": [
       {
@@ -2907,7 +2907,7 @@
   },
   {
     "id": "umbellifer-flower",
-    "revision": "study-1",
+    "revision": "study-2",
     "kind": "icon",
     "nameEn": "Umbel flower",
     "nameKm": "ក្បាច់ផ្ការោយ",
@@ -2917,9 +2917,9 @@
     "summary": "One stem that opens into five small fans of round flowers. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
-    "source": "New drawing, not traced or copied. Reference for the form: the French name, and the plate for this pattern, which was looked at for its general type only. It was not traced or copied.",
+    "source": "New drawing, not traced or copied. Reference for the form: the French name, and the plate for this pattern, which was looked at for its general type only. It was not traced or copied. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
     "reuseTerms": "Not decided. Demo and evaluation use only.",
-    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
     "minimumSize": "48 px",
     "culturalClaims": [
       {
@@ -2941,7 +2941,7 @@
   },
   {
     "id": "luffa-flower",
-    "revision": "study-1",
+    "revision": "study-2",
     "kind": "icon",
     "nameEn": "Luffa flower",
     "nameKm": "ក្បាច់ផ្កាននោង",
@@ -2951,9 +2951,9 @@
     "summary": "Five broad, notched petals with fine ribs. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
-    "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked.",
+    "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
     "reuseTerms": "Not decided. Demo and evaluation use only.",
-    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
     "minimumSize": "24 px",
     "culturalClaims": [
       {
@@ -2982,10 +2982,10 @@
     "romanization": "Kbach Phle Pohambeng",
     "aliases": ["heart seed", "love in a puff"],
     "family": "Fruit forms",
-    "summary": "A swollen, pointed fruit with three seeds and two curling tendrils. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+    "summary": "A swollen, pointed fruit with three seeds, two leaves and two curling tendrils. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
-    "source": "New drawing, not traced or copied. Reference for the form: the plant, and the plate for this pattern, which was looked at for its general type only. It was not traced or copied.",
+    "source": "New drawing, not traced or copied. Reference for the form: the plant, and the plate for this pattern, which was looked at for its general type only. It was not traced or copied. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
     "reuseTerms": "Not decided. Demo and evaluation use only.",
     "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
     "minimumSize": "24 px",
@@ -3009,19 +3009,19 @@
   },
   {
     "id": "pomegranate-flower",
-    "revision": "study-1",
+    "revision": "study-2",
     "kind": "icon",
     "nameEn": "Pomegranate flower",
     "nameKm": "ផ្កាទទឹម",
     "romanization": "Phka Totim",
     "aliases": ["totim flower"],
     "family": "Flower forms",
-    "summary": "A thick ribbed cup that opens into ruffled petals. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+    "summary": "A thick ribbed cup that opens into flame-like petals, above two leaves. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
-    "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant. No picture of the woven motif was used.",
+    "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant. No picture of the woven motif was used. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
     "reuseTerms": "Not decided. Demo and evaluation use only.",
-    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
     "minimumSize": "24 px",
     "culturalClaims": [
       {
@@ -3554,7 +3554,7 @@
   },
   {
     "id": "lotus-bud",
-    "revision": "study-1",
+    "revision": "study-2",
     "kind": "icon",
     "nameEn": "Lotus bud top",
     "nameKm": "ផ្កាឈូក",
@@ -3564,9 +3564,9 @@
     "summary": "A closed lotus bud on a small base, with open outer petals. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
-    "source": "New drawing, not traced or copied. Reference for the form: the article’s description, and general knowledge of the form.",
+    "source": "New drawing, not traced or copied. Reference for the form: the article’s description, and general knowledge of the form. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
     "reuseTerms": "Not decided. Demo and evaluation use only.",
-    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
     "minimumSize": "24 px",
     "culturalClaims": [
       {
@@ -4098,7 +4098,7 @@
   },
   {
     "id": "romduol",
-    "revision": "study-1",
+    "revision": "study-2",
     "kind": "icon",
     "nameEn": "Romduol flower",
     "nameKm": "ផ្ការំដួល",
@@ -4108,9 +4108,9 @@
     "summary": "The flower from the front, with three thick outer petals, three small inner petals and three leaves behind. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
-    "source": "New drawing, not traced or copied. Reference for the form: descriptions of the flower, such as https://en.wikipedia.org/wiki/Romduol",
+    "source": "New drawing, not traced or copied. Reference for the form: descriptions of the flower, such as https://en.wikipedia.org/wiki/Romduol. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
     "reuseTerms": "Not decided. Demo and evaluation use only.",
-    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
     "minimumSize": "24 px",
     "culturalClaims": [
       {

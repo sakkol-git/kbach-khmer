@@ -45,8 +45,8 @@
       "color": "#3f6b54",
       "importPath": "kbach-khmer/studies/phni-tes-border",
       "exportName": "phniTesBorder",
-      "sourceSha256": "c805cbcce299e4d99c86eb585996272405bcd9fbdc074c83eef2dcae85d4e862",
-      "definitionSha256": "69508c5de9ff118db3c3a5dc29b3dcdc1450991efdae55c7332dd02e6abb7ba1"
+      "sourceSha256": "1fa7a9a03949cc3ba9f4189034ce631d38857bd9ec0fbe6da45b322289feb050",
+      "definitionSha256": "21f7b0691f88a7936a422b61dd09555f89009bc0e66b5c31ed40650d6c43f554"
     },
     {
       "id": "phni-phleung-border",
@@ -92,8 +92,8 @@
       "color": "#a3312a",
       "importPath": "kbach-khmer/studies/phni-phleung-border",
       "exportName": "phniPhleungBorder",
-      "sourceSha256": "e4c8a09d10401b605bf75c13c6aa5cdcfad822f130dc406270487b67e09d608c",
-      "definitionSha256": "b4065d4dd0fce836f21b98c01103b9a340200c1b847ead98f0497af029da5d38"
+      "sourceSha256": "890de9d0fb9e5d2d95842ce168e799f77e0c616bc6966fd1ffee04e46a2e48e1",
+      "definitionSha256": "67246ec57acae29f4d39bfa783d6d17885da44b386b3844b43ff87f803be0dca"
     },
     {
       "id": "lotus-petal-border",
@@ -137,8 +137,8 @@
       "color": "#b5462f",
       "importPath": "kbach-khmer/studies/lotus-petal-border",
       "exportName": "lotusPetalBorder",
-      "sourceSha256": "29777d730e55ad043daf81d5615457bf057f01a81cc3ffe3062d55eb84f24d2e",
-      "definitionSha256": "9bbb2f16e549d94a4868d6aee7a3b26e125dcaf2c832a2085eb2b54762b68806"
+      "sourceSha256": "9b2c8fd7b88b72776c230e03155ffe483dac5ff93a5e57e8ffba421602634729",
+      "definitionSha256": "1e916e44c9f55015dcf7090139ceff33b30962e3dbd9eb122a971d86a32a2767"
     },
     {
       "id": "chan-flower-border",
@@ -149,7 +149,7 @@
       "romanization": "Kbach Phka Chan",
       "aliases": ["phka chan", "pka chhan", "dok chan", "ដកចាន់"],
       "family": "Kbach Angkor shapes",
-      "summary": "Square flowers with a round center and eight petals, separated by columns of beads. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+      "summary": "Square flowers with a ringed centre, a petal on each diagonal and hooked leaves that fill the square, separated by columns of beads. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
       "source": "New drawing, not traced or copied. Reference for the form: the Chan flower shapes in Kbach: A Study of Khmer Ornament (Chan Vitharin and Preap Chanmara, Reyum, 2005), seen as a page scan at http://websitebook-kbach-khmer.blogspot.com/. The printed book was not checked. For the redraw, the leaf and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
@@ -182,8 +182,8 @@
       "color": "#326453",
       "importPath": "kbach-khmer/studies/chan-flower-border",
       "exportName": "chanFlowerBorder",
-      "sourceSha256": "adcd541a26dae08f0cab069c3a563728e1e80a0a8100831e230c6db58ed04287",
-      "definitionSha256": "80f8bf79ba5827d8d79af2e978f5560711185e68bd82bd9f016832ef97ab052d"
+      "sourceSha256": "55d85623bdb7eced6f94994acb5cc05d92435943c0d004ab83a7a7f1332212af",
+      "definitionSha256": "53e536f380c981345182e593f0898ca7d9600c28de2e666fcc3392a035b254a7"
     },
     {
       "id": "goose-tail-border",
@@ -194,7 +194,7 @@
       "romanization": "Kantuy Hang",
       "aliases": ["hamsa tail", "hang", "ហង្ស"],
       "family": "Phni Phleung",
-      "summary": "Side-curving tails made of nested flame tongues, each growing from a curl. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+      "summary": "Side-curving tails of long flame tongues that run side by side and rise to a point, each from a banded root. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
       "source": "New drawing, not traced or copied. Reference for the form: the tail of the mythical goose in Kbach: A Study of Khmer Ornament (Chan Vitharin and Preap Chanmara, Reyum, 2005), page 282, seen as a page scan at http://websitebook-kbach-khmer.blogspot.com/. The printed book was not checked. For the redraw, the leaf and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
@@ -221,8 +221,8 @@
       "color": "#8b5e34",
       "importPath": "kbach-khmer/studies/goose-tail-border",
       "exportName": "gooseTailBorder",
-      "sourceSha256": "c6d512ddcc0477f644f7878a22145b2005f7f87340603aab741d29392a4d87b0",
-      "definitionSha256": "7b967ed7ffaa3962bc3b8f17d722aea9a7468efa338042e17b375c55765393f8"
+      "sourceSha256": "80b203a49fd53ea08ba2c3d7c8ca83ad7ac7fad1eac0974079209f1f90a0e095",
+      "definitionSha256": "742b1aed09bfeeed0e854bb896f17080530159c3e159efee4667623c255951b0"
     },
     {
       "id": "romyol-flower-border",
@@ -303,8 +303,8 @@
       "color": "#2f4b7c",
       "importPath": "kbach-khmer/studies/naga-back-border",
       "exportName": "nagaBackBorder",
-      "sourceSha256": "b04814de13e4f5f6e156a40c67439938b21185f510acc5f3c26907e2392c11a8",
-      "definitionSha256": "2608fb80f0bfbeb38772b0057230c22c53e8ce107a8b701db8ebad71aebc17d7"
+      "sourceSha256": "1bf46734de28d4885d6e142f742b2986c0751fdce409580e419fdc3f29980365",
+      "definitionSha256": "9913143e635218347e28c034134ed1ba9fc03222009ac0e4e3ab66176770e506"
     },
     {
       "id": "naga-head",
@@ -343,8 +343,8 @@
       "color": "#326453",
       "importPath": "kbach-khmer/studies/naga-head",
       "exportName": "nagaHead",
-      "sourceSha256": "ad011edeb607c6bbd78bed411715683cfe1d711299be10f942283d4c229a8fef",
-      "definitionSha256": "17659a8bc50ccc2f4570b171f416de19c9a91f78b4e495253c55d8f06a50248b"
+      "sourceSha256": "0db405c0ae60c30091266409699815c4024d352961aec4a653f6501bfe63c69b",
+      "definitionSha256": "a8c0b7b200cf1ae08eacae45f5cc12f532f0bfd7280c208e910516dfdcc400d8"
     },
     {
       "id": "garuda",
@@ -391,12 +391,12 @@
       "color": "#8b5e34",
       "importPath": "kbach-khmer/studies/garuda",
       "exportName": "garuda",
-      "sourceSha256": "1014461ea4204a1379ccf299698fa56fb172b7c37226c7dd84069a207b664ed7",
-      "definitionSha256": "cd2557b048a888dc7fee927d94617510cb5817f870c496cd77c00c4ad82b0174"
+      "sourceSha256": "c5f4b621db61d358d02cf3f4cc93fe6dc0d805cde053d3388d71fda96853de29",
+      "definitionSha256": "564e256a59ea390bd548df83c2e0cc42b07b5763750160345ab03e69c25bccf7"
     },
     {
       "id": "bodhi-leaf",
-      "revision": "study-1",
+      "revision": "study-2",
       "kind": "icon",
       "nameEn": "Bodhi leaf",
       "nameKm": "ស្លឹកឈើ",
@@ -406,9 +406,9 @@
       "summary": "A sacred fig leaf with a long tip, divided inside into nested leaves around a heart. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
-      "source": "New drawing, not traced or copied. Reference for the form: the general shape of a Ficus religiosa leaf",
+      "source": "New drawing, not traced or copied. Reference for the form: the general shape of a Ficus religiosa leaf. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
-      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "24 px",
       "culturalClaims": [
         {
@@ -433,24 +433,24 @@
       "color": "#3f6b54",
       "importPath": "kbach-khmer/studies/bodhi-leaf",
       "exportName": "bodhiLeaf",
-      "sourceSha256": "3875d31c442243986afcec3929e048be90b150a776f9bf62ce77ae022eb7b269",
-      "definitionSha256": "39d93cb0e34687e805f85af76104b7491d69ab9d2ac56bbdd397c75c1a4a1ae6"
+      "sourceSha256": "698ca9d6190ad4260cd5c49c70371c3da52b81c12d03945212726f54c213f990",
+      "definitionSha256": "0d36f247e18f8b1b2ae1c6a58ae4a4b7ec7f44c776fa38b4fbe01a2c1c8475c0"
     },
     {
       "id": "kbach-angkor-border",
-      "revision": "study-1",
+      "revision": "study-2",
       "kind": "horizontal-border",
       "nameEn": "Kbach Angkor border",
       "nameKm": "ក្បាច់អង្គរ",
       "romanization": "Kbach Angkor",
       "aliases": ["angkor pattern"],
       "family": "Kbach Angkor shapes",
-      "summary": "Tall lotus petals filled with paired curls, with smaller petals between them. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+      "summary": "Tall lotus petals filled with hooked leaves around a ringed centre, with smaller petals between them. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
-      "source": "New drawing, not traced or copied. Reference for the form: published descriptions of Kbach Angkor as a style built from lotus petals and snail curls. The printed Reyum study was not checked.",
+      "source": "New drawing, not traced or copied. Reference for the form: published descriptions of Kbach Angkor as a style built from lotus petals and snail curls. The printed Reyum study was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
-      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "64 px per repeat",
       "culturalClaims": [
         {
@@ -478,8 +478,8 @@
       "color": "#8b5e34",
       "importPath": "kbach-khmer/studies/kbach-angkor-border",
       "exportName": "kbachAngkorBorder",
-      "sourceSha256": "b5d74c1351e013c737aacd6119edba5b431436a8a0ecb34e906d2e204c5eff73",
-      "definitionSha256": "4c20bdcbac7ad2b265ee6c772814c5ea224497848265a6752ef83a8ad8fe9d99"
+      "sourceSha256": "d07cdc8664a907dc4ae787433e99c82de2daf00cf7cfbe34cbf47d402b3ea846",
+      "definitionSha256": "3fdd1585402923f212c0ce2ae739638b8c71172678cde8f7cc1a7b70e14e76e5"
     },
     {
       "id": "phni-voa-border",
@@ -523,8 +523,8 @@
       "color": "#3f6b54",
       "importPath": "kbach-khmer/studies/phni-voa-border",
       "exportName": "phniVoaBorder",
-      "sourceSha256": "010f92da561b4303c510bf695ecdce1ad569a94076d28723a05744cd231fe5ef",
-      "definitionSha256": "ed08a98e36a64750a5a5ba82e2785b1a0ae0e63cc03aa12652111183900fa78d"
+      "sourceSha256": "1d383bbaf8fdf0a25a8d11f686c38d6de958fba959d2394caa491c130d54151c",
+      "definitionSha256": "54635d11ec9a86667d5d567c2fb8088d9de63769875aa4dfffaa572d584c1278"
     },
     {
       "id": "lotus-petal-side",
@@ -570,19 +570,19 @@
     },
     {
       "id": "snail-shell-border",
-      "revision": "study-1",
+      "revision": "study-2",
       "kind": "horizontal-border",
       "nameEn": "Snail shell border",
       "nameKm": "ក្បាច់គូទខ្យង",
       "romanization": "Kbach Kout Khyong",
       "aliases": ["vong hien", "hien", "snail spiral"],
       "family": "Kbach Angkor shapes",
-      "summary": "Running snail-shell spirals joined by a rising wave. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+      "summary": "Running snail-shell spirals on a wave, each with a hooked leaf at its back. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
-      "source": "New drawing, not traced or copied. Reference for the form: published descriptions of the spiral snail shell as a basic shape.",
+      "source": "New drawing, not traced or copied. Reference for the form: published descriptions of the spiral snail shell as a basic shape. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
-      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "48 px per repeat",
       "culturalClaims": [
         {
@@ -610,8 +610,8 @@
       "color": "#2f4b7c",
       "importPath": "kbach-khmer/studies/snail-shell-border",
       "exportName": "snailShellBorder",
-      "sourceSha256": "4d78fbe336e3cd1ffe183eebaada984c09346f00099c3102f49005ca3b9f4975",
-      "definitionSha256": "987e2e2de28c869b93cba854aefc4f0b88d7e8bb33f6fb37143770caeab415c5"
+      "sourceSha256": "374b7f1e03e51d9aa2064299aa1df056884c063727701a47ec7e5e498a68fe1c",
+      "definitionSha256": "f0d053a0a173df6b874f5e1c19bfa5d9333a626663db6ed366f05dcef11cf228"
     },
     {
       "id": "fish-teeth-border",
@@ -662,19 +662,19 @@
     },
     {
       "id": "buffalo-teeth-border",
-      "revision": "study-1",
+      "revision": "study-2",
       "kind": "horizontal-border",
       "nameEn": "Buffalo teeth border",
       "nameKm": "ក្បាច់ធ្មេញក្របី",
       "romanization": "Kbach Thmenh Krabey",
       "aliases": ["water buffalo tooth"],
       "family": "Small border forms",
-      "summary": "Broad, rounded teeth in one even row. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+      "summary": "Broad, rounded teeth with a dipped edge, in one even row with small points between them. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
-      "source": "New drawing, not traced or copied. Reference for the form: the object the name describes. No source with a clear picture of this form was found.",
+      "source": "New drawing, not traced or copied. Reference for the form: the object the name describes. No source with a clear picture of this form was found. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
-      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "48 px per repeat",
       "culturalClaims": [
         {
@@ -704,8 +704,8 @@
       "color": "#8b5e34",
       "importPath": "kbach-khmer/studies/buffalo-teeth-border",
       "exportName": "buffaloTeethBorder",
-      "sourceSha256": "7149359bdedeaacd9fd3d089b4415fc101ca179161a221b70ec6bb044d003e25",
-      "definitionSha256": "302beb006dfdaea47cadaffcc510d52eacf67b8cbcc41f075f69434266e56d05"
+      "sourceSha256": "69e1183690c3f367975564b2eae66477bba983b2e5292a4f5ae0707fa4212697",
+      "definitionSha256": "42811338ffdfdd6efa03d62763047f97696b08882fe879fca0b35124320e47e9"
     },
     {
       "id": "saw-teeth-border",
@@ -1008,8 +1008,8 @@
       "color": "#b5462f",
       "importPath": "kbach-khmer/studies/dok-chan-angkor-border",
       "exportName": "dokChanAngkorBorder",
-      "sourceSha256": "690b0144af325eea17903aa6a32967439dce877404938058d58bb59d2e3aab54",
-      "definitionSha256": "e7e7d4836ecd563e58e94566797820a6a769e07f1afb28140a8fabb8d055953b"
+      "sourceSha256": "74627a616b0a93a34adff18e369a7700a8f7e37c138d8e226061612d38f1591f",
+      "definitionSha256": "107fa4efe900319fe7d74734b968f577f155822b403e4e210a020546baa9793c"
     },
     {
       "id": "scattered-stars-border",
@@ -1333,19 +1333,19 @@
     },
     {
       "id": "jewelled-tiara-border",
-      "revision": "study-1",
+      "revision": "study-2",
       "kind": "horizontal-border",
       "nameEn": "Jewelled tiara border",
       "nameKm": "ក្បាច់មណីពន្ធ",
       "romanization": "Kbach Maniphoan",
       "aliases": ["tiara", "jewelled band"],
       "family": "Weaving patterns",
-      "summary": "Rising crests set with stones above a jewelled band. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+      "summary": "Rising leafy crests, each set with a stone, above a jewelled band. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
-      "source": "New drawing, not traced or copied. Reference for the form: the name itself and its French name. The pattern in the book was not copied, and its plate was not checked.",
+      "source": "New drawing, not traced or copied. Reference for the form: the name itself and its French name. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
-      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "64 px per repeat",
       "culturalClaims": [
         {
@@ -1369,12 +1369,12 @@
       "color": "#8b5e34",
       "importPath": "kbach-khmer/studies/jewelled-tiara-border",
       "exportName": "jewelledTiaraBorder",
-      "sourceSha256": "d11e73a1c84c91e7da50753b88e3ca6736ed260a0972d31ac0ad47ccdc9ef1e4",
-      "definitionSha256": "31eac32bb29d8d7394830d124306e2ae2ebda0fc794bcd8d737c6eeaf93c2301"
+      "sourceSha256": "42c8c956363b934ad72ee457ccba7f39371e07aae20291f3921605eaca648508",
+      "definitionSha256": "4063cf47ce5753aef713b40f8383718a68e72d3cc7bc6f7a687e535947f1d2ef"
     },
     {
       "id": "peacock-wing-border",
-      "revision": "study-1",
+      "revision": "study-2",
       "kind": "horizontal-border",
       "nameEn": "Peacock wing border",
       "nameKm": "ក្បាច់គ្រីបក្ងោក",
@@ -1384,9 +1384,9 @@
       "summary": "Upright peacock feathers with ringed eyes, in two sizes. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
-      "source": "New drawing, not traced or copied. Reference for the form: the name itself and its French name. The pattern in the book was not copied, and its plate was not checked.",
+      "source": "New drawing, not traced or copied. Reference for the form: the name itself and its French name. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
-      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "48 px per repeat",
       "culturalClaims": [
         {
@@ -1410,8 +1410,8 @@
       "color": "#2f4b7c",
       "importPath": "kbach-khmer/studies/peacock-wing-border",
       "exportName": "peacockWingBorder",
-      "sourceSha256": "62e0a5fc778d5f1e711046769d0b2b88383b4c4425ea91dcecbc8b604a2b7b48",
-      "definitionSha256": "8daff8f2c2b5486503bf218aec1e39aa471bd67a665f1347e76cbc03a6cdd156"
+      "sourceSha256": "7c53bb157762a8eae102ea6b90aa57427db84c9668ab96515dfbdb1cf10722a2",
+      "definitionSha256": "e58be728a7045dc1ff1fe071e75051e42ad75525b7536153d5facd735853982e"
     },
     {
       "id": "young-naga-border",
@@ -1451,8 +1451,8 @@
       "color": "#326453",
       "importPath": "kbach-khmer/studies/young-naga-border",
       "exportName": "youngNagaBorder",
-      "sourceSha256": "a186c998b7889c5efa63c470489aa5f796e8562d40caec339c0463b20d5828e0",
-      "definitionSha256": "45a45f689a0a0c8e6a6aa9a282dfdf83354288f47bc4bcdd28f5ee0cd6beef56"
+      "sourceSha256": "bb3143504422792493b4baa062f587dec2af49da323b4b662fc56144dbf089f4",
+      "definitionSha256": "ce02de4e70e802d7242177706ad498d46e550062b858f235b9a865511cf6647a"
     },
     {
       "id": "sedge-border",
@@ -1572,8 +1572,8 @@
       "color": "#a3312a",
       "importPath": "kbach-khmer/studies/vine-flower-border",
       "exportName": "vineFlowerBorder",
-      "sourceSha256": "5e9a4f91be8d0e2f6cf8fadd3f1035c3a55cf0d507de29a63a93af014670f8b5",
-      "definitionSha256": "593cf3c2658a77d3c8d4d6930da44a1a8e3bf1b8d570dec404514024d53f8bdc"
+      "sourceSha256": "d766c44de36129b3d22d2da47873564c6075f727c500da337e55512c0df87c89",
+      "definitionSha256": "f2b17be1a5613091e3ebb2ce14eb9f1bc15e56624b4a7ca16032834a50c45db8"
     },
     {
       "id": "vine-leaf-border",
@@ -1611,8 +1611,8 @@
       "color": "#8b5e34",
       "importPath": "kbach-khmer/studies/vine-leaf-border",
       "exportName": "vineLeafBorder",
-      "sourceSha256": "d8c415f79e4781d50618af6381daeb6cc1a13e68d66eba1678b345705f161290",
-      "definitionSha256": "5d274c5116a60d81c1c2fdcaf33ba6d6440696835896ff97aea314750ea8bcfc"
+      "sourceSha256": "9f157e465dc780658d45794d44a89e05f9d43fba1bf4246fa3237b080ea9779c",
+      "definitionSha256": "f59e52969fc63874059e70c1fde61514f4aa224518d8a79ee77066fd7d8f667c"
     },
     {
       "id": "phni-stem-border",
@@ -1652,8 +1652,8 @@
       "color": "#3f6b54",
       "importPath": "kbach-khmer/studies/phni-stem-border",
       "exportName": "phniStemBorder",
-      "sourceSha256": "bfa9579b5eaa0f3e65ded52ee69c1c53d862d663d3f6a5f7e174e9b3119cfc09",
-      "definitionSha256": "dff57258be75411ef594c0818cfe7ccca6bf7c4a6833d81b9706780f675275b1"
+      "sourceSha256": "13d2c08c698a8cc6cafd8dfdae5817d9cb27968877a01f0b81d06ea8987a3213",
+      "definitionSha256": "74d9dbdebf45ad9805f1c97d5bab64863a2d5a371df8561ac445411385714744"
     },
     {
       "id": "candle-flame-border",
@@ -1691,8 +1691,8 @@
       "color": "#b5462f",
       "importPath": "kbach-khmer/studies/candle-flame-border",
       "exportName": "candleFlameBorder",
-      "sourceSha256": "a2019fd9110a5fa63f6082ef58e2ebcedae68898e4f3bcac6a86f41d207b12af",
-      "definitionSha256": "36b16b3110e31d80c4e9818ae8f02ed946f1065f11bb15623dc48b5dec92de26"
+      "sourceSha256": "c096c996b9e4c102ee5a5da931794e1cf4a326799207b497b6cdf5c804ac4171",
+      "definitionSha256": "0d43a4cc2a43b7633a8f0383e07409c57b76914dbdf3369bd051f4ff7081f31b"
     },
     {
       "id": "silk-lantern-border",
@@ -1817,19 +1817,19 @@
     },
     {
       "id": "hem-border",
-      "revision": "study-1",
+      "revision": "study-2",
       "kind": "horizontal-border",
       "nameEn": "Silk hem border",
       "nameKm": "រងជើង",
       "romanization": "Rong Choeung",
       "aliases": ["ជរជើង", "chor choeung", "hem band"],
       "family": "Silk patterns",
-      "summary": "Rising points above a band of dots and a band of flowers. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+      "summary": "Upright pointed petals above a band of dots and a band of flowers. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
-      "source": "New drawing, not traced or copied. Reference for the form: the article’s account of a decorated band at the foot of the cloth.",
+      "source": "New drawing, not traced or copied. Reference for the form: the article’s account of a decorated band at the foot of the cloth. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
-      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "48 px per repeat",
       "culturalClaims": [
         {
@@ -1853,8 +1853,8 @@
       "color": "#a3312a",
       "importPath": "kbach-khmer/studies/hem-border",
       "exportName": "hemBorder",
-      "sourceSha256": "75792910f3424395b3e0a614bae8cd00e181b5feb5bfa72416dfbd41a8b38dd7",
-      "definitionSha256": "8130347eb195ba188101efd394fb5afd1f1fbf0cc8fa32088788be0911aac3e7"
+      "sourceSha256": "10a4cbd815489d2eec009b4c0c7d920b66dda4e61ddbc82ffe46027dbe9038f5",
+      "definitionSha256": "ba033acf5b3872f6317419548b7f51c39d0351353fd099c37311d16979281272"
     },
     {
       "id": "plain-stripe-border",
@@ -2052,12 +2052,12 @@
       "color": "#8b5e34",
       "importPath": "kbach-khmer/studies/roof-serpent-border",
       "exportName": "roofSerpentBorder",
-      "sourceSha256": "c308d363f94ccc8cb4a30bd2d484347fb5840f87db49f7b7fb34b348ac7b8630",
-      "definitionSha256": "66ca318218864353d825d19359e889dc3e10c61ae93834129d8e8ea72a729ac5"
+      "sourceSha256": "8e2dd48ccf20c314e56864fafde0b5ce9c89bec272fd5c46bea395a7e128cc75",
+      "definitionSha256": "226ee20da8adaf9339123431d0f89a803142cf10fc73fefdaaaf5a0fb0fdca9e"
     },
     {
       "id": "water-chestnut-flower",
-      "revision": "study-1",
+      "revision": "study-2",
       "kind": "icon",
       "nameEn": "Water chestnut flower",
       "nameKm": "ក្បាច់ក្រចាប់",
@@ -2067,9 +2067,9 @@
       "summary": "A four-petal flower in a ring of eight toothed floating leaves. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
-      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked.",
+      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
-      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "32 px",
       "culturalClaims": [
         {
@@ -2094,12 +2094,12 @@
       "color": "#326453",
       "importPath": "kbach-khmer/studies/water-chestnut-flower",
       "exportName": "waterChestnutFlower",
-      "sourceSha256": "a321c4298be17f8468e7e5d156a45b895351ee653e28f6745075fd9224e6af3b",
-      "definitionSha256": "443d310cbd71365edfb6d3fe154dfa4926da1dd8b43f31469a3f629f4ed0645d"
+      "sourceSha256": "cc0f0cc3f00557053dac5f80fee5eb46726053c4a8368cc65608e7b5bfc17bc3",
+      "definitionSha256": "91598d8ee1d5b1b6a8e68c6c03e5284bdc783f74c827d9096b88dd1b7a237978"
     },
     {
       "id": "kapok-flower",
-      "revision": "study-1",
+      "revision": "study-2",
       "kind": "icon",
       "nameEn": "Kapok flower",
       "nameKm": "ក្បាច់ផ្ការកា",
@@ -2109,9 +2109,9 @@
       "summary": "Five thick petals around ten long stamens. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
-      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked.",
+      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
-      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "32 px",
       "culturalClaims": [
         {
@@ -2134,8 +2134,8 @@
       "color": "#a3312a",
       "importPath": "kbach-khmer/studies/kapok-flower",
       "exportName": "kapokFlower",
-      "sourceSha256": "4995a4d44ee3ef8a49b5bd448db9337c225a703fba100e706a920775091fdb98",
-      "definitionSha256": "efda774cfa3336041ca1e019fe4568c99eff7e8c31d630371ff822b37fcbcc0a"
+      "sourceSha256": "e6c0056f9cab1017471a219757dbaaf3bfbcd3ee1ce66d22c29ccdbbe4aa9677",
+      "definitionSha256": "6c402c8d431a3884752166af8125977f7b7ca52b40fe7dab571f86d45e9a54a5"
     },
     {
       "id": "cassia-flower",
@@ -2149,7 +2149,7 @@
       "summary": "Five round petals with three curved stamens hanging from the centre. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
-      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked.",
+      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
       "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "32 px",
@@ -2176,12 +2176,12 @@
       "color": "#8b5e34",
       "importPath": "kbach-khmer/studies/cassia-flower",
       "exportName": "cassiaFlower",
-      "sourceSha256": "1f6fdb2c187c8c5196ff069c3cc42d65c4cec2ca5d3256fa14e29fa1a1bded69",
-      "definitionSha256": "f709a7ef89582a64a613c7afb15b3deb689cd96efa129eca2c96614383297bfe"
+      "sourceSha256": "47d3dde410ef59429a557e66ab507e8baf2598017ec6a99af959392a4a6b455e",
+      "definitionSha256": "2e28b901a01262b112185c4aebf82eab1db22130e7a5fa7b18a6cae77f6990e8"
     },
     {
       "id": "barringtonia-flower",
-      "revision": "study-1",
+      "revision": "study-2",
       "kind": "icon",
       "nameEn": "Barringtonia flower",
       "nameKm": "ក្បាច់ផ្ការាំង",
@@ -2191,9 +2191,9 @@
       "summary": "Four petals inside a burst of long stamens. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
-      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked.",
+      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
-      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "48 px",
       "culturalClaims": [
         {
@@ -2216,12 +2216,12 @@
       "color": "#b5462f",
       "importPath": "kbach-khmer/studies/barringtonia-flower",
       "exportName": "barringtoniaFlower",
-      "sourceSha256": "23d3cba037fd840cbc3f2723d2f6540bb34f4f7fcef525ffba03f2b1fa21c476",
-      "definitionSha256": "73039e906a9275817c1b2b43e8f95c8782df51997779cbeb80fa34977d14a083"
+      "sourceSha256": "69c998186cfe860811245e020f8ff43d4ad0c730be2c14946457e439ea77d92c",
+      "definitionSha256": "6ef1faafdffdcc0cabc43a1164d6322ec90c2d5db5153d4a787bd19be98afbf8"
     },
     {
       "id": "pumpkin-flower",
-      "revision": "study-1",
+      "revision": "study-2",
       "kind": "icon",
       "nameEn": "Pumpkin flower",
       "nameKm": "ក្បាច់ផ្ការពៅ",
@@ -2231,9 +2231,9 @@
       "summary": "A wide five-pointed flower with deep ribs. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
-      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked.",
+      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
-      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "24 px",
       "culturalClaims": [
         {
@@ -2258,8 +2258,8 @@
       "color": "#8b5e34",
       "importPath": "kbach-khmer/studies/pumpkin-flower",
       "exportName": "pumpkinFlower",
-      "sourceSha256": "8180cf2ee6fec774e2383d566446db1d244cb3fea597b1396fe7fedcc432e749",
-      "definitionSha256": "15e6b93f52e0fdda09041f477c0962ccd9101522a66c3c1b88afb6b71a1b1253"
+      "sourceSha256": "26e3eb098323f6620d88d3b6b830913da7c3a3cb84193c11c722e30c2a7711d6",
+      "definitionSha256": "db7bd00f22f90246dced355e9fdcf578fab00c2a1fd7b9fa16de352c76467e48"
     },
     {
       "id": "angkunh-flower",
@@ -2273,7 +2273,7 @@
       "summary": "An upright spike of fine stamens above two leaves. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
-      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked.",
+      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
       "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "48 px",
@@ -2300,8 +2300,8 @@
       "color": "#3f6b54",
       "importPath": "kbach-khmer/studies/angkunh-flower",
       "exportName": "angkunhFlower",
-      "sourceSha256": "938fb3e71e3a034cb3785bbf86690a0efccfc6a16be4718fb331cf18abb7fb9f",
-      "definitionSha256": "faef23feb0e3edaf087786b7c52b5fd2216300e8f883a25e228fc4c989cf31d8"
+      "sourceSha256": "fcbc7147588814e2aae2ef550f3a3b81f75082a1a95459bfb81454721db455a9",
+      "definitionSha256": "88cdd7293858aa9a0185642b4afc6bcbc0d9da4231796855e1affadebee88068"
     },
     {
       "id": "fishtail-palm",
@@ -2357,7 +2357,7 @@
       "summary": "A hanging string of round peppercorns with two leaves. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
-      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked.",
+      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
       "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "32 px",
@@ -2384,8 +2384,8 @@
       "color": "#a3312a",
       "importPath": "kbach-khmer/studies/pepper-flower",
       "exportName": "pepperFlower",
-      "sourceSha256": "ea0ef1918c0baf528b88659cd4bf420b06566203be2481e0a9d49552a5ea516f",
-      "definitionSha256": "52e5ce5390c175122c84e87a5aff1772427d594d88c11f8735679fa7843f4c9d"
+      "sourceSha256": "8b7c2bec1b5f3e29e7c366413b2b9723debf0aabbc8c252b16d78e0d24379d78",
+      "definitionSha256": "e9e38662379b50c7fa0d5f6b45ec96135b8455b96713d505cb4811dde2df7c7e"
     },
     {
       "id": "thorn-apple-flower",
@@ -2399,7 +2399,7 @@
       "summary": "A tall trumpet flower with a five-pointed edge, between two leaves. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
-      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked.",
+      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
       "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "24 px",
@@ -2426,12 +2426,12 @@
       "color": "#2f4b7c",
       "importPath": "kbach-khmer/studies/thorn-apple-flower",
       "exportName": "thornAppleFlower",
-      "sourceSha256": "9adbc7cafb94f94a522123df966338043ad080c4142639cf5147febe6e09fea8",
-      "definitionSha256": "6200389172b3ec3322c2069cef2b7b99c91b88d934ed2a3937ea9c712c29d42b"
+      "sourceSha256": "393bbbfe124e900bf7c85bba1d26f555c4465416deab501244eae26f643928f7",
+      "definitionSha256": "fef384925733ade5b2fc6e5cf394dceaee77cf7e85c60c442bb3a6a686fded64"
     },
     {
       "id": "thorn-apple-variant",
-      "revision": "study-1",
+      "revision": "study-2",
       "kind": "icon",
       "nameEn": "Thorn apple variant",
       "nameKm": "ក្បាច់ហួតែងក្លាយ",
@@ -2441,9 +2441,9 @@
       "summary": "A five-petal flower whose tips all turn the same way. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
-      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked.",
+      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
-      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "24 px",
       "culturalClaims": [
         {
@@ -2469,12 +2469,12 @@
       "color": "#b5462f",
       "importPath": "kbach-khmer/studies/thorn-apple-variant",
       "exportName": "thornAppleVariant",
-      "sourceSha256": "7413d5b99f29ecd5ae5a6c010640c5e2978165e6535a5d80e8891b45a99d013a",
-      "definitionSha256": "9281a5ed8d65afdbde05b3a4accb11455f911e9c8d4ed307c72b85dacd64bd69"
+      "sourceSha256": "9d067c8cdde338ddc62e6725192467f49fbc93ae4c1708992fa44b3e6c29ad73",
+      "definitionSha256": "39d66303eb6e80e877cfaf6f2a96ce8c0dc6389944cb92e67ed9a25a539d881e"
     },
     {
       "id": "mulberry-flower",
-      "revision": "study-1",
+      "revision": "study-2",
       "kind": "icon",
       "nameEn": "Mulberry flower",
       "nameKm": "ផ្កាមន",
@@ -2484,9 +2484,9 @@
       "summary": "A hanging cluster of round fruits under two lobed leaves. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
-      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked.",
+      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
-      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "32 px",
       "culturalClaims": [
         {
@@ -2509,12 +2509,12 @@
       "color": "#2f4b7c",
       "importPath": "kbach-khmer/studies/mulberry-flower",
       "exportName": "mulberryFlower",
-      "sourceSha256": "687160e506aa5de705ee569c81f37b1a47459b326f79afb08d6f853ca037b1fd",
-      "definitionSha256": "d51b412d9b3d7ead827a34cac44381b360039378e21eb28aa0ac60c0c749ebfd"
+      "sourceSha256": "27408a2d96a6e185cc7ec7ef31b94aff1b16e4f6dd4b911693a7b879c39e7f0c",
+      "definitionSha256": "f01c04278a2648c6681f524c452b7bdce7c4910d95e90d0d4031183336d4436d"
     },
     {
       "id": "kadamba-flower",
-      "revision": "study-1",
+      "revision": "study-2",
       "kind": "icon",
       "nameEn": "Kadamba flower",
       "nameKm": "ផ្កាក្ទម្ព",
@@ -2524,9 +2524,9 @@
       "summary": "A round flower head with fine stamens all around it, above two leaves. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
-      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked.",
+      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
-      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "48 px",
       "culturalClaims": [
         {
@@ -2551,24 +2551,24 @@
       "color": "#b5462f",
       "importPath": "kbach-khmer/studies/kadamba-flower",
       "exportName": "kadambaFlower",
-      "sourceSha256": "cb8500038a18b9c9c864f47cf5bc5b214a55f5a20e94e0f245645ff1db11ec23",
-      "definitionSha256": "462b4aba80751abb02463188492f4447059587f6953147bfac02dbd979a11dad"
+      "sourceSha256": "5760f60d8944b91169e378fbc4785c56477e558eaed5d336967808e063569a62",
+      "definitionSha256": "f3c03e3bd2ac8ff68bb184f8ce800cfcddd57b1823623adc553a2fcc15cb41b4"
     },
     {
       "id": "morning-star",
-      "revision": "study-1",
+      "revision": "study-2",
       "kind": "icon",
       "nameEn": "Morning star",
       "nameKm": "ផ្កាព្រឹក",
       "romanization": "Phka Proek",
       "aliases": ["dawn star"],
       "family": "Flower forms",
-      "summary": "An eight-point star with one dark side and one light side on each point. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+      "summary": "An eight-point star with one dark side and one light side on each point, around a flower centre, with small leaves between the points. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
-      "source": "New drawing, not traced or copied. Reference for the form: the French name, which means morning star. The pattern in the book was not copied, and its plate was not checked.",
+      "source": "New drawing, not traced or copied. Reference for the form: the French name, which means morning star. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
-      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "24 px",
       "culturalClaims": [
         {
@@ -2593,8 +2593,8 @@
       "color": "#2f4b7c",
       "importPath": "kbach-khmer/studies/morning-star",
       "exportName": "morningStar",
-      "sourceSha256": "c7ced36b9e944f98f5888ed832d50e892f732d6658da9fe274464bf9f2271d51",
-      "definitionSha256": "34852d7e49a98f63449aa8199ff0c47af492d8fb55229162c2fac538bfd152bd"
+      "sourceSha256": "1711c0dbb7c3a4c4ecb1cfb9be9de33dc6eba24402594a11bc357aae369f7905",
+      "definitionSha256": "11e986adf999b82b70b056f135b64a6db352fcaa8ae5f1193d840ba57f788325"
     },
     {
       "id": "voodoo-lily",
@@ -2608,7 +2608,7 @@
       "summary": "A tall flower spike held by an open hood. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
-      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked.",
+      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
       "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "24 px",
@@ -2633,12 +2633,12 @@
       "color": "#a3312a",
       "importPath": "kbach-khmer/studies/voodoo-lily",
       "exportName": "voodooLily",
-      "sourceSha256": "aec06e28bdfe3cd587c2452257f96b35540f7a6067252b52a9b09ab21b12500a",
-      "definitionSha256": "ea9d23a020fe838d49ead84186e96f7d66bc1a8c065e2f1787c8a0823c65414c"
+      "sourceSha256": "c5795e7a98f6f4983d4663ce4d225e020374e978bd8ec6af3d165f7a41062f56",
+      "definitionSha256": "71daed222bab7a0ef73bf0e4a9a00debdbd7c0d8e156baa84d849b2356307c9f"
     },
     {
       "id": "elephant-trunk-flower",
-      "revision": "study-1",
+      "revision": "study-2",
       "kind": "icon",
       "nameEn": "Elephant trunk flower",
       "nameKm": "ក្បាច់ផ្កាប្រមោយដំរី",
@@ -2648,9 +2648,9 @@
       "summary": "A stem that curls like an elephant’s trunk, with buds along its outer side. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
-      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked.",
+      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
-      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "32 px",
       "culturalClaims": [
         {
@@ -2675,12 +2675,12 @@
       "color": "#8b5e34",
       "importPath": "kbach-khmer/studies/elephant-trunk-flower",
       "exportName": "elephantTrunkFlower",
-      "sourceSha256": "eea91f75827a660ac3a7660eb4de437ff2333defdbb31b7909f5cf8d72b6d4a2",
-      "definitionSha256": "3559dfac71e553ff93bdcd56147658450cc22fb9991cbbba0a320204d8b35c39"
+      "sourceSha256": "56fa2a993129d5cf66365c3b19d7207df7a6ef48ad58cf798b2470db363f0df8",
+      "definitionSha256": "8954ebf56802992610e65f4fa3747d3cdf413d5f45a08a30035fbf85ab65bf0f"
     },
     {
       "id": "caper-flower",
-      "revision": "study-1",
+      "revision": "study-2",
       "kind": "icon",
       "nameEn": "Caper flower",
       "nameKm": "ក្បាច់ផ្កាផ្កុលកញ្ចុំ",
@@ -2690,9 +2690,9 @@
       "summary": "Four round petals behind long stamens that spread upward. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
-      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked.",
+      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
-      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "32 px",
       "culturalClaims": [
         {
@@ -2715,8 +2715,8 @@
       "color": "#b5462f",
       "importPath": "kbach-khmer/studies/caper-flower",
       "exportName": "caperFlower",
-      "sourceSha256": "54ed7ace649398ca7106f504d022c86b2cf9bf399553d7293e9e8bb91a278034",
-      "definitionSha256": "46376ff3eebb970e0197e85755600c7b544759e9bf2f39d5bdbc181902cf2b4a"
+      "sourceSha256": "ad101f380ef1393baed92c3a6be792a645cad21570508702fa6722bbb7fe3adb",
+      "definitionSha256": "bccd643cad4b5b524eaa5fdc993a06081605f051fe38b813e0d1d7136b9778cd"
     },
     {
       "id": "orange-blossom",
@@ -2730,7 +2730,7 @@
       "summary": "Five narrow petals around a crown of short stamens. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
-      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked.",
+      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
       "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "24 px",
@@ -2755,12 +2755,12 @@
       "color": "#b5462f",
       "importPath": "kbach-khmer/studies/orange-blossom",
       "exportName": "orangeBlossom",
-      "sourceSha256": "ab9ea08fa2eb9e89c1004273afd82b876b4904c2be686174ae350735a7b98edd",
-      "definitionSha256": "1ef9490d3efac986a02e60df22bade8110921f169c2e773ca3531924e07ed777"
+      "sourceSha256": "d7ad499268ee895847dd3f87af6fc3d3c6df8e44f18ebdb0b765472b570c1fd8",
+      "definitionSha256": "79f1f94521116bc09783d52cf57472686f75d0708c3f9ccce695d229afff7702"
     },
     {
       "id": "cotton-flower",
-      "revision": "study-1",
+      "revision": "study-2",
       "kind": "icon",
       "nameEn": "Cotton flower",
       "nameKm": "ក្បាច់ផ្កាកប្បាស",
@@ -2770,9 +2770,9 @@
       "summary": "An open cotton boll held by leafy bracts. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
-      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked.",
+      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
-      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "24 px",
       "culturalClaims": [
         {
@@ -2795,12 +2795,12 @@
       "color": "#8b5e34",
       "importPath": "kbach-khmer/studies/cotton-flower",
       "exportName": "cottonFlower",
-      "sourceSha256": "dbe6d893674e2aac61e1669865086ca2de236242fe06373786314f1c4684444a",
-      "definitionSha256": "b43595bd9263d305e1bdc23d8e35a6d9d0b659681c7a0bfa9597060d95d813f6"
+      "sourceSha256": "dd05bfbeaf6d6f0078453a55290521f2eddf70b6bbf6fc4f2d6adf9740ecf6a9",
+      "definitionSha256": "fcd6760c0486573da10e4759fabb74046eec4aeb7f3406a56be30d7ed2b47f6c"
     },
     {
       "id": "popech-changva-flower",
-      "revision": "study-1",
+      "revision": "study-2",
       "kind": "icon",
       "nameEn": "Popech Changva flower",
       "nameKm": "ក្បាច់ផ្កាពពេចចង្វា",
@@ -2810,9 +2810,9 @@
       "summary": "Four broad petals around a ring of round stamens. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
-      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked.",
+      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
-      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "24 px",
       "culturalClaims": [
         {
@@ -2837,12 +2837,12 @@
       "color": "#326453",
       "importPath": "kbach-khmer/studies/popech-changva-flower",
       "exportName": "popechChangvaFlower",
-      "sourceSha256": "dc9111b3f530befee704b0a116d84e87de897b036562746a9d84a94575acc87d",
-      "definitionSha256": "324f801410a5c645e591def50618f8121a7367cefaea145f2cf5b422f989ae76"
+      "sourceSha256": "5d7aad4c9bdc11ad2508c1e7ac514cd6d09668dd19c86e61fad1d2045da4528d",
+      "definitionSha256": "04766ba11ee6de2fe0511001877caaef686cb51facd86b7008189154e88a49eb"
     },
     {
       "id": "mangosteen-flower",
-      "revision": "study-1",
+      "revision": "study-2",
       "kind": "icon",
       "nameEn": "Mangosteen flower",
       "nameKm": "ក្បាច់ផ្កាមង្ឈុត",
@@ -2852,9 +2852,9 @@
       "summary": "The round fruit with its seven-part star, between four petals. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
-      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked.",
+      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
-      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "24 px",
       "culturalClaims": [
         {
@@ -2879,8 +2879,8 @@
       "color": "#a3312a",
       "importPath": "kbach-khmer/studies/mangosteen-flower",
       "exportName": "mangosteenFlower",
-      "sourceSha256": "d765af681c51a3e8df3ce10ed8daf6ce527d786169c0f40d3203d443b6ddc815",
-      "definitionSha256": "fb590c973f5d656245eb67753bf93be7d440acf1ea9b7079de5712f61664c609"
+      "sourceSha256": "03cde41d893fb62df0b40ad67fb537bd7da38c8a542593a419bcdf6900f1de49",
+      "definitionSha256": "51489294f29762d4ba2418fc569461d2ef4a7019bbf1ba1b6e8777d215cf9f97"
     },
     {
       "id": "wishing-tree",
@@ -2894,7 +2894,7 @@
       "summary": "A tree with curling branches, leaves and hanging drops. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
-      "source": "New drawing, not traced or copied. Reference for the form: the name, which means a mythical wishing tree. The pattern in the book was not copied, and its plate was not checked.",
+      "source": "New drawing, not traced or copied. Reference for the form: the name, which means a mythical wishing tree. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
       "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "48 px",
@@ -2921,8 +2921,8 @@
       "color": "#326453",
       "importPath": "kbach-khmer/studies/wishing-tree",
       "exportName": "wishingTree",
-      "sourceSha256": "8ed9c1936e7b9234ea09f6ddd9949959ba3afc17eb7e3f1bb1f780457a799e57",
-      "definitionSha256": "7a72d72c05637d27b2cb6a07b77f3f3fde3005270e2df35f3e7b167c69e894d1"
+      "sourceSha256": "118327c113bf8596e0eb36bdb8034d73611df65f8299f0c7dac171b2887b0fc3",
+      "definitionSha256": "b03ab533d96b63fe93de28e02215e654cbd2f221d00cc24ad32368e2262fdb44"
     },
     {
       "id": "passion-flower",
@@ -2968,7 +2968,7 @@
     },
     {
       "id": "jasmine-flower",
-      "revision": "study-1",
+      "revision": "study-2",
       "kind": "icon",
       "nameEn": "Jasmine flower",
       "nameKm": "ក្បាច់ផ្កាម្លិះ",
@@ -2978,9 +2978,9 @@
       "summary": "A seven-petal jasmine with two buds and two leaves. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
-      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked.",
+      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
-      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "24 px",
       "culturalClaims": [
         {
@@ -3003,12 +3003,12 @@
       "color": "#3f6b54",
       "importPath": "kbach-khmer/studies/jasmine-flower",
       "exportName": "jasmineFlower",
-      "sourceSha256": "d3c7cf4b5821404cc554012a498be15eb28d4b278ce9ee059c71e75d4ba7180c",
-      "definitionSha256": "911b15ed626672db197be9b7a79155f7d9070bec9a3bac11452c843885a7779d"
+      "sourceSha256": "8ba0d3b934bb8b797c833b1159cf4571a220c5da3badb49af6731d56af82fc00",
+      "definitionSha256": "d2003ddfad5b668e30c9a3e1e37b939d69c362dd5bc7e4f09a621ffe941ef621"
     },
     {
       "id": "hollyhock-flower",
-      "revision": "study-1",
+      "revision": "study-2",
       "kind": "icon",
       "nameEn": "Hollyhock flower",
       "nameKm": "ក្បាច់ផ្កាបារិច្ឆត្តកព្រឹក្ស",
@@ -3018,9 +3018,9 @@
       "summary": "A wide, ruffled flower of five overlapping petals. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
-      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked.",
+      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
-      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "24 px",
       "culturalClaims": [
         {
@@ -3045,12 +3045,12 @@
       "color": "#a3312a",
       "importPath": "kbach-khmer/studies/hollyhock-flower",
       "exportName": "hollyhockFlower",
-      "sourceSha256": "a84880520cd0b6ddaf1503fa5ab3628a3771171bb6d1125e6f3a57be56bfe8e2",
-      "definitionSha256": "dccbd261059cc73fd95e60939140cb3ed295649b97bb3fdc72b3b9b8f184e305"
+      "sourceSha256": "3798f2b75838f51ccb9991d67f2ddbee8ab4b80fe57b2afed5f010a0fc0ca6c4",
+      "definitionSha256": "d7c1764c0660ea11d0a0d346472ab511d12ddbf31097116380c0803ed4dc868a"
     },
     {
       "id": "tuberose-flower",
-      "revision": "study-1",
+      "revision": "study-2",
       "kind": "icon",
       "nameEn": "Tuberose flower",
       "nameKm": "ក្បាច់ផ្កាម្លិះផ្កុល",
@@ -3060,9 +3060,9 @@
       "summary": "A tall stem with small star flowers in pairs and buds at the top. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
-      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked.",
+      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
-      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "48 px",
       "culturalClaims": [
         {
@@ -3087,8 +3087,8 @@
       "color": "#3f6b54",
       "importPath": "kbach-khmer/studies/tuberose-flower",
       "exportName": "tuberoseFlower",
-      "sourceSha256": "d01b4de4527a8ec4611f5224381b4b37e401ecb4685319435c307591ce3ca339",
-      "definitionSha256": "0f2a100289e02bb6d6fcebe79c1e4d79876b95f034357eab58b2232acf58595b"
+      "sourceSha256": "3d8e00a56b6726e810cb637ec8badd814dc489d565a9504977f1f92b02c89124",
+      "definitionSha256": "90b66d18a3eb2d6c55c03912bdd55adfe111be71af7c2252e133f74d09e65a0e"
     },
     {
       "id": "knok-flower",
@@ -3102,7 +3102,7 @@
       "summary": "A pea flower with two large upper petals and a pointed keel. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
-      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked.",
+      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
       "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "24 px",
@@ -3129,8 +3129,8 @@
       "color": "#b5462f",
       "importPath": "kbach-khmer/studies/knok-flower",
       "exportName": "knokFlower",
-      "sourceSha256": "30d9713ce2923f79e42d3d00d0e321caadc10414a3890ff4621657af31a9f51a",
-      "definitionSha256": "311a65b684f5b13833e9f619c3fc3cb9b36149b2b063e014011994d35081325e"
+      "sourceSha256": "f3dfa3b192cdc529074f86d3a811ffc2af7a2f4bc292eac770198eac7fba0017",
+      "definitionSha256": "ed20df8d5c6e095552b4f00786b8931ad9837dfa0f3a1021eb8894644ebe77cf"
     },
     {
       "id": "sarpeusot-umbel",
@@ -3144,7 +3144,7 @@
       "summary": "Eight stems in a circle, each ending in a small fan of dots. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
-      "source": "New drawing, not traced or copied. Reference for the form: the French name, and the plate for this pattern, which was looked at for its general type only. It was not traced or copied.",
+      "source": "New drawing, not traced or copied. Reference for the form: the French name, and the plate for this pattern, which was looked at for its general type only. It was not traced or copied. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
       "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "48 px",
@@ -3171,12 +3171,12 @@
       "color": "#2f4b7c",
       "importPath": "kbach-khmer/studies/sarpeusot-umbel",
       "exportName": "sarpeusotUmbel",
-      "sourceSha256": "a5318dd47763824980c004f04dc6d5e67705f43bc3f29294f8144d4efaeefe60",
-      "definitionSha256": "38686027b399b824fc6a3e98ceeedb08bd24952f4c9f7e0f7c828375823f65e1"
+      "sourceSha256": "b615cc5d02fc7d3dee3478c2d27fc7201e08c20a62492047335c0d330cbb345b",
+      "definitionSha256": "d889df609e1130450b0c1c9a1fe6cc437ac79b981abcc48e00932c83f40be81f"
     },
     {
       "id": "hibiscus-flower",
-      "revision": "study-1",
+      "revision": "study-2",
       "kind": "icon",
       "nameEn": "Hibiscus flower",
       "nameKm": "ក្បាច់ផ្កាមាលតី",
@@ -3186,9 +3186,9 @@
       "summary": "Five wide petals with a long column of stamens. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
-      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked.",
+      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
-      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "24 px",
       "culturalClaims": [
         {
@@ -3213,8 +3213,8 @@
       "color": "#a3312a",
       "importPath": "kbach-khmer/studies/hibiscus-flower",
       "exportName": "hibiscusFlower",
-      "sourceSha256": "cc1c952482089dab4c35cfcef637b8b5520fcf6c99e84fb37e5c5bac2fe733b7",
-      "definitionSha256": "ef6f70f27af8cbd0d6786421cb687027ae1c407d1ccf4d6d171438ffb3ee5de8"
+      "sourceSha256": "979969d3e5cdb42ebe9462ec5d866eaf5220c9be3afe70da47fa853f951b8e0e",
+      "definitionSha256": "4cd635ad29580c8becc8e04e4e9ea4b7ee89a34a2727135ebe3d945e9f0b6e01"
     },
     {
       "id": "arrowhead-flower",
@@ -3228,7 +3228,7 @@
       "summary": "An arrow-shaped leaf with a three-petal flower in front. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
-      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked.",
+      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
       "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "24 px",
@@ -3255,12 +3255,12 @@
       "color": "#326453",
       "importPath": "kbach-khmer/studies/arrowhead-flower",
       "exportName": "arrowheadFlower",
-      "sourceSha256": "e10d1ca26b531b1f5c1c476157bc992cf24fe0df33efe99807738caebb733ae7",
-      "definitionSha256": "36be8f68b78492c34df235035ae76f495136e7fa661dd8f46e4ca137382d8ddb"
+      "sourceSha256": "82a836192323e9bd6d1f38e76588acefd5b27407188a51d20462d814dae08879",
+      "definitionSha256": "9fa798a5d20e4d56773240e87aa0fb7ae9f9c21f1abec9ece39eff33818c2a0e"
     },
     {
       "id": "chili-flower",
-      "revision": "study-1",
+      "revision": "study-2",
       "kind": "icon",
       "nameEn": "Chili flower",
       "nameKm": "ក្បាច់ផ្កាម្ទេស",
@@ -3270,9 +3270,9 @@
       "summary": "A six-petal flower above three hanging chilies. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
-      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked.",
+      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
-      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "24 px",
       "culturalClaims": [
         {
@@ -3301,12 +3301,12 @@
       "color": "#3f6b54",
       "importPath": "kbach-khmer/studies/chili-flower",
       "exportName": "chiliFlower",
-      "sourceSha256": "613d8c2c29f72add2f7577522710aa820dc9e849306abb81a47785da7289942f",
-      "definitionSha256": "d15120059b5e31d68c201293c30ccfc2da46e41f4027a2e912ebb871e9d31d58"
+      "sourceSha256": "d90f3cdeefe36e41c8782827835e786224beb7774f8a27f25ebcac6187789bfd",
+      "definitionSha256": "47db3d3bd0dd5b7f7b09460c5681b4ce714090639da4643a99cada14f9986dcf"
     },
     {
       "id": "gardenia-flower",
-      "revision": "study-1",
+      "revision": "study-2",
       "kind": "icon",
       "nameEn": "Gardenia flower",
       "nameKm": "ក្បាច់ផ្កាមាលតីក្លាយ",
@@ -3316,9 +3316,9 @@
       "summary": "Two layers of six pointed petals around a turned bud. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
-      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked.",
+      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
-      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "24 px",
       "culturalClaims": [
         {
@@ -3343,12 +3343,12 @@
       "color": "#8b5e34",
       "importPath": "kbach-khmer/studies/gardenia-flower",
       "exportName": "gardeniaFlower",
-      "sourceSha256": "2ec2d12ff7da9d1e868ad5214968c3be23ad84caf2f5943984791d0c6e7ff68e",
-      "definitionSha256": "693e02c8b5b858f74e2c996606aa3ed6c99318ddfca2394c62e01d32cddd30ea"
+      "sourceSha256": "3d797d433e872bf3ad6f7d56fc34f2fe95dc785418e7698ef6e8afb51325d9d4",
+      "definitionSha256": "c4429544b1b8bab655cc05ffba8a6cc6f485d74b7f329ba71dccdd8da2979c76"
     },
     {
       "id": "umbellifer-flower",
-      "revision": "study-1",
+      "revision": "study-2",
       "kind": "icon",
       "nameEn": "Umbel flower",
       "nameKm": "ក្បាច់ផ្ការោយ",
@@ -3358,9 +3358,9 @@
       "summary": "One stem that opens into five small fans of round flowers. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
-      "source": "New drawing, not traced or copied. Reference for the form: the French name, and the plate for this pattern, which was looked at for its general type only. It was not traced or copied.",
+      "source": "New drawing, not traced or copied. Reference for the form: the French name, and the plate for this pattern, which was looked at for its general type only. It was not traced or copied. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
-      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "48 px",
       "culturalClaims": [
         {
@@ -3383,12 +3383,12 @@
       "color": "#3f6b54",
       "importPath": "kbach-khmer/studies/umbellifer-flower",
       "exportName": "umbelliferFlower",
-      "sourceSha256": "b5b7b4919321c8a333616e3d159842c6c6d3d3e374d63bdd0ac6c3fb61af551b",
-      "definitionSha256": "b81f38b807f414f4510aa62b57abd5df8f46f4e443e2de9834451cd4d20625c4"
+      "sourceSha256": "24e36d8a2eab5be72ebeb0ac47b4aad44ed08ed1d2c8cf18b8421143398d31d7",
+      "definitionSha256": "d7f8f507db301ad8df58825a56d1f4e9272e7c818fbb616f7ae06d322d9509f8"
     },
     {
       "id": "luffa-flower",
-      "revision": "study-1",
+      "revision": "study-2",
       "kind": "icon",
       "nameEn": "Luffa flower",
       "nameKm": "ក្បាច់ផ្កាននោង",
@@ -3398,9 +3398,9 @@
       "summary": "Five broad, notched petals with fine ribs. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
-      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked.",
+      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
-      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "24 px",
       "culturalClaims": [
         {
@@ -3423,8 +3423,8 @@
       "color": "#8b5e34",
       "importPath": "kbach-khmer/studies/luffa-flower",
       "exportName": "luffaFlower",
-      "sourceSha256": "996b8a58d6717b6a6da543837c68f4b439daba8d506ec61599c74ed678167440",
-      "definitionSha256": "8e7d62c4f3f77a3430320b09a7bfdccaa4ef276e3f54253e59d20210153d74fc"
+      "sourceSha256": "e651d20483b5f98dc20930c8399924e29bf1a693e05f89e1415ccf2d12e96f8b",
+      "definitionSha256": "71e603f52b104ec30884f9aa4ca3e1c2799e403ad1056ca43405131a46d74808"
     },
     {
       "id": "balloon-vine-fruit",
@@ -3435,10 +3435,10 @@
       "romanization": "Kbach Phle Pohambeng",
       "aliases": ["heart seed", "love in a puff"],
       "family": "Fruit forms",
-      "summary": "A swollen, pointed fruit with three seeds and two curling tendrils. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+      "summary": "A swollen, pointed fruit with three seeds, two leaves and two curling tendrils. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
-      "source": "New drawing, not traced or copied. Reference for the form: the plant, and the plate for this pattern, which was looked at for its general type only. It was not traced or copied.",
+      "source": "New drawing, not traced or copied. Reference for the form: the plant, and the plate for this pattern, which was looked at for its general type only. It was not traced or copied. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
       "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "24 px",
@@ -3463,24 +3463,24 @@
       "color": "#3f6b54",
       "importPath": "kbach-khmer/studies/balloon-vine-fruit",
       "exportName": "balloonVineFruit",
-      "sourceSha256": "08ef48bc563fb2733264be27145e0643992b6c1726644e6dcbfce1bed8d462df",
-      "definitionSha256": "42174105cd7bf50432a5a3f42c627fc9b6b184b25f473a743f046f01a0941922"
+      "sourceSha256": "f34935f3a41fe7a1548e878ea682234ab78d18f436e75bc93f4c0063351051d1",
+      "definitionSha256": "2c94c393e9887011bc384112a10658bd270e1548e22ddf310e1228c54f7a88e6"
     },
     {
       "id": "pomegranate-flower",
-      "revision": "study-1",
+      "revision": "study-2",
       "kind": "icon",
       "nameEn": "Pomegranate flower",
       "nameKm": "ផ្កាទទឹម",
       "romanization": "Phka Totim",
       "aliases": ["totim flower"],
       "family": "Flower forms",
-      "summary": "A thick ribbed cup that opens into ruffled petals. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+      "summary": "A thick ribbed cup that opens into flame-like petals, above two leaves. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
-      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant. No picture of the woven motif was used.",
+      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant. No picture of the woven motif was used. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
-      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "24 px",
       "culturalClaims": [
         {
@@ -3505,8 +3505,8 @@
       "color": "#a3312a",
       "importPath": "kbach-khmer/studies/pomegranate-flower",
       "exportName": "pomegranateFlower",
-      "sourceSha256": "196354cb7033528012a370d727aa79e01ec37e9c05b233b32c8753e50a5218c3",
-      "definitionSha256": "2169bddc1af222808641b4d18e87de78d6f08856119c3c040f9a103ddce8f526"
+      "sourceSha256": "41c621ab77a6a811ed4271681de7b3b547e1fd22d0c827eb0c723d60c74e6bd3",
+      "definitionSha256": "3911c0e2aa9494054f08bdc04b8459b76f408bcc3533236eaaa5cd2ddae38aba"
     },
     {
       "id": "spider",
@@ -3677,8 +3677,8 @@
       "color": "#b5462f",
       "importPath": "kbach-khmer/studies/hangsa",
       "exportName": "hangsa",
-      "sourceSha256": "f3d79858d671fc344cc8d106e355c761c2f4dd71f354b4bdb7c246fde42c837b",
-      "definitionSha256": "5c12783fe79e24ab1d316ae5be4cd64d7e7b5289e8ef47666a83cb8d63e2f0c1"
+      "sourceSha256": "3863a521f64b1d67413ce2741b0c04b951d3b0c18bf5ac0ff75b79b6a0259bfa",
+      "definitionSha256": "d4b23a6e9c87200de9e03b86205f7ad685caf91e97edb08b90cffb31d174884c"
     },
     {
       "id": "celestial-dancer",
@@ -3720,8 +3720,8 @@
       "color": "#b5462f",
       "importPath": "kbach-khmer/studies/celestial-dancer",
       "exportName": "celestialDancer",
-      "sourceSha256": "57c8f92513db0904b3f32e814e0043b11f98a17e3924efae37c3eb73a295027b",
-      "definitionSha256": "add3c112c867e669255f798b793409e64488bd5a34a21d8bcc7f115b5f1ba0bd"
+      "sourceSha256": "768f3b7512176c76b9cd72f5846e1ea97f5331e7041e5bb483938fe8b71a49db",
+      "definitionSha256": "b254ab0a6d1f224ad849c48daa3d4489244c32d4bd2de6c5c898d39a1c5eaad7"
     },
     {
       "id": "nilabaddha-monkey",
@@ -3802,8 +3802,8 @@
       "color": "#a3312a",
       "importPath": "kbach-khmer/studies/royal-lion",
       "exportName": "royalLion",
-      "sourceSha256": "d0359750b250067879cf6822f89e09a8e15c012d7eead049cdcbfd586becfb48",
-      "definitionSha256": "aca7cc1025697518377564cde960e995d3c9fd36c0de2cdefa3e07e96d550d28"
+      "sourceSha256": "e1b9a1f98a9ded6e44a495cdd74b7c6ece4eb5faae7ab8377bb64b1dfc1f0869",
+      "definitionSha256": "fe4094eb760dd83f838d7dd82232cdde1fcad019512eaa3723bcb231b600b84f"
     },
     {
       "id": "trading-ship",
@@ -4098,12 +4098,12 @@
       "color": "#3f6b54",
       "importPath": "kbach-khmer/studies/leaf-crested-naga",
       "exportName": "leafCrestedNaga",
-      "sourceSha256": "7ecda31ccea69175959c94c6496154fb3edf66575467044c387a52afb22c6393",
-      "definitionSha256": "673c7f507dd60ddc2933f54f3b6333b972373e488028ada8552d45df9a863e70"
+      "sourceSha256": "c3e45a82196f14088f17f6e8c1f998cb432437352ae1bfc100c7f52b8f3378bf",
+      "definitionSha256": "e5b7d76680378825ff50c51889517de453680b89fb2dfa1810fd4ade53455250"
     },
     {
       "id": "lotus-bud",
-      "revision": "study-1",
+      "revision": "study-2",
       "kind": "icon",
       "nameEn": "Lotus bud top",
       "nameKm": "ផ្កាឈូក",
@@ -4113,9 +4113,9 @@
       "summary": "A closed lotus bud on a small base, with open outer petals. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
-      "source": "New drawing, not traced or copied. Reference for the form: the article’s description, and general knowledge of the form.",
+      "source": "New drawing, not traced or copied. Reference for the form: the article’s description, and general knowledge of the form. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
-      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "24 px",
       "culturalClaims": [
         {
@@ -4138,8 +4138,8 @@
       "color": "#b5462f",
       "importPath": "kbach-khmer/studies/lotus-bud",
       "exportName": "lotusBud",
-      "sourceSha256": "2ca27e0ff5a8c858005c26a835780567db19212e7fb7dbfc181278231a73000e",
-      "definitionSha256": "6f55b1d51a46c8f7ebda87fdbcaa88306a534adc7a32a93dabc4b5dd205cbbbf"
+      "sourceSha256": "8067ea9bff6cece0e982a866c16567da72b0ba205108b00924c53053afc0b511",
+      "definitionSha256": "6eb6854af683a95482f317be37bc575786e839b097d77b9da93cc00b21e37f6a"
     },
     {
       "id": "shoot",
@@ -4180,8 +4180,8 @@
       "color": "#3f6b54",
       "importPath": "kbach-khmer/studies/shoot",
       "exportName": "shoot",
-      "sourceSha256": "d5ddcdc2697e34ae3a69357d81df8cceb9d8008591745bd7f72a62bf2ff498c2",
-      "definitionSha256": "46fda42c4afaf3eabefd5bea9fc6c36814abd7a1485733309157fa912b189c06"
+      "sourceSha256": "6ff37e8456c15c887d6a99c6f905e7f51fb6f26e0c00e88e52717a5908fe201f",
+      "definitionSha256": "8950a81a1e9eaba7421b8fe4ed77a94831ef83672fa1cbe0fb6ded3ae380c003"
     },
     {
       "id": "amalaka",
@@ -4262,8 +4262,8 @@
       "color": "#b5462f",
       "importPath": "kbach-khmer/studies/kalasa",
       "exportName": "kalasa",
-      "sourceSha256": "e530198be41bb0447241e5975daddbc63f11345d0f1f3ee928bac1c38de5fece",
-      "definitionSha256": "6258d8fadfe9a1c80ac93192912d166dfb9153d5d84ebabeaadfcbac7329f5ed"
+      "sourceSha256": "bcfd7aa1693d33260439cd8f4a0cdd67fb75f177a3e9a78ea72a2362fe6533f4",
+      "definitionSha256": "098dec8a7d5ea7cabd6ff7f32941fcb0b8ad99f07409ed678384c9e9a2b5fdfa"
     },
     {
       "id": "trident",
@@ -4388,8 +4388,8 @@
       "color": "#a3312a",
       "importPath": "kbach-khmer/studies/triratna",
       "exportName": "triratna",
-      "sourceSha256": "c108bf824c75b565816b6fdb426ac8dd75a5fb657925f908cb2a4e62d83fe0d4",
-      "definitionSha256": "e5657f5dc5e7ffce70c33af95dd6487e270da5c9022810ffd7ae28035be3ba1a"
+      "sourceSha256": "1fb0cb28d229d223fdb7640226056b957455cf8d1cc68cb39d667f6e32933b1e",
+      "definitionSha256": "5bf98bf618ab9c1e8f6516f43f0173a6cf2851e86771e959e5d83e9de53104a8"
     },
     {
       "id": "makara",
@@ -4430,8 +4430,8 @@
       "color": "#326453",
       "importPath": "kbach-khmer/studies/makara",
       "exportName": "makara",
-      "sourceSha256": "884d9e72cd69277cc4bb9877f5b659564df2475809f433cab9ac6f1a73a32015",
-      "definitionSha256": "66cf1adaa2a9dd913fa4795c13d011f061a14f552e59ef21ebf8ca45e2d6e59c"
+      "sourceSha256": "ab4736d655e894e280a078dd2f0a6766e15b8114705521accc0c1f7745d231d4",
+      "definitionSha256": "1ad4414d66905131b498a772056bf7185dace3fc645638d3cfd523f59dcaa0c7"
     },
     {
       "id": "kala-face",
@@ -4473,8 +4473,8 @@
       "color": "#a3312a",
       "importPath": "kbach-khmer/studies/kala-face",
       "exportName": "kalaFace",
-      "sourceSha256": "fbfdd6fe174eb13fe7196b4435885c9c77ab8c96c08e459deb4b99c936738289",
-      "definitionSha256": "1fb66dd0cbc5cb0c97b5e276421a7d248afa313278c23f0bac4ae6d5021ba9e3"
+      "sourceSha256": "88613ffc229117fbe3c7933b9f2b9036b502410c07ae39b2095877339e028e7c",
+      "definitionSha256": "128def2efff15d6647e42b8e6d820c2940e0a01076074e29d0073648fb1f914c"
     },
     {
       "id": "rahu",
@@ -4516,8 +4516,8 @@
       "color": "#2f4b7c",
       "importPath": "kbach-khmer/studies/rahu",
       "exportName": "rahu",
-      "sourceSha256": "6b3e4648de7d27fd92514dc035048d0110227c203b5a504834d985f88840de67",
-      "definitionSha256": "7ed0d1bef5ad4a167fe987f2ef70d94e63f2c81f34023839eb2805410db163dd"
+      "sourceSha256": "2d75bec10d28706846de49624aad62d3a4f536bac9903093a733878af4d2eb5d",
+      "definitionSha256": "5a3b11e5f10397cb8fb9c3deeaa2427345c77d48bb29e2c7fceaeaef2423155e"
     },
     {
       "id": "kouprey",
@@ -4737,7 +4737,7 @@
     },
     {
       "id": "romduol",
-      "revision": "study-1",
+      "revision": "study-2",
       "kind": "icon",
       "nameEn": "Romduol flower",
       "nameKm": "ផ្ការំដួល",
@@ -4747,9 +4747,9 @@
       "summary": "The flower from the front, with three thick outer petals, three small inner petals and three leaves behind. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
-      "source": "New drawing, not traced or copied. Reference for the form: descriptions of the flower, such as https://en.wikipedia.org/wiki/Romduol",
+      "source": "New drawing, not traced or copied. Reference for the form: descriptions of the flower, such as https://en.wikipedia.org/wiki/Romduol. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
-      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "24 px",
       "culturalClaims": [
         {
@@ -4774,8 +4774,8 @@
       "color": "#a8752a",
       "importPath": "kbach-khmer/studies/romduol",
       "exportName": "romduol",
-      "sourceSha256": "e7b037242ce5f575f33f1bdfa98556f677277426da6f175b1c0038c6c9d086fb",
-      "definitionSha256": "9b188c7005e0a7b63c7ae27cece32e694ddf0e4bcb48b941a03a11d6434307cd"
+      "sourceSha256": "fae3e0867a14c892009d3c8a6ac6c64ad5af9736c7f3352c52241c3531923018",
+      "definitionSha256": "4c74de93fb28cce4b181de3113c9228f7dfa6cc0607937cea1f97e76f1f7bc46"
     },
     {
       "id": "chicken-egg-banana",
@@ -4904,8 +4904,8 @@
       "color": "#9a5b2c",
       "importPath": "kbach-khmer/studies/apsara-dancer",
       "exportName": "apsaraDancer",
-      "sourceSha256": "b5795d2abec173d82c286787a136d5be562f8d13c692ad7a5a55f6d98b63efb4",
-      "definitionSha256": "e48219054d881c9b80681bda0f2c89f1bab7395e3adf346cfcd14a4ab5a3e542"
+      "sourceSha256": "f3c32c76a174a287b5158c840f69add3ff4b23e94ae6862d022fcc9bd4e920e5",
+      "definitionSha256": "2b906abdb602a714696afcd8081a5a8fe4715556de76213849a4592b28c34c83"
     },
     {
       "id": "chapei",
@@ -5175,8 +5175,8 @@
       "color": "#7d6a34",
       "importPath": "kbach-khmer/studies/sacred-goose",
       "exportName": "sacredGoose",
-      "sourceSha256": "690f9a998db1b803fb34e6c984bb36cfca0faddcea728ebfa553c4cde44cfca9",
-      "definitionSha256": "6ab29c0ad96004dc54d0ec92fe4e1a021ba070356c9a7b0bacaad90d72c01413"
+      "sourceSha256": "85472c1a31866db6ad9fb9e7cbfe33b7ec88bbf28022788ec1dd4f2630ccc1dc",
+      "definitionSha256": "7408088f14fcde01866de38d4bbeb20d8a0712e3ccf2530047f95fcbe93b0c13"
     },
     {
       "id": "guardian-lion",
@@ -5217,8 +5217,8 @@
       "color": "#6b5a48",
       "importPath": "kbach-khmer/studies/guardian-lion",
       "exportName": "guardianLion",
-      "sourceSha256": "b0b505ca3e91123f61894bba7e2c734538bf3e2b4f0409e41875659b79321d06",
-      "definitionSha256": "18536842bdf6b7068b2ab680b496b67b92e8178d8bf62a19e9e706762ef04a17"
+      "sourceSha256": "c5d9179b3962f5ff26281411b86d25dc8562339d4a676d68b2481d1009a16ff0",
+      "definitionSha256": "af6432c75b05267a2f8b0086511d499570e328f0ad235e45b46cf6497861ab13"
     },
     {
       "id": "baysey",
@@ -5307,8 +5307,8 @@
       "color": "#96702a",
       "importPath": "kbach-khmer/studies/popil",
       "exportName": "popil",
-      "sourceSha256": "d34ffd6c1c9288f671941711c26a728f71428391e131b09f33b6790973ce85d2",
-      "definitionSha256": "54d9950c855e6e3cf037cd09762ed2eefa3b6f6d7a9942cf1a0b341b47d106b3"
+      "sourceSha256": "885a78a446e082b03386438cc0dd5478ec6c39cbe767d5143acd734711bb86c4",
+      "definitionSha256": "0f8e7c1485ebaac56ceb07aaf0753cef372d2c11f576af9b1b8a16a98b8c6fb9"
     },
     {
       "id": "ox-cart",
