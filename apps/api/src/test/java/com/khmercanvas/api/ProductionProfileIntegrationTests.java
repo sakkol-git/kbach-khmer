@@ -60,6 +60,20 @@ class ProductionProfileIntegrationTests extends IntegrationTest {
     }
   }
 
+  @Test
+  void uptimeChecksCanAskForHeadersOnly() {
+    assertThat(head("/api/public/assets")).isEqualTo(200);
+    assertThat(head("/api/public/assets/not-published")).isEqualTo(404);
+    // Everything else stays closed.
+    for (String path : List.of("/api/applications", "/api/sources/abc", "/api/studio/members")) {
+      assertThat(head(path)).as(path).isEqualTo(401);
+    }
+  }
+
+  private int head(String path) {
+    return http.raw("HEAD", path, "application/json", new byte[0]).status();
+  }
+
   private HttpResponse<Void> from(String origin, String method, String path) throws IOException, InterruptedException {
     var request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + path))
         .method(method, HttpRequest.BodyPublishers.noBody())
