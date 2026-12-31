@@ -14,6 +14,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.function.Function;
 
 /** A minimal real-HTTP client for the tests: JSON in, JSON out. */
 public final class Http {
@@ -22,28 +23,38 @@ public final class Http {
   private final ObjectMapper json;
   private final HttpClient client;
   private final Map<String, String> headers;
+  /** Which client answers for a path, or null when this one sends its own requests. */
+  private final Function<String, Http> route;
 
   public Http(String base, ObjectMapper json) {
-    this(base, json, HttpClient.newHttpClient(), Map.of());
+    this(base, json, HttpClient.newHttpClient(), Map.of(), null);
   }
 
-  private Http(String base, ObjectMapper json, HttpClient client, Map<String, String> headers) {
+  private Http(String base, ObjectMapper json, HttpClient client, Map<String, String> headers,
+      Function<String, Http> route) {
     this.base = base;
     this.json = json;
     this.client = client;
     this.headers = headers;
+    this.route = route;
+  }
+
+  /** Several signed-in people behind one client: {@code route} picks who sends each request. */
+  public Http routed(Function<String, Http> route) {
+    return new Http(base, json, client, Map.of(), route);
   }
 
   /** Independent browser session, retaining cookies across requests. */
   public Http browser() {
-    return new Http(base, json, HttpClient.newBuilder().cookieHandler(new CookieManager()).build(), Map.of());
+    return new Http(base, json, HttpClient.newBuilder().cookieHandler(new CookieManager()).build(), Map.of(), null);
   }
 
   /** Share the cookie jar, for example when refreshing the CSRF header after sign-in. */
   public Http withHeader(String name, String value) {
+    if (route != null) return routed(path -> route.apply(path).withHeader(name, value));
     Map<String, String> copy = new HashMap<>(headers);
     copy.put(name, value);
-    return new Http(base, json, client, Map.copyOf(copy));
+    return new Http(base, json, client, Map.copyOf(copy), null);
   }
 
   /** Status, headers and the parsed body (null when empty or not JSON). */
@@ -99,6 +110,7 @@ public final class Http {
   }
 
   private Response send(HttpRequest.Builder request) {
+    if (route != null) return route.apply(request.build().uri().getPath()).send(request);
     try {
       headers.forEach(request::header);
       HttpResponse<byte[]> response = client.send(request.build(), HttpResponse.BodyHandlers.ofByteArray());

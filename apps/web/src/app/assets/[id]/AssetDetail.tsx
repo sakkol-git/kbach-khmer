@@ -19,7 +19,6 @@ import {
   isPackageStudy,
   isUnreviewed,
   plainName,
-  REVIEWED_KEY,
   type CatalogEntry,
 } from "../../../lib/catalog";
 import { packageLoaderFromSource } from "../../../lib/loaders";
@@ -106,7 +105,7 @@ export function AssetTitle({ entry }: { readonly entry: CatalogEntry }) {
         {isAiStudy(entry) && isUnreviewed(entry)
           ? t("unreviewed")
           : isCulturallyReviewed(entry)
-            ? catalog(REVIEWED_KEY)
+            ? catalog("review.verified")
             : catalog("review.none")}
       </p>
     </header>
@@ -116,7 +115,7 @@ export function AssetTitle({ entry }: { readonly entry: CatalogEntry }) {
 /** The recorded cultural decision. Visitors see its date, never a name. */
 function Review({ entry }: { readonly entry: CatalogEntry }) {
   const t = useTranslations("asset.record");
-  const review = useTranslations("catalog")(REVIEWED_KEY);
+  const review = useTranslations("catalog")("review.verified");
   const locale = useLocale();
   if (!isCulturallyReviewed(entry)) return t("noReview");
   const date = entry.publication?.culturallyReviewedOn;

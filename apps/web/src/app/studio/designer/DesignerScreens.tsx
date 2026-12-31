@@ -461,19 +461,10 @@ function DraftForm({
   useEffect(() => {
     // The server can revoke a membership or expire a session while the designer edits.
     // Keep a tab-scoped recovery copy before a session change unmounts the form.
-    if (memberId) {
-      if (recovered) return;
-      if (dirty) keepUnsaved(scope, { kind, id: assetId, revision: number, fields });
-      else clearUnsaved(scope);
-      return;
-    }
-    if (!dirty) return;
-    function recoverOnBack() {
-      keepUnsaved(scope, { kind, id: assetId, revision: number, fields });
-    }
-    window.addEventListener("popstate", recoverOnBack);
-    return () => window.removeEventListener("popstate", recoverOnBack);
-  }, [dirty, scope, kind, assetId, number, fields, memberId, recovered]);
+    if (recovered) return;
+    if (dirty) keepUnsaved(scope, { kind, id: assetId, revision: number, fields });
+    else clearUnsaved(scope);
+  }, [dirty, scope, kind, assetId, number, fields, recovered]);
 
   function update(patch: Partial<AssetFields>) {
     setErrors((current) => {

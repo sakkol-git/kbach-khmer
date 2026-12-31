@@ -4,7 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.khmercanvas.api.source.converter.SvgConverter;
 import com.khmercanvas.api.support.Http;
-import com.khmercanvas.api.support.IntegrationTest;
+import com.khmercanvas.api.support.TeamTest;
 import com.khmercanvas.api.support.Workflow;
 import org.junit.jupiter.api.Test;
 import org.springframework.test.context.TestPropertySource;
@@ -14,7 +14,7 @@ import java.util.Map;
 
 /** Without Node.js the API still starts and stores files, and says clearly what is missing. */
 @TestPropertySource(properties = "khmercanvas.converter.node-command=/nonexistent/node-for-test")
-class ConverterUnavailableIntegrationTests extends IntegrationTest {
+class ConverterUnavailableIntegrationTests extends TeamTest {
 
   @Test
   void conversionAndArtworkFailWithServiceUnavailable() {

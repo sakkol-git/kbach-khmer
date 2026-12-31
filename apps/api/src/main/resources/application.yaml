@@ -54,15 +54,20 @@ server:
 springdoc:
   api-docs:
     version: openapi_3_0
+  default-produces-media-type: application/json
   swagger-ui:
     supported-submit-methods: []
     disable-swagger-default-url: true
 
 khmercanvas:
   studio:
-    # Both development modes require the local profile and a loopback listener.
+    # disabled, or meakea to sign in people who open Studio from the MEAKEA portal.
     mode: ${KHMERCANVAS_STUDIO_MODE:disabled}
-    ticket-ttl: 120s
+    # Only for mode "meakea": what MEAKEA issues when it approves the app. The key is a secret.
+    meakea:
+      gateway: ${KHMERCANVAS_MEAKEA_GATEWAY:}
+      app-id: ${KHMERCANVAS_MEAKEA_APP_ID:}
+      app-key: ${KHMERCANVAS_MEAKEA_APP_KEY:}
   cors:
     allowed-origins:
       - http://localhost:3000

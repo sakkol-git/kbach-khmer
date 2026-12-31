@@ -3,7 +3,7 @@ package com.khmercanvas.api;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.khmercanvas.api.support.Http;
-import com.khmercanvas.api.support.IntegrationTest;
+import com.khmercanvas.api.support.TeamTest;
 import com.khmercanvas.api.support.Workflow;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
@@ -21,7 +21,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 import java.util.function.Consumer;
 
-class SourceIntegrationTests extends IntegrationTest {
+class SourceIntegrationTests extends TeamTest {
 
   @Test
   void storesBytesUnderTheServerComputedChecksum() throws Exception {

@@ -1,8 +1,8 @@
 # A deployed, public, read-only catalog. The Dockerfile activates this profile.
 #
-# Studio stays closed: StudioSecurity stops the application if a development mode is set
-# with any profile other than "local". Values without a default must come from the host's
-# environment, and the application does not start without them.
+# Studio stays closed unless KHMERCANVAS_STUDIO_MODE=meakea opens it for people who sign in through
+# MEAKEA. Values without a default must come from the host's environment, and the application does
+# not start without them.
 spring:
   datasource:
     # JDBC form: jdbc:postgresql://host:5432/database?sslmode=require
@@ -28,7 +28,7 @@ springdoc:
 
 khmercanvas:
   studio:
-    mode: disabled
+    mode: ${KHMERCANVAS_STUDIO_MODE:disabled}
   cors:
     # The website's origin, e.g. https://example.org. No trailing slash. Separate several with commas.
     allowed-origins: ${KHMERCANVAS_ALLOWED_ORIGINS}

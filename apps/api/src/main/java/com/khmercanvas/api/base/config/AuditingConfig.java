@@ -14,7 +14,7 @@ import java.util.Optional;
 @EnableJpaAuditing(dateTimeProviderRef = "auditingDateTimeProvider")
 public class AuditingConfig {
 
-  /** Historical auditor used only by the unauthenticated local workflow. */
+  /** Creator of records from before Studio had sign-in. Members never see those records. */
   public static final String LOCAL_AUDITOR = "local-dev";
 
   @Bean

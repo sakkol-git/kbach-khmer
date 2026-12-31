@@ -5,7 +5,7 @@ import { Link } from "../Link";
 import { usePathname } from "next/navigation";
 import type { StudioSession } from "../../lib/api/client";
 import { canManageTeam, onlyManagesTeam, visibleViews } from "../../lib/workflow/studio";
-import { badgeClass, buttonClass, cx } from "../ui";
+import { buttonClass, cx } from "../ui";
 
 export function StudioNav({
   session,
@@ -45,9 +45,6 @@ export function StudioNav({
       </nav>
       {member ? (
         <div className="flex w-full items-center gap-2 text-small sm:w-auto sm:flex-wrap">
-          <span className={cx(badgeClass("warning"), "shrink-0")}>
-            {session.mode === "demo" ? t("demo") : t("simulator")}
-          </span>
           {/* One row on a phone: the access goes under the name. */}
           <div className="grid min-w-0 flex-1 sm:contents">
             <strong className="wrap-anywhere">{member.displayName}</strong>
@@ -64,11 +61,7 @@ export function StudioNav({
             {signingOut ? t("signingOut") : t("signOut")}
           </button>
         </div>
-      ) : (
-        <p className="text-caption text-fg-muted">
-          {t.rich("local", { code: (chunks) => <code>{chunks}</code> })}
-        </p>
-      )}
+      ) : null}
     </div>
   );
 }

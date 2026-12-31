@@ -3,7 +3,7 @@ package com.khmercanvas.api;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.khmercanvas.api.support.Http;
-import com.khmercanvas.api.support.IntegrationTest;
+import com.khmercanvas.api.support.TeamTest;
 import com.khmercanvas.api.support.Workflow;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
@@ -16,7 +16,7 @@ import java.util.concurrent.TimeUnit;
  * Real public responses, fetched over HTTP, validated and rendered by the JavaScript library
  * (packages/kbach-khmer/dist) in a separate Node.js process.
  */
-class RendererCompatibilityIntegrationTests extends IntegrationTest {
+class RendererCompatibilityIntegrationTests extends TeamTest {
 
   @Test
   void publishedArtworkRendersWithTheLibrary() throws Exception {

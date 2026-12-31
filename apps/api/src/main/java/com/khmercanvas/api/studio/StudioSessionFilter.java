@@ -19,7 +19,6 @@ import java.util.UUID;
 final class StudioSessionFilter extends OncePerRequestFilter {
 
   private static final String PRINCIPAL = StudioSessionFilter.class.getName();
-  private final StudioSettings settings;
   private final StudioMembers members;
 
   private record Login(UUID id, long version) {}
@@ -31,13 +30,7 @@ final class StudioSessionFilter extends OncePerRequestFilter {
   @Override
   protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
       throws IOException, ServletException {
-    if (settings.loopbackOnly()
-        && (!StudioSecurity.LOOPBACK.contains(request.getServerName())
-            || !StudioSecurity.LOOPBACK.contains(request.getRemoteAddr()))) {
-      response.setStatus(HttpServletResponse.SC_FORBIDDEN);
-      return;
-    }
-    if (settings.simulator() && !request.getServletPath().startsWith("/api/public/")) {
+    if (!request.getServletPath().startsWith("/api/public/")) {
       HttpSession session = request.getSession(false);
       if (session != null && session.getAttribute(PRINCIPAL) instanceof Login login) {
         var current = members.active(login.id()).filter(member -> member.version() == login.version());

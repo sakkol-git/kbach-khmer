@@ -1,0 +1,281 @@
+{
+  "openapi": "3.0.1",
+  "info": {
+    "title": "KhmerCanvas public catalog",
+    "description": "Published Khmer ornament assets. Read-only, without sign-in.",
+    "version": "1.0.0"
+  },
+  "servers": [
+    {
+      "url": "https://replace-with-your-api-address.example",
+      "description": "The deployed KhmerCanvas API"
+    }
+  ],
+  "paths": {
+    "/api/public/assets": {
+      "get": {
+        "tags": ["Public catalog"],
+        "summary": "List published assets",
+        "description": "Published Khmer ornament assets, sorted by ID. No sign-in is needed.",
+        "operationId": "listAssets",
+        "parameters": [
+          {
+            "name": "q",
+            "in": "query",
+            "description": "Words to find in the names, summary or ID",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "description": "Only this kind of asset",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["icon", "horizontal-border", "repeating-pattern", "loader"]
+            }
+          },
+          {
+            "name": "culturalReview",
+            "in": "query",
+            "description": "Only assets with this cultural review status",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": ["approved", "not-reviewed"]
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "Page number, from 0",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 0
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "description": "Assets on each page, 1 to 100",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "format": "int32",
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "One page of published assets",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicAssetPage"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "A filter or page value is not valid"
+          }
+        }
+      }
+    },
+    "/api/public/assets/{id}": {
+      "get": {
+        "tags": ["Public catalog"],
+        "summary": "Read one published asset",
+        "description": "The published revision of one asset, with its drawing. No sign-in is needed.",
+        "operationId": "getAsset",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "description": "Asset ID, for example from the list",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The published asset",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicAssetResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Nothing is published under this ID"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Claim": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": ["documented", "advice", "project-choice"]
+          },
+          "statement": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "scope": {
+            "type": "string"
+          }
+        }
+      },
+      "PublicAssetPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PublicAssetResponse"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "size": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "totalItems": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "totalPages": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "closestSearch": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "PublicAssetResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": ["icon", "horizontal-border", "repeating-pattern", "loader"]
+          },
+          "revision": {
+            "type": "string"
+          },
+          "nameEn": {
+            "type": "string"
+          },
+          "nameKm": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "purpose": {
+            "type": "string",
+            "nullable": true
+          },
+          "creator": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "reuseTerms": {
+            "type": "string"
+          },
+          "color": {
+            "type": "string"
+          },
+          "culturalClaims": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Claim"
+            }
+          },
+          "publishedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "importPath": {
+            "type": "string",
+            "nullable": true
+          },
+          "asset": {
+            "$ref": "#/components/schemas/AssetDefinition"
+          },
+          "publication": {
+            "$ref": "#/components/schemas/Publication"
+          }
+        }
+      },
+      "Publication": {
+        "type": "object",
+        "properties": {
+          "record": {
+            "type": "string"
+          },
+          "sourceSha256": {
+            "type": "string"
+          },
+          "converter": {
+            "type": "string"
+          },
+          "workflowReview": {
+            "$ref": "#/components/schemas/WorkflowReview"
+          },
+          "culturalReview": {
+            "type": "string"
+          },
+          "culturallyReviewedOn": {
+            "type": "string",
+            "format": "date",
+            "nullable": true
+          }
+        }
+      },
+      "WorkflowReview": {
+        "type": "object",
+        "properties": {
+          "approvedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "scope": {
+            "type": "string"
+          }
+        }
+      },
+      "AssetDefinition": {
+        "type": "object",
+        "additionalProperties": true,
+        "description": "The asset definition that the kbach-khmer package renders. Its fields depend on the kind."
+      }
+    }
+  }
+}

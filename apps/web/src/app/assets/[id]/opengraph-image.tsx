@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { DEFAULT_COLOR } from "../../../lib/artwork";
 import { getPublicAsset } from "../../../lib/api/public";
-import { isCulturallyReviewed, REVIEWED_TEXT } from "../../../lib/catalog";
+import { isCulturallyReviewed } from "../../../lib/catalog";
 import { studyEntry } from "../../../lib/study-entries";
 import { SHARE_SIZE, shareImage } from "../../../lib/share-image";
 
@@ -16,7 +16,7 @@ export default async function Image({ params }: { readonly params: Promise<{ id:
   if (!entry) notFound();
   return shareImage({
     title: entry.nameEn,
-    note: isCulturallyReviewed(entry) ? REVIEWED_TEXT : "No cultural review",
+    note: isCulturallyReviewed(entry) ? "Culturally verified" : "No cultural review",
     entry,
     color: DEFAULT_COLOR,
   });

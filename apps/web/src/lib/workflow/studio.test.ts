@@ -4,9 +4,8 @@ import { canOpen, onlyManagesTeam, visibleViews } from "./studio";
 
 function session(...roles: StudioRole[]): StudioSession {
   return {
-    mode: "simulator",
+    mode: "meakea",
     member: roles.length ? { id: "test", displayName: "Test", active: true, roles } : null,
-    identities: [],
   };
 }
 
@@ -25,12 +24,12 @@ describe("Studio navigation", () => {
     expect(canOpen(session("CULTURAL_REVIEWER"), "/studio/review/icon/2")).toBe(false);
   });
 
-  it("gives a demo's test accounts the same access as the simulator's", () => {
-    const reviewer = { ...session("REVIEWER"), mode: "demo" } as const;
-    expect(canOpen(reviewer, "/studio/review/icon/2")).toBe(true);
-    expect(canOpen(reviewer, "/studio/publish")).toBe(false);
-    expect(canOpen({ ...session("ADMIN"), mode: "demo" }, "/studio/team")).toBe(true);
-    expect(canOpen({ ...session(), mode: "demo" }, "/studio")).toBe(false);
+  it("gives a person from MEAKEA only what their roles allow", () => {
+    const designer = session("DESIGNER");
+    expect(visibleViews(designer).map((view) => view.id)).toEqual(["designer"]);
+    expect(canOpen(designer, "/studio/review")).toBe(false);
+    expect(canOpen(session("ADMIN"), "/studio/team")).toBe(true);
+    expect(canOpen(session(), "/studio")).toBe(false);
   });
 
   it("does not implicitly grant workflow access to an administrator", () => {
@@ -43,11 +42,11 @@ describe("Studio navigation", () => {
     expect(canOpen(admin, "/studio/publish")).toBe(false);
   });
 
-  it("keeps the old development workflow separate from disabled or signed-out Studio", () => {
+  it("shows nothing while Studio is disabled or nobody is signed in", () => {
     const signedOut = session();
     expect(canOpen(signedOut, "/studio")).toBe(false);
     expect(visibleViews({ ...signedOut, mode: "disabled" })).toEqual([]);
-    expect(visibleViews({ ...signedOut, mode: "local" })).toHaveLength(4);
-    expect(canOpen({ ...signedOut, mode: "local" }, "/studio/team")).toBe(false);
+    expect(visibleViews(signedOut)).toEqual([]);
+    expect(canOpen({ ...signedOut, mode: "disabled" }, "/studio/team")).toBe(false);
   });
 });

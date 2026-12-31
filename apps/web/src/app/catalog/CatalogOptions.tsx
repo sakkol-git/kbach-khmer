@@ -4,8 +4,7 @@ import { useId } from "react";
 import { ColorDots, OwnColorDot } from "../../components/ColorPresets";
 import { cx } from "../../components/ui";
 import { DEFAULT_COLOR } from "../../lib/artwork";
-import { DEMO_SITE } from "../../lib/api/config";
-import { REVIEWED_KEY, type ReviewFilter } from "../../lib/catalog";
+import { type ReviewFilter } from "../../lib/catalog";
 
 const REVIEWS = ["all", "approved", "not-reviewed"] as const;
 
@@ -67,7 +66,7 @@ export function CatalogOptions({
   const colorTitle = useId();
   const reviewLabels: Record<ReviewFilter, string> = {
     all: t("filter.any"),
-    approved: DEMO_SITE ? t(REVIEWED_KEY) : t("filter.verified"),
+    approved: t("filter.verified"),
     "not-reviewed": t("filter.notReviewed"),
   };
   // A choice without pieces leads nowhere, and neither does one that has them all.

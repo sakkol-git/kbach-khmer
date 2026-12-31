@@ -7,7 +7,6 @@ import { PublicApiError } from "../../components/PublicApiError";
 import { StateMessage } from "../../components/StateMessage";
 import { buttonClass } from "../../components/ui";
 import type { ApiErrorCode } from "../../lib/api/client";
-import { DEMO_SITE } from "../../lib/api/config";
 import { listPublicAssets, publicFailure, type PublicPage } from "../../lib/api/public";
 import {
   CATEGORIES,
@@ -189,7 +188,7 @@ export default async function CatalogPage({
         meant={meant}
         within={within}
         moving={items.some(isLoaderEntry)}
-        notice={quiet ? t(DEMO_SITE ? "notice.demo" : "notice.study") : null}
+        notice={quiet ? t("notice.study") : null}
         pieces={items.length > 0 && <CatalogList entries={items} search={search} quiet={quiet} />}
       >
         {items.length === 0 && (

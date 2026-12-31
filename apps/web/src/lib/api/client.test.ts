@@ -271,9 +271,8 @@ describe("source conversion", () => {
 describe("Studio sessions", () => {
   const guest = { id: "a2afb9b3-3058-4076-98a8-de0ea4847ec3", displayName: "Guest" };
   const session = {
-    mode: "simulator",
+    mode: "meakea",
     member: null,
-    identities: [guest],
     csrfToken: "initial",
   };
 
@@ -288,7 +287,6 @@ describe("Studio sessions", () => {
     };
     const request = stubFetch(
       json(200, session),
-      json(200, { ...ticket, unexpected: "redact" }),
       json(200, { ...session, member, csrfToken: "rotated" }),
       json(200, target),
       json(200, { items: [], page: 0, size: 2, totalItems: 0, totalPages: 0 }),
@@ -296,7 +294,7 @@ describe("Studio sessions", () => {
     );
 
     await studioApi.session();
-    expect((await studioApi.signIn(guest.id)).member).toEqual(member);
+    expect((await studioApi.signInFromMeakea(ticket)).member).toEqual(member);
     expect(await studioApi.saveMember(target)).toEqual(target);
     await listPublicAssets({ page: 0, size: 2 });
     await studioApi.signOut();
@@ -304,7 +302,6 @@ describe("Studio sessions", () => {
     const calls = request.mock.calls as unknown as [string, RequestInit][];
     expect(calls.map(([url]) => url.slice(API_BASE_URL.length))).toEqual([
       "/api/studio/session",
-      "/api/studio/simulator/launch",
       "/api/studio/callback",
       `/api/studio/members/${target.id}`,
       "/api/public/assets?page=0&size=2",
@@ -315,28 +312,25 @@ describe("Studio sessions", () => {
       "include",
       "include",
       "include",
-      "include",
       "omit",
       "include",
     ]);
     expect(options.map((init) => new Headers(init.headers).get("X-CSRF-TOKEN"))).toEqual([
       null,
       "initial",
-      "initial",
       "rotated",
       null,
       "rotated",
     ]);
-    expect(JSON.parse(String(options[1]?.body))).toEqual({ userId: guest.id });
-    expect(JSON.parse(String(options[2]?.body))).toEqual(ticket);
-    expect(JSON.parse(String(options[3]?.body))).toEqual({
+    expect(JSON.parse(String(options[1]?.body))).toEqual(ticket);
+    expect(JSON.parse(String(options[2]?.body))).toEqual({
       displayName: guest.displayName,
       active: false,
       roles: ["DESIGNER"],
     });
   });
 
-  it("rejects a missing CSRF token or a malformed role and never assumes local mode", async () => {
+  it("rejects a missing CSRF token or a malformed role and never assumes access", async () => {
     stubFetch(
       json(200, { ...session, csrfToken: null }),
       json(200, { ...session, member: { ...guest, roles: ["CLIENT"], active: true } }),
@@ -347,37 +341,23 @@ describe("Studio sessions", () => {
     }
   });
 
-  it("unlocks a demo with its code and explains a refusal", async () => {
-    const locked = { ...session, mode: "demo", identities: [], codeRequired: true };
+  it("finishes a MEAKEA launch with the code alone", async () => {
+    const live = session;
+    const member = { ...guest, roles: ["DESIGNER"], active: true };
     const request = stubFetch(
-      json(200, locked),
-      json(422, { code: "VALIDATION", message: "Not correct.", fieldErrors: { code: "x" } }),
-      json(429, { code: "TOO_MANY_ATTEMPTS", message: "Wait a minute." }),
-      json(200, { ...session, mode: "demo", codeRequired: false }),
-    );
-    expect(await studioApi.session()).toMatchObject({ mode: "demo", codeRequired: true });
-    await expect(studioApi.enterDemo("wrong")).rejects.toMatchObject({ code: "VALIDATION" });
-    await expect(studioApi.enterDemo("wrong")).rejects.toMatchObject({
-      code: "TOO_MANY_ATTEMPTS",
-      message: "Wait a minute.",
-    });
-    expect(await studioApi.enterDemo("right")).toMatchObject({
-      codeRequired: false,
-      identities: [guest],
-    });
-    const [url, init] = request.mock.calls[3] as unknown as [string, RequestInit];
-    expect(url).toBe(`${API_BASE_URL}/api/studio/demo/access`);
-    expect(JSON.parse(String(init.body))).toEqual({ code: "right" });
-  });
-
-  it("requires an active member in the simulator callback", async () => {
-    stubFetch(
-      json(200, session),
-      json(200, { code: "ticket", appId: "studio" }),
-      json(200, session),
+      json(200, live),
+      json(200, { ...live, member, csrfToken: "rotated" }),
+      json(200, live),
     );
     await studioApi.session();
-    await expect(studioApi.signIn(guest.id)).rejects.toMatchObject({ code: "BAD_RESPONSE" });
+    const ticket = { code: "mk_sso_1", appId: "app" };
+    expect((await studioApi.signInFromMeakea(ticket)).member).toEqual(member);
+    const [url, init] = request.mock.calls[1] as unknown as [string, RequestInit];
+    expect(url).toBe(`${API_BASE_URL}/api/studio/callback`);
+    expect(JSON.parse(String(init.body))).toEqual(ticket);
+    await expect(studioApi.signInFromMeakea(ticket)).rejects.toMatchObject({
+      code: "BAD_RESPONSE",
+    });
   });
 
   it("does not replay an unauthorized upload or a denied review", async () => {

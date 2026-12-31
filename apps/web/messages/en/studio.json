@@ -29,12 +29,9 @@
     "cultural-reviewer": "Cultural review",
     "publisher": "Publish",
     "team": "Team",
-    "demo": "Demo",
-    "simulator": "Simulator",
     "access": "Assigned access · {roles}",
     "signOut": "Sign out",
-    "signingOut": "Signing out…",
-    "local": "Local only · No sign-in. Anyone can edit, review and publish. Changes use <code>local-dev</code>."
+    "signingOut": "Signing out…"
   },
   "access": {
     "signOutFailed": "Could not confirm sign-out. Check your connection and try again.",
@@ -45,33 +42,16 @@
     "roleTitle": "This page needs another role",
     "roleText": "Choose an available workspace or ask a Studio administrator to update your access."
   },
-  "login": {
-    "demoServer": "Demo and test server",
-    "simulator": "Local MEAKEA simulator",
-    "text": "Use a test account to design, review or publish artwork.",
-    "shared": "Everyone with the code shares these accounts, so use test data only.",
-    "local": "All sign-ins stay on this machine.",
+  "meakea": {
+    "title": "Open Studio from MEAKEA",
+    "text": "Sign in on the MEAKEA portal, then open KhmerCanvas there. You will arrive here signed in.",
+    "ended": "Your Studio session ended.",
     "browse": "Browse without signing in",
-    "choose": "Choose a test account",
-    "chooseText": "Each name describes a demo identity. Your assigned roles determine what you can do.",
-    "ended": "Your Studio session ended. Choose an account to sign in again.",
-    "signingIn": "Signing in…",
-    "none": "No test accounts are available.",
     "error": {
-      "noAccess": "This account has no active Studio access. Ask an administrator to check its membership.",
-      "expired": "The launch expired. Choose an account again.",
-      "demo": "Could not confirm sign-in. Try again.",
-      "local": "Could not confirm sign-in. Check the local API and try again."
+      "noAccess": "This MEAKEA account cannot use Studio. Ask a Studio administrator to check its access.",
+      "expired": "The sign-in expired or was already used. Open KhmerCanvas from MEAKEA again.",
+      "failed": "Could not confirm sign-in. Open KhmerCanvas from MEAKEA again."
     }
-  },
-  "code": {
-    "label": "Access code",
-    "help": "Ask the project team for the code.",
-    "empty": "Enter the access code.",
-    "wrong": "This code is not valid.",
-    "failed": "Could not check the code. Try again.",
-    "submit": "Continue",
-    "checking": "Checking…"
   },
   "home": {
     "title": "What needs you",
@@ -100,10 +80,6 @@
         "title": "Drafts",
         "action": "Continue draft"
       }
-    },
-    "legacy": {
-      "title": "Records from the earlier local simulation",
-      "text": "This browser still holds {count, plural, one {# record} other {# records}} from the earlier browser-only simulation (storage key <code>{key}</code>). They are kept unchanged, are not shown in the studio and are never sent to the API. To use one, import its artwork again as a new submission."
     }
   },
   "team": {
@@ -116,10 +92,8 @@
     "active": "Active",
     "disabled": "Disabled",
     "you": "You",
-    "identity": "Simulator identity",
-    "manual": "Enter a UUID manually",
     "id": "MEAKEA user ID",
-    "idHelp": "Use a test UUID. Sign-in is limited to the simulator’s listed accounts.",
+    "idHelp": "The person’s MEAKEA UUID. Anyone who opens Studio from MEAKEA joins as a designer by themselves.",
     "name": "Display name",
     "roles": "Assigned roles · choose at least one",
     "help": {

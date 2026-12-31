@@ -128,12 +128,8 @@ public class SourceFileService {
   @Transactional(readOnly = true)
   public SourceContent forAttachment(String sha256) {
     Optional<SourceFileInfo> upload = ownUpload(sha256);
-    if (upload.isEmpty() && !access.legacy()) access.deny();
-    return withContent(upload.orElseThrow(
-        () -> ApiException.field(
-            "artwork",
-            FieldErrorCode.ARTWORK_INVALID,
-            "The source file is not stored on the server. Upload it again.")));
+    if (upload.isEmpty()) access.deny();
+    return withContent(upload.get());
   }
 
   private SourceContent withContent(SourceFileInfo info) {

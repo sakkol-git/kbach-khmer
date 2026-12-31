@@ -15,25 +15,21 @@ export const API_BASE_URL = (
 ).replace(/\/+$/, "");
 
 /**
- * A demo site: `NEXT_PUBLIC_KHMERCANVAS_DEMO=true`, for an API that runs with
- * its `demo` profile. Its reviews are called test reviews, never verifications,
- * and Studio is reached through this website.
+ * Whether Studio is reached through this website instead of the API's own
+ * address. Browsers keep Studio's sign-in cookie within one site, so a live
+ * site on another domain than its API needs
+ * `NEXT_PUBLIC_KHMERCANVAS_FORWARD_STUDIO=true`.
  */
-export const DEMO_SITE = process.env.NEXT_PUBLIC_KHMERCANVAS_DEMO === "true";
-
-/** What the API calls a recorded cultural approval: a demo's are only tests. */
-export const RECORDED_REVIEW = DEMO_SITE ? "test-review" : "approved";
+export const FORWARD_STUDIO = process.env.NEXT_PUBLIC_KHMERCANVAS_FORWARD_STUDIO === "true";
 
 /**
- * Where the browser sends Studio requests. On a demo site that is the website's
- * own address, which next.config.ts forwards to the API: the website and the
- * API are different sites there, and browsers keep Studio's sign-in cookie
- * within one site.
+ * Where the browser sends Studio requests. With {@link FORWARD_STUDIO} that is
+ * the website's own address, which next.config.ts forwards to the API.
  */
-export const STUDIO_BASE_URL = DEMO_SITE ? "" : API_BASE_URL;
+export const STUDIO_BASE_URL = FORWARD_STUDIO ? "" : API_BASE_URL;
 
 /**
- * The forwarding rules a demo site needs. Each area has one rule for its own
+ * The forwarding rules for {@link FORWARD_STUDIO}. Each area has one rule for its own
  * address and one for everything below it. A single `:path*` rule would cover
  * both, but Vercel then forwards the area's own address with a slash at the
  * end, which the API does not know.
