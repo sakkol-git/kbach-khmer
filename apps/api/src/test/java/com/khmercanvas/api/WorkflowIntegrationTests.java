@@ -379,6 +379,25 @@ class WorkflowIntegrationTests extends IntegrationTest {
   }
 
   @Test
+  void largeAnswersAreCompressedForClientsThatAcceptIt() throws Exception {
+    // A list of artwork is mostly numbers: compressed, it is about six times smaller.
+    for (int i = 0; i < 2; i++) {
+      String id = uniqueId("compressed");
+      flow.published(id, "icon", flow.artwork(Workflow.icon(id, 5), "icon"));
+    }
+    String path = "/api/public/assets?q=compressed";
+    Http.Response plain = http.get(path);
+    assertThat(plain.header("Content-Encoding")).isNull();
+    Http.Response compressed = http.withHeader("Accept-Encoding", "gzip").get(path);
+    assertThat(compressed.header("Content-Encoding")).isEqualTo("gzip");
+    byte[] body = compressed.raw().body();
+    assertThat(body.length).isLessThan(plain.raw().body().length / 2);
+    try (var unzipped = new java.util.zip.GZIPInputStream(new java.io.ByteArrayInputStream(body))) {
+      assertThat(unzipped.readAllBytes()).isEqualTo(plain.raw().body());
+    }
+  }
+
+  @Test
   void errorsAreConsistentJson() {
     String id = uniqueId("err");
     JsonNode app = flow.create(id, "icon");

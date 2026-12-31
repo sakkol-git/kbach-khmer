@@ -104,7 +104,8 @@ public final class Http {
       HttpResponse<byte[]> response = client.send(request.build(), HttpResponse.BodyHandlers.ofByteArray());
       JsonNode body = null;
       String type = response.headers().firstValue("Content-Type").orElse("");
-      if (response.body().length > 0 && type.contains("json")) body = json.readTree(response.body());
+      boolean plain = response.headers().firstValue("Content-Encoding").isEmpty();
+      if (plain && response.body().length > 0 && type.contains("json")) body = json.readTree(response.body());
       return new Response(response.statusCode(), response, body);
     } catch (IOException e) {
       throw new IllegalStateException(e);

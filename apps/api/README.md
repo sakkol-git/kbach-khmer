@@ -622,6 +622,8 @@ published catalog, `GET /api/public/assets` and `GET /api/public/assets/{id}`, i
 website may read it, without cookies, so developers can draw published pieces on their own sites. JSON
 bodies are limited to 2 MB and multipart requests to 300 KB.
 
+JSON answers over 2 KB are compressed with gzip for clients that accept it.
+
 ### The website
 
 `apps/web` calls this API directly: the studio screens from the browser (hence the CORS origin)
