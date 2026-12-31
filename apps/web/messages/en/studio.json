@@ -43,8 +43,8 @@
     "roleText": "Choose an available workspace or ask a Studio administrator to update your access."
   },
   "meakea": {
-    "title": "Open Studio from MEAKEA",
-    "text": "Sign in on the MEAKEA portal, then open KhmerCanvas there. You will arrive here signed in.",
+    "title": "Sign in to Studio with MEAKEA",
+    "text": "Scan a QR code with the MEAKEA app, or open KhmerCanvas from the MEAKEA portal.",
     "ended": "Your Studio session ended.",
     "browse": "Browse without signing in",
     "error": {
@@ -52,6 +52,19 @@
       "expired": "The sign-in expired or was already used. Open KhmerCanvas from MEAKEA again.",
       "rejected": "MEAKEA did not accept the sign-in request from KhmerCanvas. Open KhmerCanvas from MEAKEA again. If this message returns, tell the KhmerCanvas team.",
       "failed": "Could not confirm sign-in. Open KhmerCanvas from MEAKEA again."
+    },
+    "qr": {
+      "show": "Show QR code",
+      "starting": "Getting a QR code…",
+      "again": "Get a new QR code",
+      "label": "QR code for signing in with the MEAKEA app",
+      "waiting": "Scan this code with the MEAKEA app. It works for a short time.",
+      "scanned": "Code scanned. Confirm the sign-in on your phone.",
+      "open": "Open the MEAKEA app",
+      "cancel": "Cancel",
+      "rejected": "The sign-in was refused or cancelled on the phone.",
+      "expired": "This QR code expired. Get a new one.",
+      "unavailable": "Could not get a QR code from MEAKEA. Try again, or open KhmerCanvas from the MEAKEA portal."
     }
   },
   "home": {

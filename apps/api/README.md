@@ -101,10 +101,10 @@ Use `pnpm dev:web` in a second terminal at the project root. Visit http://localh
 Flyway applies V1–V9 on start. The API listens on loopback at `API_PORT` (default 8085).
 Press `Ctrl+C` to stop it. Keep the same hostname (`localhost`) for both browser origins.
 
-| `KHMERCANVAS_STUDIO_MODE` | Behavior                                                                                                    |
-| ------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| `disabled` (default)      | Public catalog only. No Studio reads, writes or sign-in.                                                    |
-| `meakea`                  | People sign in from the MEAKEA portal and join as designers. Needs the `production` or the `local` profile. |
+| `KHMERCANVAS_STUDIO_MODE` | Behavior                                                                                                                      |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| `disabled` (default)      | Public catalog only. No Studio reads, writes or sign-in.                                                                      |
+| `meakea`                  | People sign in from the MEAKEA portal or with a QR code and join as designers. Needs the `production` or the `local` profile. |
 
 With the `local` profile on a loopback address, Swagger UI is at
 http://localhost:8085/swagger-ui/index.html. The internal reference `/v3/api-docs` describes private
@@ -140,7 +140,7 @@ GitHub Actions runs the same command on pull requests and on pushes to `main`.
 | `RendererCompatibilityIntegrationTests` | Public responses validated and rendered by the JavaScript library in Node.js                                                                                                                                                                       |
 | `ConverterUnavailableIntegrationTests`  | No Node.js: clear 503, uploads and drafts still work                                                                                                                                                                                               |
 | `ProductionProfileIntegrationTests`     | The deployed settings: catalog open, Studio and API docs closed, only the configured websites allowed, except to read the catalog                                                                                                                  |
-| `StudioIntegrationTests`                | MEAKEA sign-in against a stand-in gateway, new people joining as designers, sessions, CSRF, roles, private drafts and the whole workflow                                                                                                           |
+| `StudioIntegrationTests`                | MEAKEA sign-in, from the portal and with a QR code, against a stand-in gateway, new people joining as designers, sessions, CSRF, roles, private drafts and the whole workflow                                                                      |
 | `SwaggerFileIntegrationTests`           | The file for registering at MEAKEA matches the public endpoints and mentions no private ones                                                                                                                                                       |
 | `ApiPropertiesTests` (no database)      | Malformed website origins are refused at startup                                                                                                                                                                                                   |
 | `SvgConverterTests` (no database)       | The bridge's timeout, output limit, concurrency limit and missing modules                                                                                                                                                                          |
@@ -269,7 +269,7 @@ Turn on daily backups for the database once it holds real artwork. On the Hobby 
 ## Endpoints
 
 With MEAKEA sign-in, begin with `GET /api/studio/session`. Send the session cookie and
-`X-CSRF-TOKEN` from the response on every write, including the callback. Replace both after sign-in.
+`X-CSRF-TOKEN` from the response on every write, including the callback and `/api/studio/qr`. Replace both after sign-in.
 [Connect MEAKEA](../../document/20-connect-meakea.md) covers sign-in and roles. Examples below leave
 out the cookie and the token.
 

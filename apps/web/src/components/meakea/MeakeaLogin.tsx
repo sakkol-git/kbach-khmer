@@ -5,14 +5,17 @@ import { Link } from "../Link";
 import { STATUS_ERROR } from "../ui";
 import { EmptyState } from "../workflow/parts";
 import type { LaunchFailure } from "./launch";
+import { QrSignIn } from "./QrSignIn";
 
-/** People sign in on the MEAKEA portal, which then opens this page with a code. */
+/** People scan a code with the MEAKEA app, or the MEAKEA portal opens this page with one. */
 export function MeakeaLogin({
   failure,
   ended,
+  onSignedIn,
 }: {
   readonly failure: LaunchFailure | null;
   readonly ended: boolean;
+  readonly onSignedIn: () => void;
 }) {
   const t = useTranslations("studio.meakea");
   return (
@@ -25,6 +28,7 @@ export function MeakeaLogin({
         <p role="status">{t("ended")}</p>
       ) : null}
       <p>{t("text")}</p>
+      <QrSignIn onSignedIn={onSignedIn} />
       <Link href="/catalog">{t("browse")}</Link>
     </EmptyState>
   );

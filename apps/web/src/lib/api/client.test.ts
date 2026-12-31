@@ -360,6 +360,36 @@ describe("Studio sessions", () => {
     });
   });
 
+  it("signs in with a scanned code and uses the new protection token", async () => {
+    const member = { ...guest, roles: ["DESIGNER"], active: true };
+    const code = {
+      id: "request",
+      link: "meakea://auth/qr?requestId=request",
+      expiresInSeconds: 90,
+    };
+    const request = stubFetch(
+      json(200, session),
+      json(200, code),
+      json(200, { state: "waiting", session: null }),
+      json(200, { state: "confirmed", session: { ...session, member, csrfToken: "rotated" } }),
+      new Response(null, { status: 204 }),
+      json(200, { ...code, link: "javascript:alert(1)" }),
+      json(200, { state: "confirmed", session: null }),
+    );
+    await studioApi.session();
+    expect(await studioApi.startQr()).toEqual(code);
+    expect(await studioApi.checkQr(code.id)).toEqual({ state: "waiting" });
+    expect(await studioApi.checkQr(code.id)).toEqual({ state: "confirmed" });
+    await studioApi.signOut();
+    const tokens = (request.mock.calls as unknown as [string, RequestInit][]).map(([, init]) =>
+      new Headers(init.headers).get("X-CSRF-TOKEN"),
+    );
+    expect(tokens).toEqual([null, "initial", "initial", "initial", "rotated"]);
+
+    await expect(studioApi.startQr()).rejects.toMatchObject({ code: "BAD_RESPONSE" });
+    await expect(studioApi.checkQr(code.id)).rejects.toMatchObject({ code: "BAD_RESPONSE" });
+  });
+
   it("does not replay an unauthorized upload or a denied review", async () => {
     const request = stubFetch(
       json(200, session),

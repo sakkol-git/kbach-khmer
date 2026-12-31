@@ -781,7 +781,7 @@ export interface StudioMember extends StudioIdentity {
 }
 
 export interface StudioSession {
-  /** With `meakea`, people sign in by opening Studio from the MEAKEA portal. */
+  /** With `meakea`, people open Studio from the MEAKEA portal or scan a code with its app. */
   readonly mode: "meakea" | "disabled";
   readonly member: StudioMember | null;
 }
@@ -795,6 +795,36 @@ export function hasSignIn({ mode }: Pick<StudioSession, "mode">): boolean {
 export interface LaunchTicket {
   readonly code: string;
   readonly appId: string;
+}
+
+/** A sign-in that waits for a scan. `link` is what the QR code shows. */
+export interface QrCode {
+  readonly id: string;
+  readonly link: string;
+  readonly expiresInSeconds: number;
+}
+
+const QR_STATES = ["waiting", "scanned", "confirmed", "rejected", "expired"] as const;
+
+export interface QrProgress {
+  readonly state: (typeof QR_STATES)[number];
+}
+
+function decodeQrCode(value: unknown): QrCode {
+  const v = obj(value, "QR code");
+  const link = str(v.link, "QR code address");
+  // It also becomes a link on the page, so it must open the MEAKEA app and nothing else.
+  if (!link.startsWith("meakea://")) bad("QR code address");
+  return { id: str(v.id, "QR code ID"), link, expiresInSeconds: int(v.expiresInSeconds, "time") };
+}
+
+function decodeQrProgress(value: unknown): QrProgress {
+  const v = obj(value, "QR sign-in");
+  const state = QR_STATES.find((known) => known === v.state);
+  if (!state) return bad("QR sign-in state");
+  // Confirming signs this browser in, which also changes the protection token.
+  if (state === "confirmed" && !decodeSession(v.session).member) bad("Studio sign-in response");
+  return { state };
 }
 
 function decodeIdentity(value: unknown): StudioIdentity {
@@ -837,6 +867,17 @@ export const studioApi = {
     });
     if (!session.member) bad("Studio sign-in response");
     return session;
+  },
+  /** Ask MEAKEA for a code to scan. It replaces this browser's earlier one. */
+  startQr() {
+    return call("POST", "/api/studio/qr", decodeQrCode);
+  },
+  /** `confirmed` means that this browser is signed in now. */
+  checkQr(id: string, signal?: AbortSignal) {
+    return call("POST", "/api/studio/qr/status", decodeQrProgress, { json: { id }, signal });
+  },
+  async cancelQr(id: string) {
+    await send("POST", "/api/studio/qr/cancel", { json: { id } });
   },
   async signOut() {
     await send("POST", "/api/studio/logout");

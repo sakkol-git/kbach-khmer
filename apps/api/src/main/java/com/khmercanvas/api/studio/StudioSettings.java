@@ -7,7 +7,7 @@ import org.springframework.boot.context.properties.bind.DefaultValue;
 @ConfigurationProperties("khmercanvas.studio")
 public record StudioSettings(@DefaultValue("disabled") Mode mode, @DefaultValue MeakeaSettings meakea) {
 
-  /** MEAKEA signs in people who open Studio from the MEAKEA portal. There is no other way in. */
+  /** MEAKEA signs in people, from its portal or with a QR code. There is no other way in. */
   public enum Mode { DISABLED, MEAKEA }
 
   public StudioSettings {

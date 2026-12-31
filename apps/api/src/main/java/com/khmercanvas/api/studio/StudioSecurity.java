@@ -70,7 +70,8 @@ public class StudioSecurity {
                 "/swagger-ui.html", "/swagger-ui/**").permitAll();
           }
           if (settings.signIn()) {
-            routes.requestMatchers(HttpMethod.POST, "/api/studio/callback").permitAll()
+            routes.requestMatchers(HttpMethod.POST, "/api/studio/callback", "/api/studio/qr",
+                    "/api/studio/qr/status", "/api/studio/qr/cancel").permitAll()
                 .requestMatchers("/api/studio/members/**").hasRole("ADMIN")
                 .requestMatchers("/api/studio/logout", "/api/applications/**", "/api/sources/**").authenticated();
           }

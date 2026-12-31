@@ -8,6 +8,7 @@ import com.khmercanvas.api.base.error.ErrorCode;
 import com.khmercanvas.api.meakea.MeakeaClient.Ticket;
 import com.khmercanvas.api.support.MeakeaGateway;
 import com.sun.net.httpserver.HttpServer;
+import org.assertj.core.api.ThrowableAssert.ThrowingCallable;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.boot.test.system.CapturedOutput;
@@ -37,7 +38,7 @@ class MeakeaClientTests {
 
     var used = new Ticket("mk_sso_used", MeakeaGateway.APP);
     assertThat(failure(gateway.address(), MeakeaGateway.KEY, used)).isEqualTo(ErrorCode.UNAUTHENTICATED);
-    assertThat(output).contains("refused a sign-in code with HTTP 400").doesNotContain("mk_sso_used");
+    assertThat(output).contains("refused a sign-in code with HTTP 401").doesNotContain("mk_sso_used");
   }
 
   @Test
@@ -48,6 +49,26 @@ class MeakeaClientTests {
     assertThat(answer(302, "")).isEqualTo(ErrorCode.IDENTITY_UNAVAILABLE);
     assertThat(answer(500, "")).isEqualTo(ErrorCode.IDENTITY_UNAVAILABLE);
     assertThat(answer(200, "{\"valid\":false}")).isEqualTo(ErrorCode.FORBIDDEN);
+  }
+
+  @Test
+  void aQrAnswerThatCannotBeUsedIsExplainedInTheLog(CapturedOutput output) {
+    var gateway = new MeakeaGateway();
+    var wrongKey = new MeakeaClient(URI.create(gateway.address()), MeakeaGateway.APP, "mk_app_wrong");
+    assertThat(failureOf(() -> wrongKey.startQr("Browser"))).isEqualTo(ErrorCode.IDENTITY_REJECTED);
+
+    var client = new MeakeaClient(URI.create(gateway.address()), MeakeaGateway.APP, MeakeaGateway.KEY);
+    var qr = client.startQr("Browser");
+    gateway.move(qr.link(), "CONFIRMED", ",\"ssoTicket\":\"mk_sso_private\"");
+    assertThat(failureOf(() -> client.qrStatus(qr))).isEqualTo(ErrorCode.IDENTITY_REJECTED);
+    assertThat(output).contains("without a code. It has: requestId, status, ssoTicket")
+        .doesNotContain("mk_sso_private", qr.nonce());
+
+    gateway.move(qr.link(), "PAUSED", "");
+    assertThat(failureOf(() -> client.qrStatus(qr))).isEqualTo(ErrorCode.IDENTITY_UNAVAILABLE);
+    assertThat(output).contains("unknown status \"PAUSED\"");
+    assertThat(client.qrStatus(new MeakeaClient.QrRequest(qr.id(), "other", 1)).state())
+        .isEqualTo(MeakeaClient.QrState.EXPIRED);
   }
 
   @Test
@@ -83,6 +104,10 @@ class MeakeaClientTests {
 
   private static ErrorCode failure(String gateway, String key, Ticket ticket) {
     var client = new MeakeaClient(URI.create(gateway), ticket.appId().equals("another-app") ? "app" : ticket.appId(), key);
-    return catchThrowableOfType(ApiException.class, () -> client.exchange(ticket)).code();
+    return failureOf(() -> client.exchange(ticket));
+  }
+
+  private static ErrorCode failureOf(ThrowingCallable call) {
+    return catchThrowableOfType(ApiException.class, call).code();
   }
 }

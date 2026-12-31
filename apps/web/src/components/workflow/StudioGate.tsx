@@ -91,6 +91,12 @@ export function StudioGate({ children }: { readonly children: ReactNode }) {
     };
   }, [refresh]);
 
+  function finishQrSignIn() {
+    launchFailure.current = null;
+    refresh();
+    notifyOtherTabs();
+  }
+
   async function signOut() {
     setSigningOut(true);
     setSignOutFailed(false);
@@ -126,7 +132,13 @@ export function StudioGate({ children }: { readonly children: ReactNode }) {
     );
   }
   if (!member) {
-    return <MeakeaLogin failure={session.data.failure} ended={session.data.ended} />;
+    return (
+      <MeakeaLogin
+        failure={session.data.failure}
+        ended={session.data.ended}
+        onSignedIn={finishQrSignIn}
+      />
+    );
   }
   // Remount private content on account or role changes, including changes in other tabs.
   return (

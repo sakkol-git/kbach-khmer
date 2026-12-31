@@ -9,6 +9,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.regex.Pattern;
 
 /** Answers like MEAKEA's gateway, for tests only. Each code works once, and only with the app's key. */
 public final class MeakeaGateway {
@@ -17,7 +18,11 @@ public final class MeakeaGateway {
   public static final String KEY = "mk_app_test-only";
 
   private final Map<String, String> answers = new ConcurrentHashMap<>();
+  private final Map<String, Qr> requests = new ConcurrentHashMap<>();
   private final HttpServer server;
+
+  /** {@code answer} is what the status check says besides the status. */
+  private record Qr(String nonce, String status, String answer) {}
 
   public MeakeaGateway() {
     try {
@@ -26,7 +31,31 @@ public final class MeakeaGateway {
       throw new IllegalStateException(e);
     }
     server.createContext("/api/v1/auth/sso/exchange", this::exchange);
+    server.createContext("/api/v1/auth/qr/", this::qr);
     server.start();
+  }
+
+  /** The person scans the code in the MEAKEA app: {@code link} is what the QR code shows. */
+  public void scan(String link) {
+    move(link, "SCANNED", "");
+  }
+
+  /** The person confirms with their PIN. */
+  public void confirm(String link, String userId) {
+    move(link, "CONFIRMED", ",\"code\":\"" + launch(userId).get("code") + "\"");
+  }
+
+  public void move(String link, String status, String answer) {
+    var found = Pattern.compile("^meakea://auth/qr\\?requestId=([^&]+)&nonce=([^&]+)$").matcher(link);
+    if (!found.matches()) throw new IllegalArgumentException(link);
+    requests.compute(found.group(1), (id, qr) -> {
+      if (qr == null || !qr.nonce().equals(found.group(2))) throw new IllegalArgumentException(link);
+      return new Qr(qr.nonce(), status, answer);
+    });
+  }
+
+  public String qrStatus(String id) {
+    return requests.get(id).status();
   }
 
   public String address() {
@@ -53,10 +82,49 @@ public final class MeakeaGateway {
       String code = answers.keySet().stream().filter(request::contains).findFirst().orElse(null);
       boolean trusted = KEY.equals(exchange.getRequestHeaders().getFirst("X-Tenant-App-Key"));
       boolean known = trusted && code != null;
-      byte[] body = (known ? answers.remove(code) : "{\"error\":\"refused\"}").getBytes(StandardCharsets.UTF_8);
-      exchange.getResponseHeaders().set("Content-Type", "application/json");
-      exchange.sendResponseHeaders(known ? 200 : trusted ? 400 : 401, body.length);
-      exchange.getResponseBody().write(body);
+      if (known) answer(exchange, 200, answers.remove(code));
+      else answer(exchange, 401, refusal(trusted ? "INVALID_TOKEN" : "UNAUTHENTICATED"));
     }
+  }
+
+  private void qr(HttpExchange exchange) throws IOException {
+    try (exchange) {
+      String request = new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
+      String[] path = exchange.getRequestURI().getPath().substring("/api/v1/auth/qr/".length()).split("/");
+      String call = exchange.getRequestMethod() + " " + path[path.length - 1];
+      if (call.equals("POST cancel")) {
+        boolean cancelled = requests.computeIfPresent(path[0], (id, qr) ->
+            request.contains(qr.nonce()) ? new Qr(qr.nonce(), "REJECTED", "") : qr) != null;
+        answer(exchange, cancelled ? 200 : 404, "{}");
+      } else if (!KEY.equals(exchange.getRequestHeaders().getFirst("X-Tenant-App-Key"))) {
+        answer(exchange, 401, refusal("UNAUTHENTICATED"));
+      } else if (call.equals("POST init") && request.contains("\"" + APP + "\"")) {
+        String id = UUID.randomUUID().toString();
+        String nonce = UUID.randomUUID().toString().replace("-", "");
+        requests.put(id, new Qr(nonce, "PENDING", ""));
+        answer(exchange, 200, "{\"requestId\":\"%s\",\"nonce\":\"%s\",\"status\":\"PENDING\",\"ttlSeconds\":90,\"remainingSeconds\":89}"
+            .formatted(id, nonce));
+      } else if (call.equals("GET status")) {
+        Qr qr = requests.get(path[1]);
+        if (qr == null || !("nonce=" + qr.nonce()).equals(exchange.getRequestURI().getQuery())) {
+          answer(exchange, 400, refusal("INVALID_CREDENTIALS"));
+        } else {
+          answer(exchange, 200, "{\"requestId\":\"%s\",\"status\":\"%s\"%s}".formatted(path[1], qr.status(), qr.answer()));
+        }
+      } else {
+        answer(exchange, 400, refusal("BAD_REQUEST"));
+      }
+    }
+  }
+
+  private static String refusal(String code) {
+    return "{\"success\":false,\"errorCode\":\"" + code + "\"}";
+  }
+
+  private static void answer(HttpExchange exchange, int status, String text) throws IOException {
+    byte[] body = text.getBytes(StandardCharsets.UTF_8);
+    exchange.getResponseHeaders().set("Content-Type", "application/json");
+    exchange.sendResponseHeaders(status, body.length);
+    exchange.getResponseBody().write(body);
   }
 }

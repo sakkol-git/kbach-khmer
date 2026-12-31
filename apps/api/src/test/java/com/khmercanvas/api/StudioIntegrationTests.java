@@ -25,6 +25,7 @@ import java.util.UUID;
 /** Exercises the MEAKEA sign-in, browser session, role checks and workflow over real HTTP. */
 class StudioIntegrationTests extends IntegrationTest {
 
+  private static final String QR = "/api/studio/qr";
   private static final String MEMBERS = "/api/studio/members";
   private static final String APPLICATIONS = "/api/applications";
   private static final String REVIEW = APPLICATIONS + "/queues/review";
@@ -101,6 +102,55 @@ class StudioIntegrationTests extends IntegrationTest {
     assertThat(signedInBrowser.get(MEMBERS).status()).isEqualTo(403);
     assertThat(second.post(CALLBACK, ticket).status()).isEqualTo(401);
     assertThat(second.get(APPLICATIONS).status()).isEqualTo(401);
+  }
+
+  @Test
+  void scanningAQrCodeSignsInOnlyTheBrowserThatShowsIt() {
+    Http browser = newSession();
+    var code = browser.post(QR, null).body();
+    String link = code.get("link").asString();
+    var id = Map.of("id", code.get("id").asString());
+    assertThat(code.get("expiresInSeconds").asInt()).isEqualTo(89);
+    assertThat(browser.post(QR + "/status", id).body().get("state").asString()).isEqualTo("waiting");
+    MEAKEA.scan(link);
+    assertThat(browser.post(QR + "/status", id).body().get("state").asString()).isEqualTo("scanned");
+    assertThat(browser.get(APPLICATIONS).status()).isEqualTo(401);
+
+    MEAKEA.confirm(link, designer);
+    Http other = newSession();
+    assertThat(other.post(QR + "/status", id).body().get("state").asString()).isEqualTo("expired");
+    assertThat(other.get(APPLICATIONS).status()).isEqualTo(401);
+    var confirmed = browser.post(QR + "/status", id).body();
+    assertThat(confirmed.get("state").asString()).isEqualTo("confirmed");
+    assertThat(confirmed.at("/session/member/id").asString()).isEqualTo(designer);
+    assertThat(confirmed.toString()).doesNotContain("mk_sso_");
+    assertThat(browser.get(APPLICATIONS).status()).isEqualTo(200);
+    Http signedIn = browser.withHeader(CSRF, confirmed.at("/session/csrfToken").asString());
+    assertThat(signedIn.post(QR, null).status()).isEqualTo(409);
+  }
+
+  @Test
+  void aQrCodeEndsWhenItIsRefusedCancelledOrReplaced() {
+    assertThat(http.browser().post(QR, null).status()).isEqualTo(403);
+    Http browser = newSession();
+    var refused = browser.post(QR, null).body();
+    MEAKEA.move(refused.get("link").asString(), "REJECTED", "");
+    assertThat(qrState(browser, refused)).isEqualTo("rejected");
+    assertThat(qrState(browser, refused)).isEqualTo("expired");
+
+    var replaced = browser.post(QR, null).body();
+    var current = browser.post(QR, null).body();
+    assertThat(MEAKEA.qrStatus(replaced.get("id").asString())).isEqualTo("REJECTED");
+    assertThat(qrState(browser, replaced)).isEqualTo("expired");
+    assertThat(qrState(browser, current)).isEqualTo("waiting");
+
+    assertThat(browser.post(QR + "/cancel", Map.of("id", current.get("id").asString())).status()).isEqualTo(204);
+    assertThat(MEAKEA.qrStatus(current.get("id").asString())).isEqualTo("REJECTED");
+    assertThat(qrState(browser, current)).isEqualTo("expired");
+  }
+
+  private static String qrState(Http browser, JsonNode code) {
+    return browser.post(QR + "/status", Map.of("id", code.get("id").asString())).body().get("state").asString();
   }
 
   @Test

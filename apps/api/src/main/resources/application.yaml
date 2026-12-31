@@ -61,7 +61,7 @@ springdoc:
 
 khmercanvas:
   studio:
-    # disabled, or meakea to sign in people who open Studio from the MEAKEA portal.
+    # disabled, or meakea to sign in people through the MEAKEA portal or app.
     mode: ${KHMERCANVAS_STUDIO_MODE:disabled}
     # Only for mode "meakea": what MEAKEA issues when it approves the app. The key is a secret.
     meakea:

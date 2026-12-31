@@ -13,8 +13,11 @@ import org.springframework.web.client.RestClientResponseException;
 import tools.jackson.databind.JsonNode;
 
 import java.net.URI;
+import java.net.URLEncoder;
 import java.net.http.HttpClient;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
+import java.util.Map;
 import java.util.UUID;
 
 /** Server-to-server exchange from MEAKEA's collaboration guide (https://sit-meakea.site/collab). */
@@ -36,8 +39,27 @@ public final class MeakeaClient {
     }
   }
 
+  /** A sign-in that waits for someone to scan it with the MEAKEA app. */
+  public record QrRequest(String id, String nonce, int expiresInSeconds) {
+
+    /** What the QR code holds. The MEAKEA app reads this address, and a phone opens the app with it. */
+    public String link() {
+      return "meakea://auth/qr?requestId=" + encoded(id) + "&nonce=" + encoded(nonce);
+    }
+
+    private static String encoded(String value) {
+      return URLEncoder.encode(value, StandardCharsets.UTF_8);
+    }
+  }
+
+  public enum QrState { WAITING, SCANNED, CONFIRMED, REJECTED, EXPIRED }
+
+  /** {@code ticket} is there only when {@code state} is {@code CONFIRMED}. */
+  public record QrStatus(QrState state, Ticket ticket) {}
+
   private static final Logger log = LoggerFactory.getLogger(MeakeaClient.class);
   private static final int MAX_LOGGED = 300;
+  private static final int DEFAULT_QR_SECONDS = 90;
 
   private final RestClient client;
   private final String appId;
@@ -58,52 +80,135 @@ public final class MeakeaClient {
     if (ticket.code() == null || ticket.code().isBlank()) throw invalid();
     if (!appId.equals(ticket.appId())) {
       log.warn("Refused a MEAKEA launch for app \"{}\": this server is set up as \"{}\"",
-          loggable(ticket.appId(), ticket), appId);
+          loggable(ticket.appId(), ticket.code()), appId);
       throw invalid();
     }
     try {
-      JsonNode result = client.post().uri("/api/v1/auth/sso/exchange")
-          .contentType(MediaType.APPLICATION_JSON).body(ticket).retrieve()
-          .onStatus(status -> status.is3xxRedirection(), (request, response) -> {
-            log.error("MEAKEA answered the code exchange with a redirect ({}). Check the gateway address",
-                response.getStatusCode().value());
+      return verifiedUser(answer("code exchange", client.post().uri("/api/v1/auth/sso/exchange")
+          .contentType(MediaType.APPLICATION_JSON).body(ticket), ticket.code()));
+    } catch (RestClientResponseException ex) {
+      throw refused("sign-in code", ex, ticket.code());
+    }
+  }
+
+  /** Ask for a new QR code. MEAKEA shows {@code userAgent} to the person who scans it. */
+  public QrRequest startQr(String userAgent) {
+    JsonNode result;
+    try {
+      result = answer("QR request", client.post().uri("/api/v1/auth/qr/tenant/init")
+          .contentType(MediaType.APPLICATION_JSON)
+          .body(Map.of("appId", appId, "platform", "WEB_PORTAL", "userAgent", userAgent)));
+    } catch (RestClientResponseException ex) {
+      ApiException refusal = refused("QR request", ex);
+      // Nobody has signed in yet, so nothing of theirs can have expired.
+      throw refusal.code() == ErrorCode.UNAUTHENTICATED ? unavailable() : refusal;
+    }
+    String id = text(result, "requestId");
+    String nonce = text(result, "nonce");
+    if (id.isBlank() || nonce.isBlank()) {
+      log.error("MEAKEA answered a QR request without a requestId or nonce. It has: {}", fields(result));
+      throw unavailable();
+    }
+    int seconds = result.path("remainingSeconds").asInt(result.path("ttlSeconds").asInt(DEFAULT_QR_SECONDS));
+    return new QrRequest(id, nonce, seconds);
+  }
+
+  public QrStatus qrStatus(QrRequest qr) {
+    JsonNode result;
+    try {
+      result = answer("QR status", client.get()
+          .uri("/api/v1/auth/qr/tenant/{id}/status?nonce={nonce}", qr.id(), qr.nonce()), qr.nonce());
+    } catch (RestClientResponseException ex) {
+      ApiException refusal = refused("QR status check", ex, qr.nonce());
+      if (refusal.code() == ErrorCode.UNAUTHENTICATED) return new QrStatus(QrState.EXPIRED, null);
+      throw refusal;
+    }
+    String status = text(result, "status");
+    return switch (status) {
+      case "PENDING" -> new QrStatus(QrState.WAITING, null);
+      case "SCANNED" -> new QrStatus(QrState.SCANNED, null);
+      case "CONFIRMED", "APPROVED", "COMPLETED" -> {
+        String code = text(result, "code");
+        if (code.isBlank()) {
+          log.error("MEAKEA confirmed a QR sign-in without a code. It has: {}", fields(result));
+          throw new ApiException(ErrorCode.IDENTITY_REJECTED, "MEAKEA did not finish this sign-in.");
+        }
+        yield new QrStatus(QrState.CONFIRMED, new Ticket(code, appId));
+      }
+      case "REJECTED", "CANCELLED" -> new QrStatus(QrState.REJECTED, null);
+      case "EXPIRED" -> new QrStatus(QrState.EXPIRED, null);
+      default -> {
+        log.error("MEAKEA answered a QR status check with an unknown status \"{}\"", loggable(status, qr.nonce()));
+        throw unavailable();
+      }
+    };
+  }
+
+  /** So that a code nobody needs any more cannot be used. It expires by itself if this fails. */
+  public void cancelQr(QrRequest qr) {
+    try {
+      client.post().uri("/api/v1/auth/qr/{id}/cancel", qr.id()).contentType(MediaType.APPLICATION_JSON)
+          .body(Map.of("nonce", qr.nonce())).retrieve().toBodilessEntity();
+    } catch (RestClientException ex) {
+      log.warn("Could not cancel a MEAKEA QR request: {}", loggable(ex.getMessage(), qr.nonce()));
+    }
+  }
+
+  /** The answer's body. A refusal is left to the caller, who knows what was refused. */
+  private JsonNode answer(String what, RestClient.RequestHeadersSpec<?> request, String... secrets) {
+    try {
+      return request.retrieve()
+          .onStatus(status -> status.is3xxRedirection(), (sent, response) -> {
+            log.error("MEAKEA answered the {} with a redirect ({}). Check the gateway address",
+                what, response.getStatusCode().value());
             throw unavailable();
           })
           .body(JsonNode.class);
-      return verifiedUser(result);
     } catch (RestClientResponseException ex) {
-      throw refused(ex, ticket);
+      throw ex;
     } catch (RestClientException ex) {
-      log.error("The MEAKEA code exchange failed: {}", loggable(ex.getMessage(), ticket));
+      log.error("The MEAKEA {} failed: {}", what, loggable(ex.getMessage(), secrets));
       throw unavailable();
     }
   }
 
   /**
    * The key identifies this app, so 401 and 403 are about the key; other 4xx answers are about the
-   * code. MEAKEA's guide does not list its answers, so the log keeps what it really said.
+   * code. The exception is a used or expired code, which MEAKEA answers with 401 INVALID_TOKEN.
+   * Its guide does not list its answers, so the log keeps what it really said.
    */
-  private ApiException refused(RestClientResponseException ex, Ticket ticket) {
+  private ApiException refused(String what, RestClientResponseException ex, String... secrets) {
     int status = ex.getStatusCode().value();
-    String answer = loggable(ex.getResponseBodyAsString(), ticket);
-    if (status == HttpStatus.UNAUTHORIZED.value() || status == HttpStatus.FORBIDDEN.value()) {
+    String answer = loggable(ex.getResponseBodyAsString(), secrets);
+    boolean aboutTheKey = status == HttpStatus.UNAUTHORIZED.value() || status == HttpStatus.FORBIDDEN.value();
+    if (aboutTheKey && !ex.getResponseBodyAsString().contains("\"INVALID_TOKEN\"")) {
       log.error("MEAKEA refused app \"{}\" with HTTP {}. Check KHMERCANVAS_MEAKEA_APP_KEY. Answer: {}",
           appId, status, answer);
       return new ApiException(ErrorCode.IDENTITY_REJECTED, "MEAKEA did not accept this app's sign-in request.");
     }
     if (ex.getStatusCode().is4xxClientError()) {
-      log.warn("MEAKEA refused a sign-in code with HTTP {}. Answer: {}", status, answer);
+      log.warn("MEAKEA refused a {} with HTTP {}. Answer: {}", what, status, answer);
       return invalid();
     }
-    log.error("MEAKEA failed the code exchange with HTTP {}. Answer: {}", status, answer);
+    log.error("MEAKEA failed a {} with HTTP {}. Answer: {}", what, status, answer);
     return unavailable();
   }
 
-  /** Text from outside on one short line, without the key or the code in case it repeats them. */
-  private String loggable(String text, Ticket ticket) {
+  private static String text(JsonNode result, String field) {
+    return result == null ? "" : result.path(field).asString("");
+  }
+
+  /** Only the names: the values can be codes or personal details. */
+  private String fields(JsonNode result) {
+    return result == null ? "(empty)" : loggable(String.join(", ", result.propertyNames()));
+  }
+
+  /** Text from outside on one short line, without the key or a code in case it repeats them. */
+  private String loggable(String text, String... secrets) {
     if (text == null || text.isBlank()) return "(empty)";
-    String line = text.replace(key, "[key]").replace(ticket.code(), "[code]")
-        .replaceAll("[\\p{Cntrl}\\u2028\\u2029]+", " ").strip();
+    String line = text.replace(key, "[key]");
+    for (String secret : secrets) line = line.replace(secret, "[code]");
+    line = line.replaceAll("[\\p{Cntrl}\\u2028\\u2029]+", " ").strip();
     return line.length() <= MAX_LOGGED ? line : line.substring(0, MAX_LOGGED) + "…";
   }
 

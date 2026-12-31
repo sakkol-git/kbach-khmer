@@ -2,7 +2,7 @@
 
 31 December 2026 · Built and tested against a stand-in gateway. Not yet tested with real MEAKEA credentials.
 
-People open KhmerCanvas from the MEAKEA portal and arrive in Studio signed in. This follows steps 1 to 3 of the [MEAKEA collaboration guide](https://sit-meakea.site/collab).
+People open KhmerCanvas from the MEAKEA portal and arrive in Studio signed in, or scan a [QR code](#qr-sign-in) on the Studio page with the MEAKEA app. The first way follows steps 1 to 3 of the [MEAKEA collaboration guide](https://sit-meakea.site/collab).
 
 ## Roles
 
@@ -59,6 +59,7 @@ They open Studio from MEAKEA again and assign reviewers and publishers in Team a
    ```
 
 3. Open the app from the MEAKEA portal. Studio should show your name and the Designer role.
+4. Sign out, choose **Show QR code** and scan it with the MEAKEA app. Confirm with your PIN. Studio should open in the browser.
 
 If sign-in fails, read the API's log. It has MEAKEA's status and answer, never the key or the code:
 
@@ -67,11 +68,31 @@ If sign-in fails, read the API's log. It has MEAKEA's status and answer, never t
 | MEAKEA did not accept the sign-in request | `MEAKEA refused app` (401 or 403) | `KHMERCANVAS_MEAKEA_APP_KEY` |
 | The sign-in expired or was already used | `MEAKEA refused a sign-in code` | Open the app from MEAKEA again |
 | The sign-in expired or was already used | `Refused a MEAKEA launch for app` | `KHMERCANVAS_MEAKEA_APP_ID` |
+| Could not get a QR code | `QR request` with 401 | `KHMERCANVAS_MEAKEA_APP_KEY`, or MEAKEA's server does not have the QR endpoints yet |
+| MEAKEA did not accept the sign-in request | `without a code` | MEAKEA names the code differently: see [QR sign-in](#qr-sign-in) |
 | Could not confirm sign-in | `code exchange` | `KHMERCANVAS_MEAKEA_GATEWAY`, or MEAKEA is down |
 
-The guide does not say how MEAKEA answers a wrong key or a used code. If the log shows 401 for a used code, change `MeakeaClient.refused`.
+MEAKEA's test server answers a used or unknown code with 401 and `INVALID_TOKEN`, so that answer is about the code. Any other 401 or 403 is taken to be about the key.
 
 MEAKEA cannot reach an API on your own computer. Without credentials, `./mvnw verify` in `apps/api` tests the whole sign-in and workflow against a stand-in gateway.
+
+## QR sign-in
+
+1. **Show QR code** sends `POST /api/studio/qr`. The API asks MEAKEA for a code with `POST /api/v1/auth/qr/tenant/init`, keeps it in the browser's session and returns its address, `meakea://auth/qr?requestId=...&nonce=...`. The page draws that as a QR code. On a phone it is also a link that opens the MEAKEA app.
+2. Every 2 seconds the page sends `POST /api/studio/qr/status`, and the API asks `GET /api/v1/auth/qr/tenant/{requestId}/status?nonce=...`.
+3. Once the person confirms in the app, that answer has a sign-in code. The API exchanges it as in [How sign-in works](#how-sign-in-works) and starts the session. The code never reaches the browser.
+4. **Cancel**, or a newer code in the same browser, sends `POST /api/v1/auth/qr/{requestId}/cancel`.
+
+Only the browser that asked for a code can sign in with it.
+
+MEAKEA gave the four addresses but not their contents. On 31 December 2026 its test server did not have the two `qr/tenant` addresses yet: they answered like any unknown address. The rest follows MEAKEA's own portal and app. **Confirm these with MEAKEA:**
+
+| Assumed | Seen in |
+| --- | --- |
+| `init` takes `appId`, `platform` and `userAgent`, with the key in `X-Tenant-App-Key` | The portal's own `init`, without `appId` and the key |
+| `init` returns `requestId`, `nonce` and `remainingSeconds` | The portal's own `init` |
+| `status` is `PENDING`, `SCANNED`, `CONFIRMED`, `REJECTED` or `EXPIRED` | The app and the portal |
+| With `CONFIRMED`, the field `code` has the `mk_sso_...` code | Nowhere. If it has another name, the log lists the names it found. Change `MeakeaClient.qrStatus` |
 
 ## How sign-in works
 
@@ -90,9 +111,9 @@ MEAKEA cannot reach an API on your own computer. Without credentials, `./mvnw ve
 
 | Folder | Contents |
 | --- | --- |
-| [`apps/api/.../api/meakea`](../apps/api/src/main/java/com/khmercanvas/api/meakea) | `MeakeaClient` (exchanges the code), `MeakeaSettings` and `MeakeaConfig` (credentials and connection) |
+| [`apps/api/.../api/meakea`](../apps/api/src/main/java/com/khmercanvas/api/meakea) | `MeakeaClient` (exchanges the code, QR requests), `MeakeaSettings` and `MeakeaConfig` (credentials and connection) |
 | [`apps/api/meakea/swagger.json`](../apps/api/meakea/swagger.json) | The OpenAPI file for the registration |
 | [`StudioIntegrationTests`](../apps/api/src/test/java/com/khmercanvas/api/StudioIntegrationTests.java) | Tests of the whole sign-in, against a stand-in gateway (`support/MeakeaGateway`) |
-| [`apps/web/src/components/meakea`](../apps/web/src/components/meakea) | Reading the code from the address, and the signed-out screen |
+| [`apps/web/src/components/meakea`](../apps/web/src/components/meakea) | Reading the code from the address, the QR sign-in, and the signed-out screen |
 
 Sessions, members and roles are in the API's `studio` package.
