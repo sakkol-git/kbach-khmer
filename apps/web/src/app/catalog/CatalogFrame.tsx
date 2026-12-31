@@ -25,6 +25,7 @@ import {
 } from "../../lib/catalog";
 import { catalogColor, setCatalogColor, subscribeCatalogColor } from "../../lib/catalog-color";
 import { isSideHidden, setSideHidden, subscribeSide } from "../../lib/catalog-side";
+import { drawingsChoice, stillChoice } from "../../lib/catalog-view";
 import { CatalogOptions } from "./CatalogOptions";
 
 function SearchIcon({ className }: { readonly className?: string }) {
@@ -113,8 +114,8 @@ export function CatalogFrame({
   const [seen, setSeen] = useState({ list, changed: false });
   if (seen.list !== list) setSeen({ list, changed: true });
   const color = useSyncExternalStore(subscribeCatalogColor, catalogColor, () => DEFAULT_COLOR);
-  const [drawings, setDrawings] = useState(false);
-  const [still, setStill] = useState(false);
+  const drawings = useSyncExternalStore(drawingsChoice.subscribe, drawingsChoice.get, () => false);
+  const still = useSyncExternalStore(stillChoice.subscribe, stillChoice.get, () => false);
   const [query, setQuery] = useState(loaded.query);
   // On small screens the field opens from a button, and stays while it is in use.
   const [searchOpen, setSearchOpen] = useState(loaded.query !== "");
@@ -192,9 +193,9 @@ export function CatalogFrame({
       color={color}
       onColor={setCatalogColor}
       drawings={drawings}
-      onDrawings={setDrawings}
+      onDrawings={drawingsChoice.set}
       still={moving ? still : null}
-      onStill={setStill}
+      onStill={stillChoice.set}
       review={filters.review}
       onReview={(review) => go({ ...filters, query, review, page: 0 })}
       counts={counts}
