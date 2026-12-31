@@ -2273,10 +2273,10 @@
     "romanization": "Kbach Phka Toal",
     "aliases": ["amorphophallus"],
     "family": "Flower forms",
-    "summary": "A tall flower spike held by an open hood. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+    "summary": "A tall, smooth flower spike rising from one frilled hood, on a spotted stalk with four leaves. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
-    "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
+    "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced. For the redraw of 31 December 2026, the plant form was compared by eye with small photos at https://commons.wikimedia.org/wiki/Category:Amorphophallus_konjac_(flowers). Nothing was traced.",
     "reuseTerms": "Not decided. Demo and evaluation use only.",
     "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
     "minimumSize": "24 px",
@@ -2289,12 +2289,14 @@
       },
       {
         "kind": "project-choice",
-        "statement": "The hood is cut open at the front so the spike can be seen.",
-        "source": "Designer's own decision for this drawing, 29 December 2026.",
+        "statement": "The leaves at the foot are added to give the drawing a base. On the real plant the flower and the leaf often come at different times.",
+        "source": "Designer's own decision for this drawing, 31 December 2026.",
         "scope": "This drawing only"
       }
     ],
-    "openQuestions": [],
+    "openQuestions": [
+      "The French name may refer to a person named Rivière, as in the older plant name Amorphophallus rivieri (now konjac), and not to a river. A specialist should confirm the plant and the English name."
+    ],
     "culturalReview": "not-reviewed",
     "purpose": "decorative"
   },
@@ -2983,10 +2985,10 @@
     "romanization": "Kbach Phle Pohambeng",
     "aliases": ["heart seed", "love in a puff"],
     "family": "Fruit forms",
-    "summary": "A swollen, pointed fruit with three seeds, two leaves and two curling tendrils. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+    "summary": "A swollen, hanging fruit with three lobes, a small four-petalled flower, divided leaves, two tendrils and two seeds. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
-    "source": "New drawing, not traced or copied. Reference for the form: the plant, and the plate for this pattern, which was looked at for its general type only. It was not traced or copied. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
+    "source": "New drawing, not traced or copied. Reference for the form: the plant, and the plate for this pattern, which was looked at for its general type only. It was not traced or copied. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced. For the redraw of 31 December 2026, the plant form was compared by eye with small photos at https://commons.wikimedia.org/wiki/Category:Cardiospermum_halicacabum. Nothing was traced.",
     "reuseTerms": "Not decided. Demo and evaluation use only.",
     "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
     "minimumSize": "24 px",
@@ -2999,8 +3001,8 @@
       },
       {
         "kind": "project-choice",
-        "statement": "The heart mark on the middle seed follows the plant’s common name, heart seed.",
-        "source": "Designer's own decision for this drawing, 29 December 2026.",
+        "statement": "The heart mark on the two seeds follows the plant’s common name, heart seed.",
+        "source": "Designer's own decision for this drawing, 31 December 2026.",
         "scope": "This drawing only"
       }
     ],

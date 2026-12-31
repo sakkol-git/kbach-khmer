@@ -2606,10 +2606,10 @@
       "romanization": "Kbach Phka Toal",
       "aliases": ["amorphophallus"],
       "family": "Flower forms",
-      "summary": "A tall flower spike held by an open hood. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+      "summary": "A tall, smooth flower spike rising from one frilled hood, on a spotted stalk with four leaves. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
-      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
+      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced. For the redraw of 31 December 2026, the plant form was compared by eye with small photos at https://commons.wikimedia.org/wiki/Category:Amorphophallus_konjac_(flowers). Nothing was traced.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
       "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "24 px",
@@ -2622,20 +2622,22 @@
         },
         {
           "kind": "project-choice",
-          "statement": "The hood is cut open at the front so the spike can be seen.",
-          "source": "Designer's own decision for this drawing, 29 December 2026.",
+          "statement": "The leaves at the foot are added to give the drawing a base. On the real plant the flower and the leaf often come at different times.",
+          "source": "Designer's own decision for this drawing, 31 December 2026.",
           "scope": "This drawing only"
         }
       ],
-      "openQuestions": [],
+      "openQuestions": [
+        "The French name may refer to a person named Rivière, as in the older plant name Amorphophallus rivieri (now konjac), and not to a river. A specialist should confirm the plant and the English name."
+      ],
       "culturalReview": "not-reviewed",
       "purpose": "decorative",
       "drawing": { "width": 240, "height": 240 },
       "color": "#a3312a",
       "importPath": "kbach-khmer/studies/voodoo-lily",
       "exportName": "voodooLily",
-      "sourceSha256": "c5795e7a98f6f4983d4663ce4d225e020374e978bd8ec6af3d165f7a41062f56",
-      "definitionSha256": "71daed222bab7a0ef73bf0e4a9a00debdbd7c0d8e156baa84d849b2356307c9f"
+      "sourceSha256": "cce321abc53ab7117545a0a565ac114d00489127009fcaa43c7ae894750fcd3c",
+      "definitionSha256": "954a075030b283aa9e6bc965167e988f94796e0317c24310dcfa6fc8d83b889d"
     },
     {
       "id": "elephant-trunk-flower",
@@ -3436,10 +3438,10 @@
       "romanization": "Kbach Phle Pohambeng",
       "aliases": ["heart seed", "love in a puff"],
       "family": "Fruit forms",
-      "summary": "A swollen, pointed fruit with three seeds, two leaves and two curling tendrils. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+      "summary": "A swollen, hanging fruit with three lobes, a small four-petalled flower, divided leaves, two tendrils and two seeds. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
-      "source": "New drawing, not traced or copied. Reference for the form: the plant, and the plate for this pattern, which was looked at for its general type only. It was not traced or copied. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
+      "source": "New drawing, not traced or copied. Reference for the form: the plant, and the plate for this pattern, which was looked at for its general type only. It was not traced or copied. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced. For the redraw of 31 December 2026, the plant form was compared by eye with small photos at https://commons.wikimedia.org/wiki/Category:Cardiospermum_halicacabum. Nothing was traced.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
       "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "24 px",
@@ -3452,8 +3454,8 @@
         },
         {
           "kind": "project-choice",
-          "statement": "The heart mark on the middle seed follows the plant’s common name, heart seed.",
-          "source": "Designer's own decision for this drawing, 29 December 2026.",
+          "statement": "The heart mark on the two seeds follows the plant’s common name, heart seed.",
+          "source": "Designer's own decision for this drawing, 31 December 2026.",
           "scope": "This drawing only"
         }
       ],
@@ -3464,8 +3466,8 @@
       "color": "#3f6b54",
       "importPath": "kbach-khmer/studies/balloon-vine-fruit",
       "exportName": "balloonVineFruit",
-      "sourceSha256": "cebd01ce2ab47300d015b74070d6d8ecbc06fdab2c02cd5a300deb85b8e073ff",
-      "definitionSha256": "2c94c393e9887011bc384112a10658bd270e1548e22ddf310e1228c54f7a88e6"
+      "sourceSha256": "a66979ff5326d669c471888da3fdf3dd12cd32df6a13785d2f5e690b73bfc909",
+      "definitionSha256": "31ceb75d912b64981faa7e417f845d06d0af8d53683bba1508d6aa16462c5b7b"
     },
     {
       "id": "pomegranate-flower",
