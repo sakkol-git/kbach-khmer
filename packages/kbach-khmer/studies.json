@@ -343,8 +343,8 @@
       "color": "#326453",
       "importPath": "kbach-khmer/studies/naga-head",
       "exportName": "nagaHead",
-      "sourceSha256": "1a7d46dc7dd87fbbcaf0c9f559b5cf6edead94a62fc13836a6ad78f977ecb84d",
-      "definitionSha256": "2c167564fb567b6d8c8fdb078ac0816ef7075bebd61fdfadad3ca61250abbbe8"
+      "sourceSha256": "897f5bd66c9d5f140afe68f06090b73931f6bf66a6cfd7ea67a838c51ddb074b",
+      "definitionSha256": "06e0be9bb0b9a8ef1bf1b354cabc58e53f9b937f747668c9004924f3f5e00f31"
     },
     {
       "id": "garuda",
@@ -2052,8 +2052,8 @@
       "color": "#8b5e34",
       "importPath": "kbach-khmer/studies/roof-serpent-border",
       "exportName": "roofSerpentBorder",
-      "sourceSha256": "8e2dd48ccf20c314e56864fafde0b5ce9c89bec272fd5c46bea395a7e128cc75",
-      "definitionSha256": "226ee20da8adaf9339123431d0f89a803142cf10fc73fefdaaaf5a0fb0fdca9e"
+      "sourceSha256": "ed7c42670bac8761af94dab9769b46708bf59825453ee2cbefb140d6dd98a5e4",
+      "definitionSha256": "36dd8b6ed7cc3b0c184409d88a244fc2c77d17d83b1a2caf9ba8732d1c74b2f0"
     },
     {
       "id": "water-chestnut-flower",
@@ -4403,7 +4403,7 @@
       "summary": "The head of a sea creature with a curled trunk, open jaws and a flame crest. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
-      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the figure in Khmer and nearby art. No single carving was copied. For the redraw, the form was compared by eye with photos of Khmer lintel carvings on Wikimedia Commons. Nothing was traced.",
+      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the figure in Khmer and nearby art. No single carving was copied. For the redraw, the form was compared by eye with photos of Khmer lintel carvings on Wikimedia Commons. Nothing was traced. For the redraw, the leaf and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
       "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "24 px",
@@ -4430,8 +4430,8 @@
       "color": "#326453",
       "importPath": "kbach-khmer/studies/makara",
       "exportName": "makara",
-      "sourceSha256": "0586090dfd2718e93143ccb4719526335b10a8f447c9d1c56cc91821f3e70e87",
-      "definitionSha256": "b02f2d830c47e90c44ee30f75db1a0170fc06fa3bd4ae5d8781f5ec99238aefd"
+      "sourceSha256": "f1f3654b4ce3156afbb59d1d05a0d299aa3e2fea131107382c5e47e5a986a857",
+      "definitionSha256": "f6d4a67af62b72652831501645632135cf9fcc9f09cb54465de5781e73078b88"
     },
     {
       "id": "kala-face",
