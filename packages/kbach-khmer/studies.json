@@ -2228,10 +2228,10 @@
       "romanization": "Kbach Phka Rpov",
       "aliases": ["squash flower"],
       "family": "Flower forms",
-      "summary": "A wide five-pointed flower with deep ribs. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+      "summary": "A deep five-pointed star flower with strong ribs around a thick centre, and five leaves behind. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
-      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
+      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced. For the redraw of 31 December 2026, the plant form was compared by eye with small photos at https://commons.wikimedia.org/wiki/Category:Cucurbita_(flowers). Nothing was traced.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
       "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "24 px",
@@ -2258,8 +2258,8 @@
       "color": "#8b5e34",
       "importPath": "kbach-khmer/studies/pumpkin-flower",
       "exportName": "pumpkinFlower",
-      "sourceSha256": "26e3eb098323f6620d88d3b6b830913da7c3a3cb84193c11c722e30c2a7711d6",
-      "definitionSha256": "db7bd00f22f90246dced355e9fdcf578fab00c2a1fd7b9fa16de352c76467e48"
+      "sourceSha256": "a44d6eb25a325cb1a9d61d5f126f5a19b6fabba4da3b1c17decc1e57ef5d7e43",
+      "definitionSha256": "90c55d1e4829046ca4d64b6268a81ebffce4c84a0e72cfb9d04ac8f1c1b589e5"
     },
     {
       "id": "angkunh-flower",
@@ -2396,10 +2396,10 @@
       "romanization": "Kbach Hoteng",
       "aliases": ["datura"],
       "family": "Flower forms",
-      "summary": "A tall trumpet flower with a five-pointed edge, between two leaves. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+      "summary": "A trumpet flower with a five-pointed edge, beside the round, thorny fruit, above two angular leaves. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
-      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
+      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced. For the redraw of 31 December 2026, the plant form was compared by eye with small photos at https://commons.wikimedia.org/wiki/Category:Datura_metel. Nothing was traced.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
       "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "24 px",
@@ -2412,13 +2412,13 @@
         },
         {
           "kind": "project-choice",
-          "statement": "The flower is shown from the side so the trumpet is clear.",
-          "source": "Designer's own decision for this drawing, 29 December 2026.",
+          "statement": "The flower is shown from the side so the trumpet is clear, and the fruit is added because the French name means the fruit.",
+          "source": "Designer's own decision for this drawing, 31 December 2026.",
           "scope": "This drawing only"
         }
       ],
       "openQuestions": [
-        "The French name means the thorny fruit of the thorn apple. This drawing shows the flower. A specialist should confirm which part the pattern shows."
+        "The French name means the thorny fruit of the thorn apple. This drawing shows both the flower and the fruit. A specialist should confirm which part the pattern shows."
       ],
       "culturalReview": "not-reviewed",
       "purpose": "decorative",
@@ -2426,8 +2426,8 @@
       "color": "#2f4b7c",
       "importPath": "kbach-khmer/studies/thorn-apple-flower",
       "exportName": "thornAppleFlower",
-      "sourceSha256": "13c8f50c41ec7b6b12ae4ffa7dee35dfcd3898be7df91573374188b3844073dd",
-      "definitionSha256": "ef3562e6f6909708d5ff7a6026b5f427c02c05620e87af7cb41cfb207636611d"
+      "sourceSha256": "c1387fbad086eec0c0838b58a5be1f6c9d4be4e4bbcdc0f0981fa2f1390769d3",
+      "definitionSha256": "56d7ef2925c78304e7ece719b72e9ee7c5f588d748fbc0059ab29d48b693977b"
     },
     {
       "id": "thorn-apple-variant",
@@ -2727,10 +2727,10 @@
       "romanization": "Kbach Phka Krouch",
       "aliases": ["citrus flower"],
       "family": "Flower forms",
-      "summary": "Five narrow petals around a crown of short stamens. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+      "summary": "Five narrow petals with rounded tips around a crowded crown of stamens, with leaves between them. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
-      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
+      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced. For the redraw of 31 December 2026, the plant form was compared by eye with small photos at https://commons.wikimedia.org/wiki/Category:Citrus_(flowers). Nothing was traced.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
       "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "24 px",
@@ -2743,8 +2743,8 @@
         },
         {
           "kind": "project-choice",
-          "statement": "The green sepals show between the petals to fill the star.",
-          "source": "Designer's own decision for this drawing, 29 December 2026.",
+          "statement": "Small leaves are placed between the petals to fill the star.",
+          "source": "Designer's own decision for this drawing, 31 December 2026.",
           "scope": "This drawing only"
         }
       ],
@@ -2755,8 +2755,8 @@
       "color": "#b5462f",
       "importPath": "kbach-khmer/studies/orange-blossom",
       "exportName": "orangeBlossom",
-      "sourceSha256": "d7ad499268ee895847dd3f87af6fc3d3c6df8e44f18ebdb0b765472b570c1fd8",
-      "definitionSha256": "79f1f94521116bc09783d52cf57472686f75d0708c3f9ccce695d229afff7702"
+      "sourceSha256": "69c774b11d4be1c8f48c292d152fefd0536141584974c7973903b187d60915e8",
+      "definitionSha256": "6781bde258aab0cbc819952d825f53266d58926320e5bbdd9aab7a25a674f842"
     },
     {
       "id": "cotton-flower",
@@ -2975,10 +2975,10 @@
       "romanization": "Kbach Phka Mlis",
       "aliases": ["mlis"],
       "family": "Flower forms",
-      "summary": "A seven-petal jasmine with two buds and two leaves. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+      "summary": "A double jasmine with two layers of soft, oblong petals, two slim buds and two smooth leaves. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
-      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
+      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced. For the redraw of 31 December 2026, the plant form was compared by eye with small photos at https://commons.wikimedia.org/wiki/Category:Jasminum_sambac. Nothing was traced.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
       "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "24 px",
@@ -3003,8 +3003,8 @@
       "color": "#3f6b54",
       "importPath": "kbach-khmer/studies/jasmine-flower",
       "exportName": "jasmineFlower",
-      "sourceSha256": "1a5c15770bc28c4dbdea0c795f14fc29bdbece7dd5aea643a07a822ce0033c46",
-      "definitionSha256": "d7a6067df71f8d1aea7c65bb0a249b21a3df47a6766f1dbb5a03fdca135c88cd"
+      "sourceSha256": "fe82754620a0946b11abb4c9dc0cdd5231e2f0b2133bc03010e35edef6538393",
+      "definitionSha256": "e3f5c40bb1fc04dc6cbdc2b6d43097785a41c354b05daaeda06f18aa13c471cd"
     },
     {
       "id": "hollyhock-flower",
@@ -3313,10 +3313,10 @@
       "romanization": "Kbach Phka Mealtei Klay",
       "aliases": ["malati variant"],
       "family": "Flower forms",
-      "summary": "Two layers of six pointed petals around a turned bud. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+      "summary": "A double gardenia, with two layers of broad round petals turning around a rolled heart, and six leaves behind. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
-      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
+      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced. For the redraw of 31 December 2026, the plant form was compared by eye with small photos at https://commons.wikimedia.org/wiki/Category:Gardenia_jasminoides. Nothing was traced.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
       "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "24 px",
@@ -3343,8 +3343,8 @@
       "color": "#8b5e34",
       "importPath": "kbach-khmer/studies/gardenia-flower",
       "exportName": "gardeniaFlower",
-      "sourceSha256": "3d797d433e872bf3ad6f7d56fc34f2fe95dc785418e7698ef6e8afb51325d9d4",
-      "definitionSha256": "c4429544b1b8bab655cc05ffba8a6cc6f485d74b7f329ba71dccdd8da2979c76"
+      "sourceSha256": "068c5f3bf6b254d6e5a646c94a861667dea080377bd99f4b169586370781bfb8",
+      "definitionSha256": "d659cfcc943579d9c710ba1eb6880bc0818ce1740e9e43218390c3c0ce9f297e"
     },
     {
       "id": "umbellifer-flower",
