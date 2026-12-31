@@ -4,8 +4,7 @@ import { useTranslations } from "next-intl";
 import { Link } from "../Link";
 import { STATUS_ERROR } from "../ui";
 import { EmptyState } from "../workflow/parts";
-
-export type LaunchFailure = "noAccess" | "expired" | "failed";
+import type { LaunchFailure } from "./launch";
 
 /** People sign in on the MEAKEA portal, which then opens this page with a code. */
 export function MeakeaLogin({

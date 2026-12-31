@@ -1,4 +1,14 @@
-import type { LaunchTicket } from "../../lib/api/client";
+import { isApiError, type LaunchTicket } from "../../lib/api/client";
+
+/** `rejected`: MEAKEA refused KhmerCanvas itself, so only the team can fix it. */
+export type LaunchFailure = "noAccess" | "expired" | "rejected" | "failed";
+
+export function launchFailureOf(error: unknown): LaunchFailure {
+  if (!isApiError(error)) return "failed";
+  if (error.code === "IDENTITY_REJECTED") return "rejected";
+  if (error.status === 403) return "noAccess";
+  return error.status === 401 ? "expired" : "failed";
+}
 
 /**
  * The launch code that MEAKEA added to this page's address (`?code=…&appId=…`).

@@ -60,6 +60,17 @@ They open Studio from MEAKEA again and assign reviewers and publishers in Team a
 
 3. Open the app from the MEAKEA portal. Studio should show your name and the Designer role.
 
+If sign-in fails, read the API's log. It has MEAKEA's status and answer, never the key or the code:
+
+| Studio says | Log | Check |
+| --- | --- | --- |
+| MEAKEA did not accept the sign-in request | `MEAKEA refused app` (401 or 403) | `KHMERCANVAS_MEAKEA_APP_KEY` |
+| The sign-in expired or was already used | `MEAKEA refused a sign-in code` | Open the app from MEAKEA again |
+| The sign-in expired or was already used | `Refused a MEAKEA launch for app` | `KHMERCANVAS_MEAKEA_APP_ID` |
+| Could not confirm sign-in | `code exchange` | `KHMERCANVAS_MEAKEA_GATEWAY`, or MEAKEA is down |
+
+The guide does not say how MEAKEA answers a wrong key or a used code. If the log shows 401 for a used code, change `MeakeaClient.refused`.
+
 MEAKEA cannot reach an API on your own computer. Without credentials, `./mvnw verify` in `apps/api` tests the whole sign-in and workflow against a stand-in gateway.
 
 ## How sign-in works

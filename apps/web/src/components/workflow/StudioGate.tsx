@@ -6,7 +6,6 @@ import { usePathname, useRouter } from "next/navigation";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import {
   STUDIO_ACCESS_CHANGED,
-  isApiError,
   studioApi,
   type LaunchTicket,
   type StudioSession,
@@ -14,8 +13,8 @@ import {
 import { canOpen } from "../../lib/workflow/studio";
 import { useResource } from "../../lib/workflow/useApi";
 import { STATUS_ERROR, buttonClass } from "../ui";
-import { takeLaunchTicket } from "../meakea/launch";
-import { MeakeaLogin, type LaunchFailure } from "../meakea/MeakeaLogin";
+import { launchFailureOf, takeLaunchTicket, type LaunchFailure } from "../meakea/launch";
+import { MeakeaLogin } from "../meakea/MeakeaLogin";
 import { EmptyState, LoadingState, ServiceError } from "./parts";
 import { StudioNav } from "./StudioNav";
 
@@ -55,8 +54,7 @@ export function StudioGate({ children }: { readonly children: ReactNode }) {
       launchFailure.current = null;
       notifyOtherTabs();
     } catch (failure) {
-      const status = isApiError(failure) ? failure.status : null;
-      launchFailure.current = status === 403 ? "noAccess" : status === 401 ? "expired" : "failed";
+      launchFailure.current = launchFailureOf(failure);
     }
   }
 

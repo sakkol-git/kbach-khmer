@@ -488,6 +488,7 @@ Khmer. The API does not translate and does not read `Accept-Language`.
 | `UNAUTHENTICATED`        | 401  | Missing session or invalid launch                                                                                                                          |
 | `FORBIDDEN`              | 403  | Insufficient access or missing CSRF token                                                                                                                  |
 | `IDENTITY_UNAVAILABLE`   | 503  | MEAKEA could not be reached                                                                                                                                |
+| `IDENTITY_REJECTED`      | 502  | MEAKEA answered 401 or 403: check the app key and the log                                                                                                  |
 | `VALIDATION`             | 422  | Invalid or missing fields (`fieldErrors`), artwork problems (`fieldErrors.artwork`, and `issues` from the importer), bad paging or filter values, taken ID |
 | `STALE`                  | 409  | `expectedVersion` or the revision number is not current, or someone already did this step. Nothing was changed                                             |
 | `INVALID_STATE`          | 409  | The action does not apply to the revision's status (e.g. publishing twice, or before a cultural approval)                                                  |

@@ -50,6 +50,7 @@
     "error": {
       "noAccess": "This MEAKEA account cannot use Studio. Ask a Studio administrator to check its access.",
       "expired": "The sign-in expired or was already used. Open KhmerCanvas from MEAKEA again.",
+      "rejected": "MEAKEA did not accept the sign-in request from KhmerCanvas. Open KhmerCanvas from MEAKEA again. If this message returns, tell the KhmerCanvas team.",
       "failed": "Could not confirm sign-in. Open KhmerCanvas from MEAKEA again."
     }
   },

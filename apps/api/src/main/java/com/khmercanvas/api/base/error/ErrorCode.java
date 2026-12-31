@@ -7,6 +7,8 @@ public enum ErrorCode {
   UNAUTHENTICATED(HttpStatus.UNAUTHORIZED),
   FORBIDDEN(HttpStatus.FORBIDDEN),
   IDENTITY_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE),
+  /** MEAKEA refused this app, most likely its key. Trying again does not help; the log has the details. */
+  IDENTITY_REJECTED(HttpStatus.BAD_GATEWAY),
   /** Missing or invalid fields; see {@code fieldErrors} (and {@code issues} for artwork). */
   VALIDATION(HttpStatus.UNPROCESSABLE_CONTENT),
   /** The record changed since the client loaded it (version or revision differs). */

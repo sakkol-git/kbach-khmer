@@ -51,10 +51,11 @@ public final class MeakeaGateway {
     try (exchange) {
       String request = new String(exchange.getRequestBody().readAllBytes(), StandardCharsets.UTF_8);
       String code = answers.keySet().stream().filter(request::contains).findFirst().orElse(null);
-      boolean known = code != null && KEY.equals(exchange.getRequestHeaders().getFirst("X-Tenant-App-Key"));
-      byte[] body = (known ? answers.remove(code) : "{}").getBytes(StandardCharsets.UTF_8);
+      boolean trusted = KEY.equals(exchange.getRequestHeaders().getFirst("X-Tenant-App-Key"));
+      boolean known = trusted && code != null;
+      byte[] body = (known ? answers.remove(code) : "{\"error\":\"refused\"}").getBytes(StandardCharsets.UTF_8);
       exchange.getResponseHeaders().set("Content-Type", "application/json");
-      exchange.sendResponseHeaders(known ? 200 : 401, body.length);
+      exchange.sendResponseHeaders(known ? 200 : trusted ? 400 : 401, body.length);
       exchange.getResponseBody().write(body);
     }
   }

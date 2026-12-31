@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { takeLaunchTicket } from "./launch";
+import { ApiError } from "../../lib/api/client";
+import { launchFailureOf, takeLaunchTicket } from "./launch";
 
 describe("a launch from MEAKEA", () => {
   afterEach(() => vi.unstubAllGlobals());
@@ -20,5 +21,15 @@ describe("a launch from MEAKEA", () => {
     const replaced = open("https://site.example/studio?code=1");
     expect(takeLaunchTicket()).toBeNull();
     expect(replaced).not.toHaveBeenCalled();
+  });
+
+  it("tells a refused app apart from an expired code and an outage", () => {
+    const failure = (code: ConstructorParameters<typeof ApiError>[0], status: number) =>
+      launchFailureOf(new ApiError(code, "", { status }));
+    expect(failure("IDENTITY_REJECTED", 502)).toBe("rejected");
+    expect(failure("UNAUTHENTICATED", 401)).toBe("expired");
+    expect(failure("FORBIDDEN", 403)).toBe("noAccess");
+    expect(failure("IDENTITY_UNAVAILABLE", 503)).toBe("failed");
+    expect(launchFailureOf(new Error("offline"))).toBe("failed");
   });
 });

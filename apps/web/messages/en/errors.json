@@ -3,6 +3,7 @@
     "UNAUTHENTICATED": "Sign in to continue.",
     "FORBIDDEN": "You do not have permission to do that.",
     "IDENTITY_UNAVAILABLE": "Sign-in is not available right now. Try again later.",
+    "IDENTITY_REJECTED": "MEAKEA did not accept the sign-in request from KhmerCanvas. Tell the KhmerCanvas team.",
     "VALIDATION": "Some information is missing or not valid. Check the marked fields.",
     "STALE": "This record changed after you opened it. Load the latest version and try again.",
     "INVALID_STATE": "This is not possible at the record's current step.",
