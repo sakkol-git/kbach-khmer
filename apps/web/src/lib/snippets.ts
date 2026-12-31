@@ -382,7 +382,9 @@ export function serverRepeatReactSnippet(
   settings: SnippetSettings,
 ): string {
   const { render, load } = NAMES[kind];
-  return `import { useEffect, useState } from "react";
+  return `"use client"; // Next.js needs this line, other setups ignore it.
+
+import { useEffect, useState } from "react";
 import { ${render} } from "kbach-khmer";
 
 async function ${load}() {

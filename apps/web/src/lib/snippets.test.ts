@@ -128,6 +128,8 @@ describe("code snippets", () => {
       expect(code).toContain(`color: "#123abc"`);
       expect(code).toContain("motifSize: 40.5");
     }
+    // Next.js stops at a component with state unless its file starts like this.
+    expect(serverRepeatReactSnippet("border", url, settings)).toMatch(/^"use client";/);
     // TypeScript cannot work out the type of a state that starts as null.
     expect(serverRepeatReactSnippet("border", url, settings)).toContain("useState({})");
     const icon = serverIconSnippet(url, functional, { size: 32, color: "#123abc" });
