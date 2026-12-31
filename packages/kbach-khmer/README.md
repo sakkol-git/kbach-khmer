@@ -469,6 +469,21 @@ The result contains `svg`, `dataUrl` (a CSS `url("data:…")` value), `size`,
 `width`, `height`, `color`, `purpose`, `assetId`, `revision`, `mimeType` and a
 deterministic `fileName`.
 
+`dataUrl` is for CSS, such as `background-image`. For an `<img>`, make the address
+from `svg`. This works for loaders too:
+
+```js
+import { renderIcon } from "kbach-khmer";
+import { romduol } from "kbach-khmer/studies/romduol";
+
+const { svg } = renderIcon(romduol, { size: 48 });
+
+const image = document.createElement("img");
+image.src = `data:image/svg+xml,${encodeURIComponent(svg)}`;
+image.alt = ""; // decorative
+document.body.append(image);
+```
+
 ### `renderLoader(asset, options?) → LoaderRender`
 
 Renders a loading animation as one standalone SVG.

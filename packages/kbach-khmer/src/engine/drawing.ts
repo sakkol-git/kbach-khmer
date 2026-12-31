@@ -24,7 +24,11 @@ export interface DrawingRender {
   readonly width: number;
   readonly height: number;
   readonly svg: string;
-  /** The same SVG as a self-contained CSS `url("data:...")` value. */
+  /**
+   * The same SVG as a self-contained CSS `url("data:...")` value, for example
+   * for `background-image`. It is not an address: for an `<img>`, use
+   * `data:image/svg+xml,${encodeURIComponent(svg)}`.
+   */
   readonly dataUrl: string;
 }
 

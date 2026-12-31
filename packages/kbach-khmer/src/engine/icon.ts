@@ -35,7 +35,11 @@ export interface IconRender {
   readonly height: number;
   /** Standalone SVG document. */
   readonly svg: string;
-  /** The same SVG as a self-contained CSS `url("data:...")` value. */
+  /**
+   * The same SVG as a self-contained CSS `url("data:...")` value, for example
+   * for `background-image`. It is not an address: for an `<img>`, use
+   * `data:image/svg+xml,${encodeURIComponent(svg)}`.
+   */
   readonly dataUrl: string;
   readonly mimeType: "image/svg+xml";
   /** Suggested deterministic file name, e.g. `romduol_study-1_48px.svg`. */
