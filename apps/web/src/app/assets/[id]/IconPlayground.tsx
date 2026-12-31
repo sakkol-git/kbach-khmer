@@ -52,6 +52,14 @@ export function IconPlayground({ entry, slots, initialSize, initialColor }: Icon
 
   const chosenSize = useSize(asset.size, initialSize);
   const { size } = chosenSize;
+  // Another size that fits the row joins it, or a change of the number would not show.
+  const actualSizes = useMemo(
+    () =>
+      presets.includes(size) || size > Math.max(...presets)
+        ? presets
+        : [...presets, size].sort((a, b) => a - b),
+    [presets, size],
+  );
   // Field text is kept apart from the last valid color, so the preview stays
   // on screen while someone is part-way through typing.
   const [colorText, setColorText] = useState(startColor);
@@ -133,7 +141,7 @@ export function IconPlayground({ entry, slots, initialSize, initialColor }: Icon
                 className="m-0 -ml-2 flex list-none flex-wrap items-end gap-2 p-0 sm:gap-4"
                 aria-label={t("actual.iconArt", { name })}
               >
-                {presets.map((s) => {
+                {actualSizes.map((s) => {
                   return (
                     <li key={s}>
                       <button
@@ -141,7 +149,7 @@ export function IconPlayground({ entry, slots, initialSize, initialColor }: Icon
                         aria-pressed={s === size}
                         aria-label={t("actual.choose", { size: s })}
                         onClick={() => chosenSize.onText(String(s))}
-                        className="grid h-20 min-w-16 cursor-pointer content-between justify-items-center rounded-control px-2 pt-2 pb-1 text-small text-fg-muted hover:bg-fill aria-pressed:text-fg aria-pressed:outline-2 aria-pressed:outline-current"
+                        className="grid h-20 min-w-14 cursor-pointer content-between justify-items-center rounded-control px-1 pt-2 pb-1 text-small text-fg-muted hover:bg-fill aria-pressed:text-fg aria-pressed:outline-2 aria-pressed:outline-current sm:min-w-16"
                       >
                         <span className="grid h-12 place-items-center">
                           <span
