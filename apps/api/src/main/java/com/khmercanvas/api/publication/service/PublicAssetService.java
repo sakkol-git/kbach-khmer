@@ -60,7 +60,7 @@ public class PublicAssetService {
             PageQuery.of(page, size, properties.limits().maxPageSize(), Sort.by("application.id")));
     Map<String, CatalogPublication> records =
         publications
-            .findByApplicationIdIn(found.map(r -> r.getApplication().getId()).toList())
+            .findByRevisions(found.map(ApplicationRevision::getId).toList())
             .stream()
             .collect(Collectors.toMap(CatalogPublication::reference, Function.identity()));
     return PublicAssetPage.of(
