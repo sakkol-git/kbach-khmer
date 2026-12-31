@@ -2690,10 +2690,10 @@
       "romanization": "Kbach Phka Phkol Kanhchom",
       "aliases": ["caper"],
       "family": "Flower forms",
-      "summary": "Four round petals behind long stamens that spread upward. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+      "summary": "Four soft petals behind long stamens that reach past them, above round leaves. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
-      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
+      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced. For the redraw of 31 December 2026, the round leaves were compared by eye with small photos at https://commons.wikimedia.org/wiki/Category:Capparis_spinosa. The flower follows general knowledge of the plant. Nothing was traced.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
       "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "32 px",
@@ -2706,8 +2706,8 @@
         },
         {
           "kind": "project-choice",
-          "statement": "Eight stamens were chosen for an even spread.",
-          "source": "Designer's own decision for this drawing, 29 December 2026.",
+          "statement": "Eleven stamens stand for the many stamens of a real caper flower.",
+          "source": "Designer's own decision for this drawing, 31 December 2026.",
           "scope": "This drawing only"
         }
       ],
@@ -2718,8 +2718,8 @@
       "color": "#b5462f",
       "importPath": "kbach-khmer/studies/caper-flower",
       "exportName": "caperFlower",
-      "sourceSha256": "fa994d29e638b3f226795c64f86e1a1adb5b02c89dc496b689f95f3e0bb8fdb2",
-      "definitionSha256": "6563c5f0da1a7c4f32ed794cee168710bce74c3d1e249728759a4c059f0f2561"
+      "sourceSha256": "71e1b4b4340f815a70b33014bbd0acff46867cdb9b8e79df18df171b43c3f424",
+      "definitionSha256": "3d4d7e8bef3e20ee026eefed20b130cba1176e32c84be433b6b2ab86284b968e"
     },
     {
       "id": "orange-blossom",
@@ -3270,10 +3270,10 @@
       "romanization": "Kbach Phka Mtes",
       "aliases": ["chilli flower", "pepper blossom"],
       "family": "Flower forms",
-      "summary": "A six-petal flower above three hanging chilies. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+      "summary": "A smooth, six-pointed flower with six dark stamens, two plain leaves and three hanging chilies. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
-      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
+      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced. For the redraw of 31 December 2026, the plant form was compared by eye with small photos at https://commons.wikimedia.org/wiki/Category:Capsicum_(flowers). Nothing was traced.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
       "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "24 px",
@@ -3304,8 +3304,8 @@
       "color": "#3f6b54",
       "importPath": "kbach-khmer/studies/chili-flower",
       "exportName": "chiliFlower",
-      "sourceSha256": "d90f3cdeefe36e41c8782827835e786224beb7774f8a27f25ebcac6187789bfd",
-      "definitionSha256": "47db3d3bd0dd5b7f7b09460c5681b4ce714090639da4643a99cada14f9986dcf"
+      "sourceSha256": "67e11560965fcf949c2c8012cb351e084c72641a3dc03c6ca0511dc6606ddd3a",
+      "definitionSha256": "2b95fde302d8b330bc6897fe763d95b18a6e70d27e04556e01579897ed63ef66"
     },
     {
       "id": "gardenia-flower",
@@ -3478,10 +3478,10 @@
       "romanization": "Phka Totim",
       "aliases": ["totim flower"],
       "family": "Flower forms",
-      "summary": "A thick ribbed cup that opens into flame-like petals, above two leaves. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+      "summary": "A thick, smooth cup with pointed lobes that opens into crumpled petals and many stamens, above four narrow leaves. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
-      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant. No picture of the woven motif was used. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
+      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant. No picture of the woven motif was used. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced. For the redraw of 31 December 2026, the plant form was compared by eye with small photos at https://commons.wikimedia.org/wiki/Category:Punica_granatum_(flowers). Nothing was traced.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
       "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "24 px",
@@ -3508,8 +3508,8 @@
       "color": "#a3312a",
       "importPath": "kbach-khmer/studies/pomegranate-flower",
       "exportName": "pomegranateFlower",
-      "sourceSha256": "96499bd173ec595f06ef6846a12f57f30d8b1df7fa47c399beb732baebe6e9c6",
-      "definitionSha256": "2ff8efe8ee66c7a28d9967790979dcff9689689ca220302f5d652d06dc96e590"
+      "sourceSha256": "61fab2bfea1f7796cad5752da411603ec3f9707035cc20ef6983fea8ed31617e",
+      "definitionSha256": "7b94cc43f74e27b7e2f2a9f5d376cc61ff467e47aef5e1a112a043f4c79003f4"
     },
     {
       "id": "spider",
