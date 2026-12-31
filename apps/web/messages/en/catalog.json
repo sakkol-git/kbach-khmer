@@ -53,6 +53,7 @@
     "notReviewed": "Not reviewed",
     "clear": "Clear filters",
     "updating": "Updating…",
+    "offline": "You are offline. The results update when you are connected again.",
     "everywhere": "Search all kinds ({count})"
   },
   "review": {

@@ -129,6 +129,8 @@ export function CatalogFrame({
   const pathname = usePathname();
   const [pending, startTransition] = useTransition();
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  // What was asked for while offline.
+  const [waiting, setWaiting] = useState<CatalogFilters | null>(null);
   // External navigation (e.g. the no-results reset link) can reuse this form.
   const [lastQuery, setLastQuery] = useState(loaded.query);
   if (lastQuery !== loaded.query) {
@@ -156,6 +158,9 @@ export function CatalogFrame({
   function go(next: CatalogFilters) {
     if (timer.current) clearTimeout(timer.current);
     timer.current = null;
+    // Offline, the browser would put its own error in place of the whole page.
+    setWaiting(navigator.onLine ? null : next);
+    if (!navigator.onLine) return;
     // The bar follows the page, so a choice made far down starts the list again.
     const start = results.current;
     if (start && start.getBoundingClientRect().top < 0) start.scrollIntoView();
@@ -164,6 +169,13 @@ export function CatalogFrame({
       router.replace(`${pathname}${filtersToSearch(next)}`, { scroll: false });
     });
   }
+
+  useEffect(() => {
+    if (!waiting) return;
+    const resume = () => go(waiting);
+    window.addEventListener("online", resume);
+    return () => window.removeEventListener("online", resume);
+  });
 
   /** Hides or shows the options, and keeps the piece being looked at where it is. */
   function toggleSide() {
@@ -325,19 +337,21 @@ export function CatalogFrame({
           className="flex min-h-control container-page scroll-mt-5 flex-wrap items-center justify-between gap-x-4 py-1 text-small text-fg-muted"
         >
           <p role="status">
-            {pending
-              ? t("filter.updating")
-              : total === null
-                ? ""
-                : within
-                  ? t(within.query ? "resultsWithin" : "resultsCategory", {
-                      category: t(`category.${within.category}`),
-                      search: within.query,
-                      count: total,
-                    })
-                  : meant
-                    ? t("resultsMeant", { asked: loaded.query.trim(), meant, count: total })
-                    : t("results", { count: total })}
+            {waiting
+              ? t("filter.offline")
+              : pending
+                ? t("filter.updating")
+                : total === null
+                  ? ""
+                  : within
+                    ? t(within.query ? "resultsWithin" : "resultsCategory", {
+                        category: t(`category.${within.category}`),
+                        search: within.query,
+                        count: total,
+                      })
+                    : meant
+                      ? t("resultsMeant", { asked: loaded.query.trim(), meant, count: total })
+                      : t("results", { count: total })}
           </p>
           <div className="-mr-3 flex flex-wrap max-sm:-ml-3">
             {everywhere !== null && !pending && (
