@@ -2519,10 +2519,10 @@
     "romanization": "Kbach Phka Kalpapruek",
     "aliases": ["kalpavriksha", "celestial tree"],
     "family": "Mythical figures",
-    "summary": "A tree with curling branches, leaves and hanging drops. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+    "summary": "A tree with a full, round crown of leaves and flowers, and strings of jewels that hang below it. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
-    "source": "New drawing, not traced or copied. Reference for the form: the name, which means a mythical wishing tree. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
+    "source": "New drawing, not traced or copied. Reference for the form: the name, which means a mythical wishing tree. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced. For the redraw of 31 December 2026, the full crown was compared by eye with small photos of wishing-tree reliefs on temples in Java, a related form and not a Khmer one, at https://commons.wikimedia.org/w/index.php?search=kalpavriksha+relief&ns6=1. Nothing was traced.",
     "reuseTerms": "Not decided. Demo and evaluation use only.",
     "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
     "minimumSize": "48 px",
@@ -2535,8 +2535,8 @@
       },
       {
         "kind": "project-choice",
-        "statement": "The whole tree is shown and not only its flower, because no source describes the flower.",
-        "source": "Designer's own decision for this drawing, 29 December 2026.",
+        "statement": "The whole tree is shown and not only its flower, because no source describes the flower. The six petals and the number of flowers have no claimed meaning.",
+        "source": "Designer's own decision for this drawing, 31 December 2026.",
         "scope": "This drawing only"
       }
     ],
