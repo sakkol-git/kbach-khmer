@@ -2237,7 +2237,7 @@
     "romanization": "Phka Proek",
     "aliases": ["dawn star"],
     "family": "Flower forms",
-    "summary": "An eight-point star with one dark side and one light side on each point, around a flower centre, with small leaves between the points. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+    "summary": "An eight-point star made of long, pointed petals, with short leaves between them and an open flower in the middle. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
     "source": "New drawing, not traced or copied. Reference for the form: the French name, which means morning star. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
@@ -2253,8 +2253,8 @@
       },
       {
         "kind": "project-choice",
-        "statement": "Long and short points alternate so the star stays clear at small sizes.",
-        "source": "Designer's own decision for this drawing, 29 December 2026.",
+        "statement": "Eight equal points were chosen so the star does not look like a compass.",
+        "source": "Designer's own decision for this drawing, 31 December 2026.",
         "scope": "This drawing only"
       }
     ],

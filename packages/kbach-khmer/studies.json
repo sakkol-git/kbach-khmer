@@ -2564,7 +2564,7 @@
       "romanization": "Phka Proek",
       "aliases": ["dawn star"],
       "family": "Flower forms",
-      "summary": "An eight-point star with one dark side and one light side on each point, around a flower centre, with small leaves between the points. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+      "summary": "An eight-point star made of long, pointed petals, with short leaves between them and an open flower in the middle. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
       "source": "New drawing, not traced or copied. Reference for the form: the French name, which means morning star. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
@@ -2580,8 +2580,8 @@
         },
         {
           "kind": "project-choice",
-          "statement": "Long and short points alternate so the star stays clear at small sizes.",
-          "source": "Designer's own decision for this drawing, 29 December 2026.",
+          "statement": "Eight equal points were chosen so the star does not look like a compass.",
+          "source": "Designer's own decision for this drawing, 31 December 2026.",
           "scope": "This drawing only"
         }
       ],
@@ -2594,8 +2594,8 @@
       "color": "#2f4b7c",
       "importPath": "kbach-khmer/studies/morning-star",
       "exportName": "morningStar",
-      "sourceSha256": "c84e9e514768fab9be8183df385bd7fb4bff36daeb4e07653e8ffba112f7643c",
-      "definitionSha256": "11e986adf999b82b70b056f135b64a6db352fcaa8ae5f1193d840ba57f788325"
+      "sourceSha256": "384c2061de671e3b7187e246372da48a081aa70485deb7e8044db147f3daaf55",
+      "definitionSha256": "a2f2e1c39ef1212eb92574334c83a05f6ff777407cb5d58e6666ee9c281f06e9"
     },
     {
       "id": "voodoo-lily",
