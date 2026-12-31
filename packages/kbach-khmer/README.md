@@ -102,6 +102,61 @@ element.style.cssText += renderPattern(jasmineNetPattern, { motifSize: 72 }).css
 const area = exportPatternSvg(jasmineNetPattern, { width: 1280, height: 720 });
 ```
 
+### React, Next.js and Vue
+
+Rendering only makes text, so it also works on a server. This React file needs no
+`"use client"` in Next.js:
+
+```jsx
+import { renderBorder, renderIcon } from "kbach-khmer";
+import { kbachAngkorBorder } from "kbach-khmer/studies/kbach-angkor-border";
+import { romduol } from "kbach-khmer/studies/romduol";
+
+const border = renderBorder(kbachAngkorBorder, { motifSize: 96 });
+const icon = renderIcon(romduol, { size: 48 });
+
+export function PageBorder() {
+  return (
+    <div
+      aria-hidden="true"
+      style={{
+        backgroundImage: border.backgroundImage,
+        backgroundRepeat: border.backgroundRepeat,
+        backgroundSize: border.backgroundSize,
+        backgroundPosition: border.backgroundPosition,
+        height: border.height,
+      }}
+    />
+  );
+}
+
+export function RomduolIcon() {
+  return <span dangerouslySetInnerHTML={{ __html: icon.svg }} />;
+}
+```
+
+The same in Vue:
+
+```vue
+<script setup>
+import { renderBorder, renderIcon } from "kbach-khmer";
+import { kbachAngkorBorder } from "kbach-khmer/studies/kbach-angkor-border";
+import { romduol } from "kbach-khmer/studies/romduol";
+
+const { cssText } = renderBorder(kbachAngkorBorder, { motifSize: 96 });
+const { svg } = renderIcon(romduol, { size: 48 });
+</script>
+
+<template>
+  <div aria-hidden="true" :style="cssText"></div>
+  <span v-html="svg"></span>
+</template>
+```
+
+Loaders go on the page like icons. The SVG text is safe to insert: it holds only
+checked numbers and colors, and your `label` is escaped. If the color or size can
+change, call the render function inside the component, in `useMemo` or `computed`.
+
 ### Border or pattern?
 
 A border repeats along a line, and a pattern repeats in both directions. A border
