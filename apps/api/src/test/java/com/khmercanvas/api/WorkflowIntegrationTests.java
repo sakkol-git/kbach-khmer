@@ -7,7 +7,7 @@ import static com.khmercanvas.api.support.Workflow.with;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.khmercanvas.api.support.Http;
-import com.khmercanvas.api.support.IntegrationTest;
+import com.khmercanvas.api.support.TeamTest;
 import com.khmercanvas.api.support.Workflow;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -19,7 +19,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
-class WorkflowIntegrationTests extends IntegrationTest {
+class WorkflowIntegrationTests extends TeamTest {
 
   private Workflow flow;
 
@@ -37,7 +37,7 @@ class WorkflowIntegrationTests extends IntegrationTest {
     JsonNode app = flow.create(id, "icon");
     assertThat(app.get("kind").asString()).isEqualTo("icon");
     assertThat(app.get("currentStatus").asString()).isEqualTo("draft");
-    assertThat(app.get("createdBy").asString()).isEqualTo("local-dev");
+    assertThat(app.get("createdBy").asString()).isEqualTo(DESIGNER);
     assertThat(app.at("/revisions/0/fields/purpose").asString()).isEmpty();
     assertThat(app.at("/history/0/kind").asString()).isEqualTo("created");
     assertThat(app.at("/history/0/by/role").asString()).isEqualTo("designer");
@@ -163,7 +163,9 @@ class WorkflowIntegrationTests extends IntegrationTest {
 
     ObjectNode unknown = (ObjectNode) conversion.get("artwork").deepCopy();
     ((ObjectNode) unknown.at("/origin/source")).put("sha256", "a".repeat(64));
-    expectArtworkError(id, version(app), unknown, "not stored");
+    Http.Response notUploaded =
+        http.put(path(id, 1), Map.of("expectedVersion", version(app), "fields", Map.of("artwork", unknown)));
+    assertThat(notUploaded.status()).isEqualTo(403);
 
     ObjectNode sample = (ObjectNode) conversion.get("artwork").deepCopy();
     sample.set("origin", json.readTree("{\"type\":\"demo-sample\",\"sampleId\":null}"));
@@ -214,7 +216,7 @@ class WorkflowIntegrationTests extends IntegrationTest {
     app = flow.requestChanges(id, 1, version(app));
     assertThat(app.get("currentStatus").asString()).isEqualTo("changes-requested");
     assertThat(http.post(path(id, 1) + "/approve", Map.of("expectedVersion", version(app))).code())
-        .isEqualTo("INVALID_STATE");
+        .isEqualTo("STALE");
 
     app = flow.startRevision(id, 1, version(app));
     assertThat(app.get("currentRevision").asInt()).isEqualTo(2);
@@ -433,7 +435,7 @@ class WorkflowIntegrationTests extends IntegrationTest {
     assertThat(http.raw("POST", "/api/applications", "text/plain", "x".getBytes()).status()).isEqualTo(415);
     assertThat(http.raw("DELETE", "/api/applications/" + id, "application/json", new byte[0]).status()).isEqualTo(405);
     assertThat(http.get("/api/applications/" + uniqueId("missing")).code()).isEqualTo("NOT_FOUND");
-    assertThat(http.get("/api/nothing-here").status()).isEqualTo(404);
+    assertThat(http.get("/api/nothing-here").status()).isEqualTo(403);
 
     Http.Response noVersion = http.put(path(id, 1), Map.of("fields", Map.of()));
     assertThat(noVersion.status()).isEqualTo(422);

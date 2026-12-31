@@ -38,7 +38,7 @@ Browsers and drawing programs ignore these attributes, so the file stays a still
 
 - Deploy the website before the first loader is published. A website from before this change refuses the unknown kind, and its whole catalog list then fails.
 - Migration V8 only adds the new type to one database rule. Existing icons and borders do not change.
-- `pnpm submit:studies --loaders` sends the ten loaders through Studio with simulated reviews. Use it only against a test or demo server.
+- `pnpm submit:studies --loaders` sends the ten loaders through Studio with simulated reviews. It needs an API on this machine and two signed-in test members (see `apps/api/scripts/studio-team.mjs`).
 
 ## The ten loaders
 

@@ -29,12 +29,24 @@ import java.sql.SQLException;
  * never drop or reset anything; each one uses its own IDs.
  */
 @ActiveProfiles("local")
-@TestPropertySource(properties = "khmercanvas.studio.mode=local")
+@TestPropertySource(
+    properties = {
+      "khmercanvas.studio.mode=meakea",
+      "khmercanvas.studio.meakea.app-id=" + MeakeaGateway.APP,
+      "khmercanvas.studio.meakea.app-key=" + MeakeaGateway.KEY
+    })
 @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
 public abstract class IntegrationTest {
 
   /** Started once for all test classes; Testcontainers' Ryuk removes it when the JVM exits. */
   protected static final PostgreSQLContainer POSTGRES = new PostgreSQLContainer("postgres:18.6-alpine");
+
+  /** Stands in for MEAKEA. Everyone who signs in during these tests comes through it. */
+  protected static final MeakeaGateway MEAKEA = new MeakeaGateway();
+
+  protected static final String SESSION = "/api/studio/session";
+  protected static final String CALLBACK = "/api/studio/callback";
+  protected static final String CSRF = "X-CSRF-TOKEN";
 
   static {
     POSTGRES.start();
@@ -50,6 +62,11 @@ public abstract class IntegrationTest {
     registry.add("spring.flyway.password", POSTGRES::getPassword);
   }
 
+  @DynamicPropertySource
+  static void gateway(DynamicPropertyRegistry registry) {
+    registry.add("khmercanvas.studio.meakea.gateway", MEAKEA::address);
+  }
+
   @LocalServerPort protected int port;
   @Autowired protected ObjectMapper json;
   @Autowired protected JdbcTemplate jdbc;
@@ -63,6 +80,28 @@ public abstract class IntegrationTest {
       assertThat(connection.getMetaData().getURL()).isEqualTo(POSTGRES.getJdbcUrl());
     }
     http = new Http("http://localhost:" + port, json);
+  }
+
+  /** A browser that nobody has signed in on. */
+  protected Http newSession() {
+    Http browser = http.browser();
+    return browser.withHeader(CSRF, browser.get(SESSION).body().get("csrfToken").asString());
+  }
+
+  /** A browser in which this person opened Studio from MEAKEA. */
+  protected Http login(String id) {
+    Http browser = newSession();
+    var response = browser.post(CALLBACK, MEAKEA.launch(id));
+    assertThat(response.status()).as(String.valueOf(response.body())).isEqualTo(200);
+    assertThat(response.body().at("/member/id").asString()).isEqualTo(id);
+    return browser.withHeader(CSRF, response.body().get("csrfToken").asString());
+  }
+
+  protected void addMember(String id, String role) {
+    jdbc.update("""
+        INSERT INTO studio_member (id, display_name, active, roles) VALUES (?::uuid, ?, true, ARRAY[?]::text[])
+        ON CONFLICT DO NOTHING
+        """, id, "Test " + role, role);
   }
 
   /** A unique, valid application ID for one test. */

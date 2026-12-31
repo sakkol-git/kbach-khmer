@@ -6,7 +6,7 @@ import static com.khmercanvas.api.support.Workflow.version;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.khmercanvas.api.support.Http;
-import com.khmercanvas.api.support.IntegrationTest;
+import com.khmercanvas.api.support.TeamTest;
 import com.khmercanvas.api.support.Workflow;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -21,7 +21,7 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 
 /** Many clients acting on the same version at once: exactly one wins, the rest get a conflict. */
-class ConcurrencyIntegrationTests extends IntegrationTest {
+class ConcurrencyIntegrationTests extends TeamTest {
 
   private static final int CLIENTS = 8;
   private Workflow flow;

@@ -249,7 +249,7 @@ export interface Application {
   readonly currentRevision: number;
   readonly currentStatus: RevisionStatus;
   readonly createdAt: string;
-  /** Stable member ID in the simulator, or `local-dev` for local records. */
+  /** Stable member ID. */
   readonly createdBy: string;
   readonly updatedAt: string;
   readonly updatedBy: string;

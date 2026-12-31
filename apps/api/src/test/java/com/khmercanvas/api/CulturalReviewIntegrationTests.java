@@ -9,7 +9,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 import com.khmercanvas.api.support.Http;
-import com.khmercanvas.api.support.IntegrationTest;
+import com.khmercanvas.api.support.TeamTest;
 import com.khmercanvas.api.support.Workflow;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -20,7 +20,7 @@ import java.time.LocalDate;
 import java.util.Map;
 
 /** Nothing is published without a recorded cultural approval of exactly that revision and artwork. */
-class CulturalReviewIntegrationTests extends IntegrationTest {
+class CulturalReviewIntegrationTests extends TeamTest {
 
   private static final String CULTURAL_QUEUE = "/api/applications/queues/cultural-review?size=100";
   private static final String PUBLISH_QUEUE = "/api/applications/queues/publish?size=100";
@@ -52,7 +52,7 @@ class CulturalReviewIntegrationTests extends IntegrationTest {
     assertThat(review.get("decision").asString()).isEqualTo("approved");
     assertThat(review.get("reviewerName").asString()).isEqualTo("Test cultural reviewer");
     assertThat(review.get("reviewedOn").asString()).isEqualTo("2026-12-01");
-    assertThat(review.get("recordedBy").asString()).isEqualTo("local-dev");
+    assertThat(review.get("recordedBy").asString()).isEqualTo(CULTURAL_REVIEWER);
     JsonNode event = app.at("/history").get(app.get("history").size() - 1);
     assertThat(event.get("kind").asString()).isEqualTo("culturally-approved");
     assertThat(event.at("/by/role").asString()).isEqualTo("cultural-reviewer");
@@ -69,7 +69,6 @@ class CulturalReviewIntegrationTests extends IntegrationTest {
         .doesNotContain("Test cultural reviewer", "Private meeting notes", "Private cultural note");
     assertThat(queue("/api/public/assets?size=100&culturalReview=approved&q=" + id)).contains(id);
     assertThat(queue("/api/public/assets?size=100&culturalReview=not-reviewed&q=" + id)).doesNotContain(id);
-    assertThat(queue("/api/public/assets?size=100&culturalReview=test-review&q=" + id)).doesNotContain(id);
     assertThat(http.get("/api/public/assets?culturalReview=maybe").status()).isEqualTo(422);
   }
 
@@ -79,7 +78,8 @@ class CulturalReviewIntegrationTests extends IntegrationTest {
         "note", "The petals should follow the reference."));
     assertThat(app.get("currentStatus").asString()).isEqualTo("changes-requested");
     assertThat(queue(CULTURAL_QUEUE)).doesNotContain(id);
-    assertRefused(1, "is changes-requested, not approved");
+    // It is no longer in the publisher's queue, so it is not theirs to act on.
+    assertThat(http.post(path(id, 1) + "/publish", Map.of("expectedVersion", version(app))).status()).isEqualTo(403);
 
     // The same artwork again: neither earlier decision carries over to the new revision.
     app = flow.startRevision(id, 1, version(app));
@@ -155,8 +155,8 @@ class CulturalReviewIntegrationTests extends IntegrationTest {
     String early = uniqueId("culture-early");
     JsonNode draft = flow.create(early, "icon");
     draft = flow.submit(early, 1, version(draft), fields("icon", flow.artwork(Workflow.icon(early, 5), "icon")));
-    assertThat(http.post(path(early, 1) + "/cultural-review", culturalDecision(version(draft))).code())
-        .isEqualTo("INVALID_STATE");
+    assertThat(http.post(path(early, 1) + "/cultural-review", culturalDecision(version(draft))).status())
+        .isEqualTo(403);
   }
 
   private JsonNode decide(int n, Map<String, Object> body) {

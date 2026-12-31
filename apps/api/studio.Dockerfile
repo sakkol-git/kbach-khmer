@@ -1,8 +1,8 @@
-# The API for a public demo: the catalog plus Studio behind an access code, with SVG conversion.
-# Not for production, which uses the Dockerfile beside this one. Build it from the repository root,
-# because conversion needs the JavaScript packages:
+# The API with Studio open to people from MEAKEA. Unlike the Dockerfile beside this one, which only
+# serves the catalog, it can convert SVG files. Build it from the repository root, because
+# conversion needs the JavaScript packages:
 #
-#   docker build -t khmercanvas-api-demo -f apps/api/demo.Dockerfile .
+#   docker build -t khmercanvas-api-studio -f apps/api/studio.Dockerfile .
 
 FROM node:26-slim AS packages
 WORKDIR /repo
@@ -42,7 +42,7 @@ COPY --from=packages /out /app/packages
 COPY apps/api/node node
 COPY --from=build /build/api.jar api.jar
 USER api
-ENV SPRING_PROFILES_ACTIVE=demo \
+ENV SPRING_PROFILES_ACTIVE=production \
   JAVA_TOOL_OPTIONS="-Xmx192m -XX:+UseSerialGC"
 EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "api.jar"]

@@ -3,7 +3,6 @@
 import { useTranslations } from "next-intl";
 import { Link } from "../../components/Link";
 import { redirect } from "next/navigation";
-import { useSyncExternalStore } from "react";
 import { LEAD, buttonClass } from "../../components/ui";
 import {
   EmptyState,
@@ -16,7 +15,6 @@ import { useTime } from "../../components/workflow/text";
 import { useStudio } from "../../components/workflow/StudioGate";
 import { applicationsApi } from "../../lib/api/client";
 import type { ApplicationSummary, Page, WorkflowRole } from "../../lib/workflow/model";
-import { LEGACY_DEMO_KEY, legacyDemoRecordCount } from "../../lib/workflow/recovery";
 import { onlyManagesTeam, visibleViews } from "../../lib/workflow/studio";
 import { useResource } from "../../lib/workflow/useApi";
 
@@ -89,8 +87,6 @@ const GROUPS: readonly Group[] = [
   },
 ];
 
-const noSubscription = () => () => undefined;
-
 /** Opens on the work that needs this person, not on a menu. */
 export function StudioHome() {
   const t = useTranslations("studio");
@@ -102,7 +98,6 @@ export function StudioHome() {
   const work = useResource("work", (signal) =>
     Promise.all(groups.map(async (group) => ({ group, page: await group.load(signal) }))),
   );
-  const legacy = useSyncExternalStore(noSubscription, legacyDemoRecordCount, () => 0);
   const waiting =
     work.status === "ready" ? work.data.filter(({ page }) => page.totalItems > 0) : [];
 
@@ -171,21 +166,6 @@ export function StudioHome() {
           </section>
         ))
       )}
-
-      {session.mode === "local" && legacy > 0 ? (
-        <section className="grid max-w-md gap-2 text-small" aria-labelledby="legacy-title">
-          <h2 id="legacy-title" className="text-subheading">
-            {t("home.legacy.title")}
-          </h2>
-          <p className="text-fg-muted">
-            {t.rich("home.legacy.text", {
-              count: legacy,
-              key: LEGACY_DEMO_KEY,
-              code: (chunks) => <code>{chunks}</code>,
-            })}
-          </p>
-        </section>
-      ) : null}
     </div>
   );
 }

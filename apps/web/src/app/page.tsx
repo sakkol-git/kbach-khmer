@@ -4,7 +4,7 @@ import { CatalogList } from "../components/CatalogList";
 import { ClientMessages } from "../components/ClientMessages";
 import { HomeStory } from "../components/HomeStory";
 import { OriginalText } from "../components/OriginalText";
-import { isCulturallyReviewed, REVIEWED_KEY, shareStudyNotice } from "../lib/catalog";
+import { isCulturallyReviewed, shareStudyNotice } from "../lib/catalog";
 import { STUDIES } from "../lib/studies";
 import { homeBorder, homeCollection } from "../lib/study-entries";
 
@@ -18,7 +18,7 @@ export default async function HomePage() {
   const people = [
     ["creator", original(entry.creator, t("notRecorded"))],
     ["source", original(entry.source, t("notRecorded"))],
-    ["review", isCulturallyReviewed(entry) ? catalog(REVIEWED_KEY) : t("noReview")],
+    ["review", isCulturallyReviewed(entry) ? catalog("review.verified") : t("noReview")],
     ["terms", original(entry.reuseTerms, t("noTerms"))],
   ] as const;
   return (

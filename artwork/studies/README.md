@@ -14,7 +14,8 @@ After changing either, run:
 pnpm build:studies
 ```
 
-To send them through Studio's test accounts on a local or demo API:
+To send them through Studio on your own machine, with two signed-in test members (see
+`apps/api/scripts/studio-team.mjs`):
 
 ```bash
 pnpm submit:studies --api http://localhost:8085

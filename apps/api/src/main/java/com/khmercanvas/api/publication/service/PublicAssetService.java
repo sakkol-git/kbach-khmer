@@ -16,7 +16,6 @@ import com.khmercanvas.api.publication.dto.PublicAssetPage;
 import com.khmercanvas.api.publication.dto.PublicAssetResponse;
 import com.khmercanvas.api.publication.model.CatalogPublication;
 import com.khmercanvas.api.publication.repository.CatalogPublicationRepository;
-import com.khmercanvas.api.studio.StudioSettings;
 import lombok.RequiredArgsConstructor;
 import org.jspecify.annotations.Nullable;
 import org.springframework.data.domain.Page;
@@ -41,13 +40,11 @@ import java.util.stream.Stream;
 public class PublicAssetService {
 
   private static final String APPROVED = "approved";
-  private static final String TEST_REVIEW = "test-review";
   private static final String NOT_REVIEWED = "not-reviewed";
 
   private final ApplicationRevisionRepository revisions;
   private final CatalogPublicationRepository publications;
   private final ApiProperties properties;
-  private final StudioSettings studio;
 
   @Transactional(readOnly = true)
   public PublicAssetPage list(
@@ -95,18 +92,11 @@ public class PublicAssetService {
       @Nullable AssetType kind, @Nullable String search, @Nullable String culturalReview) {
     Specification<ApplicationRevision> published = RevisionSpecifications.published(kind, search);
     if (culturalReview != null) {
-      if (!List.of(APPROVED, TEST_REVIEW, NOT_REVIEWED).contains(culturalReview)) {
+      if (!List.of(APPROVED, NOT_REVIEWED).contains(culturalReview)) {
         throw ApiException.field(
-            "culturalReview", FieldErrorCode.INVALID_FORMAT, "Choose approved, test-review or not-reviewed.");
+            "culturalReview", FieldErrorCode.INVALID_FORMAT, "Choose approved or not-reviewed.");
       }
-      if (culturalReview.equals(NOT_REVIEWED)) {
-        published = published.and(RevisionSpecifications.culturallyApproved(false));
-      } else if (culturalReview.equals(recordedReview())) {
-        published = published.and(RevisionSpecifications.culturallyApproved(true));
-      } else {
-        // A demo has no real approvals, and any other server has no test reviews.
-        published = published.and((root, query, cb) -> cb.disjunction());
-      }
+      published = published.and(RevisionSpecifications.culturallyApproved(culturalReview.equals(APPROVED)));
     }
     return published;
   }
@@ -117,11 +107,6 @@ public class PublicAssetService {
 
   private static String reference(ApplicationRevision revision) {
     return revision.getApplication().getId() + "/r" + revision.getNumber();
-  }
-
-  /** What a recorded cultural approval is called. Anyone with the code can record one on a demo. */
-  private String recordedReview() {
-    return studio.demo() ? TEST_REVIEW : APPROVED;
   }
 
   private PublicAssetResponse toResponse(ApplicationRevision revision, CatalogPublication record) {
@@ -155,7 +140,7 @@ public class PublicAssetService {
             record.getSourceSha256(),
             record.getConverter(),
             new PublicAssetResponse.WorkflowReview(record.getApprovedAt(), record.getReviewScope()),
-            cultural == null ? NOT_REVIEWED : recordedReview(),
+            cultural == null ? NOT_REVIEWED : APPROVED,
             cultural == null ? null : cultural.getReviewedOn()));
   }
 }

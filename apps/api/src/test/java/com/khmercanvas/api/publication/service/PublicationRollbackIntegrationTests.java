@@ -9,7 +9,7 @@ import static org.mockito.Mockito.doCallRealMethod;
 import static org.mockito.Mockito.doReturn;
 
 import com.khmercanvas.api.support.Http;
-import com.khmercanvas.api.support.IntegrationTest;
+import com.khmercanvas.api.support.TeamTest;
 import com.khmercanvas.api.support.Workflow;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -22,7 +22,7 @@ import java.util.Map;
  * A publication that fails part-way changes nothing: the previous publication stays public, the
  * new revision stays approved, and no history entry or record is left behind.
  */
-class PublicationRollbackIntegrationTests extends IntegrationTest {
+class PublicationRollbackIntegrationTests extends TeamTest {
 
   @MockitoSpyBean PublicationService publications;
 

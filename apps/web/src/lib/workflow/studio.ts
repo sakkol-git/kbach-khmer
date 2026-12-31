@@ -1,4 +1,4 @@
-import { hasTestAccounts, type StudioRole, type StudioSession } from "../api/client";
+import { hasSignIn, type StudioRole, type StudioSession } from "../api/client";
 import { WORKFLOW_VIEWS, type WorkflowRole } from "./model";
 
 const WORKFLOW_ROLES: Record<WorkflowRole, StudioRole> = {
@@ -12,10 +12,9 @@ const WORKFLOW_ROLES: Record<WorkflowRole, StudioRole> = {
 export function visibleViews(session: StudioSession) {
   return WORKFLOW_VIEWS.filter(
     ({ id }) =>
-      session.mode === "local" ||
-      (hasTestAccounts(session) &&
-        session.member?.active &&
-        session.member.roles.includes(WORKFLOW_ROLES[id])),
+      hasSignIn(session) &&
+      session.member?.active &&
+      session.member.roles.includes(WORKFLOW_ROLES[id]),
   );
 }
 
@@ -25,14 +24,11 @@ export function onlyManagesTeam(session: StudioSession): boolean {
 }
 
 export function canManageTeam(session: StudioSession): boolean {
-  return (
-    hasTestAccounts(session) && !!session.member?.active && session.member.roles.includes("ADMIN")
-  );
+  return hasSignIn(session) && !!session.member?.active && session.member.roles.includes("ADMIN");
 }
 
 export function canOpen(session: StudioSession, path: string): boolean {
-  if (path === "/studio")
-    return session.mode === "local" || visibleViews(session).length > 0 || canManageTeam(session);
+  if (path === "/studio") return visibleViews(session).length > 0 || canManageTeam(session);
   if (path === "/studio/team") return canManageTeam(session);
   return visibleViews(session).some(({ href }) => path === href || path.startsWith(`${href}/`));
 }

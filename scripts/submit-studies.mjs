@@ -1,21 +1,21 @@
 #!/usr/bin/env node
 /**
  * Send the drawings in `artwork/studies/`, or with `--loaders` the loading
- * animations in `artwork/loaders/`, through the whole Studio
- * workflow, using the test accounts: a designer submits, a reviewer approves,
- * a cultural reviewer decides and a publisher publishes.
+ * animations in `artwork/loaders/`, through the whole Studio workflow: submit,
+ * review, cultural review and publish.
  *
- * No person takes part. Every review it records says that it is simulated, and
- * the script refuses a Studio that has no test accounts. Never run it against
- * a server with real artwork.
+ * No person looks at the drawings. Every review it records says that it is
+ * simulated, and the script only works with an API on this machine. Never run it
+ * against a database with real artwork. It needs two signed-in test members: see
+ * `apps/api/scripts/studio-team.mjs`.
  *
  * Usage: pnpm submit:studies [--loaders] [--api <url>] [--only a,b]
  *
- * A demo server also needs its access code in KHMERCANVAS_DEMO_ACCESS_CODE.
  * Drawings the server already has are left alone.
  */
 import { readFileSync } from "node:fs";
 import { parseArgs } from "node:util";
+import { studioTeam } from "../apps/api/scripts/studio-team.mjs";
 
 const { values: options } = parseArgs({
   options: {
@@ -31,12 +31,10 @@ const artwork = new URL(
 );
 const SIMULATED = "Simulated test review. No person has reviewed this drawing.";
 
-let cookies = new Map();
-let csrf = "";
+const headersFor = await studioTeam(base);
 
 async function call(method, path, body) {
-  const headers = { Cookie: [...cookies].map(([name, value]) => `${name}=${value}`).join("; ") };
-  if (method !== "GET") headers["X-CSRF-TOKEN"] = csrf;
+  const headers = { ...headersFor(path) };
   if (body !== undefined && !(body instanceof FormData))
     headers["Content-Type"] = "application/json";
   const response = await fetch(base + path, {
@@ -44,13 +42,8 @@ async function call(method, path, body) {
     headers,
     body: body === undefined || body instanceof FormData ? body : JSON.stringify(body),
   });
-  for (const cookie of response.headers.getSetCookie()) {
-    const [pair] = cookie.split(";");
-    cookies.set(pair.slice(0, pair.indexOf("=")), pair.slice(pair.indexOf("=") + 1));
-  }
   const text = await response.text();
   const answer = text ? JSON.parse(text) : null;
-  if (answer?.csrfToken) csrf = answer.csrfToken;
   return { status: response.status, answer };
 }
 
@@ -61,30 +54,6 @@ async function must(method, path, body) {
     throw new Error(`${method} ${path}: ${status} ${answer?.message ?? ""}${details}`);
   }
   return answer;
-}
-
-/** Open Studio's test accounts, or stop when this server has none. */
-async function openStudio() {
-  const session = await must("GET", "/api/studio/session");
-  if (session.mode !== "simulator" && session.mode !== "demo") {
-    throw new Error(`Studio at ${base} has no test accounts (mode "${session.mode}").`);
-  }
-  if (!session.codeRequired) return session.identities;
-  const code = process.env.KHMERCANVAS_DEMO_ACCESS_CODE;
-  if (!code) throw new Error("Set KHMERCANVAS_DEMO_ACCESS_CODE to the demo's access code.");
-  return (await must("POST", "/api/studio/demo/access", { code })).identities;
-}
-
-async function signIn(identities, role) {
-  const identity = identities.find(({ displayName }) => displayName.endsWith(`· ${role}`));
-  if (!identity) throw new Error(`There is no test account for "${role}".`);
-  const session = await must("GET", "/api/studio/session");
-  if (session.member) {
-    await must("POST", "/api/studio/logout");
-    await must("GET", "/api/studio/session");
-  }
-  const ticket = await must("POST", "/api/studio/simulator/launch", { userId: identity.id });
-  await must("POST", "/api/studio/callback", ticket);
 }
 
 async function submit(record) {
@@ -128,9 +97,7 @@ const records = JSON.parse(readFileSync(new URL("records.json", artwork), "utf8"
   options.loaders ? { ...record, kind: "loader" } : record,
 );
 const only = options.only?.split(",");
-const identities = await openStudio();
 
-await signIn(identities, "Designer");
 const added = [];
 for (const record of records.filter(({ id }) => !only || only.includes(id))) {
   const existing = await call("GET", `/api/public/assets/${record.id}`);
@@ -144,10 +111,8 @@ for (const record of records.filter(({ id }) => !only || only.includes(id))) {
 }
 
 if (added.length > 0) {
-  await signIn(identities, "Reviewer");
   for (const { id } of added) await decide(id, "approve", { note: SIMULATED });
 
-  await signIn(identities, "Cultural reviewer");
   for (const { id, culturalClaims, openQuestions } of added) {
     await decide(id, "cultural-review", {
       decision: "approved",
@@ -159,8 +124,6 @@ if (added.length > 0) {
     });
   }
 
-  await signIn(identities, "Publisher");
   for (const { id } of added) await decide(id, "publish");
 }
-await must("POST", "/api/studio/logout");
 console.log(`${added.length} ${options.loaders ? "loaders" : "studies"} published at ${base}.`);

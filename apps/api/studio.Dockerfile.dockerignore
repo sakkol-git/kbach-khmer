@@ -1,4 +1,4 @@
-# Only what demo.Dockerfile copies. This also keeps .env files out of the build context.
+# Only what studio.Dockerfile copies. This also keeps .env files out of the build context.
 *
 !package.json
 !pnpm-lock.yaml

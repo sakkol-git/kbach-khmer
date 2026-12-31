@@ -23,7 +23,6 @@ import type {
   RepeatingPatternAsset,
 } from "kbach-khmer";
 import type { Locale } from "../i18n/config";
-import { DEMO_SITE } from "./api/config";
 import type { CulturalClaim } from "./claims";
 import type { AssetKind } from "./workflow/model";
 
@@ -40,15 +39,6 @@ export type ReviewFilter = "all" | "approved" | "not-reviewed";
 export function isCulturallyReviewed(entry: CatalogEntry): boolean {
   return entry.asset.review.status === "approved" || !!entry.publication?.culturallyReviewedOn;
 }
-
-/**
- * What the site says about a recorded cultural approval. On a demo site anyone
- * with the code can record one, so it is never called a verification.
- */
-export const REVIEWED_TEXT = DEMO_SITE ? "Test review only" : "Culturally verified";
-
-/** The same as a key of the `catalog` messages. */
-export const REVIEWED_KEY = DEMO_SITE ? "review.demo" : "review.verified";
 
 interface EntryBase {
   /** Stable asset identifier, also the URL segment. */
@@ -153,9 +143,9 @@ export function isAiStudy(entry: CatalogEntry): boolean {
   return isPackageStudy(entry) || (STUDY_MARK.test(entry.nameEn) && /\(AI\)/.test(entry.creator));
 }
 
-/** Whether no specialist has reviewed a piece. A review on a demo site is a test, so it does not count. */
+/** Whether no specialist has reviewed a piece. */
 export function isUnreviewed(entry: CatalogEntry): boolean {
-  return DEMO_SITE || !isCulturallyReviewed(entry);
+  return !isCulturallyReviewed(entry);
 }
 
 /**

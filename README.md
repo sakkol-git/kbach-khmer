@@ -23,7 +23,7 @@ backend will manage artwork, metadata, review and publication.
 ```text
 apps/
   web/                  # Website: catalog, playground and docs (Next.js)
-  api/                  # Submission workflow and public catalog API (Spring Boot, local Studio simulator)
+  api/                  # Submission workflow and public catalog API (Spring Boot)
 packages/
   kbach-khmer/          # The library (TypeScript → ESM + declarations)
     src/
@@ -123,17 +123,15 @@ The API in `apps/api` uses Java 21, Spring Boot and PostgreSQL, separately from 
 workspace. See [apps/api/README.md](apps/api/README.md) to start the database and the
 application.
 
-To run the Studio pilot locally, follow these steps.
+To run the site with its API, follow these steps.
 
-1. Start PostgreSQL and the API in simulator mode (`apps/api/README.md`, steps 1–4). It listens on
+1. Start PostgreSQL and the API (`apps/api/README.md`, steps 1–4). It listens on
    http://localhost:8085.
-2. Run `pnpm dev:web` and open http://localhost:3000/studio (designer, reviewer and publisher
-   views) and http://localhost:3000/catalog (published assets only).
+2. Run `pnpm dev:web` and open http://localhost:3000/catalog (published assets only).
 
 The public catalog, customization, exports and JavaScript package work without signing in.
-Studio is closed by default. The [local MEAKEA pilot](document/15-studio-meakea-pilot.md)
-uses fictional identities, with membership and role checks in Spring Boot. Keep it on loopback.
-Anyone with access to the simulator can select its administrator. No live MEAKEA service is connected.
+Studio is closed until people can sign in through MEAKEA, on your own machine too: see
+[Connect MEAKEA](document/20-connect-meakea.md).
 
 ## Status and open decisions
 
