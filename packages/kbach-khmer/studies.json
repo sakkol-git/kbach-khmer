@@ -315,7 +315,7 @@
       "romanization": "Kbal Neak",
       "aliases": ["neak", "serpent", "naga"],
       "family": "Naga forms",
-      "summary": "The head of the mythical serpent in profile, with a flame crest and a neck covered in overlapping scales. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+      "summary": "The head of the mythical serpent in profile on an upright, scaled neck, with a tall crest of stacked flames. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
       "source": "New drawing, not traced or copied. Reference for the form: the head of the neak in Kbach: A Study of Khmer Ornament (Chan Vitharin and Preap Chanmara, Reyum, 2005), page 314, seen as a page scan at http://websitebook-kbach-khmer.blogspot.com/. The printed book was not checked. For the redraw, the leaf and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
@@ -343,8 +343,8 @@
       "color": "#326453",
       "importPath": "kbach-khmer/studies/naga-head",
       "exportName": "nagaHead",
-      "sourceSha256": "1a7d46dc7dd87fbbcaf0c9f559b5cf6edead94a62fc13836a6ad78f977ecb84d",
-      "definitionSha256": "2c167564fb567b6d8c8fdb078ac0816ef7075bebd61fdfadad3ca61250abbbe8"
+      "sourceSha256": "a6800984c3e0af3a298abab4a6ee434cc0a3a04cf1f9b2f515a30cabe537f391",
+      "definitionSha256": "bfd278c0a7114146c6f4170c3e2b8c88fc79c5b5a22760516514b5628b748620"
     },
     {
       "id": "garuda",
@@ -610,8 +610,8 @@
       "color": "#2f4b7c",
       "importPath": "kbach-khmer/studies/snail-shell-border",
       "exportName": "snailShellBorder",
-      "sourceSha256": "88fa7c1fd60fb6e5ce917b587b1cbdfef9ca6162a856a3c862659f477d30778b",
-      "definitionSha256": "f0d053a0a173df6b874f5e1c19bfa5d9333a626663db6ed366f05dcef11cf228"
+      "sourceSha256": "fe817dc5ebdab4b206a64316f5a4ceaa2cb7b827ef1aaab27b0efe2845e5754f",
+      "definitionSha256": "042f83dc24ba15225318c2fe555939bc5e54dbf81d6c93027901c1d58dbb4d13"
     },
     {
       "id": "fish-teeth-border",
@@ -669,10 +669,10 @@
       "romanization": "Kbach Thmenh Krabey",
       "aliases": ["water buffalo tooth"],
       "family": "Small border forms",
-      "summary": "Broad, rounded teeth with a dipped edge, in one even row with small points between them. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+      "summary": "Broad petals with a dented end and an inner rim, in one even row with small points between them. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
-      "source": "New drawing, not traced or copied. Reference for the form: the object the name describes. No source with a clear picture of this form was found. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
+      "source": "New drawing, not traced or copied. Reference for the form: the shape labelled “Water buffalo tooth shapes” in the ring of a square flower in Kbach: A Study of Khmer Ornament (Reyum, 2005), figure 140, seen as a page scan at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
       "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "48 px per repeat",
@@ -704,8 +704,8 @@
       "color": "#8b5e34",
       "importPath": "kbach-khmer/studies/buffalo-teeth-border",
       "exportName": "buffaloTeethBorder",
-      "sourceSha256": "a65edbe9c9ea61de623b4f09130ed34c2f7f59a73b1dfa0071b0b5fdb8915187",
-      "definitionSha256": "42811338ffdfdd6efa03d62763047f97696b08882fe879fca0b35124320e47e9"
+      "sourceSha256": "73a11c915a1772801e59bb0254d741626a8a016ae6151a1528abd4b17d699b01",
+      "definitionSha256": "1b37f929f0904eca1847e3eeec3c6c65c8948d5af8f0bd956284b734b96e90ce"
     },
     {
       "id": "saw-teeth-border",
@@ -973,7 +973,7 @@
       "romanization": "Kbach Dok Chan Angkor",
       "aliases": ["dauk chan", "dok chan", "dak chan"],
       "family": "Kbach Angkor shapes",
-      "summary": "Half flowers that alternate from the top edge and the bottom edge. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+      "summary": "Half flowers with pointed petals around a ringed centre, alternating from the top edge and the bottom edge. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
       "source": "New drawing, not traced or copied. Reference for the form: the name, and general descriptions of the chan flower in Kbach Angkor. The printed Reyum study was not checked. For the redraw, the leaf and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
@@ -1008,8 +1008,8 @@
       "color": "#b5462f",
       "importPath": "kbach-khmer/studies/dok-chan-angkor-border",
       "exportName": "dokChanAngkorBorder",
-      "sourceSha256": "74627a616b0a93a34adff18e369a7700a8f7e37c138d8e226061612d38f1591f",
-      "definitionSha256": "107fa4efe900319fe7d74734b968f577f155822b403e4e210a020546baa9793c"
+      "sourceSha256": "083d44086ee58e0efd01e5f03612fd5013f2a5652942db2d2aff35009b42591f",
+      "definitionSha256": "bd48c67b275561ae977900801a362817c51d3898a387e7d782e1c87d2c2d6478"
     },
     {
       "id": "scattered-stars-border",
@@ -1451,8 +1451,8 @@
       "color": "#326453",
       "importPath": "kbach-khmer/studies/young-naga-border",
       "exportName": "youngNagaBorder",
-      "sourceSha256": "bb3143504422792493b4baa062f587dec2af49da323b4b662fc56144dbf089f4",
-      "definitionSha256": "ce02de4e70e802d7242177706ad498d46e550062b858f235b9a865511cf6647a"
+      "sourceSha256": "1f58419d6aa384dc5b59e815105cc48eaa718ed36267fc1e757c76e54a469f9a",
+      "definitionSha256": "be9e80dbaff96ee8b3b66d17f69d651cb9b52f5ec7899a22f3439b48c5e8c232"
     },
     {
       "id": "sedge-border",
@@ -1652,8 +1652,8 @@
       "color": "#3f6b54",
       "importPath": "kbach-khmer/studies/phni-stem-border",
       "exportName": "phniStemBorder",
-      "sourceSha256": "13d2c08c698a8cc6cafd8dfdae5817d9cb27968877a01f0b81d06ea8987a3213",
-      "definitionSha256": "74d9dbdebf45ad9805f1c97d5bab64863a2d5a371df8561ac445411385714744"
+      "sourceSha256": "437236ba82086fbb4b972857e07a63576a2ecf009d35a821ca7889304c68239f",
+      "definitionSha256": "5265f7ac0afef3f1e2e604c3f1054859c047bf79cb8df8716731ba2de7ad9c95"
     },
     {
       "id": "candle-flame-border",
@@ -2134,8 +2134,8 @@
       "color": "#a3312a",
       "importPath": "kbach-khmer/studies/kapok-flower",
       "exportName": "kapokFlower",
-      "sourceSha256": "e6c0056f9cab1017471a219757dbaaf3bfbcd3ee1ce66d22c29ccdbbe4aa9677",
-      "definitionSha256": "6c402c8d431a3884752166af8125977f7b7ca52b40fe7dab571f86d45e9a54a5"
+      "sourceSha256": "7bbef979ae19a01bf402513801fd2da51f9276320506b6b82bbb6fd4726b7736",
+      "definitionSha256": "0b57f5d2a2536e2de9421d880eaa34349de7b994324f23abe68e0816694dbcec"
     },
     {
       "id": "cassia-flower",
@@ -2216,8 +2216,8 @@
       "color": "#b5462f",
       "importPath": "kbach-khmer/studies/barringtonia-flower",
       "exportName": "barringtoniaFlower",
-      "sourceSha256": "69c998186cfe860811245e020f8ff43d4ad0c730be2c14946457e439ea77d92c",
-      "definitionSha256": "6ef1faafdffdcc0cabc43a1164d6322ec90c2d5db5153d4a787bd19be98afbf8"
+      "sourceSha256": "adcec17d28747472d5e43e6862dd30dc69c2659106d9b20384f71eac692a7ee8",
+      "definitionSha256": "fdd56fd72652d27e82591c06f9efba06a60564e6cb2fef098968525c5f5bc9fc"
     },
     {
       "id": "pumpkin-flower",
@@ -2675,8 +2675,8 @@
       "color": "#8b5e34",
       "importPath": "kbach-khmer/studies/elephant-trunk-flower",
       "exportName": "elephantTrunkFlower",
-      "sourceSha256": "56fa2a993129d5cf66365c3b19d7207df7a6ef48ad58cf798b2470db363f0df8",
-      "definitionSha256": "8954ebf56802992610e65f4fa3747d3cdf413d5f45a08a30035fbf85ab65bf0f"
+      "sourceSha256": "2afb6d921647a123365dbf72158da0369b54c06fd6910d758675dbe31b9bc96d",
+      "definitionSha256": "40c456b10b1cde5c3fcaace546fe8585c20c8160be82b62c4cb5a2f41a61e81b"
     },
     {
       "id": "caper-flower",
@@ -2921,8 +2921,8 @@
       "color": "#326453",
       "importPath": "kbach-khmer/studies/wishing-tree",
       "exportName": "wishingTree",
-      "sourceSha256": "118327c113bf8596e0eb36bdb8034d73611df65f8299f0c7dac171b2887b0fc3",
-      "definitionSha256": "b03ab533d96b63fe93de28e02215e654cbd2f221d00cc24ad32368e2262fdb44"
+      "sourceSha256": "cd5b87b413ac6ce1072534cb37221f3a594ac3c5b81e9c1b3974191914504d03",
+      "definitionSha256": "470f7c1d211122c63816ab6bfe8e6cd5a00070a8fa03dd3e0d5a8ce4323b0db9"
     },
     {
       "id": "passion-flower",
@@ -3301,8 +3301,8 @@
       "color": "#3f6b54",
       "importPath": "kbach-khmer/studies/chili-flower",
       "exportName": "chiliFlower",
-      "sourceSha256": "d90f3cdeefe36e41c8782827835e786224beb7774f8a27f25ebcac6187789bfd",
-      "definitionSha256": "47db3d3bd0dd5b7f7b09460c5681b4ce714090639da4643a99cada14f9986dcf"
+      "sourceSha256": "b2122196526170e9b87d06b68681be78aab6f5b4cc44013cdc8c2a6a69beba1e",
+      "definitionSha256": "0326cb75c2201135ea5f0f7acac69520a215de5550b1689adc14d96f254fbca4"
     },
     {
       "id": "gardenia-flower",
@@ -3520,7 +3520,7 @@
       "summary": "A spider seen from above, with a four-petal mark on its body. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
-      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the animal. No picture of the woven motif was used. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
+      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the animal. No picture of the woven motif was used.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
       "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "24 px",
@@ -4068,7 +4068,7 @@
       "romanization": "Neak Sanloek",
       "aliases": ["នាគដងក្តារ", "gable-end naga"],
       "family": "Roof ornaments",
-      "summary": "A naga head that rises from a scaled neck, with a crest of three curling leaves. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+      "summary": "A naga head on an upright, scaled neck, with a crest of three leaves and curled leaves down its back. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
       "source": "New drawing, not traced or copied. Reference for the form: the article’s description of the lower end of the gable, which turns up into a naga head. For the redraw, the leaf and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
@@ -4098,8 +4098,8 @@
       "color": "#3f6b54",
       "importPath": "kbach-khmer/studies/leaf-crested-naga",
       "exportName": "leafCrestedNaga",
-      "sourceSha256": "f5b953c8ba85e088c3d9ad91c3069dd838e25e222bb1aea2ec08e747ef572185",
-      "definitionSha256": "bd3c1c82dda403d65513c261a9ee36624b9ec36c9cc3fe67d4146e8d4f1bd68a"
+      "sourceSha256": "7b9543724c62f40fe2582008fa908beb5297a506c288bc51d0ab6d68ce382d07",
+      "definitionSha256": "22e04c12db17e81e4609a8156137c52252e6581b7dba4e54252184929e78c521"
     },
     {
       "id": "lotus-bud",
@@ -4110,7 +4110,7 @@
       "romanization": "Phka Chhuk",
       "aliases": ["lotus finial"],
       "family": "Temple tops",
-      "summary": "A closed lotus bud on a small base, with open outer petals. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+      "summary": "A lotus bud with a curled heart and a bending tip, held by open outer petals on a small base. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
       "source": "New drawing, not traced or copied. Reference for the form: the article’s description, and general knowledge of the form. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
@@ -4138,8 +4138,8 @@
       "color": "#b5462f",
       "importPath": "kbach-khmer/studies/lotus-bud",
       "exportName": "lotusBud",
-      "sourceSha256": "8067ea9bff6cece0e982a866c16567da72b0ba205108b00924c53053afc0b511",
-      "definitionSha256": "6eb6854af683a95482f317be37bc575786e839b097d77b9da93cc00b21e37f6a"
+      "sourceSha256": "137b308cee6fbffeb3392fbb56825ffed8e1b9cbe0c60d8cecbdf6071a8a802b",
+      "definitionSha256": "20e3fda6a62c961384e2644454f051cdca7bb31cafa96be5017dc85c798e7d0e"
     },
     {
       "id": "shoot",
@@ -4262,8 +4262,8 @@
       "color": "#b5462f",
       "importPath": "kbach-khmer/studies/kalasa",
       "exportName": "kalasa",
-      "sourceSha256": "bcfd7aa1693d33260439cd8f4a0cdd67fb75f177a3e9a78ea72a2362fe6533f4",
-      "definitionSha256": "098dec8a7d5ea7cabd6ff7f32941fcb0b8ad99f07409ed678384c9e9a2b5fdfa"
+      "sourceSha256": "d89d0441378d1098d37290e7bec90372d77615cc09ee86420f75e566c2cff967",
+      "definitionSha256": "3def5c9d2b9b7c8ef2d1620c7797cdac789533393216399d6ae3aae329cb3337"
     },
     {
       "id": "trident",
@@ -4400,7 +4400,7 @@
       "romanization": "Makara",
       "aliases": ["makor", "sea creature"],
       "family": "Mythical figures",
-      "summary": "The head of a sea creature with a curled trunk, open jaws and a flame crest. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+      "summary": "The head of a sea creature with a curled trunk, open jaws and a crest of stacked flames. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
       "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the figure in Khmer and nearby art. No single carving was copied. For the redraw, the form was compared by eye with photos of Khmer lintel carvings on Wikimedia Commons. Nothing was traced.",
@@ -4430,8 +4430,8 @@
       "color": "#326453",
       "importPath": "kbach-khmer/studies/makara",
       "exportName": "makara",
-      "sourceSha256": "0586090dfd2718e93143ccb4719526335b10a8f447c9d1c56cc91821f3e70e87",
-      "definitionSha256": "b02f2d830c47e90c44ee30f75db1a0170fc06fa3bd4ae5d8781f5ec99238aefd"
+      "sourceSha256": "eec887a598d37680183e81d2f743edd1c78112a793054a4856fe9a971ee986fb",
+      "definitionSha256": "ddf29a4759868989a851d6b4f7e73c7bd2a590cfe0382d1f9a04d88b3689f150"
     },
     {
       "id": "kala-face",
@@ -4531,7 +4531,7 @@
       "summary": "The wild forest ox standing in profile, with wide horns that fray near the tips and pale lower legs. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
-      "source": "New drawing, not traced or copied. Reference for the form: general descriptions of the species, such as https://en.wikipedia.org/wiki/Kouprey. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
+      "source": "New drawing, not traced or copied. Reference for the form: general descriptions of the species, such as https://en.wikipedia.org/wiki/Kouprey.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
       "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "24 px",
@@ -4563,19 +4563,19 @@
     },
     {
       "id": "giant-ibis",
-      "revision": "study-1",
+      "revision": "study-2",
       "kind": "icon",
       "nameEn": "Giant ibis",
       "nameKm": "ត្រយ៉ង",
       "romanization": "Troyong",
       "aliases": ["national bird", "thaumatibis gigantea"],
       "family": "National symbols",
-      "summary": "The large wading bird in profile, with a long down-curved bill and a wing drawn as a leaf of feathers. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+      "summary": "The large wading bird in profile, with a long down-curved bill, a barred nape and a feathered wing. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
-      "source": "New drawing, not traced or copied. Reference for the form: an illustration at https://en.wikipedia.org/wiki/Giant_ibis",
+      "source": "New drawing, not traced or copied. Reference for the form: an illustration at https://en.wikipedia.org/wiki/Giant_ibis.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
-      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "24 px",
       "culturalClaims": [
         {
@@ -4604,8 +4604,8 @@
       "color": "#4d5a4a",
       "importPath": "kbach-khmer/studies/giant-ibis",
       "exportName": "giantIbis",
-      "sourceSha256": "095641d7000195961f701ae05218e5a380d15a13a80be54561ab9c52517a7113",
-      "definitionSha256": "2e23ae35de2d286725ada3dc224f4806aa4efd728cf0348d96b1f57a5889aaeb"
+      "sourceSha256": "0c3726b54e3f1c9be36da4c70120375d65dd4bcc18ede498ed732419f165bc24",
+      "definitionSha256": "db5ae09988e3e8912bef82ce6a55ad569bfe3e393bce8286a88cf0cc196de98f"
     },
     {
       "id": "royal-turtle",
@@ -4774,8 +4774,8 @@
       "color": "#a8752a",
       "importPath": "kbach-khmer/studies/romduol",
       "exportName": "romduol",
-      "sourceSha256": "fae3e0867a14c892009d3c8a6ac6c64ad5af9736c7f3352c52241c3531923018",
-      "definitionSha256": "4c74de93fb28cce4b181de3113c9228f7dfa6cc0607937cea1f97e76f1f7bc46"
+      "sourceSha256": "90e6850f391174de924fa08e2aadf294ea7d17bf335df54fc4410ff48ab075eb",
+      "definitionSha256": "a53df41363b9b95cc625436c7366a2c6add588d743311c47fa59548c11782b0c"
     },
     {
       "id": "chicken-egg-banana",
