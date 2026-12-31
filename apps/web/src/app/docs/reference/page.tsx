@@ -7,7 +7,6 @@ import { CodeBlock } from "../../../components/CodeBlock";
 import { entryRepeat, inheritedMask, TILE_EDGE, wallImages } from "../../../lib/artwork";
 import { STUDIES } from "../../../lib/studies";
 import { studyEntries } from "../../../lib/study-entries";
-import { NOTICE } from "../../../components/ui";
 import { LIBRARY_VERSION } from "../../../lib/version";
 import { DocsPage, Section, Table, code, docsMetadata, linkTo } from "../parts";
 
@@ -68,7 +67,6 @@ export default function DocsReference() {
   const nav = useTranslations("docsNav");
   const t = useTranslations("docs.reference");
   const fact = useTranslations("docs.fact");
-  const docs = useTranslations("docs");
   const optionColumns = [t("column.option"), t("column.type"), t("column.rule")];
   const pixels = (value: number, unit = "px") => `${value} ${unit}`;
   const limits: readonly (readonly ReactNode[])[] = [
@@ -87,7 +85,7 @@ export default function DocsReference() {
     [t("limit.identifier"), t("characters", { count: TECHNICAL_LIMITS.maxIdentifierLength })],
   ];
   return (
-    <DocsPage title={nav("page.reference")} lead={t("lead", { version: LIBRARY_VERSION })}>
+    <DocsPage title={nav("page.reference")} lead={t("lead")}>
       <Section id="render-border" title="renderBorder">
         <p>{t.rich("renderBorder", { code })}</p>
         <Table
@@ -119,13 +117,11 @@ export default function DocsReference() {
       </Section>
 
       <Section id="render-pattern" title="renderPattern">
-        <p className={NOTICE}>{docs("patterns.version")}</p>
         <p>{t.rich("renderPattern", { code, link: linkTo("/docs/patterns") })}</p>
         <p>{t.rich("renderPatternReturns", { code })}</p>
       </Section>
 
       <Section id="export-pattern-svg" title="exportPatternSvg">
-        <p className={NOTICE}>{docs("patterns.version")}</p>
         <p>{t.rich("exportPattern", { code })}</p>
         <p>{t.rich("exportPatternReturns", { code })}</p>
       </Section>
@@ -156,7 +152,6 @@ export default function DocsReference() {
       </Section>
 
       <Section id="render-loader" title="renderLoader">
-        <p className={NOTICE}>{docs("loaders.version")}</p>
         <p>{t.rich("renderLoader", { code, link: linkTo("/docs/loaders") })}</p>
         <Table
           label={t("optionsOf", { name: "renderLoader" })}

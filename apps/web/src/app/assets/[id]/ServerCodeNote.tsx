@@ -1,6 +1,5 @@
 import { useTranslations } from "next-intl";
 import { Link } from "../../../components/Link";
-import { NOTICE } from "../../../components/ui";
 import type { ReactNode } from "react";
 
 const install = (chunks: ReactNode) => <Link href="/docs#install">{chunks}</Link>;
@@ -19,10 +18,4 @@ export function ServerCodeNote({ children }: { readonly children?: ReactNode }) 
       {t.rich("server", { link: install })} {children}
     </p>
   );
-}
-
-/** Which code works now, for a kind of piece the published package cannot draw yet. */
-export function NextVersionNote({ kind }: { readonly kind: "loader" | "pattern" }) {
-  const t = useTranslations("asset.code.nextVersion");
-  return <p className={NOTICE}>{t(kind)}</p>;
 }

@@ -40,7 +40,6 @@
     "lead": "A pattern is one small drawing that repeats sideways and downwards, so it fills any area.",
     "notReviewed": "Not reviewed",
     "notReviewedText": "An AI drew this pattern from a published name. No Khmer artist or specialist has checked it. Use it to test the library, and do not present it as authentic Khmer artwork.",
-    "version": "Patterns are not in version 0.2.0 on npm. They come with the next version.",
     "size": "<code>color</code> is a <code>#RRGGBB</code> value. <code>motifSize</code> is the width of one repeat in pixels, and the height follows. A whole number gives the cleanest joins.",
     "place": "Put the CSS on the element whose area you want to fill. It sets a background only, so the element keeps its own size and content.",
     "text": "Text on a pattern is hard to read. Give the text a plain ground of its own.",
@@ -62,7 +61,6 @@
     "lead": "A loader is a small moving drawing for the time a page needs. Some can also show how much is done.",
     "notReviewed": "Not reviewed",
     "notReviewedText": "An AI drew these from the forms of the ornament studies. No Khmer artist or specialist has checked them, and the movements are new. They are not a Khmer tradition.",
-    "version": "Loaders are not in version 0.2.0 on npm. They come with the next version.",
     "waiting": "<code>renderLoader</code> returns an SVG that moves by itself, without a script. <code>duration</code> is the time of one cycle in milliseconds. Try <code>kramaLoader</code>.",
     "file": "The same SVG also moves as a file in an <code>img</code> element or as a CSS background. For a loader that takes the color of the text around it, as in a button, copy “SVG in text color” on its asset page and place it in the HTML.",
     "progress": "When you know how much is done, give a <code>value</code> from 0 to 100. The loader stands still, and its petals or scales fill up in order.",
@@ -140,7 +138,7 @@
   },
   "reference": {
     "description": "Every function, option, limit and error of the Kbach Khmer library.",
-    "lead": "Every function, option, limit and error. A note marks what is not in version {version} on npm yet.",
+    "lead": "Every function, option, limit and error.",
     "column": {
       "option": "Option",
       "type": "Type",

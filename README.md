@@ -144,6 +144,5 @@ Studio is closed until people can sign in through MEAKEA, on your own machine to
 - **Licensing.** The library in `packages/kbach-khmer` uses the
   [MIT License](packages/kbach-khmer/LICENSE). The rest of the repository and all artwork have no
   license yet, so do not assume any reuse terms for them.
-- **Package.** Version 0.2.0 of [`kbach-khmer`](https://www.npmjs.com/package/kbach-khmer) is on
-  npm, with seven geometric test shapes and the 128 unreviewed studies. The next version leaves the
-  test shapes out.
+- **Package.** Version 0.3.0 of [`kbach-khmer`](https://www.npmjs.com/package/kbach-khmer) is on
+  npm, with 129 unreviewed studies and ten unreviewed loaders.

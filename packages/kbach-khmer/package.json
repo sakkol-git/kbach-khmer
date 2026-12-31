@@ -1,6 +1,6 @@
 {
   "name": "kbach-khmer",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Draw repeating borders, icons and loading animations as SVG and CSS from plain data. Early release with AI-drawn studies of Khmer ornament that no specialist has reviewed.",
   "keywords": [
     "svg",

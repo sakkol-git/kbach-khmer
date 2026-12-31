@@ -40,7 +40,7 @@ import {
   textColorBorderCss,
 } from "../../../lib/snippets";
 import { publicAssetUrl } from "../../../lib/api/public";
-import { NextVersionNote, PackageCodeNote, ServerCodeNote } from "./ServerCodeNote";
+import { PackageCodeNote, ServerCodeNote } from "./ServerCodeNote";
 
 const WIDTH_PRESETS = [
   { id: "full", label: null, width: null },
@@ -336,7 +336,6 @@ export function Playground({ entry, slots, initialSize, initialColor }: Playgrou
             ) : (
               <ServerCodeNote>{t("code.serverNode")}</ServerCodeNote>
             )}
-            {kind === "pattern" ? <NextVersionNote kind="pattern" /> : null}
             {invalid ? (
               <p role="status" className={STATUS_ERROR}>
                 {t("code.fix")}

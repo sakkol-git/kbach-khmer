@@ -91,7 +91,7 @@ import { kbachAngkorBorder } from "kbach-khmer/studies/kbach-angkor-border";
 
 const file = exportBorderSvg(kbachAngkorBorder, { color: "#8B5E34", width: 1280 });
 // file.svg       — complete SVG document, 1280 × 120 px
-// file.fileName  — "kbach-angkor-border_study-1_1280x120.svg"
+// file.fileName  — "kbach-angkor-border_study-2_1280x120.svg"
 // file.mimeType  — "image/svg+xml"
 ```
 
@@ -177,8 +177,8 @@ you name:
 <div class="page-border" aria-hidden="true"></div>
 
 <script type="module">
-  import { renderBorder } from "https://esm.sh/kbach-khmer@0.2.0";
-  import { kbachAngkorBorder } from "https://esm.sh/kbach-khmer@0.2.0/studies/kbach-angkor-border";
+  import { renderBorder } from "https://esm.sh/kbach-khmer@0.3.0";
+  import { kbachAngkorBorder } from "https://esm.sh/kbach-khmer@0.3.0/studies/kbach-angkor-border";
 
   const { cssText } = renderBorder(kbachAngkorBorder, { motifSize: 96 });
   document.querySelector(".page-border").style.cssText = cssText;
@@ -385,8 +385,8 @@ piece has to pass a real cultural review in Studio first.
 
 A loader is a loading animation. These ten were made by an AI from the forms of
 the studies. **No Khmer artist or specialist has reviewed them**, and the
-movements are new: they are not a Khmer tradition. They are not in version 0.2.0
-on npm and come with the next version.
+movements are new: they are not a Khmer tradition. Loaders need version 0.3.0
+or later.
 
 | Loader               | Export             | Name                   | Shows progress | Smallest size |
 | -------------------- | ------------------ | ---------------------- | -------------- | ------------- |
@@ -734,7 +734,7 @@ It takes only published assets with a recorded cultural approval. It needs a
 running API, but no sign-in. It never commits anything or contacts npm.
 
 ```bash
-pnpm release:assets --api http://localhost:8085 --version 0.3.0 --dry-run
+pnpm release:assets --api http://localhost:8085 --version 0.4.0 --dry-run
 ```
 
 1. Run it with `--dry-run` to see the changes, then again without it.
@@ -772,8 +772,15 @@ released piece will carry its own terms, listed in `release-manifest.json`.
 
 ## Changes
 
-### Unreleased
+### 0.3.0
 
+- **Breaking:** removed the seven geometric test shapes at
+  `kbach-khmer/fixtures/<id>`. They are now test data only. Import a
+  [study](#studies) or your own asset instead.
+- Redrew 105 of the 128 studies. They look different, so check them where you use
+  them. Each has the revision `study-2`, which is also in the names of exported
+  files. Import paths, export names and smallest sizes are unchanged. An AI drew
+  them, and no specialist has reviewed them.
 - Added repeating patterns, which fill a surface in both directions:
   `renderPattern`, `exportPatternSvg`, `validatePatternAsset` and the
   `RepeatingPatternAsset` type.
@@ -790,9 +797,6 @@ released piece will carry its own terms, listed in `release-manifest.json`.
 - Assets that come from another window or frame, or from a Jest test, are accepted.
 - Optional settings accept `undefined` in TypeScript projects that use
   `exactOptionalPropertyTypes`.
-- **Breaking:** removed the seven geometric test shapes at
-  `kbach-khmer/fixtures/<id>`. They are now test data only. Import a
-  [study](#studies) or your own asset instead. The next version must be 0.3.0.
 
 ### 0.2.0
 

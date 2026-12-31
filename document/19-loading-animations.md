@@ -55,4 +55,3 @@ Petal ring, lotus bloom, ceiling rosette, krama weave, cart wheel, candle flame,
 ## Not done
 
 - A part with several motions keeps them, but the movement editor changes one motion per part.
-- Loaders are not in version 0.2.0 on npm. They need a new release.

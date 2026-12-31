@@ -21,7 +21,6 @@ export default function DocsPatterns() {
       <div className={cx(NOTICE, "mb-8")} role="note">
         <strong>{t("notReviewed")}</strong>
         <span>{t("notReviewedText")}</span>
-        <span>{t("version")}</span>
       </div>
 
       <Section id="size">

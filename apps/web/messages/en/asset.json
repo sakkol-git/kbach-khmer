@@ -56,7 +56,6 @@
     "inPackageStudy": "<code>kbach-khmer {version}</code>, on npm, as an <link>unreviewed study</link>",
     "olderInPackage": "Has an earlier version of this piece, since release {version}.",
     "asStudy": "Included as an <link>unreviewed study</link>: <code>{path}</code>",
-    "inNextVersion": "Comes with the next version, as an <link>unreviewed study</link>: <code>{path}</code>",
     "notInPackage": "Not in the package yet",
     "technical": "Technical details and provenance",
     "nameEn": "English name",
@@ -170,10 +169,6 @@
     "textColorCss": "CSS in text color",
     "fix": "Correct the settings above to copy code.",
     "package": "The JavaScript imports this piece from <link>kbach-khmer on npm</link>. CSS, HTML and SVG need no package.",
-    "nextVersion": {
-      "loader": "The HTML uses the downloaded SVG and works now. The JavaScript needs the next version of kbach-khmer: version 0.2.0 on npm cannot draw loaders yet.",
-      "pattern": "Version 0.2.0 on npm cannot draw patterns yet, so JavaScript, Vue, React and Node.js need the next version. The CSS works now."
-    },
     "server": "The JavaScript loads this piece from the catalog server and draws it with <link>kbach-khmer from npm</link>. CSS, HTML and SVG need neither.",
     "serverNode": "The Node.js script saves it as CSS instead, so your site keeps working if the server is down.",
     "loader": "Uses the settings above. The SVG moves by itself, also as a file in an image. Give it a name, or a visible text beside it, and it rests for people who asked for less motion. “SVG in text color” takes the color of the text around it instead, for example inside a button."

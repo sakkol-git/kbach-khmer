@@ -23,7 +23,6 @@ import { WallSurface } from "../../../components/Wall";
 import type { AssetSlots } from "./AssetDetail";
 import { ColorField } from "./ColorField";
 import { ExportPanel } from "./ExportPanel";
-import { NextVersionNote } from "./ServerCodeNote";
 import { SizeField, useSize } from "./SizeField";
 import { Stage } from "./Stage";
 
@@ -285,7 +284,6 @@ export function LoaderPlayground({
           >
             <h2 id={`${ids}-code`}>{t("code.title")}</h2>
             <p className="text-small text-fg-muted">{t("code.loader")}</p>
-            <NextVersionNote kind="loader" />
             {invalid ? (
               <p role="status" className={STATUS_ERROR}>
                 {t("code.fix")}
