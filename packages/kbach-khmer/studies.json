@@ -4877,10 +4877,10 @@
       "romanization": "Apsara",
       "aliases": ["apsara", "royal ballet", "dance"],
       "family": "Living heritage",
-      "summary": "A dancer facing forward in a tall crown, patterned wrap and flowing sashes, with one hand raised, both hands bent back and one leg lifted behind. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+      "summary": "A dancer in a crown with round medallions and three thin spikes, a wide collar and a belt with pendants, and a patterned wrap, with both hands bent back and one leg lifted behind. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
-      "source": "New drawing, not traced or copied. Reference for the form: general descriptions of the costume at https://en.wikipedia.org/wiki/Royal_Ballet_of_Cambodia. For the redraw, the form was compared by eye with photos of Cambodian dancers on Wikimedia Commons. Nothing was traced.",
+      "source": "New drawing, not traced or copied. Reference for the form: general descriptions of the costume at https://en.wikipedia.org/wiki/Royal_Ballet_of_Cambodia. For the redraw, the form was compared by eye with photos of Cambodian dancers on Wikimedia Commons. Nothing was traced. For the redraw, the leaf and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced. For the redraw of 31 December 2026, the crown, collar and belt were compared by eye with a photo of apsara dancers in Angkor at https://commons.wikimedia.org/wiki/File:Dancers_in_Angkor_0945.jpg. Nothing was traced.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
       "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "48 px",
@@ -4907,8 +4907,8 @@
       "color": "#9a5b2c",
       "importPath": "kbach-khmer/studies/apsara-dancer",
       "exportName": "apsaraDancer",
-      "sourceSha256": "5987061b375c655f4620ffda01068cacb7f74e4b98c48df0f410bcb4e0db3b89",
-      "definitionSha256": "c1bd73062277122011ddf85b30b8d76149a6114892ede578aeb6750134429c2c"
+      "sourceSha256": "36ded25bd29c770418133df8424da125b978a0cb66ffe50e50473c8bb1842bb1",
+      "definitionSha256": "11d504e587bd5c76d8f6c26d6dd14b00ca817f69a9116854f56583d28efc873f"
     },
     {
       "id": "chapei",
