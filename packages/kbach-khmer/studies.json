@@ -355,10 +355,10 @@
       "romanization": "Krut",
       "aliases": ["krut", "ក្បាច់គ្រុឌ"],
       "family": "Mythical figures",
-      "summary": "The mythical bird facing forward with raised arms, layered wings that sweep up behind it and a tiered crown. Use it at 32 px or larger. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+      "summary": "The mythical bird facing forward with raised arms, spread wings of long feathers, a flame crown, a ruff of short locks round the face, feathered legs and clawed feet. Use it at 32 px or larger. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
-      "source": "New drawing, not traced or copied. Reference for the form: the general form of garuda figures in Khmer carving, such as https://www.clevelandart.org/art/1967.37. For the redraw, the form was compared by eye with photos of Khmer garuda carvings on Wikimedia Commons. Nothing was traced.",
+      "source": "New drawing, not traced or copied. Reference for the form: the general form of garuda figures in Khmer carving, such as https://www.clevelandart.org/art/1967.37. For the redraw, the form was compared by eye with photos of Khmer garuda carvings on Wikimedia Commons. Nothing was traced. For the redraw, the leaf and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced. For the redraw of 31 December 2026, the build, face, crown, wings and legs were compared by eye with photos of Khmer garudas at https://commons.wikimedia.org/wiki/File:Garuda_(Koh_Ker_style).jpg, https://commons.wikimedia.org/wiki/File:Garuda_Preah_Khan_Angkor0954.jpg and https://commons.wikimedia.org/wiki/File:Garuda,_Cambodia,_12th_century_AD,_sandstone_-_Museum_of_Vietnamese_History_-_Ho_Chi_Minh_City_-_DSC05909.JPG. Nothing was traced.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
       "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "32 px",
@@ -377,8 +377,8 @@
         },
         {
           "kind": "project-choice",
-          "statement": "The crown, collar and belt are simplified inventions for a one-color icon.",
-          "source": "Designer's own decision for this drawing, 29 December 2026.",
+          "statement": "The drawing mixes features from carvings of different periods. The crown, collar and belt are simplified for a one-color icon.",
+          "source": "Designer's own decision for this drawing, 31 December 2026.",
           "scope": "This drawing only"
         }
       ],
@@ -391,8 +391,8 @@
       "color": "#8b5e34",
       "importPath": "kbach-khmer/studies/garuda",
       "exportName": "garuda",
-      "sourceSha256": "f47e88f26535b5181af3145da36094060c846f778b2d851cd4c00ac4d46eb6e5",
-      "definitionSha256": "8a210c6d86a4e9eb39a7048e77b9a524a01679d04c79343bb538ce2c0d513dfa"
+      "sourceSha256": "ec252fa12c02a54833920ec39cfd7cad1e48572c3c15aea74d7fc78fdcc12efc",
+      "definitionSha256": "31a1edff4f4f5a13645b1a6c41bea8bfec220fd6259b415d67e2f848195e232a"
     },
     {
       "id": "bodhi-leaf",
