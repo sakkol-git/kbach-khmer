@@ -17,7 +17,6 @@ import {
   isAiStudy,
   isBorderEntry,
   isCulturallyReviewed,
-  REVIEWED_KEY,
   isIconEntry,
   isLoaderEntry,
   isPackageStudy,
@@ -76,7 +75,7 @@ function kindKey(entry: CatalogEntry) {
   const kind = entry.kind === "icon" ? entry.asset.purpose : entry.kind;
   if (isPackageStudy(entry)) return `entry.${kind}.study` as const;
   if (!isCulturallyReviewed(entry)) return `entry.${kind}.none` as const;
-  return `entry.${kind}.${REVIEWED_KEY === "review.demo" ? "demo" : "verified"}` as const;
+  return `entry.${kind}.verified` as const;
 }
 
 interface PieceProps<T extends CatalogEntry> {
@@ -120,7 +119,7 @@ function Name({ entry, search, quiet }: PieceProps<CatalogEntry>) {
 function Preview({ entry, search }: { readonly entry: CatalogEntry; readonly search: string }) {
   const t = useTranslations("catalog");
   const kind = isAiStudy(entry) ? t("preview.study") : t("preview.published");
-  const review = isCulturallyReviewed(entry) ? t(REVIEWED_KEY) : t("review.none");
+  const review = isCulturallyReviewed(entry) ? t("review.verified") : t("review.none");
   return (
     <QuickPreview
       id={entry.id}

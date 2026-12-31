@@ -20,7 +20,7 @@ built on the workspace `kbach-khmer` library. See the
 | `/assets/[id]` | One stage with three views (finished, drawing, in use), shareable color and size, code, SVG and PNG exports, credits and reuse terms                                |
 | `/docs`        | Start, borders, icons, Khmer text and accessibility guides with examples that run on the page, and `/docs/reference`                                                |
 | `/studio`      | Work that needs the signed-in person, then designer, reviewer, cultural reviewer and publisher views over the local API                                             |
-| `/studio/team` | Administrator workspace for adding members, assigning roles and disabling access in the local MEAKEA simulator                                                      |
+| `/studio/team` | Administrator workspace for adding members, assigning roles and disabling access for people from MEAKEA                                                             |
 
 `/catalog` and `/assets/[id]` render on every request. Published assets come only from the API's
 public endpoints (`/api/public/assets`, never the studio's records), so a new
@@ -89,22 +89,18 @@ The API allows only this origin (CORS), so use port 3000.
 
 ### Studio sign-in
 
-Use the [API setup guide](../api/README.md) to select the local backend mode. The browser reads
+Use the [API setup guide](../api/README.md) to open Studio in the API. The browser reads
 `GET /api/studio/session` on Studio entry, on focus, after access changes and on sign-in or
 sign-out. No MEAKEA credentials belong in Next.js. Use `localhost` consistently on both ports
 to keep the API session cookie same-site.
 
-| API mode    | Studio behavior                                                                                                           |
-| ----------- | ------------------------------------------------------------------------------------------------------------------------- |
-| `disabled`  | Studio is unavailable. Public pages remain accessible.                                                                    |
-| `simulator` | Choose a local test identity. Spring Boot exchanges the one-use launch code and applies the current member's permissions. |
-| `demo`      | The same test accounts on a public test server, after a shared access code.                                               |
-| `local`     | Original local workflow without sign-in. All workflow actions are available as `local-dev`.                               |
+| API mode   | Studio behavior                                                                                               |
+| ---------- | ------------------------------------------------------------------------------------------------------------- |
+| `disabled` | Studio is unavailable. Public pages remain accessible.                                                        |
+| `meakea`   | People open Studio from the MEAKEA portal. The API exchanges the one-use code and applies the member's roles. |
 
-Only run `simulator` and `local` on your own machine. A demo website is built with
-`NEXT_PUBLIC_KHMERCANVAS_DEMO=true`; see [Run a demo server](../api/README.md#8-run-a-demo-server). In simulator mode anyone with access
-to the local test setup can choose an administrator identity. The real MEAKEA service is
-disconnected. Never use real identity data in the simulator.
+To set up `meakea`, see
+[Connect MEAKEA](../../document/20-connect-meakea.md).
 
 Only Studio requests include the API's session cookie. The web client keeps the CSRF token in
 memory and includes it on protected writes. An access denial triggers a session check without
@@ -168,17 +164,15 @@ generated files are not committed.
   `/studio/review/{id}/{revision}` and request changes or approve. Cultural reviewers
   record a decision, also on each cultural claim, at `/studio/cultural-review`. Publishers release revisions with both approvals
   at `/studio/publish`. An administrator uses `/studio/team` to add
-  a member by UUID and change other members' roles or status. The simulator account labels
-  are examples. The roles shown under **Assigned access** determine which views are available.
+  a member by UUID and change other members' roles or status. The roles shown under **Assigned access** determine which views are available.
 - **Server authority.** Applications, revisions, history, source files and publications live in
   the API. Every write sends the revision number and `expectedVersion` of the record on screen;
   a conflict is shown with a "Load the current version" choice and never overwrites anything.
   When a write gets no answer, the screen re-reads the record before suggesting a retry.
   Screens refresh on window focus and with a Refresh button (no live updates).
-- **Draft recovery.** Unsaved inputs use `khmercanvas.unsaved-draft.v1:*`. In simulator mode
-  the browser keeps them in tab-scoped session storage by member ID, including during sign-out. Original local mode
-  continues to use local storage. Successful saves remove the recovery copy. Old demo
-  records (`khmercanvas.demo-workflow.v1`) stay untouched and are never imported.
+- **Draft recovery.** Unsaved inputs use `khmercanvas.unsaved-draft.v1:*`. The
+  browser keeps them in tab-scoped session storage by member ID, including during sign-out. Successful
+  saves remove the recovery copy.
 - **SVG import.** The browser checks and previews the file with `kbach-khmer-svg-import`, uploads
   the original bytes to `POST /api/sources`, and asks the API to convert them; only the API's
   artwork is saved, and any disagreement with the preview is shown. Uploaded markup is never
@@ -226,8 +220,7 @@ generated files are not committed.
 5. Check both themes, keyboard navigation, zoom and reduced motion. Stop the API temporarily
    to verify retry messages and sample browsing. Repeat on real mobile browsers and with
    screen readers before claiming accessibility conformance.
-6. In simulator mode, sign in as the unassigned guest before granting access. Confirm no
-   private data is visible. Sign in as the administrator, grant the guest designer access,
-   then sign in as the guest and verify that only their own drafts appear. Disable their
-   membership in another browser profile and check access again. Use a signed-out window to
+6. With MEAKEA sign-in, open Studio as a new person and confirm they join as a designer who sees only
+   their own drafts. As an administrator, change their roles, then disable them in another browser
+   profile and check access each time. Use a signed-out window to
    confirm that catalog, customization, downloads and documentation need no account.

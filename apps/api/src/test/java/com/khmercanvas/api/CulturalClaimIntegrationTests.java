@@ -10,7 +10,7 @@ import static com.khmercanvas.api.support.Workflow.with;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import com.khmercanvas.api.support.Http;
-import com.khmercanvas.api.support.IntegrationTest;
+import com.khmercanvas.api.support.TeamTest;
 import com.khmercanvas.api.support.Workflow;
 import org.flywaydb.core.Flyway;
 import org.junit.jupiter.api.BeforeEach;
@@ -22,7 +22,7 @@ import java.util.List;
 import java.util.Map;
 
 /** Cultural claims: written by the designer, decided one by one, and public only when accepted. */
-class CulturalClaimIntegrationTests extends IntegrationTest {
+class CulturalClaimIntegrationTests extends TeamTest {
 
   private Workflow flow;
   private String id;

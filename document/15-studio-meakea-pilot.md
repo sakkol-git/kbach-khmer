@@ -2,6 +2,8 @@
 
 16 December 2026 · Local implementation and test guide
 
+**Retired on 31 December 2026.** The simulator, its test accounts and the demo server were removed. Studio now signs people in [through MEAKEA](20-connect-meakea.md). The rest is kept as a record; its simulator commands no longer work.
+
 **Scope.** Team members can practice uploading, reviewing and publishing artwork in Studio. Visitors can browse, customize and export without signing in. The JavaScript library has no identity dependency. The [MEAKEA collaboration guide](https://sit-meakea.site/collab) informed the local exchange. No live account, key, provider approval or network connection is involved.
 
 ## Start the pilot
@@ -64,4 +66,4 @@ Run `./mvnw verify` from `apps/api` with Docker available. The tests use disposa
 
 The [local Swagger UI](http://localhost:8085/swagger-ui/index.html) separates the internal reference and the [catalog-only OpenAPI JSON](http://localhost:8085/v3/api-docs/public-catalog). The complete `/v3/api-docs` includes private routes and the simulator. Keep it local. Any future registration requires an agreed endpoint list and deployed server URL.
 
-Ask about eligibility for a university team, private distribution, test identities, the real portal redirect and how the launch is bound to the initiating browser. Confirm whether local sessions are permitted or the gateway is required for API calls. Obtain the SIT hosts, response schema, logout and revocation policy, key rotation process and callback rules. The pilot has no production login route, gateway header trust or JWT verifier. A real connection will require a separate integration and live validation, including HTTPS and secure cookies.
+Ask about eligibility for a university team, private distribution, test identities, the real portal redirect and how the launch is bound to the initiating browser. Confirm whether local sessions are permitted or the gateway is required for API calls. Obtain the SIT hosts, response schema, logout and revocation policy, key rotation process and callback rules. The pilot itself never contacts MEAKEA. The real connection is a separate mode, described in [document 20](20-connect-meakea.md).

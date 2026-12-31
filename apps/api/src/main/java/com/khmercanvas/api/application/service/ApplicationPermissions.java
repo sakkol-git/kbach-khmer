@@ -35,10 +35,9 @@ public class ApplicationPermissions {
   public Specification<ApplicationRevision> scope(StudioRole role) {
     access.require(role);
     String actor = access.actor();
-    boolean legacy = access.legacy();
     return (revision, query, cb) -> {
       var creator = revision.get("application").get("createdBy");
-      if (legacy || role == DESIGNER) return cb.equal(creator, actor);
+      if (role == DESIGNER) return cb.equal(creator, actor);
       var stage = revision.get("status");
       return cb.and(
           cb.notEqual(creator, LOCAL_AUDITOR),
@@ -82,7 +81,7 @@ public class ApplicationPermissions {
 
   /** Whether this member could have done the role's work on the revision, but it is already done. */
   private boolean isDone(StudioRole role, Application application, int revisionNumber) {
-    if (!access.has(role) || access.legacy() || LOCAL_AUDITOR.equals(application.getCreatedBy())) return false;
+    if (!access.has(role) || LOCAL_AUDITOR.equals(application.getCreatedBy())) return false;
     boolean owner = access.actor().equals(application.getCreatedBy());
     return application
         .revision(revisionNumber)
@@ -98,10 +97,7 @@ public class ApplicationPermissions {
   }
 
   private boolean canActAs(StudioRole role, Application application) {
-    if (!access.has(role)) return false;
-    boolean legacyRecord = LOCAL_AUDITOR.equals(application.getCreatedBy());
-    if (access.legacy()) return legacyRecord;
-    if (legacyRecord) return false;
+    if (!access.has(role) || LOCAL_AUDITOR.equals(application.getCreatedBy())) return false;
     boolean owner = access.actor().equals(application.getCreatedBy());
     return switch (role) {
       case DESIGNER -> owner;

@@ -3,6 +3,8 @@ package com.khmercanvas.api.publication.dto;
 import com.khmercanvas.api.application.enums.AssetType;
 import com.khmercanvas.api.application.enums.ClaimKind;
 
+import io.swagger.v3.oas.annotations.media.Schema;
+
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
@@ -27,15 +29,15 @@ public record PublicAssetResponse(
     String nameEn,
     String nameKm,
     String summary,
-    String purpose,
+    @Schema(nullable = true) String purpose,
     String creator,
     String source,
     String reuseTerms,
     String color,
     List<Claim> culturalClaims,
     Instant publishedAt,
-    String importPath,
-    Map<String, Object> asset,
+    @Schema(nullable = true) String importPath,
+    @Schema(ref = "#/components/schemas/AssetDefinition") Map<String, Object> asset,
     Publication publication) {
 
   /** {@code kind} is "documented", "advice" or "project-choice"; {@code scope} says where it holds. */
@@ -44,8 +46,7 @@ public record PublicAssetResponse(
   /**
    * Evidence for the publication. {@code workflowReview} is the submission workflow's visual and
    * technical review. {@code culturalReview} is "approved", with the date the reviewer decided,
-   * or "not-reviewed" for a publication older than that requirement. A demo server says
-   * "test-review" instead of "approved", because its approvals are not real. The reviewer's name,
+   * or "not-reviewed" for a publication older than that requirement. The reviewer's name,
    * evidence and note are never public.
    */
   public record Publication(
@@ -54,7 +55,7 @@ public record PublicAssetResponse(
       String converter,
       WorkflowReview workflowReview,
       String culturalReview,
-      LocalDate culturallyReviewedOn) {}
+      @Schema(nullable = true) LocalDate culturallyReviewedOn) {}
 
   public record WorkflowReview(Instant approvedAt, String scope) {}
 }

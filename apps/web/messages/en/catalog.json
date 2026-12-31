@@ -58,38 +58,32 @@
   },
   "review": {
     "verified": "Culturally verified",
-    "demo": "Test review only",
     "none": "No cultural review"
   },
   "entry": {
     "border": {
       "study": "Border, AI-drawn study, not reviewed",
       "verified": "Border, culturally verified",
-      "demo": "Border, test review only",
       "none": "Border, no cultural review"
     },
     "pattern": {
       "study": "Pattern, AI-drawn study, not reviewed",
       "verified": "Pattern, culturally verified",
-      "demo": "Pattern, test review only",
       "none": "Pattern, no cultural review"
     },
     "functional": {
       "study": "Icon, functional, AI-drawn study, not reviewed",
       "verified": "Icon, functional, culturally verified",
-      "demo": "Icon, functional, test review only",
       "none": "Icon, functional, no cultural review"
     },
     "decorative": {
       "study": "Icon, decorative, AI-drawn study, not reviewed",
       "verified": "Icon, decorative, culturally verified",
-      "demo": "Icon, decorative, test review only",
       "none": "Icon, decorative, no cultural review"
     },
     "loader": {
       "study": "Loader, AI-drawn study, not reviewed",
       "verified": "Loader, culturally verified",
-      "demo": "Loader, test review only",
       "none": "Loader, no cultural review"
     }
   },
@@ -220,7 +214,6 @@
   },
   "loaderArt": "{name}, moving",
   "notice": {
-    "study": "AI-drawn studies. No Khmer artist or specialist has reviewed them.",
-    "demo": "AI-drawn studies. No Khmer artist or specialist has reviewed them; the reviews recorded here are only tests."
+    "study": "AI-drawn studies. No Khmer artist or specialist has reviewed them."
   }
 }

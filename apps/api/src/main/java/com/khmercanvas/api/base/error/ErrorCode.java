@@ -21,7 +21,6 @@ public enum ErrorCode {
   PAYLOAD_TOO_LARGE(HttpStatus.CONTENT_TOO_LARGE),
   UNSUPPORTED_MEDIA_TYPE(HttpStatus.UNSUPPORTED_MEDIA_TYPE),
   METHOD_NOT_ALLOWED(HttpStatus.METHOD_NOT_ALLOWED),
-  TOO_MANY_ATTEMPTS(HttpStatus.TOO_MANY_REQUESTS),
   /** Node.js or the built packages are missing, or every converter slot is busy. */
   CONVERTER_UNAVAILABLE(HttpStatus.SERVICE_UNAVAILABLE),
   /** The converter crashed, timed out or returned unreadable output. */

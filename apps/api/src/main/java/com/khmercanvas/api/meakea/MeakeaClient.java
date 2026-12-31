@@ -1,4 +1,4 @@
-package com.khmercanvas.api.studio;
+package com.khmercanvas.api.meakea;
 
 import com.khmercanvas.api.base.error.ApiException;
 import com.khmercanvas.api.base.error.ErrorCode;
@@ -14,10 +14,24 @@ import java.net.http.HttpClient;
 import java.time.Duration;
 import java.util.UUID;
 
-/** Server-to-server exchange from MEAKEA's collaboration guide. No live host is configured. */
-final class MeakeaClient {
+/** Server-to-server exchange from MEAKEA's collaboration guide (https://sit-meakea.site/collab). */
+public final class MeakeaClient {
 
-  record Ticket(String code, String appId) {}
+  public record Ticket(String code, String appId) {}
+
+  /** {@code username} is only a label, and can be empty. The ID alone identifies a person. */
+  public record User(UUID id, String username) {
+
+    private static final int MAX_NAME = 100;
+
+    /** The name a new member starts with, short enough for the database. */
+    public String displayName() {
+      String name = username.replaceAll("\\p{Cntrl}", " ").strip();
+      if (name.isBlank()) return "MEAKEA " + id.toString().substring(0, 8);
+      return name.codePointCount(0, name.length()) <= MAX_NAME
+          ? name : name.substring(0, name.offsetByCodePoints(0, MAX_NAME)).strip();
+    }
+  }
 
   private final RestClient client;
   private final String appId;
@@ -32,7 +46,7 @@ final class MeakeaClient {
         .defaultHeader("X-Tenant-App-Key", key).build();
   }
 
-  UUID exchange(Ticket ticket) {
+  public User exchange(Ticket ticket) {
     if (!appId.equals(ticket.appId()) || ticket.code() == null || ticket.code().isBlank()) throw invalid();
     try {
       JsonNode result = client.post().uri("/api/v1/auth/sso/exchange")
@@ -48,7 +62,7 @@ final class MeakeaClient {
     }
   }
 
-  static UUID verifiedUser(JsonNode result) {
+  static User verifiedUser(JsonNode result) {
     if (result == null || !result.path("valid").isBoolean() || !result.path("valid").asBoolean()
         || !"CLIENT".equals(result.path("clientRole").asString(""))) {
       throw new ApiException(ErrorCode.FORBIDDEN, "A verified MEAKEA Client is required.");
@@ -56,14 +70,14 @@ final class MeakeaClient {
     String id = result.path("userId").asString("");
     try {
       UUID uuid = UUID.fromString(id);
-      if (uuid.toString().equalsIgnoreCase(id)) return uuid;
+      if (uuid.toString().equalsIgnoreCase(id)) return new User(uuid, result.path("username").asString(""));
     } catch (IllegalArgumentException ignored) {
       // An invalid or missing identifier can never be linked by email.
     }
     throw new ApiException(ErrorCode.FORBIDDEN, "A valid MEAKEA identity is required.");
   }
 
-  static ApiException invalid() {
+  public static ApiException invalid() {
     return new ApiException(ErrorCode.UNAUTHENTICATED, "This sign-in has expired or is invalid. Start again.");
   }
 

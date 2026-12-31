@@ -2,6 +2,7 @@ package com.khmercanvas.api.studio;
 
 import com.khmercanvas.api.base.error.ApiException;
 import com.khmercanvas.api.base.error.FieldErrorCode;
+import com.khmercanvas.api.meakea.MeakeaClient;
 import lombok.RequiredArgsConstructor;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
@@ -29,6 +30,17 @@ class StudioMembers {
   Optional<StudioMember> active(UUID id) {
     return jdbc.query("SELECT * FROM studio_member WHERE id = ? AND active", this::read, id)
         .stream().findFirst();
+  }
+
+  /**
+   * Everyone who arrives from MEAKEA for the first time joins as a designer. An existing membership
+   * is left as it is, so roles an administrator chose, or a disabled access, survive the next sign-in.
+   */
+  void joinAsDesigner(MeakeaClient.User user) {
+    jdbc.update("""
+        INSERT INTO studio_member (id, display_name, active, roles) VALUES (?, ?, true, ARRAY[?]::text[])
+        ON CONFLICT (id) DO NOTHING
+        """, user.id(), user.displayName(), StudioRole.DESIGNER.name());
   }
 
   List<StudioMember> list() {

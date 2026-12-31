@@ -1,12 +1,11 @@
-import { readFileSync } from "node:fs";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 
 import { studioForwarding } from "./config";
 
 /** Load the API modules as a site built with these settings would. */
-async function requestsOf(demo: string | undefined) {
+async function requestsOf(forward: string | undefined) {
   vi.stubEnv("NEXT_PUBLIC_KHMERCANVAS_API_URL", "https://api.example/");
-  vi.stubEnv("NEXT_PUBLIC_KHMERCANVAS_DEMO", demo);
+  vi.stubEnv("NEXT_PUBLIC_KHMERCANVAS_FORWARD_STUDIO", forward);
   const urls: string[] = [];
   vi.stubGlobal(
     "fetch",
@@ -43,7 +42,7 @@ it("sends everything to the API by default", async () => {
   ]);
 });
 
-it("sends only Studio through the website on a demo site", async () => {
+it("sends only Studio through a website that asks for it", async () => {
   expect(await requestsOf("true")).toEqual([...CATALOG_URLS, "/api/studio/session"]);
 });
 
@@ -57,34 +56,4 @@ it("forwards an area's own address without a slash at the end", () => {
   }
   // `:path*` also matches nothing, and Vercel then keeps the slash before it.
   expect(rules.filter((rule) => rule.source.includes("*"))).toEqual([]);
-});
-
-it("calls a recorded review a verification only outside a demo site", async () => {
-  expect((await import("../catalog")).REVIEWED_TEXT).toBe("Culturally verified");
-  vi.resetModules();
-  vi.stubEnv("NEXT_PUBLIC_KHMERCANVAS_DEMO", "true");
-  expect((await import("../catalog")).REVIEWED_TEXT).toBe("Test review only");
-});
-
-it.each([
-  [undefined, "approved", "test-review"],
-  ["true", "test-review", "approved"],
-])("shows only its own kind of recorded review, demo %s", async (demo, own, other) => {
-  vi.stubEnv("NEXT_PUBLIC_KHMERCANVAS_DEMO", demo);
-  const recorded = JSON.parse(
-    readFileSync(new URL("./recorded/public-asset.json", import.meta.url), "utf8"),
-  ) as { publication: object };
-  const { listPublicAssets, publicEntry } = await import("./public");
-  const reviewedOn = (culturalReview: string) =>
-    publicEntry({ ...recorded, publication: { ...recorded.publication, culturalReview } })
-      .publication?.culturallyReviewedOn;
-  expect(reviewedOn(own)).toBe("2026-12-28");
-  expect(reviewedOn(other)).toBeNull();
-
-  const fetched = vi
-    .fn<(url: string) => Promise<never>>()
-    .mockRejectedValue(new TypeError("offline"));
-  vi.stubGlobal("fetch", fetched);
-  await listPublicAssets({ culturalReview: "approved" }).catch(() => undefined);
-  expect(fetched.mock.calls[0]?.[0]).toContain(`culturalReview=${own}`);
 });

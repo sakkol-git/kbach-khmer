@@ -57,7 +57,6 @@ export type ApiErrorCode =
   | "NOT_FOUND"
   | "BAD_REQUEST"
   | "PAYLOAD_TOO_LARGE"
-  | "TOO_MANY_ATTEMPTS"
   | "UNSUPPORTED_MEDIA_TYPE"
   | "METHOD_NOT_ALLOWED"
   | "CONVERTER_UNAVAILABLE"
@@ -78,7 +77,6 @@ const SERVER_CODES = new Set<string>([
   "NOT_FOUND",
   "BAD_REQUEST",
   "PAYLOAD_TOO_LARGE",
-  "TOO_MANY_ATTEMPTS",
   "UNSUPPORTED_MEDIA_TYPE",
   "METHOD_NOT_ALLOWED",
   "CONVERTER_UNAVAILABLE",
@@ -781,17 +779,20 @@ export interface StudioMember extends StudioIdentity {
 }
 
 export interface StudioSession {
-  /** `demo` is the simulator on a public test server, behind a shared access code. */
-  readonly mode: "local" | "simulator" | "demo" | "disabled";
+  /** With `meakea`, people sign in by opening Studio from the MEAKEA portal. */
+  readonly mode: "meakea" | "disabled";
   readonly member: StudioMember | null;
-  readonly identities: readonly StudioIdentity[];
-  /** This browser must send the demo's access code before it can choose an account. */
-  readonly codeRequired?: boolean;
 }
 
-/** Modes in which people sign in with a test account. */
-export function hasTestAccounts({ mode }: Pick<StudioSession, "mode">): boolean {
-  return mode === "simulator" || mode === "demo";
+/** Whether Studio has members and roles. */
+export function hasSignIn({ mode }: Pick<StudioSession, "mode">): boolean {
+  return mode === "meakea";
+}
+
+/** The single-use code that a launch adds to the address. */
+export interface LaunchTicket {
+  readonly code: string;
+  readonly appId: string;
 }
 
 function decodeIdentity(value: unknown): StudioIdentity {
@@ -813,40 +814,26 @@ function decodeMember(value: unknown): StudioMember {
 function decodeSession(value: unknown, signal?: AbortSignal): StudioSession {
   const v = obj(value, "Studio session");
   const { mode } = v;
-  if (mode !== "local" && mode !== "simulator" && mode !== "demo" && mode !== "disabled") {
-    return bad("Studio mode");
-  }
-  const identities = arr(v.identities, "demo accounts").map(decodeIdentity);
+  if (mode !== "meakea" && mode !== "disabled") return bad("Studio mode");
   const member = v.member == null ? null : decodeMember(v.member);
-  if (member && (!hasTestAccounts({ mode }) || !member.active)) bad("Studio session");
+  if (member && (!hasSignIn({ mode }) || !member.active)) bad("Studio session");
   const token = optStr(v.csrfToken, "session protection token");
-  if (hasTestAccounts({ mode }) && !token) bad("session protection token");
+  if (hasSignIn({ mode }) && !token) bad("session protection token");
   signal?.throwIfAborted();
   csrfToken = token;
-  return { mode, identities, member, codeRequired: v.codeRequired === true };
+  return { mode, member };
 }
 
 export const studioApi = {
   session(signal?: AbortSignal) {
     return call("GET", "/api/studio/session", (v) => decodeSession(v, signal), { signal });
   },
-  /** Unlock a demo's test accounts for this browser. */
-  enterDemo(code: string) {
-    return call("POST", "/api/studio/demo/access", decodeSession, { json: { code } });
-  },
-  async signIn(userId: string) {
-    const ticket = await call(
-      "POST",
-      "/api/studio/simulator/launch",
-      (value) => {
-        const v = obj(value, "launch response");
-        return { code: str(v.code, "launch code"), appId: str(v.appId, "app ID") };
-      },
-      { json: { userId } },
-    );
-    // Only short-lived launch data crosses the browser. Spring performs the exchange.
-    const session = await call("POST", "/api/studio/callback", decodeSession, { json: ticket });
-    if (session.member?.id !== userId) bad("Studio sign-in response");
+  /** Finish a launch from the MEAKEA portal. Spring exchanges the code; the app key stays there. */
+  async signInFromMeakea({ code, appId }: LaunchTicket) {
+    const session = await call("POST", "/api/studio/callback", decodeSession, {
+      json: { code, appId },
+    });
+    if (!session.member) bad("Studio sign-in response");
     return session;
   },
   async signOut() {

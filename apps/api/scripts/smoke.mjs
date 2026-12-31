@@ -1,8 +1,10 @@
 #!/usr/bin/env node
-// Repeatable HTTP smoke test for the local API, with synthetic data only.
+// Repeatable HTTP smoke test for an API on this machine, with synthetic data only.
 //
 //   node scripts/smoke.mjs                 # full workflow; prints a run id
 //   node scripts/smoke.mjs --verify <run>  # after restarting the API: is that run still there?
+//
+// It needs two signed-in people: see studio-team.mjs for the two variables to set.
 //
 // BASE_URL defaults to http://localhost:8085. Every record it creates has an
 // ID starting with "smoke-" and the run id, so runs never collide and are easy
@@ -13,6 +15,7 @@
 // published assets are checked with the library's own validator and renderer.
 
 import assert from "node:assert/strict";
+import { studioTeam } from "./studio-team.mjs";
 
 const BASE = (process.env.BASE_URL ?? "http://localhost:8085").replace(/\/$/, "");
 const library = await import(
@@ -43,13 +46,14 @@ const LOADER_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 16" 
 const SCRIPT_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><script>alert(1)</script><rect width="24" height="24"/></svg>`;
 
 let checks = 0;
+let headersFor;
 function ok(condition, message) {
   assert.ok(condition, message);
   checks++;
 }
 
 async function call(method, path, body, { raw = false } = {}) {
-  const init = { method, headers: {} };
+  const init = { method, headers: { ...headersFor(path) } };
   if (body instanceof FormData) init.body = body;
   else if (typeof body === "string") {
     init.body = body;
@@ -457,7 +461,7 @@ async function run() {
   );
   ok(Array.isArray(review.items), "review queue page");
 
-  console.log(`OK: ${checks} checks passed. Verify after a restart with:`);
+  console.log(`OK: ${checks} checks passed. Restart the API, sign in again, and verify with:`);
   console.log(`  node scripts/smoke.mjs --verify ${runId}`);
 }
 
@@ -487,6 +491,7 @@ async function verify(runId) {
 
 const [flag, runId] = process.argv.slice(2);
 try {
+  headersFor = await studioTeam(BASE);
   if (flag === "--verify") await verify(runId);
   else await run();
 } catch (error) {

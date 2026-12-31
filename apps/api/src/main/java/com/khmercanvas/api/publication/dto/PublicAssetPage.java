@@ -1,6 +1,7 @@
 package com.khmercanvas.api.publication.dto;
 
 import com.khmercanvas.api.base.web.PageResponse;
+import io.swagger.v3.oas.annotations.media.Schema;
 import org.jspecify.annotations.Nullable;
 
 import java.util.List;
@@ -15,7 +16,7 @@ public record PublicAssetPage(
     int size,
     long totalItems,
     int totalPages,
-    @Nullable String closestSearch) {
+    @Schema(nullable = true) @Nullable String closestSearch) {
 
   public static PublicAssetPage of(PageResponse<PublicAssetResponse> page, @Nullable String closestSearch) {
     return new PublicAssetPage(

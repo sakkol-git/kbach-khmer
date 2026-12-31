@@ -4,12 +4,9 @@ A Spring Boot REST API for submitting, reviewing and publishing icons, borders, 
 stores applications, their revisions, history, original SVG files and publication records in
 PostgreSQL, and serves the published revisions as a public catalog.
 
-> **Studio has no real sign-in yet.** It is closed by default, and in production only the read-only
-> public catalog can be [deployed](#7-deploy-the-public-catalog). A separate
-> [demo server](#8-run-a-demo-server) can open Studio's test accounts behind an access code. Use the explicit local profile
-> and simulator mode for the authenticated pilot. Anyone with access to this simulator can select
-> a test administrator. Use a disposable local database and fictional data. The public catalog
-> remains anonymous. No request goes to MEAKEA.
+> **Studio is closed by default**, and the public catalog stays open to everyone. People sign in to
+> Studio [through MEAKEA](../../document/20-connect-meakea.md). There is no other way in, also not in
+> development.
 
 | Component   | Version                                  |
 | ----------- | ---------------------------------------- |
@@ -92,29 +89,33 @@ SVG converter ready: kbach-khmer-svg-import/4
 
 ## 4. Run the API
 
-For the [local MEAKEA pilot](../../document/15-studio-meakea-pilot.md), run
-
 ```bash
-SPRING_PROFILES_ACTIVE=local KHMERCANVAS_STUDIO_MODE=simulator ./mvnw spring-boot:run
+SPRING_PROFILES_ACTIVE=local ./mvnw spring-boot:run
 ```
+
+This serves the public catalog, with Studio closed. To open Studio, first add the values that MEAKEA
+issued to `.env` ([Connect MEAKEA](../../document/20-connect-meakea.md)), including
+`KHMERCANVAS_STUDIO_MODE=meakea`.
 
 Use `pnpm dev:web` in a second terminal at the project root. Visit http://localhost:3000/studio.
 Flyway applies V1–V9 on start. The API listens on loopback at `API_PORT` (default 8085).
 Press `Ctrl+C` to stop it. Keep the same hostname (`localhost`) for both browser origins.
 
-| Mode                 | Behavior                                                                                                     |
-| -------------------- | ------------------------------------------------------------------------------------------------------------ |
-| `disabled` (default) | Public catalog available. No Studio writes, login or Swagger access.                                         |
-| `simulator`          | Only the `local` profile. Isolated test identities, session cookies and role checks.                         |
-| `demo`               | Only the `demo` profile. The simulator's test accounts on a public test server, behind an access code.       |
-| `local`              | Only the `local` profile. Legacy unauthenticated workflow under `local-dev`, isolated from simulator drafts. |
+| `KHMERCANVAS_STUDIO_MODE` | Behavior                                                                                                    |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| `disabled` (default)      | Public catalog only. No Studio reads, writes or sign-in.                                                    |
+| `meakea`                  | People sign in from the MEAKEA portal and join as designers. Needs the `production` or the `local` profile. |
 
-`local` and `simulator` refuse non-loopback listeners and other profiles. Do not proxy or tunnel
-these ports. No setting enables a live MEAKEA connection.
+With the `local` profile on a loopback address, Swagger UI is at
+http://localhost:8085/swagger-ui/index.html. The internal reference `/v3/api-docs` describes private
+routes. `/v3/api-docs/public-catalog` contains only the two anonymous catalog reads, and
+[`meakea/swagger.json`](meakea/swagger.json) is a copy of it for registering the app at MEAKEA. After
+a change to the public endpoints, a test fails until that copy is updated. Run this from `apps/api`
+while the API is running. It keeps the server address that is in the file:
 
-Local Swagger UI is at http://localhost:8085/swagger-ui/index.html. The internal reference
-`/v3/api-docs` includes private workflows. A separate `/v3/api-docs/public-catalog` document
-contains only the two anonymous catalog reads. Neither document is approved for registration.
+```bash
+node scripts/update-swagger.mjs
+```
 
 ## 5. Run the checks
 
@@ -139,6 +140,8 @@ GitHub Actions runs the same command on pull requests and on pushes to `main`.
 | `RendererCompatibilityIntegrationTests` | Public responses validated and rendered by the JavaScript library in Node.js                                                                                                                                                                       |
 | `ConverterUnavailableIntegrationTests`  | No Node.js: clear 503, uploads and drafts still work                                                                                                                                                                                               |
 | `ProductionProfileIntegrationTests`     | The deployed settings: catalog open, Studio and API docs closed, only the configured websites allowed, except to read the catalog                                                                                                                  |
+| `StudioIntegrationTests`                | MEAKEA sign-in against a stand-in gateway, new people joining as designers, sessions, CSRF, roles, private drafts and the whole workflow                                                                                                           |
+| `SwaggerFileIntegrationTests`           | The file for registering at MEAKEA matches the public endpoints and mentions no private ones                                                                                                                                                       |
 | `ApiPropertiesTests` (no database)      | Malformed website origins are refused at startup                                                                                                                                                                                                   |
 | `SvgConverterTests` (no database)       | The bridge's timeout, output limit, concurrency limit and missing modules                                                                                                                                                                          |
 
@@ -148,8 +151,11 @@ finding Docker.
 
 ### HTTP smoke test
 
-The original smoke script uses the legacy workflow. For this script only, start the API with
-`SPRING_PROFILES_ACTIVE=local KHMERCANVAS_STUDIO_MODE=local ./mvnw spring-boot:run` against synthetic data.
+The smoke script needs an API with Studio open and two signed-in test members, one designer and one
+with the Reviewer, Cultural reviewer and Publisher roles. [`scripts/studio-team.mjs`](scripts/studio-team.mjs)
+says which session cookies to copy into `KHMERCANVAS_DESIGNER_SESSION` and
+`KHMERCANVAS_REVIEWER_SESSION`. It only runs against an API on this machine. The tests in step 5 cover
+the same workflow without MEAKEA credentials.
 
 ```bash
 node scripts/smoke.mjs
@@ -157,7 +163,7 @@ node scripts/smoke.mjs
 
 It runs the whole workflow for an icon, a border, a pattern and a loader over HTTP (about 220 checks), checks the
 public responses with the library's validator and renderer, and prints a run id. Restart the API,
-then confirm the records persisted:
+sign both members in again, then confirm the records persisted:
 
 ```bash
 node scripts/smoke.mjs --verify <run id>
@@ -203,8 +209,8 @@ Many hosts show the database address as `postgres://user:password@host/database`
 `jdbc:` form above, with the user and password in their own variables.
 
 The API does not start if one of the first four is missing, if an origin is malformed, or if
-`KHMERCANVAS_STUDIO_MODE` opens Studio. Flyway creates the tables on the first start. Use a new,
-empty database, not the one from the local pilot.
+`KHMERCANVAS_STUDIO_MODE` has an unknown value. Flyway creates the tables on the first start. Use a new,
+empty database, not one with test records.
 
 - **Memory:** give the container 512 MB. The Dockerfile caps the Java heap at 192 MB. With 32 published
   assets it peaked at about 430 MB under load. To change the cap, set `JAVA_TOOL_OPTIONS` on the host.
@@ -214,8 +220,8 @@ empty database, not the one from the local pilot.
 Then set `NEXT_PUBLIC_KHMERCANVAS_API_URL` to the API's public `https://` address in the website's
 host and **rebuild the website**, because Next.js fixes the value at build time.
 
-**The deployed catalog starts empty, and nothing can be published to it yet.** Publishing needs
-Studio, and Studio needs a real sign-in before it can leave a local machine. The website still
+**The deployed catalog starts empty.** Publishing needs Studio, which opens after you
+[connect MEAKEA](../../document/20-connect-meakea.md). The website still
 shows its built-in samples. The image leaves out Node.js because catalog reads never convert SVG
 files, so the startup warning `SVG converter unavailable` is expected.
 
@@ -262,10 +268,10 @@ Turn on daily backups for the database once it holds real artwork. On the Hobby 
 
 ## Endpoints
 
-In simulator mode, begin with `GET /api/studio/session`. Send the session cookie and
-`X-CSRF-TOKEN` from the response on every write, including launch and callback. Replace both
-after login. The [pilot guide](../../document/15-studio-meakea-pilot.md) covers session,
-membership and role rules. Examples below use the legacy local mode.
+With MEAKEA sign-in, begin with `GET /api/studio/session`. Send the session cookie and
+`X-CSRF-TOKEN` from the response on every write, including the callback. Replace both after sign-in.
+[Connect MEAKEA](../../document/20-connect-meakea.md) covers sign-in and roles. Examples below leave
+out the cookie and the token.
 
 All bodies are JSON unless noted. Times are ISO 8601 UTC instants with microsecond precision.
 
@@ -290,7 +296,7 @@ All bodies are JSON unless noted. Times are ISO 8601 UTC instants with microseco
 | GET    | `/api/sources/{sha256}`                                   | The exact stored bytes, as an attachment                                                                     |
 | GET    | `/api/sources/{sha256}/info`                              | Stored file metadata                                                                                         |
 | POST   | `/api/sources/{sha256}/conversions?kind=`                 | Convert the stored file; returns artwork ready to save, or issues                                            |
-| GET    | `/api/public/assets?q&kind&culturalReview&page&size`      | Published assets, sorted by ID. `culturalReview` is `approved`, `not-reviewed` or, on a demo, `test-review`  |
+| GET    | `/api/public/assets?q&kind&culturalReview&page&size`      | Published assets, sorted by ID. `culturalReview` is `approved` or `not-reviewed`                             |
 | GET    | `/api/public/assets/{id}`                                 | One published asset; 404 when unknown or unpublished                                                         |
 
 Lists take `page` (from 0, at most 10000) and `size` (1–100, default 20) and return
@@ -354,9 +360,9 @@ The response is the full record (`ApplicationResponse`):
   "currentRevision": 1,
   "currentStatus": "draft",
   "createdAt": "…",
-  "createdBy": "local-dev",
+  "createdBy": "8b0f2c1e-5a55-4d0e-9d53-0c6f1f3f7a10",
   "updatedAt": "…",
-  "updatedBy": "local-dev",
+  "updatedBy": "8b0f2c1e-5a55-4d0e-9d53-0c6f1f3f7a10",
   "revisions": [
     {
       "number": 1,
@@ -387,7 +393,7 @@ The response is the full record (`ApplicationResponse`):
       "kind": "created",
       "revision": 1,
       "at": "…",
-      "by": { "role": "designer", "name": "local-dev" },
+      "by": { "role": "designer", "name": "8b0f2c1e-5a55-4d0e-9d53-0c6f1f3f7a10" },
       "comment": null,
       "artworkKey": null
     }
@@ -481,7 +487,7 @@ Khmer. The API does not translate and does not read `Accept-Language`.
 | ------------------------ | ---- | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `UNAUTHENTICATED`        | 401  | Missing session or invalid launch                                                                                                                          |
 | `FORBIDDEN`              | 403  | Insufficient access or missing CSRF token                                                                                                                  |
-| `IDENTITY_UNAVAILABLE`   | 503  | Simulator exchange failed                                                                                                                                  |
+| `IDENTITY_UNAVAILABLE`   | 503  | MEAKEA could not be reached                                                                                                                                |
 | `VALIDATION`             | 422  | Invalid or missing fields (`fieldErrors`), artwork problems (`fieldErrors.artwork`, and `issues` from the importer), bad paging or filter values, taken ID |
 | `STALE`                  | 409  | `expectedVersion` or the revision number is not current, or someone already did this step. Nothing was changed                                             |
 | `INVALID_STATE`          | 409  | The action does not apply to the revision's status (e.g. publishing twice, or before a cultural approval)                                                  |
@@ -573,8 +579,7 @@ already published). It never creates a second record or event.
 **Provenance and review.** Published assets have `provenance.kind = "catalog-publication"` and
 `review.status = "not-reviewed"`, because the library accepts `"approved"` only for package
 releases. The cultural decision is sent beside the definition, in `publication.culturalReview` and
-`publication.culturallyReviewedOn`. A demo server sends `"test-review"` instead of `"approved"`,
-because anyone with its code can record an approval. Assets are served by this API only. No npm release, import path
+`publication.culturallyReviewedOn`. Assets are served by this API only. No npm release, import path
 or licence is created or implied; `reuseTerms` is the submitter's
 own text.
 
@@ -612,8 +617,8 @@ under `khmercanvas.converter` in `application.yaml`.
 
 ### Audit identity
 
-In simulator mode `createdBy`, `updatedBy`, event `by.name` and `published_by` use the
-verified member UUID. Legacy records keep `local-dev`. No caller-supplied actor is accepted.
+With MEAKEA sign-in, `createdBy`, `updatedBy`, event `by.name` and `published_by` use the
+verified member UUID. Records from before sign-in keep `local-dev`, and members never see them. No caller-supplied actor is accepted.
 
 ### Other limits
 
@@ -650,7 +655,7 @@ a database, do not edit it; add the next one. Hibernate is set to `validate`.
 
 ## Remaining work
 
-- Confirm the real MEAKEA launch, revocation and gateway contract before any live connection.
+- Test the MEAKEA sign-in with real credentials, and ask MEAKEA how it ends a revoked person's access.
 - Object storage for source files if they outgrow the database.
 - Deployment configuration (the API is for local development only).
 
@@ -658,42 +663,18 @@ The installed library never calls this API at render time. `pnpm release:assets`
 endpoints to copy culturally approved assets into the package; see the
 [library README](../../packages/kbach-khmer/README.md#releasing-artwork).
 
-## 8. Run a demo server
+## 8. Deploy with Studio open
 
-For showing and testing the whole workflow online. **Never use it for real artwork, real people or
-the production site.** Everyone with the access code shares the same test accounts and can choose
-the administrator.
-
-[demo.Dockerfile](demo.Dockerfile) contains Node.js and the two packages, so SVG files convert. It
-activates the `demo` profile ([application-demo.yaml](src/main/resources/application-demo.yaml)),
-which uses the production settings and opens Studio in `demo` mode. Build it from the repository
-root:
+[studio.Dockerfile](studio.Dockerfile) contains Node.js and the two packages, so SVG files convert. It
+uses the `production` profile. Build it from the repository root:
 
 ```bash
-docker build -t khmercanvas-api-demo -f apps/api/demo.Dockerfile .
+docker build -t khmercanvas-api-studio -f apps/api/studio.Dockerfile .
 ```
 
-It needs the variables of [step 7](#7-deploy-the-public-catalog) and one more:
+Set the variables of [step 7](#7-deploy-the-public-catalog) and those of
+[Connect MEAKEA](../../document/20-connect-meakea.md). Give the container 1 GB of memory: it used about
+450 MB while converting files. A restart signs everyone out; records stay in the database.
 
-| Variable                       | Value                                                                       |
-| ------------------------------ | --------------------------------------------------------------------------- |
-| `KHMERCANVAS_DEMO_ACCESS_CODE` | A random code of at least 20 characters. The API does not start without it. |
-
-- **Memory:** give the container 1 GB. It used about 450 MB while converting files.
-- **Database:** use one of its own, never the production database.
-- **Website:** build it with `NEXT_PUBLIC_KHMERCANVAS_DEMO=true`. It then calls recorded reviews
-  test reviews and forwards Studio's requests to the API, because browsers keep the sign-in cookie
-  within one site. Only the address in `KHMERCANVAS_ALLOWED_ORIGINS` can sign in, so preview addresses cannot.
-- **Samples:** the first start adds four geometric samples, from draft to waiting for cultural
-  review. None is culturally approved or published.
-- **Wrong codes:** ten in a minute, from everyone together, block all attempts until a minute has
-  passed.
-- **Restarts:** a restart or new deployment signs everyone out. Records stay in the database.
-- **Changing the code:** set a new value and redeploy.
-- **Public API:** a recorded cultural approval is sent as `"test-review"`, never as `"approved"`.
-  The filter `culturalReview=approved` finds nothing.
-- **Packages:** `pnpm release:assets` refuses a demo catalog, because its reviews are test records.
-
-On Railway, set the API service's root directory to `/`, its Dockerfile path to
-`apps/api/demo.Dockerfile`, and `KHMERCANVAS_DEMO_ACCESS_CODE` to `${{secret(24)}}`. Railway then
-creates the code, and the project's members can read it in the service's variables.
+On Railway, set the API service's root directory to `/` and its Dockerfile path to
+`apps/api/studio.Dockerfile`.

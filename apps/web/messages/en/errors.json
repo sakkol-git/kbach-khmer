@@ -9,7 +9,6 @@
     "NOT_FOUND": "This record was not found.",
     "BAD_REQUEST": "The request was not understood.",
     "PAYLOAD_TOO_LARGE": "The file is too large.",
-    "TOO_MANY_ATTEMPTS": "Too many attempts. Wait a moment and try again.",
     "UNSUPPORTED_MEDIA_TYPE": "This type of file is not supported.",
     "METHOD_NOT_ALLOWED": "This action is not supported.",
     "CONVERTER_UNAVAILABLE": "The SVG converter is not available right now. Try again later.",

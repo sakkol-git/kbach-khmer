@@ -9,7 +9,6 @@ import {
   FIELD_LABEL,
   INPUT,
   INPUT_MONO,
-  SELECT,
   STATUS_ERROR,
   STATUS_SUCCESS,
   badgeClass,
@@ -50,8 +49,6 @@ function MembershipForm({
 }) {
   const t = useTranslations("studio.team");
   const roleNames = useTranslations("workflow.role");
-  const { identities } = useStudio();
-  const available = identities.filter((identity) => !members.some((m) => m.id === identity.id));
   const [id, setId] = useState(existing?.id ?? "");
   const [name, setName] = useState(existing?.displayName ?? "");
   const [roles, setRoles] = useState<readonly StudioRole[]>(existing?.roles ?? []);
@@ -86,33 +83,12 @@ function MembershipForm({
         <legend className="pb-5 text-subheading font-semibold">
           {existing ? t("editMember") : t("add")}
         </legend>
-        {!existing && available.length > 0 && (
-          <label className={FIELD}>
-            <span className={FIELD_LABEL}>{t("identity")}</span>
-            <select
-              className={SELECT}
-              value={available.find((identity) => identity.id === id)?.id ?? ""}
-              onChange={(e) => {
-                const chosen = available.find((identity) => identity.id === e.target.value);
-                setId(chosen?.id ?? "");
-                setName(chosen?.displayName ?? "");
-              }}
-            >
-              <option value="">{t("manual")}</option>
-              {available.map((identity) => (
-                <option key={identity.id} value={identity.id}>
-                  {identity.displayName}
-                </option>
-              ))}
-            </select>
-          </label>
-        )}
         <label className={FIELD}>
           <span className={FIELD_LABEL}>{t("id")}</span>
           <input
             className={INPUT_MONO}
             required
-            autoFocus={!existing && !available.length}
+            autoFocus={!existing}
             value={id}
             onChange={(e) => setId(e.target.value.trim())}
             readOnly={!!existing}

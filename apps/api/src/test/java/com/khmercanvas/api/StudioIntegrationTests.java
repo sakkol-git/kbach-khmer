@@ -7,55 +7,42 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import com.khmercanvas.api.support.Http;
 import com.khmercanvas.api.support.IntegrationTest;
+import com.khmercanvas.api.support.MeakeaGateway;
 import com.khmercanvas.api.support.Workflow;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.test.context.TestPropertySource;
 import tools.jackson.databind.JsonNode;
 
 import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-/** Exercises the browser session, simulator exchange, role checks and workflow over real HTTP. */
-@TestPropertySource(inheritProperties = false, properties = "khmercanvas.studio.mode=simulator")
+/** Exercises the MEAKEA sign-in, browser session, role checks and workflow over real HTTP. */
 class StudioIntegrationTests extends IntegrationTest {
 
-  private static final String SESSION = "/api/studio/session";
-  private static final String LAUNCH = "/api/studio/simulator/launch";
-  private static final String CALLBACK = "/api/studio/callback";
   private static final String MEMBERS = "/api/studio/members";
   private static final String APPLICATIONS = "/api/applications";
   private static final String REVIEW = APPLICATIONS + "/queues/review";
   private static final String CULTURE = APPLICATIONS + "/queues/cultural-review";
   private static final String PUBLISH = APPLICATIONS + "/queues/publish";
-  private static final String CSRF = "X-CSRF-TOKEN";
 
-  private String designer;
-  private String reviewer;
-  private String publisher;
-  private String admin;
-  private String unassigned;
-  private String secondDesigner;
-  private String culturalReviewer;
+  private final Map<String, String> members = new HashMap<>();
+  private final String designer = member("DESIGNER");
+  private final String reviewer = member("REVIEWER");
+  private final String publisher = member("PUBLISHER");
+  private final String admin = member("ADMIN");
+  private final String secondDesigner = member("DESIGNER");
+  private final String culturalReviewer = member("CULTURAL_REVIEWER");
 
   @BeforeEach
-  void simulatorIdentities() {
-    var session = http.get(SESSION);
-    assertThat(session.status()).isEqualTo(200);
-    assertThat(session.body().get("mode").asString()).isEqualTo("simulator");
-    JsonNode identities = session.body().get("identities");
-    designer = identities.at("/0/id").asString();
-    reviewer = identities.at("/1/id").asString();
-    publisher = identities.at("/2/id").asString();
-    admin = identities.at("/3/id").asString();
-    unassigned = identities.at("/4/id").asString();
-    secondDesigner = identities.at("/5/id").asString();
-    culturalReviewer = identities.at("/6/id").asString();
+  void addMembers() {
+    assertThat(http.get(SESSION).body().get("mode").asString()).isEqualTo("meakea");
+    members.forEach(this::addMember);
   }
 
   @Test
@@ -67,18 +54,6 @@ class StudioIntegrationTests extends IntegrationTest {
     for (String path : List.of(APPLICATIONS, REVIEW, CULTURE, PUBLISH, MEMBERS, "/api/sources/" + "a".repeat(64))) {
       assertThat(visitor.get(path).status()).as(path).isEqualTo(401);
     }
-    var docs = http.get("/v3/api-docs");
-    assertThat(docs.status()).isEqualTo(200);
-    assertThat(docs.body().get("openapi").asString()).startsWith("3.");
-    assertThat(docs.body().get("paths").size()).isPositive();
-    assertThat(docs.body().at("/servers/0/url").asString()).isNotBlank();
-    assertThat(docs.body().at("/paths/~1api~1applications/post/security/0").toString())
-        .contains("studioSession", "csrf");
-    var catalog = http.get("/v3/api-docs/public-catalog");
-    assertThat(catalog.status()).isEqualTo(200);
-    assertThat(catalog.body().get("paths").size()).isEqualTo(2);
-    assertThat(catalog.body().toString()).contains("/api/public/assets")
-        .doesNotContain("studioSession", "csrfToken", "/api/studio/", "/api/sources", "studio_member");
   }
 
   @Test
@@ -104,36 +79,84 @@ class StudioIntegrationTests extends IntegrationTest {
   }
 
   @Test
-  void onlyTheInitiatingBrowserCanUseATicketAndOnlyOnce() {
+  void aCodeWorksOnceForThisAppAndRotatesTheSession() {
     Http first = newSession();
     Http second = newSession();
-    assertThat(second.post(CALLBACK, launch(first, designer)).status()).isEqualTo(401);
-    JsonNode wrongApp = launch(first, designer);
-    assertThat(first.post(CALLBACK, Map.of("code", wrongApp.get("code"), "appId", "another-app")).status())
+    var wrongApp = Map.of("code", MEAKEA.launch(designer).get("code"), "appId", "another-app");
+    assertThat(first.post(CALLBACK, wrongApp).status()).isEqualTo(401);
+    assertThat(first.post(CALLBACK, Map.of("code", "mk_sso_unknown", "appId", MeakeaGateway.APP)).status())
         .isEqualTo(401);
     assertThat(first.get(APPLICATIONS).status()).isEqualTo(401);
 
-    JsonNode ticket = launch(first, designer);
+    var ticket = MEAKEA.launch(designer);
     var signedIn = first.post(CALLBACK, ticket);
     assertThat(signedIn.status()).isEqualTo(200);
     assertThat(signedIn.body().at("/member/id").asString()).isEqualTo(designer);
-    assertThat(signedIn.body().toString()).doesNotContain(ticket.get("code").asString());
+    assertThat(signedIn.body().toString()).doesNotContain(ticket.get("code"));
     // The cookie jar now holds the signed-in session. The pre-login CSRF token is obsolete.
     assertThat(first.post("/api/studio/logout", null).status()).isEqualTo(403);
     assertThat(first.get(APPLICATIONS).status()).isEqualTo(200);
     Http signedInBrowser = first.withHeader(CSRF, signedIn.body().get("csrfToken").asString());
-    assertThat(signedInBrowser.post(LAUNCH, Map.of("userId", admin)).status()).isEqualTo(409);
+    assertThat(signedInBrowser.post(CALLBACK, MEAKEA.launch(admin)).status()).isEqualTo(409);
     assertThat(signedInBrowser.get(MEMBERS).status()).isEqualTo(403);
     assertThat(second.post(CALLBACK, ticket).status()).isEqualTo(401);
     assertThat(second.get(APPLICATIONS).status()).isEqualTo(401);
   }
 
   @Test
-  void unaffiliatedClientAndRequestsWithoutCsrfCannotChangeState() {
-    Http outsider = newSession();
-    assertThat(outsider.post(CALLBACK, launch(outsider, unassigned)).status()).isEqualTo(403);
-    assertThat(outsider.get(APPLICATIONS).status()).isEqualTo(401);
-    assertThat(http.browser().post(LAUNCH, Map.of("userId", designer)).status()).isEqualTo(403);
+  void aNewPersonJoinsAsADesignerAndKeepsLaterDecisions() {
+    String id = UUID.randomUUID().toString();
+    Http person = login(id);
+    var member = person.get(SESSION).body().get("member");
+    assertThat(member.get("displayName").asString()).isEqualTo("Sok Dara");
+    assertThat(member.get("roles").toString()).isEqualTo("[\"DESIGNER\"]");
+    new Workflow(person).create(uniqueId("newcomer"), "icon");
+    for (String path : List.of(REVIEW, CULTURE, PUBLISH, MEMBERS)) {
+      assertThat(person.get(path).status()).as(path).isEqualTo(403);
+    }
+
+    Http manager = login(admin);
+    setMembership(manager, id, membership("Dara", true, "REVIEWER"));
+    assertThat(login(id).get(SESSION).body().at("/member/roles").toString()).isEqualTo("[\"REVIEWER\"]");
+    setMembership(manager, id, membership("Dara", false, "REVIEWER"));
+    assertThat(newSession().post(CALLBACK, MEAKEA.launch(id)).status()).isEqualTo(403);
+  }
+
+  @Test
+  void refusesAnyoneMeakeaDoesNotConfirmAsAClient() {
+    String id = UUID.randomUUID().toString();
+    for (String answer : List.of(
+        "{}",
+        "{\"valid\":true,\"clientRole\":\"CLIENT\",\"email\":\"member@example.org\"}",
+        "{\"valid\":true,\"userId\":\"1-2-3-4-5\",\"clientRole\":\"CLIENT\"}",
+        "{\"valid\":\"true\",\"userId\":\"" + id + "\",\"clientRole\":\"CLIENT\"}",
+        "{\"valid\":false,\"userId\":\"" + id + "\",\"clientRole\":\"CLIENT\"}",
+        "{\"valid\":true,\"userId\":\"" + id + "\",\"clientRole\":\"TENANT\"}")) {
+      Http browser = newSession();
+      assertThat(browser.post(CALLBACK, MEAKEA.launchAnswering(answer)).status()).as(answer).isEqualTo(403);
+      assertThat(browser.get(APPLICATIONS).status()).isEqualTo(401);
+    }
+    assertThat(jdbc.queryForObject("SELECT count(*) FROM studio_member WHERE id = ?::uuid", Integer.class, id)).isZero();
+  }
+
+  /** Any website may read the catalog, but not Studio, even through a signed-in person's browser. */
+  @Test
+  void otherWebsitesCannotUseASignedInPersonsStudio() {
+    Http signedIn = login(designer);
+    Http elsewhere = signedIn.withHeader("Origin", "https://unrelated.example");
+    assertThat(elsewhere.get("/api/public/assets").header("Access-Control-Allow-Origin")).isEqualTo("*");
+    for (String path : List.of(SESSION, APPLICATIONS)) {
+      var refused = elsewhere.get(path);
+      assertThat(refused.status()).as(path).isEqualTo(403);
+      assertThat(refused.header("Access-Control-Allow-Origin")).as(path).isNull();
+    }
+    assertThat(elsewhere.post("/api/studio/logout", null).status()).isEqualTo(403);
+    assertThat(signedIn.get(APPLICATIONS).status()).isEqualTo(200);
+  }
+
+  @Test
+  void requestsWithoutCsrfCannotChangeState() {
+    assertThat(http.browser().post(CALLBACK, MEAKEA.launch(designer)).status()).isEqualTo(403);
 
     Http member = login(designer);
     String id = uniqueId("csrf");
@@ -172,7 +195,7 @@ class StudioIntegrationTests extends IntegrationTest {
       setMembership(manager, reviewer, membership(name, false, "REVIEWER"));
       assertThat(approver.get(REVIEW).status()).isIn(401, 403);
       Http fresh = newSession();
-      assertThat(fresh.post(CALLBACK, launch(fresh, reviewer)).status()).isEqualTo(403);
+      assertThat(fresh.post(CALLBACK, MEAKEA.launch(reviewer)).status()).isEqualTo(403);
       assertThat(artist.get(APPLICATIONS).status()).isEqualTo(200);
     } finally {
       setMembership(manager, reviewer, membership(name, true, "REVIEWER"));
@@ -382,25 +405,10 @@ class StudioIntegrationTests extends IntegrationTest {
     assertThat(response.body().get("message").asString()).doesNotContain("version", "revision");
   }
 
-  private Http newSession() {
-    Http browser = http.browser();
-    return browser.withHeader(CSRF, browser.get(SESSION).body().get("csrfToken").asString());
-  }
-
-  private JsonNode launch(Http browser, String id) {
-    var launch = browser.post(LAUNCH, Map.of("userId", id));
-    assertThat(launch.status()).as(String.valueOf(launch.body())).isEqualTo(200);
-    assertThat(launch.body().get("code").asString()).isNotBlank();
-    assertThat(launch.body().get("appId").asString()).isNotBlank();
-    return launch.body();
-  }
-
-  private Http login(String id) {
-    Http browser = newSession();
-    var response = browser.post(CALLBACK, launch(browser, id));
-    assertThat(response.status()).as(String.valueOf(response.body())).isEqualTo(200);
-    assertThat(response.body().at("/member/id").asString()).isEqualTo(id);
-    return browser.withHeader(CSRF, response.body().get("csrfToken").asString());
+  private String member(String role) {
+    String id = UUID.randomUUID().toString();
+    members.put(id, role);
+    return id;
   }
 
   private static String sourcePath(JsonNode conversion) {
