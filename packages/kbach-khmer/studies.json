@@ -1422,7 +1422,7 @@
       "romanization": "Kbach Kon Neak",
       "aliases": ["young cobra", "kaun neak"],
       "family": "Naga forms",
-      "summary": "Pairs of small nagas rearing up to face each other, with flame-shaped buds between. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+      "summary": "Pairs of small nagas with flame crests that face each other, with flame buds between them. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
       "source": "New drawing, not traced or copied. Reference for the form: the name itself and its French name. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
@@ -1451,8 +1451,8 @@
       "color": "#326453",
       "importPath": "kbach-khmer/studies/young-naga-border",
       "exportName": "youngNagaBorder",
-      "sourceSha256": "bb3143504422792493b4baa062f587dec2af49da323b4b662fc56144dbf089f4",
-      "definitionSha256": "ce02de4e70e802d7242177706ad498d46e550062b858f235b9a865511cf6647a"
+      "sourceSha256": "b4506354241f268f3f1922cb497ad2d6cd501c5bdec19ca43b01ef0f7ab2452a",
+      "definitionSha256": "37d88884a3edcfd8019b6cf441874e5e1442ff68e1d6a67d9a95a29abadbeff9"
     },
     {
       "id": "sedge-border",
@@ -4528,10 +4528,10 @@
       "romanization": "Ko Prey",
       "aliases": ["bos sauveli", "forest ox", "national animal"],
       "family": "National symbols",
-      "summary": "The wild forest ox standing in profile, with wide horns that fray near the tips and pale lower legs. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+      "summary": "A bull of the wild forest ox, standing with its head turned to the front, with wide horns that curve forward and up, frayed tips, a deep fold of skin under the neck and pale lower legs. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
-      "source": "New drawing, not traced or copied. Reference for the form: general descriptions of the species, such as https://en.wikipedia.org/wiki/Kouprey.",
+      "source": "New drawing, not traced or copied. Reference for the form: the description of bulls and the 1937 photo at https://en.wikipedia.org/wiki/Kouprey, and a photo of the kouprey statue in Sen Monorom at https://commons.wikimedia.org/wiki/File:Saen_Monourom_Mondul_Kiri_Cambodia_crop.jpg. Both were compared by eye. The pose is new and nothing was traced.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
       "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "24 px",
@@ -4544,13 +4544,13 @@
         },
         {
           "kind": "project-choice",
-          "statement": "The curls on the shoulder and haunch are decoration and carry no claimed meaning.",
-          "source": "Designer's own decision for this drawing, 29 December 2026.",
+          "statement": "The curls on the shoulder and haunch and the mark on the forehead are decoration and carry no claimed meaning.",
+          "source": "Designer's own decision for this drawing, 31 December 2026.",
           "scope": "This drawing only"
         }
       ],
       "openQuestions": [
-        "The horns and dewlap were drawn from general knowledge of the species, without a checked reference photo."
+        "The horns, neck fold and leg markings follow a written description and two photos seen by eye. A zoologist should check the proportions."
       ],
       "culturalReview": "not-reviewed",
       "purpose": "decorative",
@@ -4558,8 +4558,8 @@
       "color": "#5b4636",
       "importPath": "kbach-khmer/studies/kouprey",
       "exportName": "kouprey",
-      "sourceSha256": "b62246ee11bdca180d49c7145c3289c2a97798d6a0d4ed44aa369c85f1c75903",
-      "definitionSha256": "c9f3f29c5b14e4a6f27cfe8c71ee634009464ce3ff238391a4900f5ffd68417c"
+      "sourceSha256": "6e0544ad92163094994255b48116a3c02d52eb82ed103c93c027508b2ccb5f1f",
+      "definitionSha256": "353b0e198a9b7f03e6a62372224cd787a77622b4382ac6d0e83c0c4ca73a489d"
     },
     {
       "id": "giant-ibis",

@@ -1263,7 +1263,7 @@
     "romanization": "Kbach Kon Neak",
     "aliases": ["young cobra", "kaun neak"],
     "family": "Naga forms",
-    "summary": "Pairs of small nagas rearing up to face each other, with flame-shaped buds between. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+    "summary": "Pairs of small nagas with flame crests that face each other, with flame buds between them. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
     "source": "New drawing, not traced or copied. Reference for the form: the name itself and its French name. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
@@ -3919,10 +3919,10 @@
     "romanization": "Ko Prey",
     "aliases": ["bos sauveli", "forest ox", "national animal"],
     "family": "National symbols",
-    "summary": "The wild forest ox standing in profile, with wide horns that fray near the tips and pale lower legs. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+    "summary": "A bull of the wild forest ox, standing with its head turned to the front, with wide horns that curve forward and up, frayed tips, a deep fold of skin under the neck and pale lower legs. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
-    "source": "New drawing, not traced or copied. Reference for the form: general descriptions of the species, such as https://en.wikipedia.org/wiki/Kouprey.",
+    "source": "New drawing, not traced or copied. Reference for the form: the description of bulls and the 1937 photo at https://en.wikipedia.org/wiki/Kouprey, and a photo of the kouprey statue in Sen Monorom at https://commons.wikimedia.org/wiki/File:Saen_Monourom_Mondul_Kiri_Cambodia_crop.jpg. Both were compared by eye. The pose is new and nothing was traced.",
     "reuseTerms": "Not decided. Demo and evaluation use only.",
     "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
     "minimumSize": "24 px",
@@ -3935,13 +3935,13 @@
       },
       {
         "kind": "project-choice",
-        "statement": "The curls on the shoulder and haunch are decoration and carry no claimed meaning.",
-        "source": "Designer's own decision for this drawing, 29 December 2026.",
+        "statement": "The curls on the shoulder and haunch and the mark on the forehead are decoration and carry no claimed meaning.",
+        "source": "Designer's own decision for this drawing, 31 December 2026.",
         "scope": "This drawing only"
       }
     ],
     "openQuestions": [
-      "The horns and dewlap were drawn from general knowledge of the species, without a checked reference photo."
+      "The horns, neck fold and leg markings follow a written description and two photos seen by eye. A zoologist should check the proportions."
     ],
     "culturalReview": "not-reviewed",
     "purpose": "decorative"
