@@ -15,6 +15,7 @@ import {
   serverRepeatVueSnippet,
   vueSnippet,
   textColorSvg,
+  textColorBorderCss,
 } from "./snippets";
 import { LOADERS } from "./loaders";
 import { STUDIES } from "./studies";
@@ -48,6 +49,16 @@ describe("code snippets", () => {
     expect(css).toContain(`background-size: ${render.backgroundSize};`);
     expect(css).toContain("background-repeat: repeat-x;");
     expect(css).toContain(`background-image: ${render.backgroundImage};`);
+    expect(css).toContain(`height: ${render.height};`);
+  });
+
+  it("text color CSS cuts the same drawing, at the same size, out of the text color", () => {
+    const render = renderBorder(entry.asset, settings);
+    const css = textColorBorderCss(render);
+    expect(css).toContain("background-color: currentColor;");
+    expect(css).toContain(
+      `mask: ${render.backgroundImage} repeat-x left top / ${render.backgroundSize};`,
+    );
     expect(css).toContain(`height: ${render.height};`);
   });
 

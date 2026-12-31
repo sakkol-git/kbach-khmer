@@ -202,6 +202,23 @@ ${declarations}
 `;
 }
 
+/**
+ * CSS for a border in the color of the text around it: the drawing cuts its
+ * shape out of the text color. Not for a pattern, whose element has content
+ * that would be cut too.
+ */
+export function textColorBorderCss(render: BorderRender): string {
+  return `/* ${render.assetId} @ ${render.revision}, in the text color, motif size ${render.motifSize}px */
+/* In your HTML:${repeatElement("border")} */
+.page-border {
+  background-color: currentColor;
+  mask: ${render.backgroundImage} ${render.backgroundRepeat} ${render.backgroundPosition} / ${render.backgroundSize};
+  height: ${render.height};
+  forced-color-adjust: none; /* keeps it visible in high contrast */
+}
+`;
+}
+
 export interface IconSnippetSettings {
   readonly size: number;
   readonly color: string;

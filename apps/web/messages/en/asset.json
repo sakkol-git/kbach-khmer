@@ -160,12 +160,13 @@
   },
   "code": {
     "title": "Code",
-    "border": "Uses the settings above, so the copied code draws the border shown at actual size.",
+    "border": "Uses the settings above, so the copied code draws the border shown at actual size. “CSS in text color” takes the color of the text around it instead, so it follows a dark theme.",
     "pattern": "Uses the settings above. The pattern lies behind the content of the element, so give text a plain ground of its own.",
     "icon": "Uses the size and color above. The HTML shows how to place the icon so that screen readers read the page correctly. “SVG in text color” takes the color of the text around it instead, also on hover and on dark pages.",
     "tabs": "Code for these settings",
     "accessible": "Accessible HTML",
     "textColor": "SVG in text color",
+    "textColorCss": "CSS in text color",
     "fix": "Correct the settings above to copy code.",
     "package": "The JavaScript imports this piece from <link>kbach-khmer on npm</link>. CSS, HTML and SVG need no package.",
     "nextVersion": {

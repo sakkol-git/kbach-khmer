@@ -37,6 +37,7 @@ import {
   serverRepeatVueSnippet,
   vueSnippet,
   type SnippetSettings,
+  textColorBorderCss,
 } from "../../../lib/snippets";
 import { publicAssetUrl } from "../../../lib/api/public";
 import { NextVersionNote, PackageCodeNote, ServerCodeNote } from "./ServerCodeNote";
@@ -159,6 +160,16 @@ export function Playground({ entry, slots, initialSize, initialColor }: Playgrou
             code: saveRepeatSnippet(kind, publicAssetUrl(entry.id), settings),
           },
         ]),
+    ...("height" in render
+      ? [
+          {
+            id: "text-color",
+            label: t("code.textColorCss"),
+            fileName: "border.css",
+            code: textColorBorderCss(render),
+          },
+        ]
+      : []),
   ];
 
   function onColorText(value: string) {

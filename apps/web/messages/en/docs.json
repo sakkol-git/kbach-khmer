@@ -30,7 +30,7 @@
     "lead": "A border is one small drawing, repeated along a line. You choose its color and the width of one repeat.",
     "size": "<code>color</code> is a <code>#RRGGBB</code> value. <code>motifSize</code> is the width of one repeat in pixels, and the height follows. Each border has its own smallest and largest size.",
     "whole": "For a line that ends in whole repeats, make the box a multiple of <code>motifSize</code>.",
-    "place": "The result is plain CSS, so it works with any framework. The <link>asset page</link> writes this code for any piece, in the color and size you choose.",
+    "place": "The result is plain CSS, so it works with any framework. The <link>asset page</link> writes this code for any piece, in the color and size you choose. For a border that follows a dark theme, copy “CSS in text color” there.",
     "frameworks": "Framework examples",
     "examples": "Runnable vanilla and Vue examples live in <code>examples/</code> in the repository.",
     "export": "<code>exportBorderSvg</code> returns a complete SVG document with exact pixel dimensions, for print, slides or a design tool."
