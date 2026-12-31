@@ -207,7 +207,9 @@ export function Stage({
               </button>
             ))}
           </div>
-          <p className="pt-2 text-small text-fg-muted">{t("exampleNote")}</p>
+          <p className="pt-2 text-small text-fg-muted">
+            {t(picked === "waiting" ? "exampleNote" : "exampleNoteOwnSize")}
+          </p>
           {/* The other examples bring their own ground, so their color stays exact. */}
           {picked === "waiting" && lighter}
         </div>

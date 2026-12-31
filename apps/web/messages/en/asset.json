@@ -98,6 +98,7 @@
     "lighter": "Shown lighter on the dark page. Code and downloads keep {color}.",
     "example": "Layout example",
     "exampleNote": "Layout examples with placeholder text.",
+    "exampleNoteOwnSize": "Layout examples with placeholder text. They use your color, but their own sizes.",
     "background": {
       "label": "Preview background",
       "auto": "Background",
