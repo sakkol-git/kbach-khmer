@@ -185,6 +185,37 @@ you name:
 </script>
 ```
 
+### Colors that follow your theme
+
+The `color` option takes one fixed `#RRGGBB` color. To follow the text color, for
+example in a dark theme, let CSS color the drawing.
+
+An icon or a loader inside the page needs one rule:
+
+```css
+.icon path {
+  fill: currentColor;
+}
+```
+
+A border or a pattern becomes a mask, which shows the element's background color
+only where the drawing is:
+
+```js
+import { renderBorder } from "kbach-khmer";
+import { kbachAngkorBorder } from "kbach-khmer/studies/kbach-angkor-border";
+
+const border = renderBorder(kbachAngkorBorder, { motifSize: 96 });
+
+const element = document.querySelector(".page-border");
+element.style.backgroundColor = "currentColor";
+element.style.maskImage = border.backgroundImage;
+element.style.maskRepeat = border.backgroundRepeat;
+element.style.maskSize = border.backgroundSize;
+element.style.maskPosition = border.backgroundPosition;
+element.style.height = border.height;
+```
+
 ### Border or pattern?
 
 A border repeats along a line, and a pattern repeats in both directions. A border
@@ -400,10 +431,10 @@ SVG file or its record in `artwork/loaders/`, then run `pnpm build:loaders`.
 
 Renders **one repeat tile** and the CSS values that repeat it horizontally.
 
-| Option      | Type     | Default              | Rule                                                                                                                              |
-| ----------- | -------- | -------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `color`     | `string` | asset default color  | Exactly `#RRGGBB` hex (case-insensitive). Named colors, `#RGB`, alpha and functional notations are not supported in this version. |
-| `motifSize` | `number` | asset default (`48`) | Width of **one repeat unit in CSS pixels**. Finite, fractions allowed, within the asset's `motifSize.min`–`max`.                  |
+| Option      | Type     | Default              | Rule                                                                                                                                                                                                 |
+| ----------- | -------- | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `color`     | `string` | asset default color  | Exactly `#RRGGBB` hex (case-insensitive). Named colors, `#RGB`, alpha and functional notations are not supported in this version. CSS can still [follow your theme](#colors-that-follow-your-theme). |
+| `motifSize` | `number` | asset default (`48`) | Width of **one repeat unit in CSS pixels**. Finite, fractions allowed, within the asset's `motifSize.min`–`max`.                                                                                     |
 
 Height is always derived from the repeat unit's aspect ratio:
 `tileHeight = motifSize × repeatUnit.height / repeatUnit.width`.
