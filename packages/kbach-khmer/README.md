@@ -779,6 +779,17 @@ released piece will carry its own terms, listed in `release-manifest.json`.
   `RepeatingPatternAsset` type.
 - Added the first pattern study, `jasmine-net-pattern`. An AI drew it, and no
   specialist has reviewed it. `studies.json` lists it under `patterns`.
+- Added loading animations: `renderLoader`, `validateLoaderAsset` and the
+  `LoaderAsset` type.
+- Added ten loaders at `kbach-khmer/loaders/<id>`, with their records in
+  `kbach-khmer/loaders.json`. Five of them can also show progress. An AI drew them,
+  and no specialist has reviewed them.
+- Error messages say more. When you pass the wrong kind of asset, they name the
+  function to use, and the error's `path` is now `asset.kind`. Text in place of a
+  number is shown in quotes. The error codes are unchanged.
+- Assets that come from another window or frame, or from a Jest test, are accepted.
+- Optional settings accept `undefined` in TypeScript projects that use
+  `exactOptionalPropertyTypes`.
 - **Breaking:** removed the seven geometric test shapes at
   `kbach-khmer/fixtures/<id>`. They are now test data only. Import a
   [study](#studies) or your own asset instead. The next version must be 0.3.0.
