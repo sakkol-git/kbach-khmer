@@ -528,19 +528,19 @@
     },
     {
       "id": "lotus-petal-side",
-      "revision": "study-1",
+      "revision": "study-2",
       "kind": "icon",
       "nameEn": "Lotus petal, side view",
       "nameKm": "",
       "romanization": "",
       "aliases": ["side lotus petal"],
       "family": "Kbach Angkor shapes",
-      "summary": "One lotus petal seen from the side, its tip swinging over nested inner petals. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+      "summary": "One lotus petal seen from the side, bending to a flame tip, with hooked tongues along one edge and a small curled tongue at its foot. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
-      "source": "New drawing, not traced or copied. Reference for the form: the blog’s list of basic shapes, which names the lotus petal seen from the side.",
+      "source": "New drawing, not traced or copied. Reference for the form: the blog’s list of basic shapes, which names the lotus petal seen from the side. For the redraw of 31 December 2026, the form was compared by eye with the page on the lotus petal seen from the side at http://websitebook-kbach-khmer.blogspot.com/2017/09/or-tangent-tattoo.html. Nothing was traced.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
-      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "24 px",
       "culturalClaims": [
         {
@@ -551,8 +551,8 @@
         },
         {
           "kind": "project-choice",
-          "statement": "Four nested petals show the depth of the shape. The number has no claimed meaning.",
-          "source": "Designer's own decision for this drawing, 29 December 2026.",
+          "statement": "Two hooks on the edge and one small tongue at the foot are used here. The numbers have no claimed meaning.",
+          "source": "Designer's own decision for this drawing, 31 December 2026.",
           "scope": "This drawing only"
         }
       ],
@@ -565,8 +565,8 @@
       "color": "#b5462f",
       "importPath": "kbach-khmer/studies/lotus-petal-side",
       "exportName": "lotusPetalSide",
-      "sourceSha256": "e8a2b2be7fc2725b809153fde51513d6527feffac4af423e8ccde82e02ef1def",
-      "definitionSha256": "8681a7eb4622db23093f3a4ac136283db94946c75bc4d5ecfd188c889df5610d"
+      "sourceSha256": "b4030bf5b742b729558c2cef98e5fe12433059834c18fb06fae7cc4a7a394fb2",
+      "definitionSha256": "04e08e08d4844d7663bc410e59ce7d87b5d987a8bae1449ea9ffa82942165dbe"
     },
     {
       "id": "snail-shell-border",
@@ -1495,19 +1495,19 @@
     },
     {
       "id": "algae-border",
-      "revision": "study-1",
+      "revision": "study-2",
       "kind": "horizontal-border",
       "nameEn": "Algae border",
       "nameKm": "ក្បាច់ផ្កាសារ៉ាយ",
       "romanization": "Kbach Phka Saray",
       "aliases": ["water weed", "fresh-water algae"],
       "family": "Flower forms",
-      "summary": "Branching water weed with small bubbles. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+      "summary": "Waving stems of water weed with narrow leaves and small three-petalled flowers, with a few bubbles. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
-      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked.",
+      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked. For the redraw of 31 December 2026, the plant form was compared by eye with small photos of one common water weed at https://commons.wikimedia.org/wiki/Category:Hydrilla_verticillata. The source does not say which plant is meant. Nothing was traced.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
-      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "64 px per repeat",
       "culturalClaims": [
         {
@@ -1524,15 +1524,16 @@
         }
       ],
       "openQuestions": [
-        "The book uses this name twice, in Part II nos. 29 and 37. One drawing stands for both."
+        "The book uses this name twice, in Part II nos. 29 and 37. One drawing stands for both.",
+        "The source gives no plant species. A specialist should confirm which water plant the pattern shows."
       ],
       "culturalReview": "not-reviewed",
       "drawing": { "width": 88, "height": 96 },
       "color": "#3f6b54",
       "importPath": "kbach-khmer/studies/algae-border",
       "exportName": "algaeBorder",
-      "sourceSha256": "62468491ffe893e94e1f98b4334547e7042419cb89b4b987fbb1e0676e097dd7",
-      "definitionSha256": "7056939b614e24f5d8a9fbdbe20bdc2c3c9f92821c409a700fa5278a9afbbb4a"
+      "sourceSha256": "30dbc452fcd16413a8673032f1c4aa827cf910a75fea1815feaaed4c633578a5",
+      "definitionSha256": "0cbf5930eed17f59bf185837622b83783ab453f31dede108ac9f23ea994956ed"
     },
     {
       "id": "vine-flower-border",
@@ -4909,19 +4910,19 @@
     },
     {
       "id": "chapei",
-      "revision": "study-1",
+      "revision": "study-2",
       "kind": "icon",
       "nameEn": "Chapei Dang Veng",
       "nameKm": "ចាប៉ីដងវែង",
       "romanization": "Chapei Dang Veng",
       "aliases": ["chapey", "lute", "music", "ចាប៉ី"],
       "family": "Living heritage",
-      "summary": "The long-necked lute with a rounded body, two strings and a bent-back head with pegs. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+      "summary": "The long-necked lute with a flat round body, two strings, twelve frets, four long pegs and a spade-shaped head. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
-      "source": "New drawing, not traced or copied. Reference for the form: a historical photograph at https://en.wikipedia.org/wiki/Chapei_dang_veng",
+      "source": "New drawing, not traced or copied. Reference for the form: a historical photograph at https://en.wikipedia.org/wiki/Chapei_dang_veng. For the redraw of 31 December 2026, the form was compared by eye with a photograph of 1880 at https://commons.wikimedia.org/wiki/File:Cambodian_musician_playing_Chapey,_1880.jpg. Nothing was traced.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
-      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "32 px",
       "culturalClaims": [
         {
@@ -4938,8 +4939,8 @@
         },
         {
           "kind": "project-choice",
-          "statement": "Fewer frets are drawn than on a real chapei, and the two round flowers on the body are invented.",
-          "source": "Designer's own decision for this drawing, 29 December 2026.",
+          "statement": "The thin line around the edge of the body is added to show its round face.",
+          "source": "Designer's own decision for this drawing, 31 December 2026.",
           "scope": "This drawing only"
         }
       ],
@@ -4952,8 +4953,8 @@
       "color": "#7b4a2b",
       "importPath": "kbach-khmer/studies/chapei",
       "exportName": "chapei",
-      "sourceSha256": "c0aef01e22c029928998b8f6af8b7cd686c1fe859c182bbe471d1d3ab2e3889b",
-      "definitionSha256": "5dc4bb10293bf01aca03bae3dd8a673f2df2a17756c73373662bd75c1096632f"
+      "sourceSha256": "b67d6b9046bd742c69246be5ce7008f7dabffc8f999e4fb90ea648145c775699",
+      "definitionSha256": "a364db85379cc442f463b7a7ccd9b0ecb9b58dfb4ae0a610e7c2450e1e853f48"
     },
     {
       "id": "lkhon-khol-mask",
@@ -5006,19 +5007,19 @@
     },
     {
       "id": "krama",
-      "revision": "study-1",
+      "revision": "study-2",
       "kind": "icon",
       "nameEn": "Krama",
       "nameKm": "ក្រមា",
       "romanization": "Krama",
       "aliases": ["scarf", "kroma", "textile"],
       "family": "Living heritage",
-      "summary": "The checked cotton scarf tied in a loose knot, with fringed ends. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+      "summary": "The checked cotton scarf tied in a loose knot, with checks on the knot, striped ends and a fringe. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
-      "source": "New drawing, not traced or copied. Reference for the form: the general form described at https://en.wikipedia.org/wiki/Krama",
+      "source": "New drawing, not traced or copied. Reference for the form: the general form described at https://en.wikipedia.org/wiki/Krama. For the redraw of 31 December 2026, the form was compared by eye with small photos at https://commons.wikimedia.org/wiki/Category:Krama. Nothing was traced.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
-      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "32 px",
       "culturalClaims": [
         {
@@ -5049,8 +5050,8 @@
       "color": "#2f5a86",
       "importPath": "kbach-khmer/studies/krama",
       "exportName": "krama",
-      "sourceSha256": "aaf3d4c3ee0bf47652e0e53815ab80f805c2c55e83f0fd37037d48312f4a62ae",
-      "definitionSha256": "3ad07de77784c4b8d027ff0e6ab665db8f6ec744f28caf1fed50af1003edb703"
+      "sourceSha256": "ae37e5fa5cf0d3e40ce4f60b4339f5026aa0a322c666438a205131887c93b4b3",
+      "definitionSha256": "15b7e547d9129fe2396aa2f2c37f8a687e924f08b3e635cc3b02c370371ad3a6"
     },
     {
       "id": "musical-kite",

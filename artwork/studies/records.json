@@ -454,19 +454,19 @@
   },
   {
     "id": "lotus-petal-side",
-    "revision": "study-1",
+    "revision": "study-2",
     "kind": "icon",
     "nameEn": "Lotus petal, side view",
     "nameKm": "",
     "romanization": "",
     "aliases": ["side lotus petal"],
     "family": "Kbach Angkor shapes",
-    "summary": "One lotus petal seen from the side, its tip swinging over nested inner petals. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+    "summary": "One lotus petal seen from the side, bending to a flame tip, with hooked tongues along one edge and a small curled tongue at its foot. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
-    "source": "New drawing, not traced or copied. Reference for the form: the blog’s list of basic shapes, which names the lotus petal seen from the side.",
+    "source": "New drawing, not traced or copied. Reference for the form: the blog’s list of basic shapes, which names the lotus petal seen from the side. For the redraw of 31 December 2026, the form was compared by eye with the page on the lotus petal seen from the side at http://websitebook-kbach-khmer.blogspot.com/2017/09/or-tangent-tattoo.html. Nothing was traced.",
     "reuseTerms": "Not decided. Demo and evaluation use only.",
-    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
     "minimumSize": "24 px",
     "culturalClaims": [
       {
@@ -477,8 +477,8 @@
       },
       {
         "kind": "project-choice",
-        "statement": "Four nested petals show the depth of the shape. The number has no claimed meaning.",
-        "source": "Designer's own decision for this drawing, 29 December 2026.",
+        "statement": "Two hooks on the edge and one small tongue at the foot are used here. The numbers have no claimed meaning.",
+        "source": "Designer's own decision for this drawing, 31 December 2026.",
         "scope": "This drawing only"
       }
     ],
@@ -1324,19 +1324,19 @@
   },
   {
     "id": "algae-border",
-    "revision": "study-1",
+    "revision": "study-2",
     "kind": "horizontal-border",
     "nameEn": "Algae border",
     "nameKm": "ក្បាច់ផ្កាសារ៉ាយ",
     "romanization": "Kbach Phka Saray",
     "aliases": ["water weed", "fresh-water algae"],
     "family": "Flower forms",
-    "summary": "Branching water weed with small bubbles. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+    "summary": "Waving stems of water weed with narrow leaves and small three-petalled flowers, with a few bubbles. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
-    "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked.",
+    "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked. For the redraw of 31 December 2026, the plant form was compared by eye with small photos of one common water weed at https://commons.wikimedia.org/wiki/Category:Hydrilla_verticillata. The source does not say which plant is meant. Nothing was traced.",
     "reuseTerms": "Not decided. Demo and evaluation use only.",
-    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
     "minimumSize": "64 px per repeat",
     "culturalClaims": [
       {
@@ -1353,7 +1353,8 @@
       }
     ],
     "openQuestions": [
-      "The book uses this name twice, in Part II nos. 29 and 37. One drawing stands for both."
+      "The book uses this name twice, in Part II nos. 29 and 37. One drawing stands for both.",
+      "The source gives no plant species. A specialist should confirm which water plant the pattern shows."
     ],
     "culturalReview": "not-reviewed"
   },
@@ -4246,19 +4247,19 @@
   },
   {
     "id": "chapei",
-    "revision": "study-1",
+    "revision": "study-2",
     "kind": "icon",
     "nameEn": "Chapei Dang Veng",
     "nameKm": "ចាប៉ីដងវែង",
     "romanization": "Chapei Dang Veng",
     "aliases": ["chapey", "lute", "music", "ចាប៉ី"],
     "family": "Living heritage",
-    "summary": "The long-necked lute with a rounded body, two strings and a bent-back head with pegs. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+    "summary": "The long-necked lute with a flat round body, two strings, twelve frets, four long pegs and a spade-shaped head. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
-    "source": "New drawing, not traced or copied. Reference for the form: a historical photograph at https://en.wikipedia.org/wiki/Chapei_dang_veng",
+    "source": "New drawing, not traced or copied. Reference for the form: a historical photograph at https://en.wikipedia.org/wiki/Chapei_dang_veng. For the redraw of 31 December 2026, the form was compared by eye with a photograph of 1880 at https://commons.wikimedia.org/wiki/File:Cambodian_musician_playing_Chapey,_1880.jpg. Nothing was traced.",
     "reuseTerms": "Not decided. Demo and evaluation use only.",
-    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
     "minimumSize": "32 px",
     "culturalClaims": [
       {
@@ -4275,8 +4276,8 @@
       },
       {
         "kind": "project-choice",
-        "statement": "Fewer frets are drawn than on a real chapei, and the two round flowers on the body are invented.",
-        "source": "Designer's own decision for this drawing, 29 December 2026.",
+        "statement": "The thin line around the edge of the body is added to show its round face.",
+        "source": "Designer's own decision for this drawing, 31 December 2026.",
         "scope": "This drawing only"
       }
     ],
@@ -4329,19 +4330,19 @@
   },
   {
     "id": "krama",
-    "revision": "study-1",
+    "revision": "study-2",
     "kind": "icon",
     "nameEn": "Krama",
     "nameKm": "ក្រមា",
     "romanization": "Krama",
     "aliases": ["scarf", "kroma", "textile"],
     "family": "Living heritage",
-    "summary": "The checked cotton scarf tied in a loose knot, with fringed ends. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+    "summary": "The checked cotton scarf tied in a loose knot, with checks on the knot, striped ends and a fringe. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
-    "source": "New drawing, not traced or copied. Reference for the form: the general form described at https://en.wikipedia.org/wiki/Krama",
+    "source": "New drawing, not traced or copied. Reference for the form: the general form described at https://en.wikipedia.org/wiki/Krama. For the redraw of 31 December 2026, the form was compared by eye with small photos at https://commons.wikimedia.org/wiki/Category:Krama. Nothing was traced.",
     "reuseTerms": "Not decided. Demo and evaluation use only.",
-    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
     "minimumSize": "32 px",
     "culturalClaims": [
       {
