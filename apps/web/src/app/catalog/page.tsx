@@ -152,6 +152,7 @@ export default async function CatalogPage({
 }) {
   const t = await getTranslations("catalog");
   const filters = filtersFromParams(toParams(await searchParams));
+  const query = filters.query.trim();
   const [published, categories] = await Promise.all([loadPublished(filters), filledCategories()]);
 
   // The API already applied the review filter to this page.
@@ -198,7 +199,14 @@ export default async function CatalogPage({
                 <StateMessage title={t("unavailable.title")}>
                   <p>{t("unavailable.text")}</p>
                   <PublicApiError code={published.code} message={published.message}>
-                    <Link className={buttonClass("secondary")} href="/docs/studies">
+                    <Link
+                      className={buttonClass("secondary")}
+                      href={
+                        query
+                          ? `/docs/studies?${new URLSearchParams({ q: query })}`
+                          : "/docs/studies"
+                      }
+                    >
                       {t("empty.studies")}
                     </Link>
                   </PublicApiError>
