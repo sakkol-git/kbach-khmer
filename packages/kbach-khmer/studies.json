@@ -4570,7 +4570,7 @@
       "romanization": "Troyong",
       "aliases": ["national bird", "thaumatibis gigantea"],
       "family": "National symbols",
-      "summary": "The large wading bird in profile, with a long down-curved bill, a banded bare neck and a wing of layered feathers. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+      "summary": "The large wading bird in profile, with a long down-curved bill, a long banded bare neck and a wing of layered feathers. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
       "source": "New drawing, not traced or copied. Reference for the form: an illustration at https://en.wikipedia.org/wiki/Giant_ibis",
@@ -4604,8 +4604,8 @@
       "color": "#4d5a4a",
       "importPath": "kbach-khmer/studies/giant-ibis",
       "exportName": "giantIbis",
-      "sourceSha256": "e95fe15e6ab05427a88af5bbd5acc15d071c0ddd857dc858661ddae806071b18",
-      "definitionSha256": "26c7eed07fe4ac6e14d07fd16610a44bd4087cdfd58e324901420386279521af"
+      "sourceSha256": "65e5ad3309f798c07c73808cec982c6aeb0e4a88ec53cf7bd653cc3c6772a15a",
+      "definitionSha256": "0dd0ff5053a34b6f74f5b01bf59349dba20b486c965d230db4dfda4dd1ee0df6"
     },
     {
       "id": "royal-turtle",
@@ -4664,7 +4664,7 @@
       "romanization": "Trey Kol Reang",
       "aliases": ["national fish", "catlocarpio siamensis"],
       "family": "National symbols",
-      "summary": "The great Mekong fish in profile, with a very large head and rows of big scales. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+      "summary": "The great Mekong fish in profile, with a very large head, a low eye, rows of big scales, one short back fin and a forked tail. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
       "source": "New drawing, not traced or copied. Reference for the form: a photograph at https://en.wikipedia.org/wiki/Giant_barb. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
@@ -4680,8 +4680,8 @@
         },
         {
           "kind": "project-choice",
-          "statement": "The fins are drawn as flame-like points to match the other studies.",
-          "source": "Designer's own decision for this drawing, 29 December 2026.",
+          "statement": "The back and belly fins are drawn as flame-like points to match the other studies.",
+          "source": "Designer's own decision for this drawing, 31 December 2026.",
           "scope": "This drawing only"
         }
       ],
@@ -4692,8 +4692,8 @@
       "color": "#2f5a68",
       "importPath": "kbach-khmer/studies/giant-barb",
       "exportName": "giantBarb",
-      "sourceSha256": "f590a718a737715ae0ba93ae90d98dd4a4e8c9d609960899cb718423d2664032",
-      "definitionSha256": "fc7634e0c5561c9cc0026d862106b30a9847019f1742eff4334ed136ea671eeb"
+      "sourceSha256": "0c1f24a1d039c40b8e3a26709caede106960792579103d7a7876db089b90534d",
+      "definitionSha256": "58875abf053a99145861835c71520427d1bc620e334746e884bf81c996797ea4"
     },
     {
       "id": "sugar-palm",

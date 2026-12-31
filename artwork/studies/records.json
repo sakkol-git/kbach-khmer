@@ -3955,7 +3955,7 @@
     "romanization": "Troyong",
     "aliases": ["national bird", "thaumatibis gigantea"],
     "family": "National symbols",
-    "summary": "The large wading bird in profile, with a long down-curved bill, a banded bare neck and a wing of layered feathers. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+    "summary": "The large wading bird in profile, with a long down-curved bill, a long banded bare neck and a wing of layered feathers. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
     "source": "New drawing, not traced or copied. Reference for the form: an illustration at https://en.wikipedia.org/wiki/Giant_ibis",
@@ -4037,7 +4037,7 @@
     "romanization": "Trey Kol Reang",
     "aliases": ["national fish", "catlocarpio siamensis"],
     "family": "National symbols",
-    "summary": "The great Mekong fish in profile, with a very large head and rows of big scales. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+    "summary": "The great Mekong fish in profile, with a very large head, a low eye, rows of big scales, one short back fin and a forked tail. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
     "source": "New drawing, not traced or copied. Reference for the form: a photograph at https://en.wikipedia.org/wiki/Giant_barb. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
@@ -4053,8 +4053,8 @@
       },
       {
         "kind": "project-choice",
-        "statement": "The fins are drawn as flame-like points to match the other studies.",
-        "source": "Designer's own decision for this drawing, 29 December 2026.",
+        "statement": "The back and belly fins are drawn as flame-like points to match the other studies.",
+        "source": "Designer's own decision for this drawing, 31 December 2026.",
         "scope": "This drawing only"
       }
     ],
