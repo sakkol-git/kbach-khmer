@@ -2064,10 +2064,10 @@
       "romanization": "Kbach Krachab",
       "aliases": ["water caltrop", "ផ្កាក្រចាប់"],
       "family": "Flower forms",
-      "summary": "A four-petal flower in a ring of eight toothed floating leaves. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+      "summary": "A four-petal flower with four stamens in a floating rosette of diamond-shaped, toothed leaves. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
-      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
+      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced. For the redraw of 31 December 2026, the plant form was compared by eye with the photos and plate at https://en.wikipedia.org/wiki/Water_caltrop. Nothing was traced.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
       "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "32 px",
@@ -2094,8 +2094,8 @@
       "color": "#326453",
       "importPath": "kbach-khmer/studies/water-chestnut-flower",
       "exportName": "waterChestnutFlower",
-      "sourceSha256": "cc0f0cc3f00557053dac5f80fee5eb46726053c4a8368cc65608e7b5bfc17bc3",
-      "definitionSha256": "91598d8ee1d5b1b6a8e68c6c03e5284bdc783f74c827d9096b88dd1b7a237978"
+      "sourceSha256": "2077db838d46e8024833402e5b644e64ade88163d7672955b57cab1df2c0cc1a",
+      "definitionSha256": "2120a778e7832f50fc90e6e03738448762a5ddbc947c5be31dc124a7402c3d8a"
     },
     {
       "id": "kapok-flower",
@@ -2188,10 +2188,10 @@
       "romanization": "Kbach Phka Reang",
       "aliases": ["reang flower"],
       "family": "Flower forms",
-      "summary": "Four petals inside a burst of long stamens. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+      "summary": "A flower hanging from a twig, with four small petals above a full tassel of long stamens, between leaves and buds. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
-      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
+      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced. For the redraw of 31 December 2026, the plant form was compared by eye with small photos at https://commons.wikimedia.org/wiki/Category:Barringtonia_acutangula. Nothing was traced.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
       "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "48 px",
@@ -2204,8 +2204,8 @@
         },
         {
           "kind": "project-choice",
-          "statement": "Stamens of two lengths make the burst lighter at the edge.",
-          "source": "Designer's own decision for this drawing, 29 December 2026.",
+          "statement": "One large flower is shown instead of the long hanging string of flowers, so that it stays clear at small sizes.",
+          "source": "Designer's own decision for this drawing, 31 December 2026.",
           "scope": "This drawing only"
         }
       ],
@@ -2216,8 +2216,8 @@
       "color": "#b5462f",
       "importPath": "kbach-khmer/studies/barringtonia-flower",
       "exportName": "barringtoniaFlower",
-      "sourceSha256": "69c998186cfe860811245e020f8ff43d4ad0c730be2c14946457e439ea77d92c",
-      "definitionSha256": "6ef1faafdffdcc0cabc43a1164d6322ec90c2d5db5153d4a787bd19be98afbf8"
+      "sourceSha256": "0e3de3884acedcc73b533948909cffed5454dcb4a267efe01a266eedffea31d2",
+      "definitionSha256": "6fb3b3e9a43a8b0cadafbe564dc957f262e7a41811d62aa4e5897fb76ba12d57"
     },
     {
       "id": "pumpkin-flower",
@@ -2645,10 +2645,10 @@
       "romanization": "Kbach Phka Pramoy Damrey",
       "aliases": ["pramoy damrey", "martynia"],
       "family": "Flower forms",
-      "summary": "A stem that curls like an elephant’s trunk, with buds along its outer side. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+      "summary": "A thick stem that curls like an elephant’s trunk, with small five-petal flowers along its outer side and broad leaves at its foot. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
-      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
+      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced. For the redraw of 31 December 2026, the curled flower stem was compared by eye with small photos of another plant, at https://commons.wikimedia.org/wiki/Category:Heliotropium_indicum. This does not claim that the Khmer name means that plant. Nothing was traced.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
       "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "32 px",
@@ -2675,8 +2675,8 @@
       "color": "#8b5e34",
       "importPath": "kbach-khmer/studies/elephant-trunk-flower",
       "exportName": "elephantTrunkFlower",
-      "sourceSha256": "56fa2a993129d5cf66365c3b19d7207df7a6ef48ad58cf798b2470db363f0df8",
-      "definitionSha256": "8954ebf56802992610e65f4fa3747d3cdf413d5f45a08a30035fbf85ab65bf0f"
+      "sourceSha256": "7283a248b968dcc55a719ae4badd12668e2535994ba3557e03bcecfc160c1a3b",
+      "definitionSha256": "a2f00178320386dc25189ee7c2436ba583f1b710964b6d7df19dfbc00b9b90f6"
     },
     {
       "id": "caper-flower",
@@ -3141,7 +3141,7 @@
       "romanization": "Kbach Sarpeusot",
       "aliases": ["umbel flower"],
       "family": "Flower forms",
-      "summary": "Eight stems in a circle, each ending in a small fan of dots. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+      "summary": "Eight stems in a circle around a ring of leaves, each ending in a small fan of flowers. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
       "source": "New drawing, not traced or copied. Reference for the form: the French name, and the plate for this pattern, which was looked at for its general type only. It was not traced or copied. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
@@ -3171,8 +3171,8 @@
       "color": "#2f4b7c",
       "importPath": "kbach-khmer/studies/sarpeusot-umbel",
       "exportName": "sarpeusotUmbel",
-      "sourceSha256": "b615cc5d02fc7d3dee3478c2d27fc7201e08c20a62492047335c0d330cbb345b",
-      "definitionSha256": "d889df609e1130450b0c1c9a1fe6cc437ac79b981abcc48e00932c83f40be81f"
+      "sourceSha256": "00f4c27b87666c3d0ba32dffe745aa9e7ee59ccc935c69318041c80b6316985e",
+      "definitionSha256": "c816dbfb7b0f1eb5632841b16f681afc7755c629df383a2fc3fd5fc0df95b68b"
     },
     {
       "id": "hibiscus-flower",
