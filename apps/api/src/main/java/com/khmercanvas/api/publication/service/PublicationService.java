@@ -82,7 +82,7 @@ public class PublicationService {
             status -> {
               Application application =
                   applications.findById(id).orElseThrow(() -> ApplicationChanges.notFound(id));
-              permissions.requireChange(PUBLISHER, application);
+              permissions.requireChange(PUBLISHER, application, number);
               ApplicationRevision revision = LifecycleRules.requireCurrent(application, expected, number);
               requirePublishable(application, revision);
               return new Prepared(

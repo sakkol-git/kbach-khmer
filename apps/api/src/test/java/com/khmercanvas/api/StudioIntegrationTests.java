@@ -324,6 +324,48 @@ class StudioIntegrationTests extends IntegrationTest {
     assertThat(events.toString()).contains("changes-requested", "approved", "published");
   }
 
+  @Test
+  void whoeverActsSecondIsToldThatTheRecordChanged() {
+    Http artist = login(designer);
+    Http critic = login(reviewer);
+    Http elder = login(culturalReviewer);
+    Http editor = login(publisher);
+    Workflow design = new Workflow(artist);
+    String id = uniqueId("second");
+    JsonNode artwork = design.artwork(Workflow.icon(id, 5), "icon");
+    var draft = design.create(id, "icon");
+    // Nobody but the owner learns anything about a draft.
+    assertThat(critic.post(path(id, 1) + "/approve", Map.of("expectedVersion", version(draft))).status()).isEqualTo(403);
+    var submitted = design.submit(id, 1, version(draft), fields("icon", artwork));
+    assertThat(elder.post(path(id, 1) + "/cultural-review", Workflow.culturalDecision(version(submitted))).status())
+        .isEqualTo(403);
+
+    // The same request again stands for a second person, or a second tab, with the same page open.
+    var approval = Map.of("expectedVersion", version(submitted), "note", "Fine.");
+    var approved = design.ok(critic.post(path(id, 1) + "/approve", approval));
+    assertChanged(critic.post(path(id, 1) + "/approve", approval));
+    assertChanged(critic.post(path(id, 1) + "/request-changes",
+        Map.of("expectedVersion", version(submitted), "reason", "Make the circle smaller.")));
+
+    var decision = Workflow.culturalDecision(version(approved));
+    var cleared = design.ok(elder.post(path(id, 1) + "/cultural-review", decision));
+    assertChanged(elder.post(path(id, 1) + "/cultural-review", decision));
+
+    var publication = Map.of("expectedVersion", version(cleared));
+    var published = design.ok(editor.post(path(id, 1) + "/publish", publication));
+    design.startRevision(id, 1, version(published));
+    assertChanged(editor.post(path(id, 1) + "/publish", publication));
+    // Not even its publisher learns anything about the new draft.
+    assertThat(editor.post(path(id, 2) + "/publish", publication).status()).isEqualTo(403);
+  }
+
+  /** The answer says to reload, and nothing about a record that this member can no longer open. */
+  private static void assertChanged(Http.Response response) {
+    assertThat(response.status()).as(String.valueOf(response.body())).isEqualTo(409);
+    assertThat(response.code()).isEqualTo("STALE");
+    assertThat(response.body().get("message").asString()).doesNotContain("version", "revision");
+  }
+
   private Http newSession() {
     Http browser = http.browser();
     return browser.withHeader(CSRF, browser.get(SESSION).body().get("csrfToken").asString());

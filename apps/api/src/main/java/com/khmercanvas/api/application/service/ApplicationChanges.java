@@ -46,7 +46,7 @@ public class ApplicationChanges {
     return tx.execute(
         status -> {
           Application application = applications.findForUpdate(id).orElseThrow(() -> notFound(id));
-          permissions.requireChange(role, application);
+          permissions.requireChange(role, application, revisionNumber);
           ApplicationRevision revision =
               LifecycleRules.requireCurrent(application, expectedVersion, revisionNumber);
           change.accept(application, revision);
