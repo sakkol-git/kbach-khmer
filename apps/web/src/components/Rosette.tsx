@@ -1,7 +1,10 @@
-/** Original geometric brand mark, independent of the catalog and its review process. */
-export function Rosette({ className }: { readonly className?: string }) {
+/** The width and height of `RosetteShape`, which is centered on 0, 0. */
+export const ROSETTE_BOX = 64;
+
+/** The mark's shapes, for use inside another drawing. */
+export function RosetteShape() {
   return (
-    <svg className={className} viewBox="-32 -32 64 64" aria-hidden="true" fill="currentColor">
+    <>
       {Array.from({ length: 8 }, (_, i) => (
         <g key={i} transform={`rotate(${45 * i})`}>
           <path
@@ -12,6 +15,15 @@ export function Rosette({ className }: { readonly className?: string }) {
         </g>
       ))}
       <circle r="5" />
+    </>
+  );
+}
+
+/** Original geometric brand mark, independent of the catalog and its review process. */
+export function Rosette({ className }: { readonly className?: string }) {
+  return (
+    <svg className={className} viewBox="-32 -32 64 64" aria-hidden="true" fill="currentColor">
+      <RosetteShape />
     </svg>
   );
 }
