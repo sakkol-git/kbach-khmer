@@ -76,7 +76,7 @@ export function QuickPreview({
       <dialog
         ref={dialog}
         aria-labelledby={title}
-        className="m-auto w-[92vw] max-w-sm rounded-panel bg-bg p-5 text-fg shadow-float"
+        className="m-auto w-[92vw] max-w-sm rounded-panel border border-border bg-bg p-5 text-fg shadow-float"
         onClick={(e) => {
           if (e.target === dialog.current) e.currentTarget.close();
         }}
