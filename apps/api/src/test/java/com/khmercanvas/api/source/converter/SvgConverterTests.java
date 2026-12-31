@@ -103,6 +103,21 @@ class SvgConverterTests {
     assertThat(Duration.ofNanos(System.nanoTime() - started)).isLessThan(Duration.ofSeconds(4));
   }
 
+  @Test
+  void aRunThatNeverReadsALargeFileIsStoppedToo() throws Exception {
+    // The file is larger than the pipe to the process, so writing it waits for a reader.
+    Path stuck = temp.resolve("stuck-node");
+    Files.writeString(stuck, "#!/bin/sh\nexec sleep 5\n");
+    Files.setPosixFilePermissions(stuck, PosixFilePermissions.fromString("rwx------"));
+    SvgConverter converter = converter(stuck.toString(), BRIDGE, Duration.ofMillis(500), 1, DataSize.ofMegabytes(4));
+    // The second run shows that the first gave its slot back.
+    for (int run = 0; run < 2; run++) {
+      long started = System.nanoTime();
+      assertCode(() -> converter.convert(new byte[250_000], AssetType.ICON), ErrorCode.CONVERTER_FAILED);
+      assertThat(Duration.ofNanos(System.nanoTime() - started)).isLessThan(Duration.ofSeconds(3));
+    }
+  }
+
   private static void assertCode(Runnable call, ErrorCode code) {
     assertThatThrownBy(call::run)
         .isInstanceOfSatisfying(ApiException.class, e -> assertThat(e.code()).isEqualTo(code));

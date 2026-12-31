@@ -60,6 +60,33 @@ class ProductionProfileIntegrationTests extends IntegrationTest {
     }
   }
 
+  @Test
+  void uptimeChecksCanAskForHeadersOnly() {
+    assertThat(head("/api/public/assets")).isEqualTo(200);
+    assertThat(head("/api/public/assets/not-published")).isEqualTo(404);
+    // Everything else stays closed.
+    for (String path : List.of("/api/applications", "/api/sources/abc", "/api/studio/members")) {
+      assertThat(head(path)).as(path).isEqualTo(401);
+    }
+  }
+
+  @Test
+  void answersInJsonWhateverTheCallerPrefers() {
+    for (String accept : List.of("application/xml", "image/svg+xml", "text/html", "nonsense")) {
+      var caller = http.withHeader("Accept", accept);
+      var list = caller.get("/api/public/assets");
+      assertThat(list.status()).as(accept).isEqualTo(200);
+      assertThat(list.header("Content-Type")).isEqualTo("application/json");
+      var missing = caller.get("/api/public/assets/not-published");
+      assertThat(missing.status()).as(accept).isEqualTo(404);
+      assertThat(missing.code()).isEqualTo("NOT_FOUND");
+    }
+  }
+
+  private int head(String path) {
+    return http.raw("HEAD", path, "application/json", new byte[0]).status();
+  }
+
   private HttpResponse<Void> from(String origin, String method, String path) throws IOException, InterruptedException {
     var request = HttpRequest.newBuilder(URI.create("http://localhost:" + port + path))
         .method(method, HttpRequest.BodyPublishers.noBody())

@@ -1,5 +1,5 @@
 import { TECHNICAL_LIMITS, type Drawing } from "./contract.js";
-import { KbachKhmerError } from "./errors.js";
+import { KbachKhmerError, shown } from "./errors.js";
 import { toCssDataUrl } from "./format.js";
 import { readOptions, resolveColor } from "./options.js";
 import { drawingSvg } from "./svg.js";
@@ -14,7 +14,7 @@ export interface RenderDrawingOptions {
    * follows from the drawing area's aspect ratio. Defaults to the drawing
    * area's width in user units.
    */
-  width?: number;
+  width?: number | undefined;
 }
 
 /** Result of {@link renderDrawing}: one standalone, decorative SVG. */
@@ -24,7 +24,11 @@ export interface DrawingRender {
   readonly width: number;
   readonly height: number;
   readonly svg: string;
-  /** The same SVG as a self-contained CSS `url("data:...")` value. */
+  /**
+   * The same SVG as a self-contained CSS `url("data:...")` value, for example
+   * for `background-image`. It is not an address: for an `<img>`, use
+   * `data:image/svg+xml,${encodeURIComponent(svg)}`.
+   */
   readonly dataUrl: string;
 }
 
@@ -51,7 +55,7 @@ export function renderDrawing(drawing: Drawing, options: RenderDrawingOptions): 
     throw new KbachKhmerError(
       "INVALID_OPTION",
       "options.width",
-      `must be a number of CSS pixels greater than 0 and at most ${max}; received ${String(width)}`,
+      `must be a number of CSS pixels greater than 0 and at most ${max}; received ${shown(width)}`,
     );
   }
   const height = (width * valid.height) / valid.width;

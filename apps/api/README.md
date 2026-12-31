@@ -483,7 +483,7 @@ Khmer. The API does not translate and does not read `Accept-Language`.
 | `FORBIDDEN`              | 403  | Insufficient access or missing CSRF token                                                                                                                  |
 | `IDENTITY_UNAVAILABLE`   | 503  | Simulator exchange failed                                                                                                                                  |
 | `VALIDATION`             | 422  | Invalid or missing fields (`fieldErrors`), artwork problems (`fieldErrors.artwork`, and `issues` from the importer), bad paging or filter values, taken ID |
-| `STALE`                  | 409  | `expectedVersion` or the revision number is not current. Nothing was changed                                                                               |
+| `STALE`                  | 409  | `expectedVersion` or the revision number is not current, or someone already did this step. Nothing was changed                                             |
 | `INVALID_STATE`          | 409  | The action does not apply to the revision's status (e.g. publishing twice, or before a cultural approval)                                                  |
 | `NOT_FOUND`              | 404  | Unknown ID or revision; any unpublished asset on a public endpoint                                                                                         |
 | `BAD_REQUEST`            | 400  | Malformed JSON, missing multipart part                                                                                                                     |
@@ -524,7 +524,7 @@ Every publication needs a recorded cultural approval as well as the technical on
 - After technical approval the revision keeps the status `approved` and waits in the cultural
   review queue. `culturallyApprovedAt` is null until the approval is recorded.
 - `decision` is `approved` or `changes-requested`. Both need the reviewer's name and a decision date
-  that is not in the future. An approval also needs `evidence`, which says where the decision can be
+  from 2000 to today. An approval also needs `evidence`, which says where the decision can be
   checked. A change request needs a `note` for the designer and sends the revision back as
   `changes-requested`.
 - A member with the `CULTURAL_REVIEWER` role may record the decision of a reviewer who does not use
@@ -621,6 +621,8 @@ CORS allows `http://localhost:3000` (`khmercanvas.cors.allowed-origins`) for `/a
 published catalog, `GET /api/public/assets` and `GET /api/public/assets/{id}`, is the exception: any
 website may read it, without cookies, so developers can draw published pieces on their own sites. JSON
 bodies are limited to 2 MB and multipart requests to 300 KB.
+
+JSON answers over 2 KB are compressed with gzip for clients that accept it.
 
 ### The website
 

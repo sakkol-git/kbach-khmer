@@ -34,6 +34,10 @@ public final class PageQuery {
   public static String search(String q) {
     if (q == null || q.isBlank()) return null;
     String text = java.text.Normalizer.normalize(q.trim(), java.text.Normalizer.Form.NFC);
+    // PostgreSQL cannot hold this character, so the query itself would fail.
+    if (text.indexOf('\0') >= 0) {
+      throw ApiException.field("q", FieldErrorCode.CONTROL_CHARACTERS, "Remove control characters.");
+    }
     if (text.length() > MAX_SEARCH_LENGTH) {
       throw ApiException.field(
           "q", FieldErrorCode.TOO_LONG, "Use at most " + MAX_SEARCH_LENGTH + " characters.");

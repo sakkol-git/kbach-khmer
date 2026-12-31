@@ -22,6 +22,16 @@ validated data. It is made for Khmer ornament in digital interfaces.
 npm install kbach-khmer
 ```
 
+Vite, webpack, Next.js, Vitest and Node.js ES modules need no extra setup. The
+package has ES modules only, so these need one step:
+
+- **A CommonJS file.** `require` does not find the package. Inside an `async`
+  function, use `const { renderBorder } = await import("kbach-khmer");`.
+- **TypeScript.** Set `moduleResolution` to `bundler`, `node16` or `nodenext`. The
+  older `node` and `node10` do not find the package.
+- **Jest.** Put `"type": "module"` in your `package.json` and start Jest with
+  `node --experimental-vm-modules node_modules/jest/bin/jest.js`.
+
 ## Entry points
 
 | Import path                         | Contents                                                          |
@@ -38,6 +48,12 @@ asset has been released yet. Other paths inside the package are not importable.
 
 ## Usage
 
+Put an empty element where the border goes:
+
+```html
+<div class="page-border"></div>
+```
+
 ```js
 import { renderBorder } from "kbach-khmer";
 // An AI-drawn study that no specialist has reviewed.
@@ -48,6 +64,7 @@ const border = renderBorder(kbachAngkorBorder, {
   motifSize: 96,
 });
 
+const element = document.querySelector(".page-border");
 element.style.backgroundImage = border.backgroundImage;
 element.style.backgroundRepeat = border.backgroundRepeat; // "repeat-x"
 element.style.backgroundSize = border.backgroundSize; // "96px 124px"
@@ -59,13 +76,18 @@ element.setAttribute("aria-hidden", "true"); // the border is decorative
 Or use the declaration block directly, for example in server-rendered HTML:
 
 ```js
-const css = `.page-border { ${border.cssText} }`;
+import { renderBorder } from "kbach-khmer";
+import { kbachAngkorBorder } from "kbach-khmer/studies/kbach-angkor-border";
+
+const { cssText } = renderBorder(kbachAngkorBorder);
+const css = `.page-border { ${cssText} }`;
 ```
 
 Export a complete border as a standalone SVG file:
 
 ```js
 import { exportBorderSvg } from "kbach-khmer";
+import { kbachAngkorBorder } from "kbach-khmer/studies/kbach-angkor-border";
 
 const file = exportBorderSvg(kbachAngkorBorder, { color: "#8B5E34", width: 1280 });
 // file.svg       — complete SVG document, 1280 × 120 px
@@ -73,15 +95,125 @@ const file = exportBorderSvg(kbachAngkorBorder, { color: "#8B5E34", width: 1280 
 // file.mimeType  — "image/svg+xml"
 ```
 
-Fill a surface with a pattern:
+Fill a surface with a pattern. It lies behind what the element contains:
+
+```html
+<section class="page-pattern">Your content</section>
+```
 
 ```js
 import { exportPatternSvg, renderPattern } from "kbach-khmer";
 import { jasmineNetPattern } from "kbach-khmer/studies/jasmine-net-pattern";
 
+const element = document.querySelector(".page-pattern");
 element.style.cssText += renderPattern(jasmineNetPattern, { motifSize: 72 }).cssText;
 
+// Or save a filled area as an SVG file:
 const area = exportPatternSvg(jasmineNetPattern, { width: 1280, height: 720 });
+```
+
+### React, Next.js and Vue
+
+Rendering only makes text, so it also works on a server. This React file needs no
+`"use client"` in Next.js:
+
+```jsx
+import { renderBorder, renderIcon } from "kbach-khmer";
+import { kbachAngkorBorder } from "kbach-khmer/studies/kbach-angkor-border";
+import { romduol } from "kbach-khmer/studies/romduol";
+
+const border = renderBorder(kbachAngkorBorder, { motifSize: 96 });
+const icon = renderIcon(romduol, { size: 48 });
+
+export function PageBorder() {
+  return (
+    <div
+      aria-hidden="true"
+      style={{
+        backgroundImage: border.backgroundImage,
+        backgroundRepeat: border.backgroundRepeat,
+        backgroundSize: border.backgroundSize,
+        backgroundPosition: border.backgroundPosition,
+        height: border.height,
+      }}
+    />
+  );
+}
+
+export function RomduolIcon() {
+  return <span dangerouslySetInnerHTML={{ __html: icon.svg }} />;
+}
+```
+
+The same in Vue:
+
+```vue
+<script setup>
+import { renderBorder, renderIcon } from "kbach-khmer";
+import { kbachAngkorBorder } from "kbach-khmer/studies/kbach-angkor-border";
+import { romduol } from "kbach-khmer/studies/romduol";
+
+const { cssText } = renderBorder(kbachAngkorBorder, { motifSize: 96 });
+const { svg } = renderIcon(romduol, { size: 48 });
+</script>
+
+<template>
+  <div aria-hidden="true" :style="cssText"></div>
+  <span v-html="svg"></span>
+</template>
+```
+
+Loaders go on the page like icons. The SVG text is safe to insert: it holds only
+checked numbers and colors, and your `label` is escaped. If the color or size can
+change, call the render function inside the component, in `useMemo` or `computed`.
+
+### A page without a build step
+
+Import from a CDN, such as esm.sh. The browser downloads only the ornaments that
+you name:
+
+```html
+<!doctype html>
+<div class="page-border" aria-hidden="true"></div>
+
+<script type="module">
+  import { renderBorder } from "https://esm.sh/kbach-khmer@0.2.0";
+  import { kbachAngkorBorder } from "https://esm.sh/kbach-khmer@0.2.0/studies/kbach-angkor-border";
+
+  const { cssText } = renderBorder(kbachAngkorBorder, { motifSize: 96 });
+  document.querySelector(".page-border").style.cssText = cssText;
+</script>
+```
+
+### Colors that follow your theme
+
+The `color` option takes one fixed `#RRGGBB` color. To follow the text color, for
+example in a dark theme, let CSS color the drawing.
+
+An icon or a loader inside the page needs one rule:
+
+```css
+.icon path {
+  fill: currentColor;
+}
+```
+
+A border or a pattern becomes a mask, which shows the element's background color
+only where the drawing is:
+
+```js
+import { renderBorder } from "kbach-khmer";
+import { kbachAngkorBorder } from "kbach-khmer/studies/kbach-angkor-border";
+
+const border = renderBorder(kbachAngkorBorder, { motifSize: 96 });
+
+const element = document.querySelector(".page-border");
+element.style.backgroundColor = "currentColor";
+element.style.maskImage = border.backgroundImage;
+element.style.maskRepeat = border.backgroundRepeat;
+element.style.maskSize = border.backgroundSize;
+element.style.maskPosition = border.backgroundPosition;
+element.style.height = border.height;
 ```
 
 ### Border or pattern?
@@ -269,9 +401,15 @@ on npm and come with the next version.
 | `naga-loader`        | `nagaLoader`       | Naga progress loader   | Yes            | 160 px wide   |
 | `vine-loader`        | `vineLoader`       | Running vine loader    | No             | 120 px wide   |
 
+```html
+<div class="loader"></div>
+```
+
 ```js
 import { renderLoader } from "kbach-khmer";
 import { petalRingLoader } from "kbach-khmer/loaders/petal-ring-loader";
+
+const element = document.querySelector(".loader");
 
 // While you do not know how long it takes:
 element.innerHTML = renderLoader(petalRingLoader, { label: "Loading" }).svg;
@@ -293,10 +431,10 @@ SVG file or its record in `artwork/loaders/`, then run `pnpm build:loaders`.
 
 Renders **one repeat tile** and the CSS values that repeat it horizontally.
 
-| Option      | Type     | Default              | Rule                                                                                                                              |
-| ----------- | -------- | -------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `color`     | `string` | asset default color  | Exactly `#RRGGBB` hex (case-insensitive). Named colors, `#RGB`, alpha and functional notations are not supported in this version. |
-| `motifSize` | `number` | asset default (`48`) | Width of **one repeat unit in CSS pixels**. Finite, fractions allowed, within the asset's `motifSize.min`–`max`.                  |
+| Option      | Type     | Default              | Rule                                                                                                                                                                                                 |
+| ----------- | -------- | -------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `color`     | `string` | asset default color  | Exactly `#RRGGBB` hex (case-insensitive). Named colors, `#RGB`, alpha and functional notations are not supported in this version. CSS can still [follow your theme](#colors-that-follow-your-theme). |
+| `motifSize` | `number` | asset default (`48`) | Width of **one repeat unit in CSS pixels**. Finite, fractions allowed, within the asset's `motifSize.min`–`max`.                                                                                     |
 
 Height is always derived from the repeat unit's aspect ratio:
 `tileHeight = motifSize × repeatUnit.height / repeatUnit.width`.
@@ -390,6 +528,21 @@ The result contains `svg`, `dataUrl` (a CSS `url("data:…")` value), `size`,
 `width`, `height`, `color`, `purpose`, `assetId`, `revision`, `mimeType` and a
 deterministic `fileName`.
 
+`dataUrl` is for CSS, such as `background-image`. For an `<img>`, make the address
+from `svg`. This works for loaders too:
+
+```js
+import { renderIcon } from "kbach-khmer";
+import { romduol } from "kbach-khmer/studies/romduol";
+
+const { svg } = renderIcon(romduol, { size: 48 });
+
+const image = document.createElement("img");
+image.src = `data:image/svg+xml,${encodeURIComponent(svg)}`;
+image.alt = ""; // decorative
+document.body.append(image);
+```
+
 ### `renderLoader(asset, options?) → LoaderRender`
 
 Renders a loading animation as one standalone SVG.
@@ -479,6 +632,9 @@ a readable `message`:
 | `UNSUPPORTED_SCHEMA_VERSION` | An asset `schemaVersion` other than `1`                                                            |
 
 ```js
+import { KbachKhmerError, renderBorder } from "kbach-khmer";
+import { kbachAngkorBorder } from "kbach-khmer/studies/kbach-angkor-border";
+
 try {
   renderBorder(kbachAngkorBorder, { color: "red" });
 } catch (error) {
@@ -623,6 +779,17 @@ released piece will carry its own terms, listed in `release-manifest.json`.
   `RepeatingPatternAsset` type.
 - Added the first pattern study, `jasmine-net-pattern`. An AI drew it, and no
   specialist has reviewed it. `studies.json` lists it under `patterns`.
+- Added loading animations: `renderLoader`, `validateLoaderAsset` and the
+  `LoaderAsset` type.
+- Added ten loaders at `kbach-khmer/loaders/<id>`, with their records in
+  `kbach-khmer/loaders.json`. Five of them can also show progress. An AI drew them,
+  and no specialist has reviewed them.
+- Error messages say more. When you pass the wrong kind of asset, they name the
+  function to use, and the error's `path` is now `asset.kind`. Text in place of a
+  number is shown in quotes. The error codes are unchanged.
+- Assets that come from another window or frame, or from a Jest test, are accepted.
+- Optional settings accept `undefined` in TypeScript projects that use
+  `exactOptionalPropertyTypes`.
 - **Breaking:** removed the seven geometric test shapes at
   `kbach-khmer/fixtures/<id>`. They are now test data only. Import a
   [study](#studies) or your own asset instead. The next version must be 0.3.0.

@@ -4,7 +4,7 @@ import {
   type HorizontalBorderAsset,
   type RepeatingPatternAsset,
 } from "./contract.js";
-import { KbachKhmerError } from "./errors.js";
+import { KbachKhmerError, shown } from "./errors.js";
 import { isHexColor } from "./validate.js";
 
 /** Longest accepted `label` option, in characters. */
@@ -53,7 +53,7 @@ function resolveMotifSize(asset: RepeatingAsset, value: unknown): number {
     throw new KbachKhmerError(
       "INVALID_OPTION",
       "options.motifSize",
-      `must be a finite number of CSS pixels; received ${String(size)}`,
+      `must be a finite number of CSS pixels; received ${shown(size)}`,
     );
   }
   const { min, max } = asset.motifSize;
@@ -74,7 +74,7 @@ export function resolveDimension(value: unknown, path: string): number {
     throw new KbachKhmerError(
       "INVALID_OPTION",
       path,
-      `must be a whole number of pixels between 1 and ${max}; received ${String(value)}`,
+      `must be a whole number of pixels between 1 and ${max}; received ${shown(value)}`,
     );
   }
   return value;
@@ -103,7 +103,7 @@ export function resolveWhole(
     throw new KbachKhmerError(
       "INVALID_OPTION",
       `options.${option}`,
-      `must be a whole number of ${unit}; received ${String(number)}`,
+      `must be a whole number of ${unit}; received ${shown(number)}`,
     );
   }
   if (number < range.min || number > range.max) {

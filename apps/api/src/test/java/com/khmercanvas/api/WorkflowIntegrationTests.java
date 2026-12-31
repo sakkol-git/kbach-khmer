@@ -379,6 +379,48 @@ class WorkflowIntegrationTests extends IntegrationTest {
   }
 
   @Test
+  void savingAConversionStoresExactlyItsArtwork() {
+    // An equal artwork is not converted again, see ConverterUnavailableIntegrationTests.
+    String id = uniqueId("same");
+    var app = flow.create(id, "icon");
+    var conversion = flow.artwork(Workflow.icon(id, 5), "icon");
+    var saved = flow.ok(http.put(Workflow.path(id, 1),
+        Map.of("expectedVersion", Workflow.version(app), "fields", Workflow.fields("icon", conversion))));
+    assertThat(saved.at("/revisions/0/fields/artwork")).isEqualTo(conversion.get("artwork"));
+  }
+
+  @Test
+  void aSearchThatCannotBeReadIsTheCallersMistake() {
+    for (String list : List.of("/api/public/assets", "/api/applications")) {
+      Http.Response control = http.get(list + "?q=a%00b");
+      assertThat(control.status()).as(list).isEqualTo(422);
+      assertThat(control.body().at("/fieldErrorCodes/q").asString()).isEqualTo("CONTROL_CHARACTERS");
+      Http.Response notUtf8 = http.get(list + "?q=%ff");
+      assertThat(notUtf8.status()).as(list).isEqualTo(400);
+      assertThat(notUtf8.code()).isEqualTo("BAD_REQUEST");
+    }
+  }
+
+  @Test
+  void largeAnswersAreCompressedForClientsThatAcceptIt() throws Exception {
+    // A list of artwork is mostly numbers: compressed, it is about six times smaller.
+    for (int i = 0; i < 2; i++) {
+      String id = uniqueId("compressed");
+      flow.published(id, "icon", flow.artwork(Workflow.icon(id, 5), "icon"));
+    }
+    String path = "/api/public/assets?q=compressed";
+    Http.Response plain = http.get(path);
+    assertThat(plain.header("Content-Encoding")).isNull();
+    Http.Response compressed = http.withHeader("Accept-Encoding", "gzip").get(path);
+    assertThat(compressed.header("Content-Encoding")).isEqualTo("gzip");
+    byte[] body = compressed.raw().body();
+    assertThat(body.length).isLessThan(plain.raw().body().length / 2);
+    try (var unzipped = new java.util.zip.GZIPInputStream(new java.io.ByteArrayInputStream(body))) {
+      assertThat(unzipped.readAllBytes()).isEqualTo(plain.raw().body());
+    }
+  }
+
+  @Test
   void errorsAreConsistentJson() {
     String id = uniqueId("err");
     JsonNode app = flow.create(id, "icon");

@@ -12,7 +12,7 @@ import {
   type OutlineContour,
   type RepeatingPatternAsset,
 } from "./contract.js";
-import { KbachKhmerError } from "./errors.js";
+import { KbachKhmerError, shown } from "./errors.js";
 import { shapeBounds, type ShapeBounds } from "./geometry.js";
 
 const ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -33,7 +33,9 @@ function invalid(path: string, message: string): never {
 function isPlainObject(value: unknown): value is UnknownRecord {
   if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
   const proto: unknown = Object.getPrototypeOf(value);
-  return proto === Object.prototype || proto === null;
+  // Data from another realm, such as an iframe or a Jest test, has its own `Object.prototype`.
+  // Like ours, that one has no prototype. The prototype of a class instance always has one.
+  return proto === null || Object.getPrototypeOf(proto) === null;
 }
 
 function expectObject(value: unknown, path: string): UnknownRecord {
@@ -48,6 +50,47 @@ function expectKeys(value: UnknownRecord, path: string, allowed: readonly string
   for (const key of allowed) {
     if (!(key in value)) invalid(`${path}.${key}`, "is required");
   }
+}
+
+const NOT_AN_ASSET =
+  'Instead, pass the object that "kbach-khmer/studies/<study-id>" or another asset module exports';
+
+/** Checks the schema version first, so a future schema reports the real problem. */
+function expectAsset(value: unknown, version: number, kind = ""): UnknownRecord {
+  if (!isPlainObject(value)) {
+    invalid("asset", `must be a plain object; received ${shown(value)}. ${NOT_AN_ASSET}`);
+  }
+  const { schemaVersion } = value;
+  if (schemaVersion !== version) {
+    throw new KbachKhmerError(
+      "UNSUPPORTED_SCHEMA_VERSION",
+      "asset.schemaVersion",
+      schemaVersion === undefined
+        ? `is missing, so this is not an asset. ${NOT_AN_ASSET}`
+        : `schema version ${JSON.stringify(schemaVersion)} is not supported; this engine supports ${kind && `${kind} `}version ${version}`,
+    );
+  }
+  return value;
+}
+
+/** The function that draws each kind of asset. */
+const DRAWN_BY = new Map<unknown, string>([
+  ["horizontal-border", "renderBorder"],
+  ["repeating-pattern", "renderPattern"],
+  ["icon", "renderIcon"],
+  ["loader", "renderLoader"],
+]);
+
+/** Call it before the other fields: they differ between kinds and hide the real problem. */
+function expectKind(asset: UnknownRecord, kind: string): void {
+  // `expectKeys` reports a missing kind.
+  if (!("kind" in asset) || asset.kind === kind) return;
+  const drawnBy = DRAWN_BY.get(asset.kind);
+  invalid(
+    "asset.kind",
+    `must be "${kind}"; received ${JSON.stringify(asset.kind)}` +
+      (drawnBy ? `, which ${drawnBy} draws` : ""),
+  );
 }
 
 function expectFinite(value: unknown, path: string): number {
@@ -345,6 +388,7 @@ function validateRepeatingAsset(
   asset: UnknownRecord,
   kind: "horizontal-border" | "repeating-pattern",
 ): void {
+  expectKind(asset, kind);
   expectKeys(asset, "asset", [
     "schemaVersion",
     "kind",
@@ -358,8 +402,6 @@ function validateRepeatingAsset(
     "provenance",
     "review",
   ]);
-
-  if (asset.kind !== kind) invalid("asset.kind", `must be "${kind}"`);
 
   validateIdentity(asset);
 
@@ -393,16 +435,7 @@ function validateRepeatingAsset(
  * without depending on overflow behaviour.
  */
 export function validateBorderAsset(value: unknown): HorizontalBorderAsset {
-  const asset = expectObject(value, "asset");
-
-  // Check the schema version first so a future schema reports the real problem.
-  if (asset.schemaVersion !== BORDER_SCHEMA_VERSION) {
-    throw new KbachKhmerError(
-      "UNSUPPORTED_SCHEMA_VERSION",
-      "asset.schemaVersion",
-      `schema version ${JSON.stringify(asset.schemaVersion)} is not supported; this engine supports version ${BORDER_SCHEMA_VERSION}`,
-    );
-  }
+  const asset = expectAsset(value, BORDER_SCHEMA_VERSION);
   validateRepeatingAsset(asset, "horizontal-border");
   return value as HorizontalBorderAsset;
 }
@@ -416,15 +449,7 @@ export function validateBorderAsset(value: unknown): HorizontalBorderAsset {
  * cannot tell whether such halves match: that needs a look at the drawing.
  */
 export function validatePatternAsset(value: unknown): RepeatingPatternAsset {
-  const asset = expectObject(value, "asset");
-
-  if (asset.schemaVersion !== PATTERN_SCHEMA_VERSION) {
-    throw new KbachKhmerError(
-      "UNSUPPORTED_SCHEMA_VERSION",
-      "asset.schemaVersion",
-      `schema version ${JSON.stringify(asset.schemaVersion)} is not supported; this engine supports pattern version ${PATTERN_SCHEMA_VERSION}`,
-    );
-  }
+  const asset = expectAsset(value, PATTERN_SCHEMA_VERSION, "pattern");
   validateRepeatingAsset(asset, "repeating-pattern");
   return value as RepeatingPatternAsset;
 }
@@ -437,16 +462,9 @@ export function validatePatternAsset(value: unknown): RepeatingPatternAsset {
  * the same at any size without clipping.
  */
 export function validateIconAsset(value: unknown): IconAsset {
-  const asset = expectObject(value, "asset");
+  const asset = expectAsset(value, ICON_SCHEMA_VERSION, "icon");
 
-  if (asset.schemaVersion !== ICON_SCHEMA_VERSION) {
-    throw new KbachKhmerError(
-      "UNSUPPORTED_SCHEMA_VERSION",
-      "asset.schemaVersion",
-      `schema version ${JSON.stringify(asset.schemaVersion)} is not supported; this engine supports icon version ${ICON_SCHEMA_VERSION}`,
-    );
-  }
-
+  expectKind(asset, "icon");
   expectKeys(asset, "asset", [
     "schemaVersion",
     "kind",
@@ -462,7 +480,6 @@ export function validateIconAsset(value: unknown): IconAsset {
     "review",
   ]);
 
-  if (asset.kind !== "icon") invalid("asset.kind", 'must be "icon"');
   validateIdentity(asset);
 
   const grid = expectFinite(asset.grid, "asset.grid");
@@ -568,16 +585,9 @@ function validateMotion(
  * may carry it over the edge, where the SVG cuts it off.
  */
 export function validateLoaderAsset(value: unknown): LoaderAsset {
-  const asset = expectObject(value, "asset");
+  const asset = expectAsset(value, LOADER_SCHEMA_VERSION, "loader");
 
-  if (asset.schemaVersion !== LOADER_SCHEMA_VERSION) {
-    throw new KbachKhmerError(
-      "UNSUPPORTED_SCHEMA_VERSION",
-      "asset.schemaVersion",
-      `schema version ${JSON.stringify(asset.schemaVersion)} is not supported; this engine supports loader version ${LOADER_SCHEMA_VERSION}`,
-    );
-  }
-
+  expectKind(asset, "loader");
   expectKeys(asset, "asset", [
     "schemaVersion",
     "kind",
@@ -593,7 +603,6 @@ export function validateLoaderAsset(value: unknown): LoaderAsset {
     "review",
   ]);
 
-  if (asset.kind !== "loader") invalid("asset.kind", 'must be "loader"');
   validateIdentity(asset);
 
   const limits = TECHNICAL_LIMITS;

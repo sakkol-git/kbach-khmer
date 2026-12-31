@@ -51,6 +51,19 @@ public class DraftFieldsValidator {
    * every problem at once.
    */
   public RevisionContent prepare(AssetType kind, DraftFields fields, boolean forSubmission) {
+    return prepare(kind, fields, forSubmission, null);
+  }
+
+  /**
+   * The same for saving over a draft. Artwork equal to {@code stored}, the draft's verified
+   * artwork, is kept without running the converter, so text can be saved while it is busy.
+   */
+  public RevisionContent prepareSave(AssetType kind, DraftFields fields, ArtworkVerifier.Verified stored) {
+    return prepare(kind, fields, false, stored);
+  }
+
+  private RevisionContent prepare(
+      AssetType kind, DraftFields fields, boolean forSubmission, ArtworkVerifier.Verified stored) {
     if (fields == null) throw ApiException.field("fields", FieldErrorCode.REQUIRED, "Send the revision's fields.");
     FieldErrors errors = new FieldErrors();
     List<Map<String, Object>> issues = new ArrayList<>();
@@ -84,7 +97,7 @@ public class DraftFieldsValidator {
 
     ArtworkVerifier.Verified artwork = null;
     try {
-      artwork = verifier.verify(kind, fields.artwork());
+      artwork = verifier.verify(kind, fields.artwork(), stored);
     } catch (ApiException e) {
       if (e.code() != ErrorCode.VALIDATION) throw e;
       errors.putAll(e.fieldErrors());

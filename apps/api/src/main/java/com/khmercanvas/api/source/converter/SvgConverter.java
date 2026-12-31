@@ -61,7 +61,7 @@ public class SvgConverter {
   private final ApiProperties.Converter config;
   private final ObjectMapper json;
   private final Semaphore slots;
-  private final ExecutorService readers = Executors.newVirtualThreadPerTaskExecutor();
+  private final ExecutorService pipes = Executors.newVirtualThreadPerTaskExecutor();
 
   public SvgConverter(ApiProperties properties, ObjectMapper json) {
     this.config = properties.converter();
@@ -163,13 +163,10 @@ public class SvgConverter {
 
   private byte[] exchange(Process process, byte[] input) {
     long maxOutput = config.maxOutput().toBytes();
-    Future<byte[]> stdout = readers.submit(() -> readBounded(process.getInputStream(), maxOutput));
+    Future<byte[]> stdout = pipes.submit(() -> readBounded(process.getInputStream(), maxOutput));
+    // Not on this thread: a process that stops reading would block it before the timeout starts.
+    pipes.execute(() -> write(process.getOutputStream(), input));
     try {
-      try (OutputStream stdin = process.getOutputStream()) {
-        stdin.write(input);
-      } catch (IOException e) {
-        // The process ended early; its output says why.
-      }
       long timeoutMillis = config.timeout().toMillis();
       if (!process.waitFor(timeoutMillis, TimeUnit.MILLISECONDS)) {
         process.destroyForcibly();
@@ -187,6 +184,14 @@ public class SvgConverter {
       throw failed("The converter's output could not be read.");
     } finally {
       if (process.isAlive()) process.destroyForcibly();
+    }
+  }
+
+  private static void write(OutputStream stdin, byte[] input) {
+    try (stdin) {
+      stdin.write(input);
+    } catch (IOException e) {
+      // The process ended early; its output says why.
     }
   }
 

@@ -12,6 +12,8 @@ import static com.khmercanvas.api.studio.StudioRole.REVIEWER;
 import com.khmercanvas.api.application.enums.ApplicationStatus;
 import com.khmercanvas.api.application.model.Application;
 import com.khmercanvas.api.application.model.ApplicationRevision;
+import com.khmercanvas.api.base.error.ApiException;
+import com.khmercanvas.api.base.error.ErrorCode;
 import com.khmercanvas.api.studio.StudioAccess;
 import com.khmercanvas.api.studio.StudioRole;
 import lombok.RequiredArgsConstructor;
@@ -64,6 +66,35 @@ public class ApplicationPermissions {
   /** Check the action's specific role even if another role would allow reading the same record. */
   public void requireChange(StudioRole role, Application application) {
     if (!canActAs(role, application)) access.deny();
+  }
+
+  /**
+   * The same check for an action on one revision. When this role's work on it is already done, by
+   * someone else or in another tab, the member is told that the record changed, not that they lack
+   * a permission. The answer gives no details, because the record can hold a new draft by now.
+   */
+  public void requireChange(StudioRole role, Application application, int revisionNumber) {
+    if (!canActAs(role, application) && isDone(role, application, revisionNumber)) {
+      throw new ApiException(ErrorCode.STALE, "This step is already done. Reload to see the current state.");
+    }
+    requireChange(role, application);
+  }
+
+  /** Whether this member could have done the role's work on the revision, but it is already done. */
+  private boolean isDone(StudioRole role, Application application, int revisionNumber) {
+    if (!access.has(role) || access.legacy() || LOCAL_AUDITOR.equals(application.getCreatedBy())) return false;
+    boolean owner = access.actor().equals(application.getCreatedBy());
+    return application
+        .revision(revisionNumber)
+        .filter(
+            revision ->
+                switch (role) {
+                  case REVIEWER -> !owner && revision.getDecidedAt() != null;
+                  case CULTURAL_REVIEWER -> !owner && application.culturalReview(revisionNumber).isPresent();
+                  case PUBLISHER -> revision.getPublishedAt() != null;
+                  default -> false;
+                })
+        .isPresent();
   }
 
   private boolean canActAs(StudioRole role, Application application) {

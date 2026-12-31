@@ -1,5 +1,5 @@
 import type { LoaderAsset, LoaderMotion, LoaderPart } from "./contract.js";
-import { KbachKhmerError } from "./errors.js";
+import { KbachKhmerError, shown } from "./errors.js";
 import { escapeXmlAttribute, formatNumber as n, toCssDataUrl } from "./format.js";
 import { readOptions, resolveColor, resolveLabel, resolveWhole } from "./options.js";
 import { SVG_NAMESPACE, pathElement, shapesPath } from "./svg.js";
@@ -11,23 +11,23 @@ export interface RenderLoaderOptions {
    * Rendered width: a whole number of CSS pixels within the asset's
    * `size.min`–`size.max` range. The height follows from the drawing.
    */
-  size?: number;
+  size?: number | undefined;
   /** Foreground color as `#RRGGBB`. Defaults to the asset's default color. */
-  color?: string;
+  color?: string | undefined;
   /** Length of one cycle: whole milliseconds within the asset's `duration` range. */
-  duration?: number;
+  duration?: number | undefined;
   /**
    * How much is done, from 0 to 100. The loader then stands still and its steps
    * turn solid in order. Only for loaders with progress steps. Leave it out
    * while the amount is not known.
    */
-  value?: number;
+  value?: number | undefined;
   /**
    * Accessible name. When set, the SVG gets `role="progressbar"`, this
    * `aria-label` and the value. When omitted, the SVG is marked
    * `aria-hidden="true"`, which suits a loader beside a text such as “Loading”.
    */
-  label?: string;
+  label?: string | undefined;
 }
 
 /** Result of {@link renderLoader}: one standalone SVG that moves by itself. */
@@ -47,7 +47,11 @@ export interface LoaderRender {
   readonly value: number | null;
   /** Standalone SVG document. */
   readonly svg: string;
-  /** The same SVG as a self-contained CSS `url("data:...")` value. */
+  /**
+   * The same SVG as a self-contained CSS `url("data:...")` value, for example
+   * for `background-image`. It is not an address: for an `<img>`, use
+   * `data:image/svg+xml,${encodeURIComponent(svg)}`.
+   */
   readonly dataUrl: string;
   readonly mimeType: "image/svg+xml";
   /** Suggested deterministic file name, e.g. `krama-loader_study-1_64px.svg`. */
@@ -164,7 +168,7 @@ function resolveValue(asset: LoaderAsset, value: unknown): number | null {
     throw new KbachKhmerError(
       "INVALID_OPTION",
       "options.value",
-      `must be a number from 0 to 100; received ${String(value)}`,
+      `must be a number from 0 to 100; received ${shown(value)}`,
     );
   }
   return value;

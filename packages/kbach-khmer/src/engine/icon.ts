@@ -11,15 +11,15 @@ export interface RenderIconOptions {
    * the asset's `size.min`–`size.max` range. Defaults to the asset's default
    * size.
    */
-  size?: number;
+  size?: number | undefined;
   /** Foreground color as `#RRGGBB`. Defaults to the asset's default color. */
-  color?: string;
+  color?: string | undefined;
   /**
    * Accessible name. When set, the SVG gets `role="img"` and this
    * `aria-label`. When omitted, the SVG is marked `aria-hidden="true"`, which
    * suits decorative icons and icons inside a control that has its own name.
    */
-  label?: string;
+  label?: string | undefined;
 }
 
 /** Result of {@link renderIcon}: one standalone square SVG. */
@@ -35,7 +35,11 @@ export interface IconRender {
   readonly height: number;
   /** Standalone SVG document. */
   readonly svg: string;
-  /** The same SVG as a self-contained CSS `url("data:...")` value. */
+  /**
+   * The same SVG as a self-contained CSS `url("data:...")` value, for example
+   * for `background-image`. It is not an address: for an `<img>`, use
+   * `data:image/svg+xml,${encodeURIComponent(svg)}`.
+   */
   readonly dataUrl: string;
   readonly mimeType: "image/svg+xml";
   /** Suggested deterministic file name, e.g. `romduol_study-1_48px.svg`. */

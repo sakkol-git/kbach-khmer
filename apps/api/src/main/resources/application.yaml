@@ -30,6 +30,11 @@ spring:
 server:
   address: 127.0.0.1
   port: ${API_PORT:8085}
+  # Artwork is long lists of numbers: a catalog page is about six times smaller compressed.
+  # Uploaded files are sent as stored, because their media type is not in this list.
+  compression:
+    enabled: true
+    mime-types: application/json
   servlet:
     session:
       timeout: 30m

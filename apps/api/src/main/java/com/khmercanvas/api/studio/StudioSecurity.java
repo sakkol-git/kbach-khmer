@@ -64,6 +64,8 @@ class StudioSecurity {
         .authorizeHttpRequests(routes -> {
           routes.requestMatchers(HttpMethod.GET, "/api/public/assets", "/api/public/assets/**",
               "/api/studio/session").permitAll();
+          // The same answer without its body: uptime checks and link checkers ask this way.
+          routes.requestMatchers(HttpMethod.HEAD, "/api/public/assets", "/api/public/assets/**").permitAll();
           if (settings.loopbackOnly()) {
             routes.requestMatchers(HttpMethod.GET, "/v3/api-docs", "/v3/api-docs/**",
                 "/swagger-ui.html", "/swagger-ui/**").permitAll();
