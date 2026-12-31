@@ -194,7 +194,7 @@
       "romanization": "Kantuy Hang",
       "aliases": ["hamsa tail", "hang", "ហង្ស"],
       "family": "Phni Phleung",
-      "summary": "Side-curving tails of long flame tongues that run side by side and rise to a point, each from a banded root with short tongues on it. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+      "summary": "Side-curving tails of long flame strands that run side by side and peel off into pointed tips, each from a banded root. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
       "source": "New drawing, not traced or copied. Reference for the form: the tail of the mythical goose in Kbach: A Study of Khmer Ornament (Chan Vitharin and Preap Chanmara, Reyum, 2005), page 282, seen as a page scan at http://websitebook-kbach-khmer.blogspot.com/. The printed book was not checked. For the redraw, the leaf and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
@@ -221,8 +221,8 @@
       "color": "#8b5e34",
       "importPath": "kbach-khmer/studies/goose-tail-border",
       "exportName": "gooseTailBorder",
-      "sourceSha256": "8f7fbb7aad1bf6c268f23bfa66d32b3d897e9ad3c2805024bdeb4fc19dc5e18f",
-      "definitionSha256": "95a7f1534ac37de85d7006b89456ad1b61d3280e4ec9edad6ca83f4ab24a4df9"
+      "sourceSha256": "4d5cf8c790473276596a3f24199a570c617db57f91ddce4f5f101ae6b2c37ac5",
+      "definitionSha256": "2bd6a37b8b3c9a64a476dadf0ed65525acb18e2a3aa44799bedd8d3a508632f0"
     },
     {
       "id": "romyol-flower-border",
@@ -490,7 +490,7 @@
       "romanization": "Kbach Phni Voa",
       "aliases": ["phni voar", "vine pattern", "ភ្ញីវល្លិ"],
       "family": "Phni Voa",
-      "summary": "One long vine with circling tendrils and curled, lobed leaves in pairs. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+      "summary": "One long vine whose branches roll into spirals, with hooked, pointed leaves along the outside of each roll. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
       "source": "New drawing, not traced or copied. Reference for the form: published descriptions of Phni Voa as a joined, climbing plant. The printed Reyum study was not checked. For the redraw, the leaf and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
@@ -512,8 +512,8 @@
         },
         {
           "kind": "project-choice",
-          "statement": "The leaves are kept small and rounded so the vine stays the main line.",
-          "source": "Designer's own decision for this drawing, 29 December 2026.",
+          "statement": "Each branch rolls the same way and carries its leaves on the outside, so the vine stays the main line.",
+          "source": "Designer's own decision for this drawing, 31 December 2026.",
           "scope": "This drawing only"
         }
       ],
@@ -523,8 +523,8 @@
       "color": "#3f6b54",
       "importPath": "kbach-khmer/studies/phni-voa-border",
       "exportName": "phniVoaBorder",
-      "sourceSha256": "834a14e630b589fe4248c7009518c0a1c017d26436844bc6a143e243374f4d3a",
-      "definitionSha256": "5c4650b6e628b6c1444485a332ee3929b28e853c4db767b4a119e95a7f3e7d0f"
+      "sourceSha256": "fe3a926eb90a8290e18e188668dae84ea7f0ea5ff88246a4432a6d0fa70655da",
+      "definitionSha256": "2603e3fc5a5fe0b564344beec811bbf42d9952f62f07ba3ea47e8eeafeee1b95"
     },
     {
       "id": "lotus-petal-side",
@@ -3665,8 +3665,8 @@
         },
         {
           "kind": "project-choice",
-          "statement": "The tail uses curling leaves to set it apart from a plain bird.",
-          "source": "Designer's own decision for this drawing, 29 December 2026.",
+          "statement": "The tail uses long, flame-like feathers to set it apart from a plain bird.",
+          "source": "Designer's own decision for this drawing, 31 December 2026.",
           "scope": "This drawing only"
         }
       ],
@@ -3677,8 +3677,8 @@
       "color": "#b5462f",
       "importPath": "kbach-khmer/studies/hangsa",
       "exportName": "hangsa",
-      "sourceSha256": "7554107b28140b3c7c4dffdfe57c333d72ade4cc899f17a3b5380e004f65a4a7",
-      "definitionSha256": "378dcc666f49006e8d4a81ce3c89e82edaf77a0ff186081378d1b148e9126490"
+      "sourceSha256": "8672113c917a108882347c9a52501391a1234827da7d2550567d754e84914e64",
+      "definitionSha256": "ded87415fdc040576ee762c2662bcfea36d57ad86ebdadbe1ed004c998c70682"
     },
     {
       "id": "celestial-dancer",
@@ -4692,8 +4692,8 @@
       "color": "#2f5a68",
       "importPath": "kbach-khmer/studies/giant-barb",
       "exportName": "giantBarb",
-      "sourceSha256": "d574d732801bc76b93b17c61cee6875fa7b775c9aaf044301a5b756db0cdfcf3",
-      "definitionSha256": "91bc024ac06ebe7c65d6d14563c1c715fab486efcf795fde9d45baf5d71ef2ac"
+      "sourceSha256": "f590a718a737715ae0ba93ae90d98dd4a4e8c9d609960899cb718423d2664032",
+      "definitionSha256": "fc7634e0c5561c9cc0026d862106b30a9847019f1742eff4334ed136ea671eeb"
     },
     {
       "id": "sugar-palm",
@@ -5175,8 +5175,8 @@
       "color": "#7d6a34",
       "importPath": "kbach-khmer/studies/sacred-goose",
       "exportName": "sacredGoose",
-      "sourceSha256": "753f783dd43edbf1ea864bef0e682ca82b63066b8304a130bc2e80a4fbaa9bfe",
-      "definitionSha256": "12485dd64ce669be10ed94137c576a60ab28d8d3a2db5dff2080f85ff1ffd63e"
+      "sourceSha256": "931a5160e9193da924dc5a9094c7b3cab881eda26f6e23c8bfe1485f38b1faf1",
+      "definitionSha256": "e46f8b61eba7c8a46e7c77c4ff36222c367da9e0deb87743ad2d9d9f42432105"
     },
     {
       "id": "guardian-lion",

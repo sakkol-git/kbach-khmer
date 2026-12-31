@@ -168,7 +168,7 @@
     "romanization": "Kantuy Hang",
     "aliases": ["hamsa tail", "hang", "ហង្ស"],
     "family": "Phni Phleung",
-    "summary": "Side-curving tails of long flame tongues that run side by side and rise to a point, each from a banded root with short tongues on it. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+    "summary": "Side-curving tails of long flame strands that run side by side and peel off into pointed tips, each from a banded root. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
     "source": "New drawing, not traced or copied. Reference for the form: the tail of the mythical goose in Kbach: A Study of Khmer Ornament (Chan Vitharin and Preap Chanmara, Reyum, 2005), page 282, seen as a page scan at http://websitebook-kbach-khmer.blogspot.com/. The printed book was not checked. For the redraw, the leaf and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
@@ -422,7 +422,7 @@
     "romanization": "Kbach Phni Voa",
     "aliases": ["phni voar", "vine pattern", "ភ្ញីវល្លិ"],
     "family": "Phni Voa",
-    "summary": "One long vine with circling tendrils and curled, lobed leaves in pairs. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+    "summary": "One long vine whose branches roll into spirals, with hooked, pointed leaves along the outside of each roll. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
     "source": "New drawing, not traced or copied. Reference for the form: published descriptions of Phni Voa as a joined, climbing plant. The printed Reyum study was not checked. For the redraw, the leaf and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
@@ -444,8 +444,8 @@
       },
       {
         "kind": "project-choice",
-        "statement": "The leaves are kept small and rounded so the vine stays the main line.",
-        "source": "Designer's own decision for this drawing, 29 December 2026.",
+        "statement": "Each branch rolls the same way and carries its leaves on the outside, so the vine stays the main line.",
+        "source": "Designer's own decision for this drawing, 31 December 2026.",
         "scope": "This drawing only"
       }
     ],
@@ -3182,8 +3182,8 @@
       },
       {
         "kind": "project-choice",
-        "statement": "The tail uses curling leaves to set it apart from a plain bird.",
-        "source": "Designer's own decision for this drawing, 29 December 2026.",
+        "statement": "The tail uses long, flame-like feathers to set it apart from a plain bird.",
+        "source": "Designer's own decision for this drawing, 31 December 2026.",
         "scope": "This drawing only"
       }
     ],
