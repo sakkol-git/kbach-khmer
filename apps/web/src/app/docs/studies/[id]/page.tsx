@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import type { CSSProperties, ReactNode } from "react";
 import { ClaimText } from "../../../../components/ClaimText";
 import { OriginalText } from "../../../../components/OriginalText";
-import { CANVAS, cx } from "../../../../components/ui";
+import { CANVAS, buttonClass, cx } from "../../../../components/ui";
 import { drawingFill, inkFill, inkTheme, shownInk } from "../../../../lib/artwork";
 import type { CulturalClaim } from "../../../../lib/claims";
 import { STUDIES, findStudy, type Study } from "../../../../lib/studies";
@@ -100,6 +100,11 @@ export default async function StudyPage({ params }: Props) {
           style={inkFill(drawingFill(drawing, isBorder ? "row" : "once", record.color))}
         />
       </div>
+      <p className="mt-6 mb-12">
+        <Link href={`/assets/${record.id}`} className={buttonClass("primary")}>
+          {t("customize")}
+        </Link>
+      </p>
       <Section id="sources" title={t("sources")}>
         <ul>
           {record.culturalClaims.map((claim) => (
