@@ -121,6 +121,10 @@ export function Stage({
     // The file the catalog shows too, once for the stage and the actual sizes.
     "--art": `url("${pieceFile(entry, "drawing.svg")}")`,
   } as CSSProperties;
+  const lighter =
+    shown === ink ? null : (
+      <p className="in-dark-theme text-small text-fg-muted">{t("lighter", { color })}</p>
+    );
   const examples = useLayoutExamples(entry, color);
   const picked = examples.some(({ id }) => id === example) ? example : (examples[0]?.id ?? "");
 
@@ -204,13 +208,13 @@ export function Stage({
             ))}
           </div>
           <p className="pt-2 text-small text-fg-muted">{t("exampleNote")}</p>
+          {/* The other examples bring their own ground, so their color stays exact. */}
+          {picked === "waiting" && lighter}
         </div>
       ) : (
         <>
           <div>
-            {shown === ink ? null : (
-              <p className="in-dark-theme text-small text-fg-muted">{t("lighter", { color })}</p>
-            )}
+            {lighter}
             {flood ? null : actual}
           </div>
           <div className="-ml-2 flex flex-wrap items-center pt-3 pb-4">
