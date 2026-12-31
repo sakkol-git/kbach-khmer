@@ -757,8 +757,7 @@
     min-height: 0;
   }
   /* On the asset page the theme can choose a lighter ink: shownInk in lib/artwork.ts. */
-  .art-stage[data-view="finished"] .loader-art path,
-  .art-stage [data-example="waiting"] .loader-art path {
+  .art-stage .loader-art:not([data-example="work"] *) path {
     fill: var(--art-ink);
   }
   [data-paused] .loader-art g {
