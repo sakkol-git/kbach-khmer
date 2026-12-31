@@ -379,6 +379,18 @@ class WorkflowIntegrationTests extends IntegrationTest {
   }
 
   @Test
+  void aSearchThatCannotBeReadIsTheCallersMistake() {
+    for (String list : List.of("/api/public/assets", "/api/applications")) {
+      Http.Response control = http.get(list + "?q=a%00b");
+      assertThat(control.status()).as(list).isEqualTo(422);
+      assertThat(control.body().at("/fieldErrorCodes/q").asString()).isEqualTo("CONTROL_CHARACTERS");
+      Http.Response notUtf8 = http.get(list + "?q=%ff");
+      assertThat(notUtf8.status()).as(list).isEqualTo(400);
+      assertThat(notUtf8.code()).isEqualTo("BAD_REQUEST");
+    }
+  }
+
+  @Test
   void largeAnswersAreCompressedForClientsThatAcceptIt() throws Exception {
     // A list of artwork is mostly numbers: compressed, it is about six times smaller.
     for (int i = 0; i < 2; i++) {

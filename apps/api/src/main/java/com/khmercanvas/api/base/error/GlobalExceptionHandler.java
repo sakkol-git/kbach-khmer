@@ -3,6 +3,7 @@ package com.khmercanvas.api.base.error;
 import com.khmercanvas.api.base.web.RequestSizeLimitFilter.RequestTooLargeException;
 import jakarta.persistence.OptimisticLockException;
 import jakarta.persistence.PessimisticLockException;
+import org.apache.tomcat.util.http.InvalidParameterException;
 import org.hibernate.exception.ConstraintViolationException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -95,6 +96,13 @@ public class GlobalExceptionHandler {
         ApiError.validation(
             "A required parameter is missing.",
             FieldErrors.of(e.getParameterName(), FieldErrorCode.REQUIRED, "Required.")));
+  }
+
+  /** Tomcat could not decode the query, for example because it is not UTF-8. */
+  @ExceptionHandler(InvalidParameterException.class)
+  ResponseEntity<ApiError> undecodable() {
+    return respond(
+        ApiError.of(ErrorCode.BAD_REQUEST, "The request parameters are not valid UTF-8 text."));
   }
 
   @ExceptionHandler(HttpMessageNotReadableException.class)
