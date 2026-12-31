@@ -44,7 +44,7 @@ public final class MeakeaGateway {
 
   /** The person confirms with their PIN. */
   public void confirm(String link, String userId) {
-    move(link, "CONFIRMED", ",\"code\":\"" + launch(userId).get("code") + "\"");
+    move(link, "CONFIRMED", ",\"ssoCode\":\"" + launch(userId).get("code") + "\"");
   }
 
   public void move(String link, String status, String answer) {
@@ -100,11 +100,13 @@ public final class MeakeaGateway {
         answer(exchange, cancelled ? 200 : 404, "{}");
       } else if (!KEY.equals(exchange.getRequestHeaders().getFirst("X-Tenant-App-Key"))) {
         answer(exchange, 401, refusal("CLIENT_INVALID"));
-      } else if (call.equals("POST init") && request.contains("\"" + APP + "\"")) {
+      } else if (call.equals("POST init") && !APP.equals(exchange.getRequestHeaders().getFirst("X-Tenant-App-Id"))) {
+        answer(exchange, 401, refusal("CLIENT_INVALID"));
+      } else if (call.equals("POST init")) {
         String id = UUID.randomUUID().toString();
         String nonce = UUID.randomUUID().toString().replace("-", "");
         requests.put(id, new Qr(nonce, "PENDING", ""));
-        answer(exchange, 200, "{\"requestId\":\"%s\",\"nonce\":\"%s\",\"status\":\"PENDING\",\"ttlSeconds\":90,\"remainingSeconds\":89}"
+        answer(exchange, 201, "{\"requestId\":\"%s\",\"nonce\":\"%s\",\"status\":\"PENDING\",\"ttlSeconds\":90,\"remainingSeconds\":89}"
             .formatted(id, nonce));
       } else if (call.equals("GET status")) {
         Qr qr = requests.get(path[1]);

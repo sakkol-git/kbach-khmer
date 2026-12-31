@@ -96,8 +96,8 @@ public final class MeakeaClient {
     JsonNode result;
     try {
       result = answer("QR request", client.post().uri("/api/v1/auth/qr/tenant/init")
-          .contentType(MediaType.APPLICATION_JSON)
-          .body(Map.of("appId", appId, "platform", "WEB_PORTAL", "userAgent", userAgent)));
+          .header("X-Tenant-App-Id", appId).contentType(MediaType.APPLICATION_JSON)
+          .body(Map.of("userAgent", userAgent)));
     } catch (RestClientResponseException ex) {
       ApiException refusal = refused("QR request", ex);
       // Nobody has signed in yet, so nothing of theirs can have expired.
@@ -127,15 +127,16 @@ public final class MeakeaClient {
     return switch (status) {
       case "PENDING" -> new QrStatus(QrState.WAITING, null);
       case "SCANNED" -> new QrStatus(QrState.SCANNED, null);
-      case "CONFIRMED", "APPROVED", "COMPLETED" -> {
-        String code = text(result, "code");
+      case "CONFIRMED" -> {
+        // MEAKEA gives it only once.
+        String code = text(result, "ssoCode");
         if (code.isBlank()) {
           log.error("MEAKEA confirmed a QR sign-in without a code. It has: {}", fields(result));
           throw new ApiException(ErrorCode.IDENTITY_REJECTED, "MEAKEA did not finish this sign-in.");
         }
         yield new QrStatus(QrState.CONFIRMED, new Ticket(code, appId));
       }
-      case "REJECTED", "CANCELLED" -> new QrStatus(QrState.REJECTED, null);
+      case "REJECTED" -> new QrStatus(QrState.REJECTED, null);
       case "EXPIRED" -> new QrStatus(QrState.EXPIRED, null);
       default -> {
         log.error("MEAKEA answered a QR status check with an unknown status \"{}\"", loggable(status, qr.nonce()));
@@ -182,7 +183,8 @@ public final class MeakeaClient {
     String answer = loggable(ex.getResponseBodyAsString(), secrets);
     boolean aboutTheKey = status == HttpStatus.UNAUTHORIZED.value() || status == HttpStatus.FORBIDDEN.value();
     if (aboutTheKey && !ex.getResponseBodyAsString().contains("\"INVALID_TOKEN\"")) {
-      log.error("MEAKEA refused app \"{}\" with HTTP {}. Check KHMERCANVAS_MEAKEA_APP_KEY. Answer: {}",
+      log.error("MEAKEA refused app \"{}\" with HTTP {}. Check KHMERCANVAS_MEAKEA_APP_ID, "
+          + "KHMERCANVAS_MEAKEA_APP_KEY and that the app is approved. Answer: {}",
           appId, status, answer);
       return new ApiException(ErrorCode.IDENTITY_REJECTED, "MEAKEA did not accept this app's sign-in request.");
     }

@@ -65,11 +65,10 @@ If sign-in fails, read the API's log. It has MEAKEA's status and answer, never t
 
 | Studio says | Log | Check |
 | --- | --- | --- |
-| MEAKEA did not accept the sign-in request | `MEAKEA refused app` (401 or 403) | `KHMERCANVAS_MEAKEA_APP_KEY` |
+| MEAKEA did not accept the sign-in request | `MEAKEA refused app` (401 or 403) | `KHMERCANVAS_MEAKEA_APP_ID`, `KHMERCANVAS_MEAKEA_APP_KEY`, and that the app is approved |
 | The sign-in expired or was already used | `MEAKEA refused a sign-in code` | Open the app from MEAKEA again |
 | The sign-in expired or was already used | `Refused a MEAKEA launch for app` | `KHMERCANVAS_MEAKEA_APP_ID` |
-| Could not get a QR code | `QR request` with 401 | `KHMERCANVAS_MEAKEA_APP_KEY` |
-| MEAKEA did not accept the sign-in request | `without a code` | MEAKEA names the code differently: see [QR sign-in](#qr-sign-in) |
+| MEAKEA did not accept the sign-in request | `without a code` | MEAKEA changed the field `ssoCode`: see [QR sign-in](#qr-sign-in) |
 | Could not confirm sign-in | `code exchange` | `KHMERCANVAS_MEAKEA_GATEWAY`, or MEAKEA is down |
 
 MEAKEA's test server answers a used or unknown code with 401 and `INVALID_TOKEN`, so that answer is about the code. Any other 401 or 403 is taken to be about the key.
@@ -85,14 +84,15 @@ MEAKEA cannot reach an API on your own computer. Without credentials, `./mvnw ve
 
 Only the browser that asked for a code can sign in with it.
 
-MEAKEA gave the four addresses but not their contents. On 1 January 2027 its test server had all four behind the gateway prefix, and refused a wrong key with 401 and `CLIENT_INVALID`. The rest follows MEAKEA's own portal and app. **Confirm these with MEAKEA:**
+This follows **QR login for tenant portal** in the [MEAKEA collaboration guide](https://sit-meakea.site/collab), read on 1 January 2027:
 
-| Assumed | Seen in |
-| --- | --- |
-| `init` takes `appId`, `platform` and `userAgent`, with the key in `X-Tenant-App-Key` | The portal's own `init`, without `appId` and the key |
-| `init` returns `requestId`, `nonce` and `remainingSeconds` | The portal's own `init` |
-| `status` is `PENDING`, `SCANNED`, `CONFIRMED`, `REJECTED` or `EXPIRED` | The app and the portal |
-| With `CONFIRMED`, the field `code` has the `mk_sso_...` code | Nowhere. If it has another name, the log lists the names it found. Change `MeakeaClient.qrStatus` |
+| Request | Sends | Returns |
+| --- | --- | --- |
+| `init` | `X-Tenant-App-Id`, `X-Tenant-App-Key` and the visitor's `userAgent`, which the app shows | `requestId`, `nonce`, `remainingSeconds` |
+| `status` | `X-Tenant-App-Key` | `PENDING`, `SCANNED`, `CONFIRMED`, `REJECTED` or `EXPIRED`. The first `CONFIRMED` has the code in `ssoCode`, once |
+| `cancel` | `nonce` | Not in the guide. MEAKEA's own portal sends this |
+
+MEAKEA answers `init` with 401 and `CLIENT_INVALID` when the app ID or key is missing or wrong, or the app is not approved or is disabled. The guide also accepts the visitor's `ipAddress`. The API leaves it out: behind the website and the host it cannot tell a real address from one that the visitor wrote.
 
 ## How sign-in works
 
