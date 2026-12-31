@@ -14,6 +14,11 @@ export type UnknownRecord = Record<string, unknown>;
 
 type RepeatingAsset = HorizontalBorderAsset | RepeatingPatternAsset;
 
+/** A value as an error shows it. Text is in quotes, so `"96"` does not look like the number 96. */
+export function shown(value: unknown): string {
+  return typeof value === "string" ? JSON.stringify(value) : String(value);
+}
+
 export function readOptions(value: unknown, allowed: readonly string[]): UnknownRecord {
   if (value === undefined) return {};
   if (typeof value !== "object" || value === null || Array.isArray(value)) {
@@ -53,7 +58,7 @@ function resolveMotifSize(asset: RepeatingAsset, value: unknown): number {
     throw new KbachKhmerError(
       "INVALID_OPTION",
       "options.motifSize",
-      `must be a finite number of CSS pixels; received ${String(size)}`,
+      `must be a finite number of CSS pixels; received ${shown(size)}`,
     );
   }
   const { min, max } = asset.motifSize;
@@ -74,7 +79,7 @@ export function resolveDimension(value: unknown, path: string): number {
     throw new KbachKhmerError(
       "INVALID_OPTION",
       path,
-      `must be a whole number of pixels between 1 and ${max}; received ${String(value)}`,
+      `must be a whole number of pixels between 1 and ${max}; received ${shown(value)}`,
     );
   }
   return value;
@@ -103,7 +108,7 @@ export function resolveWhole(
     throw new KbachKhmerError(
       "INVALID_OPTION",
       `options.${option}`,
-      `must be a whole number of ${unit}; received ${String(number)}`,
+      `must be a whole number of ${unit}; received ${shown(number)}`,
     );
   }
   if (number < range.min || number > range.max) {

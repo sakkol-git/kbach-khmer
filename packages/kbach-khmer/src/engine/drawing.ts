@@ -1,7 +1,7 @@
 import { TECHNICAL_LIMITS, type Drawing } from "./contract.js";
 import { KbachKhmerError } from "./errors.js";
 import { toCssDataUrl } from "./format.js";
-import { readOptions, resolveColor } from "./options.js";
+import { readOptions, resolveColor, shown } from "./options.js";
 import { drawingSvg } from "./svg.js";
 import { validateDrawing } from "./validate.js";
 
@@ -51,7 +51,7 @@ export function renderDrawing(drawing: Drawing, options: RenderDrawingOptions): 
     throw new KbachKhmerError(
       "INVALID_OPTION",
       "options.width",
-      `must be a number of CSS pixels greater than 0 and at most ${max}; received ${String(width)}`,
+      `must be a number of CSS pixels greater than 0 and at most ${max}; received ${shown(width)}`,
     );
   }
   const height = (width * valid.height) / valid.width;

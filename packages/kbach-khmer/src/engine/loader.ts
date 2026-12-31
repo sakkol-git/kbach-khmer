@@ -1,7 +1,7 @@
 import type { LoaderAsset, LoaderMotion, LoaderPart } from "./contract.js";
 import { KbachKhmerError } from "./errors.js";
 import { escapeXmlAttribute, formatNumber as n, toCssDataUrl } from "./format.js";
-import { readOptions, resolveColor, resolveLabel, resolveWhole } from "./options.js";
+import { readOptions, resolveColor, resolveLabel, resolveWhole, shown } from "./options.js";
 import { SVG_NAMESPACE, pathElement, shapesPath } from "./svg.js";
 import { validateLoaderAsset } from "./validate.js";
 
@@ -164,7 +164,7 @@ function resolveValue(asset: LoaderAsset, value: unknown): number | null {
     throw new KbachKhmerError(
       "INVALID_OPTION",
       "options.value",
-      `must be a number from 0 to 100; received ${String(value)}`,
+      `must be a number from 0 to 100; received ${shown(value)}`,
     );
   }
   return value;
