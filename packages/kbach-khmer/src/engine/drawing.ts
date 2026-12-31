@@ -1,7 +1,7 @@
 import { TECHNICAL_LIMITS, type Drawing } from "./contract.js";
-import { KbachKhmerError } from "./errors.js";
+import { KbachKhmerError, shown } from "./errors.js";
 import { toCssDataUrl } from "./format.js";
-import { readOptions, resolveColor, shown } from "./options.js";
+import { readOptions, resolveColor } from "./options.js";
 import { drawingSvg } from "./svg.js";
 import { validateDrawing } from "./validate.js";
 

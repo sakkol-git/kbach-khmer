@@ -4,7 +4,7 @@ import {
   type HorizontalBorderAsset,
   type RepeatingPatternAsset,
 } from "./contract.js";
-import { KbachKhmerError } from "./errors.js";
+import { KbachKhmerError, shown } from "./errors.js";
 import { isHexColor } from "./validate.js";
 
 /** Longest accepted `label` option, in characters. */
@@ -13,11 +13,6 @@ const MAX_LABEL_LENGTH = 200;
 export type UnknownRecord = Record<string, unknown>;
 
 type RepeatingAsset = HorizontalBorderAsset | RepeatingPatternAsset;
-
-/** A value as an error shows it. Text is in quotes, so `"96"` does not look like the number 96. */
-export function shown(value: unknown): string {
-  return typeof value === "string" ? JSON.stringify(value) : String(value);
-}
 
 export function readOptions(value: unknown, allowed: readonly string[]): UnknownRecord {
   if (value === undefined) return {};
