@@ -94,12 +94,17 @@ export function QuickPreview({
               {t("close")}
             </button>
           </div>
-          <div role="img" aria-label={name} className="grid h-48 place-items-center canvas-grid">
+          {/* Lower in a low window, such as a phone held sideways, to keep the buttons in view. */}
+          <div
+            role="img"
+            aria-label={name}
+            className="grid h-[clamp(4.5rem,100dvh-17.5rem,12rem)] grid-rows-[minmax(0,1fr)] place-items-center canvas-grid"
+          >
             {svg && (
               <div
                 style={{
                   width: isIcon ? 120 : "100%",
-                  height: 120,
+                  height: "min(120px, 100% - 1rem)",
                   ...inkFill({
                     backgroundImage: `url("data:image/svg+xml,${encodeURIComponent(svg)}")`,
                     backgroundRepeat: "no-repeat",
