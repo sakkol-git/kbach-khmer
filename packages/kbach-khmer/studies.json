@@ -615,7 +615,7 @@
     },
     {
       "id": "fish-teeth-border",
-      "revision": "study-1",
+      "revision": "study-2",
       "kind": "horizontal-border",
       "nameEn": "Fish teeth border",
       "nameKm": "ក្បាច់ធ្មេញត្រី",
@@ -627,7 +627,7 @@
       "contributors": [],
       "source": "New drawing, not traced or copied. Reference for the form: the object the name describes. No source with a clear picture of this form was found.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
-      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "48 px per repeat",
       "culturalClaims": [
         {
@@ -657,8 +657,8 @@
       "color": "#326453",
       "importPath": "kbach-khmer/studies/fish-teeth-border",
       "exportName": "fishTeethBorder",
-      "sourceSha256": "ef11cb14391eed51efa6f97b8111f28d423e4e2999f08a3678835d975fabd6a0",
-      "definitionSha256": "c92aee0419471a08b97f3cc0cf2716908d269429a1ff42e8dcddeb4767d1967c"
+      "sourceSha256": "5a2e561dfaa7e29ad1adc73b452f601742bd8bfdc82afb4f399b4a0dc05d2ac7",
+      "definitionSha256": "f991b31d8d089efd5fa60e1d713a317ada3eceb30cc0f0adea80a43e13905479"
     },
     {
       "id": "buffalo-teeth-border",
@@ -1577,7 +1577,7 @@
     },
     {
       "id": "vine-leaf-border",
-      "revision": "study-1",
+      "revision": "study-2",
       "kind": "horizontal-border",
       "nameEn": "Vine leaf border",
       "nameKm": "ក្បាច់ភ្ញីវល្លិទេស",
@@ -1589,7 +1589,7 @@
       "contributors": [],
       "source": "New drawing, not traced or copied. Reference for the form: the name itself and its French name. The pattern in the book was not copied, and its plate was not checked.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
-      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "64 px per repeat",
       "culturalClaims": [
         {
@@ -1611,8 +1611,8 @@
       "color": "#8b5e34",
       "importPath": "kbach-khmer/studies/vine-leaf-border",
       "exportName": "vineLeafBorder",
-      "sourceSha256": "59909122941e82dc2f43033a58713772cf610bb54fb46ddda42baf9ae28c34ae",
-      "definitionSha256": "b8fffbdeaca979a54ca19de93ea1e9447344d0ccb03d7292c6cc5a46f304c0c9"
+      "sourceSha256": "f8374b04f4e0aea18f4369fe4e035b4a36c8223f9ba118279327b06637667ca3",
+      "definitionSha256": "5bcf7afcc9ff34a92a13d29e4611f0e76526647c02e605ff15c1efff51034e9b"
     },
     {
       "id": "phni-stem-border",
@@ -2139,7 +2139,7 @@
     },
     {
       "id": "cassia-flower",
-      "revision": "study-1",
+      "revision": "study-2",
       "kind": "icon",
       "nameEn": "Cassia flower",
       "nameKm": "ក្បាច់ផ្កាដង្ហិគ",
@@ -2151,7 +2151,7 @@
       "contributors": [],
       "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
-      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "32 px",
       "culturalClaims": [
         {
@@ -2176,8 +2176,8 @@
       "color": "#8b5e34",
       "importPath": "kbach-khmer/studies/cassia-flower",
       "exportName": "cassiaFlower",
-      "sourceSha256": "f6df2732f34d1a4bdda92f62e0cd355145cc3aa7893455d379a9a2c6d5ff970c",
-      "definitionSha256": "852ac74789cb5c08dee18e63d90cc0e1694bd96c49f26797b83880cd554c2740"
+      "sourceSha256": "1f6fdb2c187c8c5196ff069c3cc42d65c4cec2ca5d3256fa14e29fa1a1bded69",
+      "definitionSha256": "f709a7ef89582a64a613c7afb15b3deb689cd96efa129eca2c96614383297bfe"
     },
     {
       "id": "barringtonia-flower",
@@ -2305,7 +2305,7 @@
     },
     {
       "id": "fishtail-palm",
-      "revision": "study-1",
+      "revision": "study-2",
       "kind": "icon",
       "nameEn": "Fishtail palm",
       "nameKm": "ក្បាច់ផ្ការទន្សៃ",
@@ -2317,7 +2317,7 @@
       "contributors": [],
       "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
-      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "24 px",
       "culturalClaims": [
         {
@@ -2342,12 +2342,12 @@
       "color": "#3f6b54",
       "importPath": "kbach-khmer/studies/fishtail-palm",
       "exportName": "fishtailPalm",
-      "sourceSha256": "71074d63c7570dd96477811bc960e98105b7a3970e27946d3c16bfb0a98dedba",
-      "definitionSha256": "c68ce3de5ae8c17db9477ed35817881338f102fc84d8e6241a4efa2546ae26f5"
+      "sourceSha256": "2b5550d28cc41c7f1002eb41d7867a4671fb260e542d83a69d623f356ed518e4",
+      "definitionSha256": "8a527344ff6cf33717e3b2119259e05dffe49d3ad0d17f0af1d77e611cd7e824"
     },
     {
       "id": "pepper-flower",
-      "revision": "study-1",
+      "revision": "study-2",
       "kind": "icon",
       "nameEn": "Pepper flower",
       "nameKm": "ក្បាច់ផ្កាម្រេច",
@@ -2359,7 +2359,7 @@
       "contributors": [],
       "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
-      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "32 px",
       "culturalClaims": [
         {
@@ -2384,12 +2384,12 @@
       "color": "#a3312a",
       "importPath": "kbach-khmer/studies/pepper-flower",
       "exportName": "pepperFlower",
-      "sourceSha256": "3acdea1cd69e9c0bd6ef574376a26b09f4e9d27af5365ddac89a372536eaace7",
-      "definitionSha256": "9fa1f29a8c0a439a439e3a129cf3d34214cdd2642970d14f3663eb3d742f52c9"
+      "sourceSha256": "ea0ef1918c0baf528b88659cd4bf420b06566203be2481e0a9d49552a5ea516f",
+      "definitionSha256": "52e5ce5390c175122c84e87a5aff1772427d594d88c11f8735679fa7843f4c9d"
     },
     {
       "id": "thorn-apple-flower",
-      "revision": "study-1",
+      "revision": "study-2",
       "kind": "icon",
       "nameEn": "Thorn apple flower",
       "nameKm": "ក្បាច់ហូតែង",
@@ -2401,7 +2401,7 @@
       "contributors": [],
       "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
-      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "24 px",
       "culturalClaims": [
         {
@@ -2426,8 +2426,8 @@
       "color": "#2f4b7c",
       "importPath": "kbach-khmer/studies/thorn-apple-flower",
       "exportName": "thornAppleFlower",
-      "sourceSha256": "ae57a527133dd2621bb0755e61a1630b1145544f6fd0724b77bdf22a3bb1ac0d",
-      "definitionSha256": "3f9922af57a382e3669ab7162e78e7dfab2bbc4be35346120077b874c68a3df3"
+      "sourceSha256": "9adbc7cafb94f94a522123df966338043ad080c4142639cf5147febe6e09fea8",
+      "definitionSha256": "6200389172b3ec3322c2069cef2b7b99c91b88d934ed2a3937ea9c712c29d42b"
     },
     {
       "id": "thorn-apple-variant",
@@ -2598,7 +2598,7 @@
     },
     {
       "id": "voodoo-lily",
-      "revision": "study-1",
+      "revision": "study-2",
       "kind": "icon",
       "nameEn": "River voodoo lily",
       "nameKm": "ក្បាច់ផ្កាទាល់",
@@ -2610,7 +2610,7 @@
       "contributors": [],
       "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
-      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "24 px",
       "culturalClaims": [
         {
@@ -2633,8 +2633,8 @@
       "color": "#a3312a",
       "importPath": "kbach-khmer/studies/voodoo-lily",
       "exportName": "voodooLily",
-      "sourceSha256": "dcbc1ce3f587bbc1ff1458bf5c578b8d47a35ed62d113533a9b4533b6c7f1cc3",
-      "definitionSha256": "0a815a2a99bcd24147925da0d291eb9e53f414adbbb79fc1911ae927f9783005"
+      "sourceSha256": "aec06e28bdfe3cd587c2452257f96b35540f7a6067252b52a9b09ab21b12500a",
+      "definitionSha256": "ea9d23a020fe838d49ead84186e96f7d66bc1a8c065e2f1787c8a0823c65414c"
     },
     {
       "id": "elephant-trunk-flower",
@@ -2720,7 +2720,7 @@
     },
     {
       "id": "orange-blossom",
-      "revision": "study-1",
+      "revision": "study-2",
       "kind": "icon",
       "nameEn": "Orange blossom",
       "nameKm": "ក្បាច់ផ្កាក្រូច",
@@ -2732,7 +2732,7 @@
       "contributors": [],
       "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
-      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "24 px",
       "culturalClaims": [
         {
@@ -2755,8 +2755,8 @@
       "color": "#b5462f",
       "importPath": "kbach-khmer/studies/orange-blossom",
       "exportName": "orangeBlossom",
-      "sourceSha256": "42b3b8944810583069b97f3068c4b1d6e9dc1b1059154be83a5649f0bb71cefb",
-      "definitionSha256": "87035afb41868bcfb0f15e6392f13e0b83f12bb075457bfc36982b303b7594d0"
+      "sourceSha256": "ab9ea08fa2eb9e89c1004273afd82b876b4904c2be686174ae350735a7b98edd",
+      "definitionSha256": "1ef9490d3efac986a02e60df22bade8110921f169c2e773ca3531924e07ed777"
     },
     {
       "id": "cotton-flower",
@@ -3092,7 +3092,7 @@
     },
     {
       "id": "knok-flower",
-      "revision": "study-1",
+      "revision": "study-2",
       "kind": "icon",
       "nameEn": "Knok flower",
       "nameKm": "ក្បាច់ក្នក",
@@ -3104,7 +3104,7 @@
       "contributors": [],
       "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
-      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "24 px",
       "culturalClaims": [
         {
@@ -3129,8 +3129,8 @@
       "color": "#b5462f",
       "importPath": "kbach-khmer/studies/knok-flower",
       "exportName": "knokFlower",
-      "sourceSha256": "523a99244e907981021e9c51e12d371b5d4adb2e81b05751a27f5dda68c0ef33",
-      "definitionSha256": "a201057a37263f1a3dd62f7925274909adb87159a345d399b24fe18532ae007a"
+      "sourceSha256": "30d9713ce2923f79e42d3d00d0e321caadc10414a3890ff4621657af31a9f51a",
+      "definitionSha256": "311a65b684f5b13833e9f619c3fc3cb9b36149b2b063e014011994d35081325e"
     },
     {
       "id": "sarpeusot-umbel",
@@ -3218,7 +3218,7 @@
     },
     {
       "id": "arrowhead-flower",
-      "revision": "study-1",
+      "revision": "study-2",
       "kind": "icon",
       "nameEn": "Arrowhead flower",
       "nameKm": "ក្បាច់ផ្កាកណ្តៀង",
@@ -3230,7 +3230,7 @@
       "contributors": [],
       "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
-      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "24 px",
       "culturalClaims": [
         {
@@ -3255,8 +3255,8 @@
       "color": "#326453",
       "importPath": "kbach-khmer/studies/arrowhead-flower",
       "exportName": "arrowheadFlower",
-      "sourceSha256": "d24e8aee4289c4102af1742bdcde0a9809c4f3b0e871e667b09c3684839b7262",
-      "definitionSha256": "c048ce9d9f610639ac62cb93459fc8ba5660b14c232a2d851f7fab359fc4807c"
+      "sourceSha256": "e10d1ca26b531b1f5c1c476157bc992cf24fe0df33efe99807738caebb733ae7",
+      "definitionSha256": "36be8f68b78492c34df235035ae76f495136e7fa661dd8f46e4ca137382d8ddb"
     },
     {
       "id": "chili-flower",
@@ -3428,7 +3428,7 @@
     },
     {
       "id": "balloon-vine-fruit",
-      "revision": "study-1",
+      "revision": "study-2",
       "kind": "icon",
       "nameEn": "Balloon vine fruit",
       "nameKm": "ក្បាច់ផ្លែពោះអំបែង",
@@ -3440,7 +3440,7 @@
       "contributors": [],
       "source": "New drawing, not traced or copied. Reference for the form: the plant, and the plate for this pattern, which was looked at for its general type only. It was not traced or copied.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
-      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "24 px",
       "culturalClaims": [
         {
@@ -3463,8 +3463,8 @@
       "color": "#3f6b54",
       "importPath": "kbach-khmer/studies/balloon-vine-fruit",
       "exportName": "balloonVineFruit",
-      "sourceSha256": "da78227dc1fef3c735467e95dc773827aa4ef551eb1c6c095bf28248523c1100",
-      "definitionSha256": "372994f300f3ea962c9a1d3f8fabbdfd6dcd8d01471918ec8dd3f2058867b4bd"
+      "sourceSha256": "08ef48bc563fb2733264be27145e0643992b6c1726644e6dcbfce1bed8d462df",
+      "definitionSha256": "42174105cd7bf50432a5a3f42c627fc9b6b184b25f473a743f046f01a0941922"
     },
     {
       "id": "pomegranate-flower",
@@ -3552,7 +3552,7 @@
     },
     {
       "id": "turtle",
-      "revision": "study-1",
+      "revision": "study-2",
       "kind": "icon",
       "nameEn": "Turtle",
       "nameKm": "អណ្ដើក",
@@ -3564,7 +3564,7 @@
       "contributors": [],
       "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the animal. No picture of the woven motif was used.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
-      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "24 px",
       "culturalClaims": [
         {
@@ -3589,12 +3589,12 @@
       "color": "#3f6b54",
       "importPath": "kbach-khmer/studies/turtle",
       "exportName": "turtle",
-      "sourceSha256": "7159376a2b09eb0cc7dd245151e0b98e62673f32b21c22054253f7349de287cd",
-      "definitionSha256": "441ed565f37d2659f0c9377e27c32d1ca7e9047eb29ae72451e191b7e1a8215f"
+      "sourceSha256": "7e7c343b5ae398efa5c3b01a2ce1b374090786efec58110c755285100ecae735",
+      "definitionSha256": "6be979206501a29ef3c07df5cb349549a6aa263174b9dad1709f249461c7bb19"
     },
     {
       "id": "elephant",
-      "revision": "study-1",
+      "revision": "study-2",
       "kind": "icon",
       "nameEn": "Elephant",
       "nameKm": "ដំរី",
@@ -3606,7 +3606,7 @@
       "contributors": [],
       "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the animal. No picture of the woven motif was used.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
-      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "24 px",
       "culturalClaims": [
         {
@@ -3631,12 +3631,12 @@
       "color": "#2f4b7c",
       "importPath": "kbach-khmer/studies/elephant",
       "exportName": "elephant",
-      "sourceSha256": "24fc91103104b8e96b076173a70564757693ec6b6727c7262167bd43f4caf20b",
-      "definitionSha256": "bd70a73f77e8b943478ef802ecb18ede31be8abec7302b71508d5dfeccf92b29"
+      "sourceSha256": "50b49570f49a3965c30bfedf1923db8f7f1c748c8653f57f24b8fa1395a13531",
+      "definitionSha256": "f53c955b648080ed59326a68bf6cd2574ac9d973007974d159679bbd7ddffa4a"
     },
     {
       "id": "hangsa",
-      "revision": "study-1",
+      "revision": "study-2",
       "kind": "icon",
       "nameEn": "Hangsa, the great swan",
       "nameKm": "ក្បាច់មហាហង្ស",
@@ -3648,7 +3648,7 @@
       "contributors": [],
       "source": "New drawing, not traced or copied. Reference for the form: general descriptions of the mythical swan. The plate for this pattern was not checked.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
-      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "24 px",
       "culturalClaims": [
         {
@@ -3677,12 +3677,12 @@
       "color": "#b5462f",
       "importPath": "kbach-khmer/studies/hangsa",
       "exportName": "hangsa",
-      "sourceSha256": "33f79b7c4add1ababa47847a49af92d8097fc8512949a2192bd9f6d12cc1626b",
-      "definitionSha256": "0a4bd3d82941f7e05da1c77deb67944b88365b5c276e003af8563603f35ad368"
+      "sourceSha256": "5c387cb84c796a3a85ac7a485e522186ca0df85edce6d6a1ef3f727ad56e57e4",
+      "definitionSha256": "3d82f6f43ace50bb62b341ca4c7860aff617e6218fa492751e63c06cf5b02a3b"
     },
     {
       "id": "celestial-dancer",
-      "revision": "study-1",
+      "revision": "study-2",
       "kind": "icon",
       "nameEn": "Celestial dancer",
       "nameKm": "ក្បាច់ទេពរបាំ",
@@ -3694,7 +3694,7 @@
       "contributors": [],
       "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the dancer’s pose. The plate for this pattern was not checked.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
-      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "32 px",
       "culturalClaims": [
         {
@@ -3720,12 +3720,12 @@
       "color": "#b5462f",
       "importPath": "kbach-khmer/studies/celestial-dancer",
       "exportName": "celestialDancer",
-      "sourceSha256": "fb0bfd5b21d83d4140334f1b53f479f68d124e7de8a8b869410c13ccd25f1664",
-      "definitionSha256": "263fce8f9ac5ed856e27317acd9b1d9c24a6e66591a0bb5e099d3ae82877192e"
+      "sourceSha256": "24d0dda614ae3dea2db86ba35eb860a2cc988df7418243c03b2384e1550ea82e",
+      "definitionSha256": "69c4fe2fdbefd5d742c90110a5b850477306f1f287075ec7aa7e83d74c854f8b"
     },
     {
       "id": "nilabaddha-monkey",
-      "revision": "study-1",
+      "revision": "study-2",
       "kind": "icon",
       "nameEn": "Nilabaddha the monkey",
       "nameKm": "ក្បាច់នីលព័ទ្ធ",
@@ -3737,7 +3737,7 @@
       "contributors": [],
       "source": "New drawing, not traced or copied. Reference for the form: the book’s description of a monkey hero of the Reamker. The plate for this pattern was not checked.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
-      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "32 px",
       "culturalClaims": [
         {
@@ -3762,12 +3762,12 @@
       "color": "#2f4b7c",
       "importPath": "kbach-khmer/studies/nilabaddha-monkey",
       "exportName": "nilabaddhaMonkey",
-      "sourceSha256": "64bc1d70112d9fa6f3e819ba7205cf37074e9f1c51d65d1dcf2912bd751a0d60",
-      "definitionSha256": "8a0645f816876020ddf935d9fc09d2cfb83aa1f55c5f86c1e391d9a61191bbb4"
+      "sourceSha256": "c6af02cb2b488e7394a55940695ed1fd02aa75391bdcdb3452e42af4c7ec6c52",
+      "definitionSha256": "4a9c9618e2ba9b973b41940304fe60e75449766c49f4acccafcc1aad2b154752"
     },
     {
       "id": "royal-lion",
-      "revision": "study-1",
+      "revision": "study-2",
       "kind": "icon",
       "nameEn": "Royal lion",
       "nameKm": "ក្បាច់រាជសីហ៍",
@@ -3779,7 +3779,7 @@
       "contributors": [],
       "source": "New drawing, not traced or copied. Reference for the form: general knowledge of seated guardian lions. The plate for this pattern was not checked.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
-      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "24 px",
       "culturalClaims": [
         {
@@ -3802,8 +3802,8 @@
       "color": "#a3312a",
       "importPath": "kbach-khmer/studies/royal-lion",
       "exportName": "royalLion",
-      "sourceSha256": "dc4e720a2ecfb1069820d8beceb360b2b948200145e7d6135dea28f948bc2059",
-      "definitionSha256": "5228c1011fcfcaeae8cf310e4c036269894f7038b56fd83ae758bb0dd37464bf"
+      "sourceSha256": "858ff761b7c7fe56840272bb61eeae07057447f2eb1bc367a6312e1345d95ba9",
+      "definitionSha256": "f5cb8db4ec162960b9887247bedf84e3ecd72279b02c5b6f601d421987b4e2e9"
     },
     {
       "id": "trading-ship",
@@ -3979,7 +3979,7 @@
     },
     {
       "id": "crocodile-banner",
-      "revision": "study-1",
+      "revision": "study-2",
       "kind": "icon",
       "nameEn": "Crocodile banner",
       "nameKm": "",
@@ -3991,7 +3991,7 @@
       "contributors": [],
       "source": "New drawing, not traced or copied. Reference for the form: the article’s mention of crocodile banners on pidan cloth.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
-      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "24 px",
       "culturalClaims": [
         {
@@ -4016,12 +4016,12 @@
       "color": "#326453",
       "importPath": "kbach-khmer/studies/crocodile-banner",
       "exportName": "crocodileBanner",
-      "sourceSha256": "18013c1efd91755f72db0fc334f7686bb1d3c9a95481544d2a1fe21d0b773797",
-      "definitionSha256": "a1b4c3a68e8daee0a07a108ed975f09e7b593573290745e647f02012796fa472"
+      "sourceSha256": "a29da76ff6f034235bec90242dc0c8615cf837e5359e15328196f2daec61ea51",
+      "definitionSha256": "db54ade524e4aaac4745ebdf9eb6f76e3027d1f9604bff3502e94337ecc0d3f3"
     },
     {
       "id": "roof-finial",
-      "revision": "study-1",
+      "revision": "study-2",
       "kind": "icon",
       "nameEn": "Roof finial",
       "nameKm": "ជហ្វា",
@@ -4033,7 +4033,7 @@
       "contributors": [],
       "source": "New drawing, not traced or copied. Reference for the form: the article’s description of a naga-like form with a neck, a beard, an eye and a bent tip.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
-      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "24 px",
       "culturalClaims": [
         {
@@ -4056,12 +4056,12 @@
       "color": "#8b5e34",
       "importPath": "kbach-khmer/studies/roof-finial",
       "exportName": "roofFinial",
-      "sourceSha256": "4a3e2973feb6ecf89a34316ef425dd6c5538fa4640237649441348575e3e7918",
-      "definitionSha256": "7d09ad2bf07cbf125f7c61662f0f721181c90685d7a9f015889f9bcee3d2d291"
+      "sourceSha256": "ca17c46b2800bd59c166e94aa6ec4f298a6d7870e349f73fc010b0c42f3db845",
+      "definitionSha256": "e0ee50a10fb7f456ed204dddba9a203ad8fef93819f6f2a6a7ac915760069065"
     },
     {
       "id": "leaf-crested-naga",
-      "revision": "study-1",
+      "revision": "study-2",
       "kind": "icon",
       "nameEn": "Leaf-crested naga",
       "nameKm": "នាគសន្លឹក",
@@ -4073,7 +4073,7 @@
       "contributors": [],
       "source": "New drawing, not traced or copied. Reference for the form: the article’s description of the lower end of the gable, which turns up into a naga head.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
-      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "24 px",
       "culturalClaims": [
         {
@@ -4098,8 +4098,8 @@
       "color": "#3f6b54",
       "importPath": "kbach-khmer/studies/leaf-crested-naga",
       "exportName": "leafCrestedNaga",
-      "sourceSha256": "3b3acd2d8a0ff029fb1634167f6a92797a4a51ad2bdf6d12c7a2b9cecfb7345d",
-      "definitionSha256": "479d6353fa95cf2239e3a0928612de8ee8d8637d2c9e0a30502cbbef04ab3548"
+      "sourceSha256": "c305fbe42b764a40295e85d6f16832fe918ea37dfedd32318053c28b501114f0",
+      "definitionSha256": "1a054cb9486d042387adec1f8d130c8f7060bcfe5736487a4f76694aea294525"
     },
     {
       "id": "lotus-bud",
@@ -4185,7 +4185,7 @@
     },
     {
       "id": "amalaka",
-      "revision": "study-1",
+      "revision": "study-2",
       "kind": "icon",
       "nameEn": "Amalaka",
       "nameKm": "អាមលក",
@@ -4197,7 +4197,7 @@
       "contributors": [],
       "source": "New drawing, not traced or copied. Reference for the form: the article’s description, and general knowledge of the form.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
-      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "24 px",
       "culturalClaims": [
         {
@@ -4222,8 +4222,8 @@
       "color": "#8b5e34",
       "importPath": "kbach-khmer/studies/amalaka",
       "exportName": "amalaka",
-      "sourceSha256": "66c754c6fd35e715347fd0a3a406e2544262bd837fac9e9865fbd125035020ad",
-      "definitionSha256": "5b9f286a769f717bffd4f2f68b72155496812da41dcd2ce436afd9b1c10d48f8"
+      "sourceSha256": "5c1b8f19844ad30c7a4da33d08b0467586fd010785cabb1a704cae3d63fba13f",
+      "definitionSha256": "b9dc5fd0c034ce2754cf58f251fddf7f0ce595aab1dc4a9b8c17d886415caec3"
     },
     {
       "id": "kalasa",
@@ -4267,7 +4267,7 @@
     },
     {
       "id": "trident",
-      "revision": "study-1",
+      "revision": "study-2",
       "kind": "icon",
       "nameEn": "Trident",
       "nameKm": "ត្រីសូល៍",
@@ -4279,7 +4279,7 @@
       "contributors": [],
       "source": "New drawing, not traced or copied. Reference for the form: the article’s description, and general knowledge of the form.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
-      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "24 px",
       "culturalClaims": [
         {
@@ -4304,12 +4304,12 @@
       "color": "#2f4b7c",
       "importPath": "kbach-khmer/studies/trident",
       "exportName": "trident",
-      "sourceSha256": "d4ccc8e54110d9b62217c216dd27582d1ef44f550eef2d6d747806c400b166df",
-      "definitionSha256": "a6379f32606f41be06c0c12aca37b1f767165d49875842e717a5cf223323f0e2"
+      "sourceSha256": "c145cf807b7f1b0993f088e1e1f9cd0a1c77ece5c930dfc5a0caf1c795878719",
+      "definitionSha256": "e8bce9c3aa7adaac19eb3faba3723d97ca5b610f4b8b0f44b43c9d1c0f59d1a9"
     },
     {
       "id": "vajra",
-      "revision": "study-1",
+      "revision": "study-2",
       "kind": "icon",
       "nameEn": "Vajra",
       "nameKm": "វជ្រ",
@@ -4321,7 +4321,7 @@
       "contributors": [],
       "source": "New drawing, not traced or copied. Reference for the form: the article’s description, and general knowledge of the form.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
-      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "24 px",
       "culturalClaims": [
         {
@@ -4346,12 +4346,12 @@
       "color": "#326453",
       "importPath": "kbach-khmer/studies/vajra",
       "exportName": "vajra",
-      "sourceSha256": "c4d7b268958ba6d01ac6d0cf5748efedac1a1b5a9333c50c5ffa183d572fc655",
-      "definitionSha256": "25dd4ae77940ef403d85ade2b7c9ab91c0f8f48c1bdd018fdbb2f3d270285277"
+      "sourceSha256": "208573331eeb23c3660107edfaed54b79dd85065053e3d9b556a45f8e20caff5",
+      "definitionSha256": "8d65938d8f172fee2c974906ca551cb3d27fd527e7c0e72e7e2d2fe7f2f20d0e"
     },
     {
       "id": "triratna",
-      "revision": "study-1",
+      "revision": "study-2",
       "kind": "icon",
       "nameEn": "Triratna",
       "nameKm": "ត្រីរត្ន",
@@ -4363,7 +4363,7 @@
       "contributors": [],
       "source": "New drawing, not traced or copied. Reference for the form: the article’s description, and general knowledge of the form.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
-      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "24 px",
       "culturalClaims": [
         {
@@ -4388,12 +4388,12 @@
       "color": "#a3312a",
       "importPath": "kbach-khmer/studies/triratna",
       "exportName": "triratna",
-      "sourceSha256": "24accdf9844872a7e68006d5af9860003ac06a95e30e8256f5e42867585a83de",
-      "definitionSha256": "10b6e3172e84d61e6d7e18c73979a7fd724094e80b9c0d7a792b81db68933250"
+      "sourceSha256": "585775c9f1b149d6a3632266c1c22179dcb6f75d74060f75f8e0b0cc026bfb5a",
+      "definitionSha256": "7455266268247e40ae51fa8a4b370bf098ca8d9cc1b7aadc4f6ed730cc89a092"
     },
     {
       "id": "makara",
-      "revision": "study-1",
+      "revision": "study-2",
       "kind": "icon",
       "nameEn": "Makara",
       "nameKm": "មករ",
@@ -4405,7 +4405,7 @@
       "contributors": [],
       "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the figure in Khmer and nearby art. No single carving was copied.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
-      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "24 px",
       "culturalClaims": [
         {
@@ -4430,8 +4430,8 @@
       "color": "#326453",
       "importPath": "kbach-khmer/studies/makara",
       "exportName": "makara",
-      "sourceSha256": "0df74aec03a10336e33da61891dcf5e59dd8802987cbce043c1d1706dc6b5550",
-      "definitionSha256": "8cd194038c91aa479ea4592014e4d6cac65c0212ac92ff065fb62086a938de6a"
+      "sourceSha256": "53b393ac98bd6375fb94ff4ebc6c4c5e40178cf5440fa024175046c1d16c5534",
+      "definitionSha256": "f4b2c1f47a5b6e493cddc1d7dceb96a894dc0a0cb2b63ef6881ba9ced8abf271"
     },
     {
       "id": "kala-face",
