@@ -3988,19 +3988,19 @@
   },
   {
     "id": "royal-turtle",
-    "revision": "study-1",
+    "revision": "study-2",
     "kind": "icon",
     "nameEn": "Royal turtle",
     "nameKm": "អណ្ដើកសរសៃ",
     "romanization": "Andaek Sarsai",
     "aliases": ["national reptile", "batagur affinis", "អណ្ដើកហ្លួង"],
     "family": "National symbols",
-    "summary": "The river turtle seen from above, with a paneled shell, an upturned snout and four claws on each foot. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+    "summary": "The river turtle seen from above, with five plates down the middle of its shell and four on each side, an upturned snout and broad feet with four claws. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
-    "source": "New drawing, not traced or copied. Reference for the form: descriptions of the species, such as https://en.wikipedia.org/wiki/Southern_river_terrapin",
+    "source": "New drawing, not traced or copied. Reference for the form: descriptions of the species, such as https://en.wikipedia.org/wiki/Southern_river_terrapin. For the redraw, the form was compared by eye with the photo at that page. Nothing was traced.",
     "reuseTerms": "Not decided. Demo and evaluation use only.",
-    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
     "minimumSize": "32 px",
     "culturalClaims": [
       {
@@ -4017,8 +4017,8 @@
       },
       {
         "kind": "project-choice",
-        "statement": "The shell panels are simplified into a regular pattern with small diamonds inside.",
-        "source": "Designer's own decision for this drawing, 29 December 2026.",
+        "statement": "The lines and small diamonds inside the shell plates are decoration and carry no claimed meaning.",
+        "source": "Designer's own decision for this drawing, 31 December 2026.",
         "scope": "This drawing only"
       }
     ],
@@ -4064,19 +4064,19 @@
   },
   {
     "id": "sugar-palm",
-    "revision": "study-1",
+    "revision": "study-2",
     "kind": "icon",
     "nameEn": "Sugar palm",
     "nameKm": "ដើមត្នោត",
     "romanization": "Daem Tnaot",
     "aliases": ["national tree", "palmyra", "borassus", "ត្នោត"],
     "family": "National symbols",
-    "summary": "A straight ringed trunk under a round crown of fan leaves, with a cluster of fruit. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+    "summary": "A slim ringed trunk under a dense round crown of spiky fan leaves, with a cluster of fruit. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
-    "source": "New drawing, not traced or copied. Reference for the form: the general form of Borassus flabellifer",
+    "source": "New drawing, not traced or copied. Reference for the form: the general form of Borassus flabellifer. For the redraw, the form was compared by eye with the photo at https://en.wikipedia.org/wiki/Borassus_flabellifer. Nothing was traced.",
     "reuseTerms": "Not decided. Demo and evaluation use only.",
-    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
     "minimumSize": "24 px",
     "culturalClaims": [
       {
@@ -4087,8 +4087,8 @@
       },
       {
         "kind": "project-choice",
-        "statement": "Seven fan leaves are shown so that the crown stays clear at small sizes.",
-        "source": "Designer's own decision for this drawing, 29 December 2026.",
+        "statement": "Fewer leaves are shown than on a real tree, so that the crown stays clear at small sizes.",
+        "source": "Designer's own decision for this drawing, 31 December 2026.",
         "scope": "This drawing only"
       }
     ],
@@ -4105,10 +4105,10 @@
     "romanization": "Phka Romduol",
     "aliases": ["rumduol", "national flower", "រំដួល"],
     "family": "National symbols",
-    "summary": "The flower from the front, with three thick outer petals, three small inner petals and three leaves behind. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+    "summary": "The flower from the front, with three thick outer petals, three inner petals that close over the centre and three leaves behind. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
-    "source": "New drawing, not traced or copied. Reference for the form: descriptions of the flower, such as https://en.wikipedia.org/wiki/Romduol. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
+    "source": "New drawing, not traced or copied. Reference for the form: descriptions of the flower, such as https://en.wikipedia.org/wiki/Romduol. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced. The closed inner petals follow the description and photo at https://en.wikipedia.org/wiki/Sphaerocoryne_lefevrei.",
     "reuseTerms": "Not decided. Demo and evaluation use only.",
     "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
     "minimumSize": "24 px",
@@ -4127,7 +4127,7 @@
       }
     ],
     "openQuestions": [
-      "The report names the species Mitrella mesnyi, while Wikipedia uses Sphaerocoryne affinis. A botanist should confirm the species and the petal shape."
+      "The report names the species Mitrella mesnyi, while Wikipedia uses Sphaerocoryne lefevrei. A botanist should confirm the species and the petal shape."
     ],
     "culturalReview": "not-reviewed",
     "purpose": "decorative"

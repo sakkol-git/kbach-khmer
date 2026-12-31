@@ -4609,19 +4609,19 @@
     },
     {
       "id": "royal-turtle",
-      "revision": "study-1",
+      "revision": "study-2",
       "kind": "icon",
       "nameEn": "Royal turtle",
       "nameKm": "អណ្ដើកសរសៃ",
       "romanization": "Andaek Sarsai",
       "aliases": ["national reptile", "batagur affinis", "អណ្ដើកហ្លួង"],
       "family": "National symbols",
-      "summary": "The river turtle seen from above, with a paneled shell, an upturned snout and four claws on each foot. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+      "summary": "The river turtle seen from above, with five plates down the middle of its shell and four on each side, an upturned snout and broad feet with four claws. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
-      "source": "New drawing, not traced or copied. Reference for the form: descriptions of the species, such as https://en.wikipedia.org/wiki/Southern_river_terrapin",
+      "source": "New drawing, not traced or copied. Reference for the form: descriptions of the species, such as https://en.wikipedia.org/wiki/Southern_river_terrapin. For the redraw, the form was compared by eye with the photo at that page. Nothing was traced.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
-      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "32 px",
       "culturalClaims": [
         {
@@ -4638,8 +4638,8 @@
         },
         {
           "kind": "project-choice",
-          "statement": "The shell panels are simplified into a regular pattern with small diamonds inside.",
-          "source": "Designer's own decision for this drawing, 29 December 2026.",
+          "statement": "The lines and small diamonds inside the shell plates are decoration and carry no claimed meaning.",
+          "source": "Designer's own decision for this drawing, 31 December 2026.",
           "scope": "This drawing only"
         }
       ],
@@ -4652,8 +4652,8 @@
       "color": "#4c6152",
       "importPath": "kbach-khmer/studies/royal-turtle",
       "exportName": "royalTurtle",
-      "sourceSha256": "b90ff9085eec6ecb45f98a9a6c15a0357dad82ac8275fa45009d3ab2cba6930d",
-      "definitionSha256": "0cada27daae8d1adf4bae07a2936be63fa7d0820bd1ce90aa552f12cccdad26a"
+      "sourceSha256": "359cbea15f9844d87908c5ece0e368a9b04e777babe34f1b7d8c5ee6bb88d7fc",
+      "definitionSha256": "f09ee7ea6642be61aee81c580c38674bea15d8dbc303c3b9e6f830c91d1c0779"
     },
     {
       "id": "giant-barb",
@@ -4697,19 +4697,19 @@
     },
     {
       "id": "sugar-palm",
-      "revision": "study-1",
+      "revision": "study-2",
       "kind": "icon",
       "nameEn": "Sugar palm",
       "nameKm": "ដើមត្នោត",
       "romanization": "Daem Tnaot",
       "aliases": ["national tree", "palmyra", "borassus", "ត្នោត"],
       "family": "National symbols",
-      "summary": "A straight ringed trunk under a round crown of fan leaves, with a cluster of fruit. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+      "summary": "A slim ringed trunk under a dense round crown of spiky fan leaves, with a cluster of fruit. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
-      "source": "New drawing, not traced or copied. Reference for the form: the general form of Borassus flabellifer",
+      "source": "New drawing, not traced or copied. Reference for the form: the general form of Borassus flabellifer. For the redraw, the form was compared by eye with the photo at https://en.wikipedia.org/wiki/Borassus_flabellifer. Nothing was traced.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
-      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "24 px",
       "culturalClaims": [
         {
@@ -4720,8 +4720,8 @@
         },
         {
           "kind": "project-choice",
-          "statement": "Seven fan leaves are shown so that the crown stays clear at small sizes.",
-          "source": "Designer's own decision for this drawing, 29 December 2026.",
+          "statement": "Fewer leaves are shown than on a real tree, so that the crown stays clear at small sizes.",
+          "source": "Designer's own decision for this drawing, 31 December 2026.",
           "scope": "This drawing only"
         }
       ],
@@ -4732,8 +4732,8 @@
       "color": "#3f6142",
       "importPath": "kbach-khmer/studies/sugar-palm",
       "exportName": "sugarPalm",
-      "sourceSha256": "6cb54b62ddbc1b950b3a3ede573ca48b3f1fd015a4a772777c27c72c8f8a4795",
-      "definitionSha256": "3d781ad66b3010aad505af28389be6961185b428b810e16587c78a7b4030ef10"
+      "sourceSha256": "47b98a315b12b32ea1d59f07a37e2c19a5cfe003075f8284ed930076711b07e1",
+      "definitionSha256": "41611ca6d85089bcff391f723cfaa344a057df671f1dcc384a6d3468bf84b2fd"
     },
     {
       "id": "romduol",
@@ -4744,10 +4744,10 @@
       "romanization": "Phka Romduol",
       "aliases": ["rumduol", "national flower", "រំដួល"],
       "family": "National symbols",
-      "summary": "The flower from the front, with three thick outer petals, three small inner petals and three leaves behind. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+      "summary": "The flower from the front, with three thick outer petals, three inner petals that close over the centre and three leaves behind. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
-      "source": "New drawing, not traced or copied. Reference for the form: descriptions of the flower, such as https://en.wikipedia.org/wiki/Romduol. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
+      "source": "New drawing, not traced or copied. Reference for the form: descriptions of the flower, such as https://en.wikipedia.org/wiki/Romduol. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced. The closed inner petals follow the description and photo at https://en.wikipedia.org/wiki/Sphaerocoryne_lefevrei.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
       "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "24 px",
@@ -4766,7 +4766,7 @@
         }
       ],
       "openQuestions": [
-        "The report names the species Mitrella mesnyi, while Wikipedia uses Sphaerocoryne affinis. A botanist should confirm the species and the petal shape."
+        "The report names the species Mitrella mesnyi, while Wikipedia uses Sphaerocoryne lefevrei. A botanist should confirm the species and the petal shape."
       ],
       "culturalReview": "not-reviewed",
       "purpose": "decorative",
@@ -4774,8 +4774,8 @@
       "color": "#a8752a",
       "importPath": "kbach-khmer/studies/romduol",
       "exportName": "romduol",
-      "sourceSha256": "fae3e0867a14c892009d3c8a6ac6c64ad5af9736c7f3352c52241c3531923018",
-      "definitionSha256": "4c74de93fb28cce4b181de3113c9228f7dfa6cc0607937cea1f97e76f1f7bc46"
+      "sourceSha256": "7660263657256d1b709c18c267a8a0cf5170a3a674af0e0f7e8e53282e9aeab5",
+      "definitionSha256": "b289cdb9a742c30ca4fac9d2176e279f56898cc0e3337f23332c58373a2f2cec"
     },
     {
       "id": "chicken-egg-banana",
