@@ -4488,7 +4488,7 @@
       "romanization": "Reahu",
       "aliases": ["rahu eclipse"],
       "family": "Mythical figures",
-      "summary": "A crowned face with fangs that holds a round disc in both hands. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+      "summary": "A crowned face with teeth and fangs over a round disc, which it holds in both hands. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
       "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the figure in Khmer and nearby art. No single carving was copied. For the redraw, the form was compared by eye with photos of Khmer kala carvings on Wikimedia Commons, a related face and not Rahu itself. Nothing was traced.",
@@ -4519,8 +4519,8 @@
       "color": "#2f4b7c",
       "importPath": "kbach-khmer/studies/rahu",
       "exportName": "rahu",
-      "sourceSha256": "1a947178fdd54582452f0ce3e25d3548cbb7f1e269d6fa5a3414baf23d512acd",
-      "definitionSha256": "ec82598ea8b620365e64e5c1e11ca925312f1db8941e17854dcea619d0958769"
+      "sourceSha256": "3a1df0b00e66dd221238d2155a0abbd5d0aac110a671ec7a68c857cfb3b32349",
+      "definitionSha256": "0b3e785462e2807e0b40b16f4219a9ceee1b308c9e88113b2ee8be2219fb67ba"
     },
     {
       "id": "kouprey",
