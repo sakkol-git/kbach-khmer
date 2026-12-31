@@ -97,24 +97,31 @@ export class ExampleError extends Error {
   }
 }
 
+/** Spaces and comments, so a line can be commented out. */
+const SKIP = /(?:\s|\/\/.*|\/\*[^]*?\*\/)*/y;
+/** The last kind is a color without its quotes: no value, but one word in the message. */
 const TOKEN =
-  /\s*(?:([A-Za-z_$][\w$]*)|(-?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?)|("[^"\\\n]*"|'[^'\\\n]*')|([(){}:,;]))/y;
+  /[A-Za-z_$][\w$]*|-?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?|"[^"\\\n]*"|'[^'\\\n]*'|`[^`\\$]*`|[(){}:,;]|#\w+/y;
 
 function tokens(source: string): string[] {
   const found: string[] = [];
-  const text = source.trim();
-  TOKEN.lastIndex = 0;
-  while (TOKEN.lastIndex < text.length) {
-    const start = TOKEN.lastIndex;
-    const match = TOKEN.exec(text);
-    if (!match) {
-      const rest = text.slice(start).trim();
-      if (/^["']/.test(rest)) throw new ExampleError("quote");
-      throw new ExampleError("unexpected", { found: rest.charAt(0) });
+  let at = 0;
+  for (;;) {
+    SKIP.lastIndex = at;
+    at += SKIP.exec(source)?.[0].length ?? 0;
+    if (at === source.length) return found;
+    TOKEN.lastIndex = at;
+    const token = TOKEN.exec(source)?.[0];
+    if (!token) {
+      // Text built from other values would need them evaluated.
+      if (/^`[^`]*\$\{/.test(source.slice(at)))
+        throw new ExampleError("unexpected", { found: "${" });
+      if (/["'`]/.test(source.charAt(at))) throw new ExampleError("quote");
+      throw new ExampleError("unexpected", { found: source.charAt(at) });
     }
-    found.push(match[0].trim());
+    found.push(token);
+    at += token.length;
   }
-  return found;
 }
 
 export function parseCall(source: string): LiveCall {
@@ -148,7 +155,7 @@ export function parseCall(source: string): LiveCall {
         expect(":");
         const value = next();
         if (value === undefined) throw new ExampleError("noValue", { option: key });
-        if (/^["']/.test(value)) options[key] = value.slice(1, -1);
+        if (/^["'`]/.test(value)) options[key] = value.slice(1, -1);
         else if (value === "true" || value === "false") options[key] = value === "true";
         else if (/^[-.\d]/.test(value)) options[key] = Number(value);
         else throw new ExampleError("badValue", { option: key, found: value });

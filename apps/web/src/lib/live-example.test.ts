@@ -37,7 +37,17 @@ describe("live docs examples", () => {
     expect(parseCall("renderIcon(romduol)").options).toEqual({});
   });
 
+  it("skips comments and reads backticks", () => {
+    const { options } = parseCall(
+      "// Mine\nrenderBorder(kbachAngkorBorder, { /* was: 1 */\n  color: `#a3312a`,\n  // motifSize: 72,\n}) // end",
+    );
+    expect(options).toEqual({ color: "#a3312a" });
+  });
+
   it.each([
+    ["renderBorder(kbachAngkorBorder, { color: #a3312a })", "in quotes, not “#a3312a”"],
+    ["renderBorder(kbachAngkorBorder, { motifSize: 96 / 2 })", "Unexpected “/”"],
+    ["renderBorder(kbachAngkorBorder, { color: `${ink}` })", "Unexpected “${”"],
     ["renderBorder(kbachAngkorBorder", "Add a “)”"],
     ["renderBorder(kbachAngkorBorder, { color: red })", "needs a number or a text in quotes"],
     [`renderBorder(kbachAngkorBorder, { color: "#fff })`, "closing quote"],
