@@ -3052,7 +3052,7 @@
     "romanization": "Ping Peang",
     "aliases": ["សត្វពីងពាង", "hol spider"],
     "family": "Animal figures",
-    "summary": "A spider seen from above, with a four-petal mark on its body. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+    "summary": "A spider seen from above, with a four-petal mark inside a ring of small petals on its body. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
     "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the animal. No picture of the woven motif was used.",
@@ -3068,8 +3068,8 @@
       },
       {
         "kind": "project-choice",
-        "statement": "The four-petal mark was added for decoration. It has no claimed meaning.",
-        "source": "Designer's own decision for this drawing, 29 December 2026.",
+        "statement": "The four-petal mark and the ring of petals were added for decoration. They have no claimed meaning.",
+        "source": "Designer's own decision for this drawing, 31 December 2026.",
         "scope": "This drawing only"
       }
     ],
@@ -3455,7 +3455,7 @@
     "romanization": "",
     "aliases": ["crocodile flag"],
     "family": "Pidan motifs",
-    "summary": "A crocodile seen from above, with a row of diamonds down its back. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+    "summary": "A crocodile seen from above, with a row of diamonds between carved plates down its back. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
     "source": "New drawing, not traced or copied. Reference for the form: the article’s mention of crocodile banners on pidan cloth. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
@@ -3471,8 +3471,8 @@
       },
       {
         "kind": "project-choice",
-        "statement": "The diamonds stand for the plates on the back.",
-        "source": "Designer's own decision for this drawing, 29 December 2026.",
+        "statement": "The diamonds and small petal shapes stand for the plates on the back.",
+        "source": "Designer's own decision for this drawing, 31 December 2026.",
         "scope": "This drawing only"
       }
     ],
@@ -3948,19 +3948,19 @@
   },
   {
     "id": "giant-ibis",
-    "revision": "study-1",
+    "revision": "study-2",
     "kind": "icon",
     "nameEn": "Giant ibis",
     "nameKm": "ត្រយ៉ង",
     "romanization": "Troyong",
     "aliases": ["national bird", "thaumatibis gigantea"],
     "family": "National symbols",
-    "summary": "The large wading bird in profile, with a long down-curved bill and a wing drawn as a leaf of feathers. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+    "summary": "The large wading bird in profile, with a long down-curved bill, a banded bare neck and a wing of layered feathers. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
     "source": "New drawing, not traced or copied. Reference for the form: an illustration at https://en.wikipedia.org/wiki/Giant_ibis",
     "reuseTerms": "Not decided. Demo and evaluation use only.",
-    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+    "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
     "minimumSize": "24 px",
     "culturalClaims": [
       {
