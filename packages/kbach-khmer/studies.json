@@ -10,7 +10,7 @@
       "romanization": "Kbach Phni Tes",
       "aliases": ["phni tes", "phñi tes", "leaf scroll"],
       "family": "Phni Tes",
-      "summary": "Broad curling leaves on a waving stem, alternating above and below it. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+      "summary": "Broad divided leaves seen from the front on a waving stem, alternating above and below it. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
       "source": "New drawing, not traced or copied. Reference for the form: the leaf forms in Kbach: A Study of Khmer Ornament (Chan Vitharin and Preap Chanmara, Reyum, 2005), seen as a page scan at http://websitebook-kbach-khmer.blogspot.com/. The printed book was not checked. For the redraw, the leaf and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
@@ -45,8 +45,8 @@
       "color": "#3f6b54",
       "importPath": "kbach-khmer/studies/phni-tes-border",
       "exportName": "phniTesBorder",
-      "sourceSha256": "1fa7a9a03949cc3ba9f4189034ce631d38857bd9ec0fbe6da45b322289feb050",
-      "definitionSha256": "21f7b0691f88a7936a422b61dd09555f89009bc0e66b5c31ed40650d6c43f554"
+      "sourceSha256": "c324d77522a5ffedd60f92f2a9417350b27a86b493712133f2ccb71ab01ac23f",
+      "definitionSha256": "647b362c60191fe6e41b2211cb6a51677f1524b44bc019bf17a10158d71cc2d4"
     },
     {
       "id": "phni-phleung-border",
@@ -57,7 +57,7 @@
       "romanization": "Kbach Phni Phleung",
       "aliases": ["phni pleung", "phñi phleung", "flame"],
       "family": "Phni Phleung",
-      "summary": "Tall and short tongues of flame rising from a beaded band. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+      "summary": "Tall bending tongues of flame around a curled heart, with short flames between, rising from a beaded band. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
       "source": "New drawing, not traced or copied. Reference for the form: the opening of the Kbach Phni Pleung chapter in Kbach: A Study of Khmer Ornament (Chan Vitharin and Preap Chanmara, Reyum, 2005), seen as a page scan at http://websitebook-kbach-khmer.blogspot.com/. The printed book was not checked. For the redraw, the leaf and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
@@ -92,8 +92,8 @@
       "color": "#a3312a",
       "importPath": "kbach-khmer/studies/phni-phleung-border",
       "exportName": "phniPhleungBorder",
-      "sourceSha256": "890de9d0fb9e5d2d95842ce168e799f77e0c616bc6966fd1ffee04e46a2e48e1",
-      "definitionSha256": "67246ec57acae29f4d39bfa783d6d17885da44b386b3844b43ff87f803be0dca"
+      "sourceSha256": "1d335f5ab3d8d38fa99902e10c2fdcfafddf11e178eac7c954ea8599edcfc171",
+      "definitionSha256": "75d952c2e5ba77364def82eb382ff6ff438558c136d3fe597ea6b0480926b1dc"
     },
     {
       "id": "lotus-petal-border",
@@ -137,8 +137,8 @@
       "color": "#b5462f",
       "importPath": "kbach-khmer/studies/lotus-petal-border",
       "exportName": "lotusPetalBorder",
-      "sourceSha256": "9b2c8fd7b88b72776c230e03155ffe483dac5ff93a5e57e8ffba421602634729",
-      "definitionSha256": "1e916e44c9f55015dcf7090139ceff33b30962e3dbd9eb122a971d86a32a2767"
+      "sourceSha256": "a9f61536406509a9214b18e09ae775f699d481d3721b7eddc1e0a6cd45e62a0a",
+      "definitionSha256": "d1cf8778207c5effb2bda581e42d28fcf6cdc9ee138120b9fb71c34e8975847d"
     },
     {
       "id": "chan-flower-border",
@@ -182,8 +182,8 @@
       "color": "#326453",
       "importPath": "kbach-khmer/studies/chan-flower-border",
       "exportName": "chanFlowerBorder",
-      "sourceSha256": "55d85623bdb7eced6f94994acb5cc05d92435943c0d004ab83a7a7f1332212af",
-      "definitionSha256": "53e536f380c981345182e593f0898ca7d9600c28de2e666fcc3392a035b254a7"
+      "sourceSha256": "269a5b7d41a7db7d272e29e5b729a24ea3bf87a34ba775512dc42d8e436f1982",
+      "definitionSha256": "80c21ff1182a31e52ad6a85064f752abed9ec8fe326ecb91c4335994ccf38858"
     },
     {
       "id": "goose-tail-border",
@@ -194,7 +194,7 @@
       "romanization": "Kantuy Hang",
       "aliases": ["hamsa tail", "hang", "ហង្ស"],
       "family": "Phni Phleung",
-      "summary": "Side-curving tails of long flame tongues that run side by side and rise to a point, each from a banded root. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+      "summary": "Side-curving tails of long flame tongues that run side by side and rise to a point, each from a banded root with short tongues on it. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
       "source": "New drawing, not traced or copied. Reference for the form: the tail of the mythical goose in Kbach: A Study of Khmer Ornament (Chan Vitharin and Preap Chanmara, Reyum, 2005), page 282, seen as a page scan at http://websitebook-kbach-khmer.blogspot.com/. The printed book was not checked. For the redraw, the leaf and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
@@ -221,8 +221,8 @@
       "color": "#8b5e34",
       "importPath": "kbach-khmer/studies/goose-tail-border",
       "exportName": "gooseTailBorder",
-      "sourceSha256": "80b203a49fd53ea08ba2c3d7c8ca83ad7ac7fad1eac0974079209f1f90a0e095",
-      "definitionSha256": "742b1aed09bfeeed0e854bb896f17080530159c3e159efee4667623c255951b0"
+      "sourceSha256": "8f7fbb7aad1bf6c268f23bfa66d32b3d897e9ad3c2805024bdeb4fc19dc5e18f",
+      "definitionSha256": "95a7f1534ac37de85d7006b89456ad1b61d3280e4ec9edad6ca83f4ab24a4df9"
     },
     {
       "id": "romyol-flower-border",
@@ -403,7 +403,7 @@
       "romanization": "Sloek Chhoe",
       "aliases": ["ficus religiosa", "sacred fig", "leaf"],
       "family": "Leaf forms",
-      "summary": "A sacred fig leaf with a long tip, divided inside into nested leaves around a heart. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+      "summary": "A sacred fig leaf with a long tip, filled with pairs of curled leaves around a heart. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
       "source": "New drawing, not traced or copied. Reference for the form: the general shape of a Ficus religiosa leaf. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
@@ -433,8 +433,8 @@
       "color": "#3f6b54",
       "importPath": "kbach-khmer/studies/bodhi-leaf",
       "exportName": "bodhiLeaf",
-      "sourceSha256": "698ca9d6190ad4260cd5c49c70371c3da52b81c12d03945212726f54c213f990",
-      "definitionSha256": "0d36f247e18f8b1b2ae1c6a58ae4a4b7ec7f44c776fa38b4fbe01a2c1c8475c0"
+      "sourceSha256": "4892f024e03fe42e95de5468c6d0c5d1b35005929e14efcb9a07ae1bfa85ec4d",
+      "definitionSha256": "fdf519b1e68488b77ea56ae3e043778885c97cef9854d75b185f91907a1f47a0"
     },
     {
       "id": "kbach-angkor-border",
@@ -478,8 +478,8 @@
       "color": "#8b5e34",
       "importPath": "kbach-khmer/studies/kbach-angkor-border",
       "exportName": "kbachAngkorBorder",
-      "sourceSha256": "d07cdc8664a907dc4ae787433e99c82de2daf00cf7cfbe34cbf47d402b3ea846",
-      "definitionSha256": "3fdd1585402923f212c0ce2ae739638b8c71172678cde8f7cc1a7b70e14e76e5"
+      "sourceSha256": "5aad09569608ce767ca2fe3d14d964baf17346a5879547a02bfdb2d1c5c595f4",
+      "definitionSha256": "2c3fdbef7ab9b9676fec51f9bc3c536f87f6ee3baf461dddb81fdacab7cf80c1"
     },
     {
       "id": "phni-voa-border",
@@ -490,7 +490,7 @@
       "romanization": "Kbach Phni Voa",
       "aliases": ["phni voar", "vine pattern", "ភ្ញីវល្លិ"],
       "family": "Phni Voa",
-      "summary": "One long vine with circling tendrils and small lobed leaves. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+      "summary": "One long vine with circling tendrils and curled, lobed leaves in pairs. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
       "source": "New drawing, not traced or copied. Reference for the form: published descriptions of Phni Voa as a joined, climbing plant. The printed Reyum study was not checked. For the redraw, the leaf and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
@@ -523,8 +523,8 @@
       "color": "#3f6b54",
       "importPath": "kbach-khmer/studies/phni-voa-border",
       "exportName": "phniVoaBorder",
-      "sourceSha256": "1d383bbaf8fdf0a25a8d11f686c38d6de958fba959d2394caa491c130d54151c",
-      "definitionSha256": "54635d11ec9a86667d5d567c2fb8088d9de63769875aa4dfffaa572d584c1278"
+      "sourceSha256": "834a14e630b589fe4248c7009518c0a1c017d26436844bc6a143e243374f4d3a",
+      "definitionSha256": "5c4650b6e628b6c1444485a332ee3929b28e853c4db767b4a119e95a7f3e7d0f"
     },
     {
       "id": "lotus-petal-side",
@@ -610,7 +610,7 @@
       "color": "#2f4b7c",
       "importPath": "kbach-khmer/studies/snail-shell-border",
       "exportName": "snailShellBorder",
-      "sourceSha256": "374b7f1e03e51d9aa2064299aa1df056884c063727701a47ec7e5e498a68fe1c",
+      "sourceSha256": "88fa7c1fd60fb6e5ce917b587b1cbdfef9ca6162a856a3c862659f477d30778b",
       "definitionSha256": "f0d053a0a173df6b874f5e1c19bfa5d9333a626663db6ed366f05dcef11cf228"
     },
     {
@@ -704,7 +704,7 @@
       "color": "#8b5e34",
       "importPath": "kbach-khmer/studies/buffalo-teeth-border",
       "exportName": "buffaloTeethBorder",
-      "sourceSha256": "69e1183690c3f367975564b2eae66477bba983b2e5292a4f5ae0707fa4212697",
+      "sourceSha256": "a65edbe9c9ea61de623b4f09130ed34c2f7f59a73b1dfa0071b0b5fdb8915187",
       "definitionSha256": "42811338ffdfdd6efa03d62763047f97696b08882fe879fca0b35124320e47e9"
     },
     {
@@ -1369,7 +1369,7 @@
       "color": "#8b5e34",
       "importPath": "kbach-khmer/studies/jewelled-tiara-border",
       "exportName": "jewelledTiaraBorder",
-      "sourceSha256": "42c8c956363b934ad72ee457ccba7f39371e07aae20291f3921605eaca648508",
+      "sourceSha256": "7edffff6c86132db542502fe75cbe204ff2ada472bea8e6db4755a10bc4f6b0d",
       "definitionSha256": "4063cf47ce5753aef713b40f8383718a68e72d3cc7bc6f7a687e535947f1d2ef"
     },
     {
@@ -1543,7 +1543,7 @@
       "romanization": "Kbach Phni Voa Klay",
       "aliases": ["vine in flower"],
       "family": "Phni Voa",
-      "summary": "A waving vine with a five-petal flower and small leaves in each curve. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+      "summary": "A waving vine with a five-petal flower and curled leaves in each curve. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
       "source": "New drawing, not traced or copied. Reference for the form: the name itself and its French name. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
@@ -1572,8 +1572,8 @@
       "color": "#a3312a",
       "importPath": "kbach-khmer/studies/vine-flower-border",
       "exportName": "vineFlowerBorder",
-      "sourceSha256": "d766c44de36129b3d22d2da47873564c6075f727c500da337e55512c0df87c89",
-      "definitionSha256": "f2b17be1a5613091e3ebb2ce14eb9f1bc15e56624b4a7ca16032834a50c45db8"
+      "sourceSha256": "a41609dbb30c5ab6d0cec57c66eea08bd09490973b734bc5494cd2647a562b4a",
+      "definitionSha256": "ac3e64b7dabe095fbf80d4f7227752103e0a79bc619cad644df8ccee7e182341"
     },
     {
       "id": "vine-leaf-border",
@@ -1853,7 +1853,7 @@
       "color": "#a3312a",
       "importPath": "kbach-khmer/studies/hem-border",
       "exportName": "hemBorder",
-      "sourceSha256": "10a4cbd815489d2eec009b4c0c7d920b66dda4e61ddbc82ffe46027dbe9038f5",
+      "sourceSha256": "2e5ea7642ce936f68f83a1a202465fc66df47759a4761038edcb2de3a2531785",
       "definitionSha256": "ba033acf5b3872f6317419548b7f51c39d0351353fd099c37311d16979281272"
     },
     {
@@ -1977,19 +1977,19 @@
     },
     {
       "id": "entwined-naga-border",
-      "revision": "study-1",
+      "revision": "study-2",
       "kind": "horizontal-border",
       "nameEn": "Entwined naga border",
       "nameKm": "ក្បាច់នាគព័ន្ធ",
       "romanization": "Kbach Neak Poan",
       "aliases": ["neak poan", "braided naga"],
       "family": "Naga forms",
-      "summary": "Two naga bodies that cross over and under, with buds in the open spaces. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+      "summary": "Two scaled naga bodies that cross over and under, with lotus petals in the outer spaces and a jewel in each opening. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
       "source": "New drawing, not traced or copied. Reference for the form: the name, which speaks of nagas that wind together.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
-      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "48 px per repeat",
       "culturalClaims": [
         {
@@ -2013,8 +2013,8 @@
       "color": "#2f4b7c",
       "importPath": "kbach-khmer/studies/entwined-naga-border",
       "exportName": "entwinedNagaBorder",
-      "sourceSha256": "6dad11152f0620e8f89551e3cc1692a46e1ad225c8eedc1686ca5d9486effb84",
-      "definitionSha256": "5bd5b32009654482f37e69677e06b39d0f01d5d644bd4168ab24a03840828870"
+      "sourceSha256": "00b85db11a760f28d6ba3f89dda1f864f358569dcb93cadd1106a0c535ac87d4",
+      "definitionSha256": "3c4febd07749cc7d9bc67d37abe3d6835dca225eca4536810e77ef7190ce8390"
     },
     {
       "id": "roof-serpent-border",
@@ -2300,8 +2300,8 @@
       "color": "#3f6b54",
       "importPath": "kbach-khmer/studies/angkunh-flower",
       "exportName": "angkunhFlower",
-      "sourceSha256": "fcbc7147588814e2aae2ef550f3a3b81f75082a1a95459bfb81454721db455a9",
-      "definitionSha256": "88cdd7293858aa9a0185642b4afc6bcbc0d9da4231796855e1affadebee88068"
+      "sourceSha256": "1862df149398d6fbaab31cb1d56d33543316b3bfd423ba514f2d788eab1663b7",
+      "definitionSha256": "0ecc14cc69bc9a6813f0dd0570747f4277cb5cc862bf2081db1855bc690c059e"
     },
     {
       "id": "fishtail-palm",
@@ -2426,8 +2426,8 @@
       "color": "#2f4b7c",
       "importPath": "kbach-khmer/studies/thorn-apple-flower",
       "exportName": "thornAppleFlower",
-      "sourceSha256": "393bbbfe124e900bf7c85bba1d26f555c4465416deab501244eae26f643928f7",
-      "definitionSha256": "fef384925733ade5b2fc6e5cf394dceaee77cf7e85c60c442bb3a6a686fded64"
+      "sourceSha256": "13c8f50c41ec7b6b12ae4ffa7dee35dfcd3898be7df91573374188b3844073dd",
+      "definitionSha256": "ef3562e6f6909708d5ff7a6026b5f427c02c05620e87af7cb41cfb207636611d"
     },
     {
       "id": "thorn-apple-variant",
@@ -2469,8 +2469,8 @@
       "color": "#b5462f",
       "importPath": "kbach-khmer/studies/thorn-apple-variant",
       "exportName": "thornAppleVariant",
-      "sourceSha256": "9d067c8cdde338ddc62e6725192467f49fbc93ae4c1708992fa44b3e6c29ad73",
-      "definitionSha256": "39d66303eb6e80e877cfaf6f2a96ce8c0dc6389944cb92e67ed9a25a539d881e"
+      "sourceSha256": "0c8b31331414773c0d6696879f1a6958f30739b1c9bf24f75beccc3c49b2597f",
+      "definitionSha256": "8d163279e891b508c38976351a527c9f369de1c86239777c67f9a6724a9fba22"
     },
     {
       "id": "mulberry-flower",
@@ -2551,8 +2551,8 @@
       "color": "#b5462f",
       "importPath": "kbach-khmer/studies/kadamba-flower",
       "exportName": "kadambaFlower",
-      "sourceSha256": "5760f60d8944b91169e378fbc4785c56477e558eaed5d336967808e063569a62",
-      "definitionSha256": "f3c03e3bd2ac8ff68bb184f8ce800cfcddd57b1823623adc553a2fcc15cb41b4"
+      "sourceSha256": "71db2ab64585f097d388d3430ef8ff6fb2af0b437c85acaf8c412e5d0ec78ae7",
+      "definitionSha256": "a0ab8ddb0dac16f2317f009eb70a30f25a0a36a07de86ce22f05036ec14becfb"
     },
     {
       "id": "morning-star",
@@ -2593,7 +2593,7 @@
       "color": "#2f4b7c",
       "importPath": "kbach-khmer/studies/morning-star",
       "exportName": "morningStar",
-      "sourceSha256": "1711c0dbb7c3a4c4ecb1cfb9be9de33dc6eba24402594a11bc357aae369f7905",
+      "sourceSha256": "c84e9e514768fab9be8183df385bd7fb4bff36daeb4e07653e8ffba112f7643c",
       "definitionSha256": "11e986adf999b82b70b056f135b64a6db352fcaa8ae5f1193d840ba57f788325"
     },
     {
@@ -2715,8 +2715,8 @@
       "color": "#b5462f",
       "importPath": "kbach-khmer/studies/caper-flower",
       "exportName": "caperFlower",
-      "sourceSha256": "ad101f380ef1393baed92c3a6be792a645cad21570508702fa6722bbb7fe3adb",
-      "definitionSha256": "bccd643cad4b5b524eaa5fdc993a06081605f051fe38b813e0d1d7136b9778cd"
+      "sourceSha256": "fa994d29e638b3f226795c64f86e1a1adb5b02c89dc496b689f95f3e0bb8fdb2",
+      "definitionSha256": "6563c5f0da1a7c4f32ed794cee168710bce74c3d1e249728759a4c059f0f2561"
     },
     {
       "id": "orange-blossom",
@@ -3003,8 +3003,8 @@
       "color": "#3f6b54",
       "importPath": "kbach-khmer/studies/jasmine-flower",
       "exportName": "jasmineFlower",
-      "sourceSha256": "8ba0d3b934bb8b797c833b1159cf4571a220c5da3badb49af6731d56af82fc00",
-      "definitionSha256": "d2003ddfad5b668e30c9a3e1e37b939d69c362dd5bc7e4f09a621ffe941ef621"
+      "sourceSha256": "1a5c15770bc28c4dbdea0c795f14fc29bdbece7dd5aea643a07a822ce0033c46",
+      "definitionSha256": "d7a6067df71f8d1aea7c65bb0a249b21a3df47a6766f1dbb5a03fdca135c88cd"
     },
     {
       "id": "hollyhock-flower",
@@ -3129,8 +3129,8 @@
       "color": "#b5462f",
       "importPath": "kbach-khmer/studies/knok-flower",
       "exportName": "knokFlower",
-      "sourceSha256": "f3dfa3b192cdc529074f86d3a811ffc2af7a2f4bc292eac770198eac7fba0017",
-      "definitionSha256": "ed20df8d5c6e095552b4f00786b8931ad9837dfa0f3a1021eb8894644ebe77cf"
+      "sourceSha256": "7ac43664404f2514208289ecbf27499d88ae6ff64b26a00d6c77030781568bff",
+      "definitionSha256": "dd2b7af553fcbc2097b99f49e79b2b045d8e85fc2a3ff8e9ba178150ac0bc9c3"
     },
     {
       "id": "sarpeusot-umbel",
@@ -3383,8 +3383,8 @@
       "color": "#3f6b54",
       "importPath": "kbach-khmer/studies/umbellifer-flower",
       "exportName": "umbelliferFlower",
-      "sourceSha256": "24e36d8a2eab5be72ebeb0ac47b4aad44ed08ed1d2c8cf18b8421143398d31d7",
-      "definitionSha256": "d7f8f507db301ad8df58825a56d1f4e9272e7c818fbb616f7ae06d322d9509f8"
+      "sourceSha256": "f1964211143668ae48ba7e2015e615632da7a7e0fef7d58b4eba5ecde07eb5b5",
+      "definitionSha256": "1366bd28d5952394ed8473220e4959fe0c1f3fc05ac327a5921d12d4dfc1aa9d"
     },
     {
       "id": "luffa-flower",
@@ -3463,7 +3463,7 @@
       "color": "#3f6b54",
       "importPath": "kbach-khmer/studies/balloon-vine-fruit",
       "exportName": "balloonVineFruit",
-      "sourceSha256": "f34935f3a41fe7a1548e878ea682234ab78d18f436e75bc93f4c0063351051d1",
+      "sourceSha256": "cebd01ce2ab47300d015b74070d6d8ecbc06fdab2c02cd5a300deb85b8e073ff",
       "definitionSha256": "2c94c393e9887011bc384112a10658bd270e1548e22ddf310e1228c54f7a88e6"
     },
     {
@@ -3505,12 +3505,12 @@
       "color": "#a3312a",
       "importPath": "kbach-khmer/studies/pomegranate-flower",
       "exportName": "pomegranateFlower",
-      "sourceSha256": "41c621ab77a6a811ed4271681de7b3b547e1fd22d0c827eb0c723d60c74e6bd3",
-      "definitionSha256": "3911c0e2aa9494054f08bdc04b8459b76f408bcc3533236eaaa5cd2ddae38aba"
+      "sourceSha256": "96499bd173ec595f06ef6846a12f57f30d8b1df7fa47c399beb732baebe6e9c6",
+      "definitionSha256": "2ff8efe8ee66c7a28d9967790979dcff9689689ca220302f5d652d06dc96e590"
     },
     {
       "id": "spider",
-      "revision": "study-1",
+      "revision": "study-2",
       "kind": "icon",
       "nameEn": "Spider",
       "nameKm": "ពីងពាង",
@@ -3520,9 +3520,9 @@
       "summary": "A spider seen from above, with a four-petal mark on its body. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
-      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the animal. No picture of the woven motif was used.",
+      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the animal. No picture of the woven motif was used. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
-      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "24 px",
       "culturalClaims": [
         {
@@ -3547,8 +3547,8 @@
       "color": "#2f4b7c",
       "importPath": "kbach-khmer/studies/spider",
       "exportName": "spider",
-      "sourceSha256": "896936a1f9e9ac45ada9224197b91603ed575495064e62eafdaf7db91656536b",
-      "definitionSha256": "e5ad639ca643559bc20d41d0ecbf9bf82c4891d5cd4596506cdf54adf3bcef29"
+      "sourceSha256": "29c894a51723ffdf27661f47475c50cfd40cfcaa69cd9de2e3aa3b0499c699e1",
+      "definitionSha256": "fde83aff316bf2c862a701b436ca79f0ed977063b40c84e7ffe65925c6ef97d4"
     },
     {
       "id": "turtle",
@@ -3677,8 +3677,8 @@
       "color": "#b5462f",
       "importPath": "kbach-khmer/studies/hangsa",
       "exportName": "hangsa",
-      "sourceSha256": "07c9bd14cc5fddb656f3c7d73660d5516ecda037ea1aec8078e181ac3ac4ebca",
-      "definitionSha256": "ca04acfcd5aafb5eb6d00fe5f7a940ed426a90780241395c945dbdc13478ffbb"
+      "sourceSha256": "7554107b28140b3c7c4dffdfe57c333d72ade4cc899f17a3b5380e004f65a4a7",
+      "definitionSha256": "378dcc666f49006e8d4a81ce3c89e82edaf77a0ff186081378d1b148e9126490"
     },
     {
       "id": "celestial-dancer",
@@ -4521,7 +4521,7 @@
     },
     {
       "id": "kouprey",
-      "revision": "study-1",
+      "revision": "study-2",
       "kind": "icon",
       "nameEn": "Kouprey",
       "nameKm": "គោព្រៃ",
@@ -4531,9 +4531,9 @@
       "summary": "The wild forest ox standing in profile, with wide horns that fray near the tips and pale lower legs. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
-      "source": "New drawing, not traced or copied. Reference for the form: general descriptions of the species, such as https://en.wikipedia.org/wiki/Kouprey",
+      "source": "New drawing, not traced or copied. Reference for the form: general descriptions of the species, such as https://en.wikipedia.org/wiki/Kouprey. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
-      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "24 px",
       "culturalClaims": [
         {
@@ -4558,8 +4558,8 @@
       "color": "#5b4636",
       "importPath": "kbach-khmer/studies/kouprey",
       "exportName": "kouprey",
-      "sourceSha256": "582a8c8eec9efed739441c64c0e3a41d5a8f13c231108a1ddda40b968c16534f",
-      "definitionSha256": "3e3b11cd04ba9fa5c271d675a48b2d8932851c5ccc023ebf583f96dd51bf9882"
+      "sourceSha256": "b62246ee11bdca180d49c7145c3289c2a97798d6a0d4ed44aa369c85f1c75903",
+      "definitionSha256": "c9f3f29c5b14e4a6f27cfe8c71ee634009464ce3ff238391a4900f5ffd68417c"
     },
     {
       "id": "giant-ibis",
@@ -4904,8 +4904,8 @@
       "color": "#9a5b2c",
       "importPath": "kbach-khmer/studies/apsara-dancer",
       "exportName": "apsaraDancer",
-      "sourceSha256": "6d82cf400ac62a37d0161a73693821b2d39db8267a065233fcb592e0e5b64fda",
-      "definitionSha256": "857f9acfc52299ded9970ec7615655fbdae6101c37728c4fb44893a3cadeafdc"
+      "sourceSha256": "c3b2a9637c8d5a31ec1d39e6112f0b3338d4259ac0890996e5937ee8d24cd368",
+      "definitionSha256": "a4fc075bf0a115e0c7a72ef958f668b30efc9395f9ac68e165d20517394d1c7a"
     },
     {
       "id": "chapei",
@@ -5175,8 +5175,8 @@
       "color": "#7d6a34",
       "importPath": "kbach-khmer/studies/sacred-goose",
       "exportName": "sacredGoose",
-      "sourceSha256": "bea0e702902aaf67c33aab21ced5743130e1f33e9a70e84fc72432a010ed7362",
-      "definitionSha256": "e34c428370035934a3e93928ec0cc3c6af9c8405480db407f75ea03e99fa0215"
+      "sourceSha256": "753f783dd43edbf1ea864bef0e682ca82b63066b8304a130bc2e80a4fbaa9bfe",
+      "definitionSha256": "12485dd64ce669be10ed94137c576a60ab28d8d3a2db5dff2080f85ff1ffd63e"
     },
     {
       "id": "guardian-lion",
@@ -5307,8 +5307,8 @@
       "color": "#96702a",
       "importPath": "kbach-khmer/studies/popil",
       "exportName": "popil",
-      "sourceSha256": "885a78a446e082b03386438cc0dd5478ec6c39cbe767d5143acd734711bb86c4",
-      "definitionSha256": "0f8e7c1485ebaac56ceb07aaf0753cef372d2c11f576af9b1b8a16a98b8c6fb9"
+      "sourceSha256": "21e9e56b96d3a22ce18a6ed09268396f8353014555b2d19f3616981422bc118d",
+      "definitionSha256": "a4e20f657a603a5bbf67c945a4da710d2554bc604e6ca8e901910a5e49b15c70"
     },
     {
       "id": "ox-cart",
