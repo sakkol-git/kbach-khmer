@@ -22,6 +22,16 @@ validated data. It is made for Khmer ornament in digital interfaces.
 npm install kbach-khmer
 ```
 
+Vite, webpack, Next.js, Vitest and Node.js ES modules need no extra setup. The
+package has ES modules only, so these need one step:
+
+- **A CommonJS file.** `require` does not find the package. Inside an `async`
+  function, use `const { renderBorder } = await import("kbach-khmer");`.
+- **TypeScript.** Set `moduleResolution` to `bundler`, `node16` or `nodenext`. The
+  older `node` and `node10` do not find the package.
+- **Jest.** Put `"type": "module"` in your `package.json` and start Jest with
+  `node --experimental-vm-modules node_modules/jest/bin/jest.js`.
+
 ## Entry points
 
 | Import path                         | Contents                                                          |
