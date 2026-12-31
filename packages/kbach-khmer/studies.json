@@ -2263,7 +2263,7 @@
     },
     {
       "id": "angkunh-flower",
-      "revision": "study-1",
+      "revision": "study-2",
       "kind": "icon",
       "nameEn": "Angkunh flower",
       "nameKm": "ក្បាច់ផ្កាអង្គុញ",
@@ -2275,7 +2275,7 @@
       "contributors": [],
       "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
-      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "48 px",
       "culturalClaims": [
         {
@@ -2300,8 +2300,8 @@
       "color": "#3f6b54",
       "importPath": "kbach-khmer/studies/angkunh-flower",
       "exportName": "angkunhFlower",
-      "sourceSha256": "23d43fdf3fa0bcf182ecca52192b1d275524fe71af808e9191d824c9c40a8327",
-      "definitionSha256": "6a37936821dec5705ff140284d4813e811fad64665210c74d09199e4bbf5f159"
+      "sourceSha256": "938fb3e71e3a034cb3785bbf86690a0efccfc6a16be4718fb331cf18abb7fb9f",
+      "definitionSha256": "faef23feb0e3edaf087786b7c52b5fd2216300e8f883a25e228fc4c989cf31d8"
     },
     {
       "id": "fishtail-palm",
@@ -2884,7 +2884,7 @@
     },
     {
       "id": "wishing-tree",
-      "revision": "study-1",
+      "revision": "study-2",
       "kind": "icon",
       "nameEn": "Wishing tree",
       "nameKm": "ក្បាច់ផ្កាកល្បព្រឹក្ស",
@@ -2896,7 +2896,7 @@
       "contributors": [],
       "source": "New drawing, not traced or copied. Reference for the form: the name, which means a mythical wishing tree. The pattern in the book was not copied, and its plate was not checked.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
-      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "48 px",
       "culturalClaims": [
         {
@@ -2921,8 +2921,8 @@
       "color": "#326453",
       "importPath": "kbach-khmer/studies/wishing-tree",
       "exportName": "wishingTree",
-      "sourceSha256": "102d50695a0135bc9c2f99e67e584b943c995e7baafeff35ab9ddb3bd2d7de7c",
-      "definitionSha256": "f5fa54eb97e72d79843e89acf40bb295e3a5ba98463754ad55fb4153af824e7b"
+      "sourceSha256": "8ed9c1936e7b9234ea09f6ddd9949959ba3afc17eb7e3f1bb1f780457a799e57",
+      "definitionSha256": "7a72d72c05637d27b2cb6a07b77f3f3fde3005270e2df35f3e7b167c69e894d1"
     },
     {
       "id": "passion-flower",
@@ -3134,7 +3134,7 @@
     },
     {
       "id": "sarpeusot-umbel",
-      "revision": "study-1",
+      "revision": "study-2",
       "kind": "icon",
       "nameEn": "Sarpeusot umbel",
       "nameKm": "ក្បាច់សារពើសូត្រ",
@@ -3146,7 +3146,7 @@
       "contributors": [],
       "source": "New drawing, not traced or copied. Reference for the form: the French name, and the plate for this pattern, which was looked at for its general type only. It was not traced or copied.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
-      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "48 px",
       "culturalClaims": [
         {
@@ -3171,8 +3171,8 @@
       "color": "#2f4b7c",
       "importPath": "kbach-khmer/studies/sarpeusot-umbel",
       "exportName": "sarpeusotUmbel",
-      "sourceSha256": "eda286dcda82b6eb64fc0dcc39753cfb50c94b81a0ca9e900fcc0a0780c3bc71",
-      "definitionSha256": "a63f9098486968ed005a324238185f726041e1a138e287f6922b17afb4c25ac7"
+      "sourceSha256": "a5318dd47763824980c004f04dc6d5e67705f43bc3f29294f8144d4efaeefe60",
+      "definitionSha256": "38686027b399b824fc6a3e98ceeedb08bd24952f4c9f7e0f7c828375823f65e1"
     },
     {
       "id": "hibiscus-flower",
@@ -3807,7 +3807,7 @@
     },
     {
       "id": "trading-ship",
-      "revision": "study-1",
+      "revision": "study-2",
       "kind": "icon",
       "nameEn": "Ship",
       "nameKm": "",
@@ -3819,7 +3819,7 @@
       "contributors": [],
       "source": "New drawing, not traced or copied. Reference for the form: the article’s account of ship motifs on old pidan cloth. No picture of a historic cloth was copied.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
-      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "24 px",
       "culturalClaims": [
         {
@@ -3844,12 +3844,12 @@
       "color": "#2f4b7c",
       "importPath": "kbach-khmer/studies/trading-ship",
       "exportName": "tradingShip",
-      "sourceSha256": "1729eec1d72a15f9379343977e5806e6991208f9a28755f9ef39a015c638c1d1",
-      "definitionSha256": "5da21322aa7f18279224f467c85443b471a837cb90da7412b71aa4bb4ff5078b"
+      "sourceSha256": "aba24bdfe72aa1e6bc17af87e2b0e155e323c08c8000bfcf8619ca0551bb1f75",
+      "definitionSha256": "430c4080c166127bc4a43c64029608ac307f0236a910df025f305231ecfa9db2"
     },
     {
       "id": "stupa",
-      "revision": "study-1",
+      "revision": "study-2",
       "kind": "icon",
       "nameEn": "Stupa",
       "nameKm": "ស្តូបិ",
@@ -3861,7 +3861,7 @@
       "contributors": [],
       "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the building form.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
-      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "24 px",
       "culturalClaims": [
         {
@@ -3890,8 +3890,8 @@
       "color": "#8b5e34",
       "importPath": "kbach-khmer/studies/stupa",
       "exportName": "stupa",
-      "sourceSha256": "f74a2e233395a2fa85e904190ca53770641a7c415677cc85d993c520062efcfd",
-      "definitionSha256": "b3b35dd2da06a209b1a7a88b6a23df048a4c3be45595dbfe151fb1176fc03fbc"
+      "sourceSha256": "8fd4badb505f3b1e1201dcb6b329bf2f10ed56ad90e8eae570c88985928512dd",
+      "definitionSha256": "3aec1e3dc7b5291180174aab99bb05d05b138cabd2d6a05c6e505f6696b3126f"
     },
     {
       "id": "flower-mound",
@@ -3937,7 +3937,7 @@
     },
     {
       "id": "temple",
-      "revision": "study-1",
+      "revision": "study-2",
       "kind": "icon",
       "nameEn": "Temple",
       "nameKm": "",
@@ -3949,7 +3949,7 @@
       "contributors": [],
       "source": "New drawing, not traced or copied. Reference for the form: general knowledge of Khmer temple towers. It does not show one real temple.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
-      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026. No third-party artwork was copied or traced.",
+      "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "24 px",
       "culturalClaims": [
         {
@@ -3974,8 +3974,8 @@
       "color": "#2f4b7c",
       "importPath": "kbach-khmer/studies/temple",
       "exportName": "temple",
-      "sourceSha256": "e2430ad3f76fb2738ad3a649d16ff1f1ecc7b07bfa82b18b1b85898b6697627d",
-      "definitionSha256": "978585a6a1a35ebb1957ef6413916c7e53c0f168b6ee26bb61e6a33a49777d4d"
+      "sourceSha256": "5a15ce02f99eb8118efbb614f738cf76bb0873782d045b8ee86a88dba27d93dc",
+      "definitionSha256": "ea7874ccc5aa5644698f8accbf8e4867e6f10603e6f18052a2b5d82b8f006180"
     },
     {
       "id": "crocodile-banner",
