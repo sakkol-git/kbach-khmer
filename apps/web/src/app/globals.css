@@ -1427,6 +1427,26 @@
     .art-stage-main {
       grid-column: 1 / -1;
     }
+    /* The stage is as tall as the window, so in a low one the artwork gives way to
+       its captions and to the actual size below. */
+    .art-stage[data-view="drawing"] .art-stage-main {
+      grid-template-rows: minmax(0, 1fr);
+      padding-block: var(--space-5);
+    }
+    .art-stage-main > :has(> .art-drawing) {
+      grid-template-rows: minmax(6rem, clamp(11rem, 24vw, 21rem)) auto;
+      align-content: center;
+      min-height: 0;
+    }
+    .art-stage-main .art-drawing {
+      height: 100%;
+    }
+    .art-stage-main > .art-pattern {
+      min-height: 0;
+    }
+    .art-stage-main > .art-icon {
+      width: min(clamp(9rem, 24vw, 21rem), 48dvh);
+    }
     .asset-panel {
       grid-column: 3;
       padding-inline: var(--space-8) 0;
