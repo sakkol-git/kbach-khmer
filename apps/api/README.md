@@ -524,7 +524,7 @@ Every publication needs a recorded cultural approval as well as the technical on
 - After technical approval the revision keeps the status `approved` and waits in the cultural
   review queue. `culturallyApprovedAt` is null until the approval is recorded.
 - `decision` is `approved` or `changes-requested`. Both need the reviewer's name and a decision date
-  that is not in the future. An approval also needs `evidence`, which says where the decision can be
+  from 2000 to today. An approval also needs `evidence`, which says where the decision can be
   checked. A change request needs a `note` for the designer and sends the revision back as
   `changes-requested`.
 - A member with the `CULTURAL_REVIEWER` role may record the decision of a reviewer who does not use

@@ -134,6 +134,9 @@ class CulturalReviewIntegrationTests extends IntegrationTest {
     assertField(with(complete, "reviewerName", " "), "reviewerName");
     assertField(with(complete, "reviewedOn", "yesterday"), "reviewedOn");
     assertField(with(complete, "reviewedOn", LocalDate.now().plusDays(3).toString()), "reviewedOn");
+    // A year typed wrong would stay in the record, and on the public page, for good.
+    assertField(with(complete, "reviewedOn", "0202-12-28"), "reviewedOn");
+    assertField(with(complete, "reviewedOn", "-999999999-01-01"), "reviewedOn");
     assertField(with(with(complete, "decision", "changes-requested"), "note", "fix it"), "note");
     assertThat(version(flow.ok(http.get("/api/applications/" + id)))).isEqualTo(version(app));
   }

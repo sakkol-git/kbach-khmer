@@ -70,6 +70,9 @@ public class ApplicationServiceImpl implements ApplicationService {
    * The release command refuses them too, so a published asset must not have one.
    */
   static final String RESERVED_ID_PREFIX = "dev-";
+  /** Long before the project: an earlier decision date has a mistyped year, such as 0202. */
+  private static final LocalDate EARLIEST_REVIEW = LocalDate.of(2000, 1, 1);
+
   private static final DraftFields EMPTY_FIELDS =
       new DraftFields(
           "", "", "", "", List.of(), "", "", "", "", DraftFieldsValidator.DEFAULT_COLOR, null);
@@ -417,6 +420,8 @@ public class ApplicationServiceImpl implements ApplicationService {
     } else if (reviewedOn.isAfter(latest)) {
       errors.put(
           "reviewedOn", FieldErrorCode.INVALID_FORMAT, "The date cannot be in the future.");
+    } else if (reviewedOn.isBefore(EARLIEST_REVIEW)) {
+      errors.put("reviewedOn", FieldErrorCode.INVALID_FORMAT, "Check the year of the decision.");
     }
 
     String evidence = DraftFieldsValidator.text(request.evidence(), "evidence", 500, errors);
