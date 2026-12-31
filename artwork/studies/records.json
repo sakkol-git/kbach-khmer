@@ -3200,7 +3200,7 @@
     "romanization": "Kbach Tep Robam",
     "aliases": ["apsara", "ទេពរបាំ"],
     "family": "Mythical figures",
-    "summary": "A crowned dancer with bent knees and one arm arched over the head, on a row of lotus petals. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+    "summary": "A crowned dancer with bent knees, flowing sashes and one arm raised beside the head, on a row of lotus petals. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
     "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the dancer’s pose. The plate for this pattern was not checked. For the redraw, the form was compared by eye with photos of dancers carved at Angkor on Wikimedia Commons. Nothing was traced.",
@@ -3216,8 +3216,8 @@
       },
       {
         "kind": "project-choice",
-        "statement": "The pose is symmetrical so the figure stays clear at small sizes. It does not claim to show a real dance position.",
-        "source": "Designer's own decision for this drawing, 29 December 2026.",
+        "statement": "The legs and sashes are symmetrical so the figure stays clear at small sizes. It does not claim to show a real dance position.",
+        "source": "Designer's own decision for this drawing, 31 December 2026.",
         "scope": "This drawing only"
       }
     ],
@@ -3525,7 +3525,7 @@
     "romanization": "Neak Sanloek",
     "aliases": ["នាគដងក្តារ", "gable-end naga"],
     "family": "Roof ornaments",
-    "summary": "A naga head that rises from a scaled neck, with a crest of three curling leaves. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+    "summary": "A naga head that rises from a scaled neck, with a crest of hooked leaves that runs down the back of the neck. AI-drawn study, not reviewed by a Khmer artist or specialist.",
     "creator": "Claude (AI), for the KhmerCanvas project",
     "contributors": [],
     "source": "New drawing, not traced or copied. Reference for the form: the article’s description of the lower end of the gable, which turns up into a naga head. For the redraw, the leaf and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",

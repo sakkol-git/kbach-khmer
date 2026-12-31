@@ -3689,7 +3689,7 @@
       "romanization": "Kbach Tep Robam",
       "aliases": ["apsara", "ទេពរបាំ"],
       "family": "Mythical figures",
-      "summary": "A crowned dancer with bent knees and one arm arched over the head, on a row of lotus petals. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+      "summary": "A crowned dancer with bent knees, flowing sashes and one arm raised beside the head, on a row of lotus petals. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
       "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the dancer’s pose. The plate for this pattern was not checked. For the redraw, the form was compared by eye with photos of dancers carved at Angkor on Wikimedia Commons. Nothing was traced.",
@@ -3705,8 +3705,8 @@
         },
         {
           "kind": "project-choice",
-          "statement": "The pose is symmetrical so the figure stays clear at small sizes. It does not claim to show a real dance position.",
-          "source": "Designer's own decision for this drawing, 29 December 2026.",
+          "statement": "The legs and sashes are symmetrical so the figure stays clear at small sizes. It does not claim to show a real dance position.",
+          "source": "Designer's own decision for this drawing, 31 December 2026.",
           "scope": "This drawing only"
         }
       ],
@@ -3720,8 +3720,8 @@
       "color": "#b5462f",
       "importPath": "kbach-khmer/studies/celestial-dancer",
       "exportName": "celestialDancer",
-      "sourceSha256": "4aa2f772e70179b318427c323c50d946d9efa7e26ca8308e7f6c61009b6db819",
-      "definitionSha256": "e3ff1798655108fc9a9921367aaff600716c49674125a989c04983754468751a"
+      "sourceSha256": "e11378caa4839cc15007f4e898d26655fa95a1715f92d7b4be657a4d0590bdc2",
+      "definitionSha256": "bceb2c7f2cf78642478877bcd8d82b8a195bf519250d1e8443d1d2db0c57a165"
     },
     {
       "id": "nilabaddha-monkey",
@@ -4068,7 +4068,7 @@
       "romanization": "Neak Sanloek",
       "aliases": ["នាគដងក្តារ", "gable-end naga"],
       "family": "Roof ornaments",
-      "summary": "A naga head that rises from a scaled neck, with a crest of three curling leaves. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+      "summary": "A naga head that rises from a scaled neck, with a crest of hooked leaves that runs down the back of the neck. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
       "source": "New drawing, not traced or copied. Reference for the form: the article’s description of the lower end of the gable, which turns up into a naga head. For the redraw, the leaf and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
@@ -4098,8 +4098,8 @@
       "color": "#3f6b54",
       "importPath": "kbach-khmer/studies/leaf-crested-naga",
       "exportName": "leafCrestedNaga",
-      "sourceSha256": "f5b953c8ba85e088c3d9ad91c3069dd838e25e222bb1aea2ec08e747ef572185",
-      "definitionSha256": "bd3c1c82dda403d65513c261a9ee36624b9ec36c9cc3fe67d4146e8d4f1bd68a"
+      "sourceSha256": "706955b3426c70218dd34ed2be7b31061b64d46ae49db0f7196b7331055905f2",
+      "definitionSha256": "29807fa7fe8dc4b5b5155c5bcb40abc88869edc1914c028622abf04b733422cd"
     },
     {
       "id": "lotus-bud",
@@ -4904,8 +4904,8 @@
       "color": "#9a5b2c",
       "importPath": "kbach-khmer/studies/apsara-dancer",
       "exportName": "apsaraDancer",
-      "sourceSha256": "c3b2a9637c8d5a31ec1d39e6112f0b3338d4259ac0890996e5937ee8d24cd368",
-      "definitionSha256": "a4fc075bf0a115e0c7a72ef958f668b30efc9395f9ac68e165d20517394d1c7a"
+      "sourceSha256": "5987061b375c655f4620ffda01068cacb7f74e4b98c48df0f410bcb4e0db3b89",
+      "definitionSha256": "c1bd73062277122011ddf85b30b8d76149a6114892ede578aeb6750134429c2c"
     },
     {
       "id": "chapei",
