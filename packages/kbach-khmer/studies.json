@@ -2270,10 +2270,10 @@
       "romanization": "Kbach Phka Angkunh",
       "aliases": ["cajuput flower"],
       "family": "Flower forms",
-      "summary": "An upright spike of fine stamens above two leaves. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+      "summary": "A dense upright brush of fine stamens around one spike, above narrow pointed leaves. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
-      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
+      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced. For the redraw of 31 December 2026, the plant form was compared by eye with the photo at https://en.wikipedia.org/wiki/Melaleuca_cajuputi. Nothing was traced.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
       "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "48 px",
@@ -2300,8 +2300,8 @@
       "color": "#3f6b54",
       "importPath": "kbach-khmer/studies/angkunh-flower",
       "exportName": "angkunhFlower",
-      "sourceSha256": "1862df149398d6fbaab31cb1d56d33543316b3bfd423ba514f2d788eab1663b7",
-      "definitionSha256": "0ecc14cc69bc9a6813f0dd0570747f4277cb5cc862bf2081db1855bc690c059e"
+      "sourceSha256": "c7aa8025d235103ff29622c19c1009ad9ac1472f8741012cdc10e280d7dce3f3",
+      "definitionSha256": "efa171a4544d82c2f364094fb999eb492e9e029e6b7c7de737d58af864fb7c9f"
     },
     {
       "id": "fishtail-palm",
@@ -2481,7 +2481,7 @@
       "romanization": "Phka Mon",
       "aliases": ["mulberry"],
       "family": "Flower forms",
-      "summary": "A hanging cluster of round fruits under two lobed leaves. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+      "summary": "Three short, beaded fruits hanging from a twig between two toothed leaves. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
       "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
@@ -2509,8 +2509,8 @@
       "color": "#2f4b7c",
       "importPath": "kbach-khmer/studies/mulberry-flower",
       "exportName": "mulberryFlower",
-      "sourceSha256": "27408a2d96a6e185cc7ec7ef31b94aff1b16e4f6dd4b911693a7b879c39e7f0c",
-      "definitionSha256": "f01c04278a2648c6681f524c452b7bdce7c4910d95e90d0d4031183336d4436d"
+      "sourceSha256": "d024e3ef8e4b576ee7137cad0422dc4e60a17f8128a1b892870da9b3ad1be354",
+      "definitionSha256": "6223f85be590a286d8f0cbfac83499c40c1a35508eb149a0282e4f201d1f090e"
     },
     {
       "id": "kadamba-flower",
@@ -2521,10 +2521,10 @@
       "romanization": "Phka Katoam",
       "aliases": ["celestial tree flower"],
       "family": "Flower forms",
-      "summary": "A round flower head with fine stamens all around it, above two leaves. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+      "summary": "A round flower head packed with small flowers, with fine pins standing out all around it, above four leaves. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
-      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
+      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced. For the redraw of 31 December 2026, the plant form was compared by eye with the photo at https://en.wikipedia.org/wiki/Neolamarckia_cadamba. Nothing was traced.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
       "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "48 px",
@@ -2551,8 +2551,8 @@
       "color": "#b5462f",
       "importPath": "kbach-khmer/studies/kadamba-flower",
       "exportName": "kadambaFlower",
-      "sourceSha256": "71db2ab64585f097d388d3430ef8ff6fb2af0b437c85acaf8c412e5d0ec78ae7",
-      "definitionSha256": "a0ab8ddb0dac16f2317f009eb70a30f25a0a36a07de86ce22f05036ec14becfb"
+      "sourceSha256": "9e97885946a72ab6f16faaacc6204591de82338553df6da0c4c4a62e98e2744b",
+      "definitionSha256": "2f42a11e067c7cc1722c9ffc40b068f3b6d5d6b01ca6122753126ff729076f61"
     },
     {
       "id": "morning-star",
@@ -3355,10 +3355,10 @@
       "romanization": "Kbach Phka Roy",
       "aliases": ["umbellifer"],
       "family": "Flower forms",
-      "summary": "One stem that opens into five small fans of round flowers. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+      "summary": "One stem that opens into nine curved ribs, each holding a small cluster of flowers, together forming a wide dome. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
-      "source": "New drawing, not traced or copied. Reference for the form: the French name, and the plate for this pattern, which was looked at for its general type only. It was not traced or copied. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
+      "source": "New drawing, not traced or copied. Reference for the form: the French name, and the plate for this pattern, which was looked at for its general type only. It was not traced or copied. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced. For the redraw of 31 December 2026, the plant form was compared by eye with the photos at https://en.wikipedia.org/wiki/Umbel. Nothing was traced.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
       "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "48 px",
@@ -3371,8 +3371,8 @@
         },
         {
           "kind": "project-choice",
-          "statement": "Five fans were chosen to keep the open spaces even.",
-          "source": "Designer's own decision for this drawing, 29 December 2026.",
+          "statement": "Nine ribs were chosen to make a full dome that stays clear at small sizes.",
+          "source": "Designer's own decision for this drawing, 31 December 2026.",
           "scope": "This drawing only"
         }
       ],
@@ -3383,8 +3383,8 @@
       "color": "#3f6b54",
       "importPath": "kbach-khmer/studies/umbellifer-flower",
       "exportName": "umbelliferFlower",
-      "sourceSha256": "f1964211143668ae48ba7e2015e615632da7a7e0fef7d58b4eba5ecde07eb5b5",
-      "definitionSha256": "1366bd28d5952394ed8473220e4959fe0c1f3fc05ac327a5921d12d4dfc1aa9d"
+      "sourceSha256": "3f6938293c572e1b1eefb0aaae0b6ca9c6cfc668a0d0c37d7802f860aa8efe04",
+      "definitionSha256": "f1494ed3b45734a523fb7711a78ae7241ca6fe8ba341fdc0f92ee002462c26e8"
     },
     {
       "id": "luffa-flower",
