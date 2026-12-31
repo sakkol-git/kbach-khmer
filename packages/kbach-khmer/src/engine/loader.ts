@@ -11,23 +11,23 @@ export interface RenderLoaderOptions {
    * Rendered width: a whole number of CSS pixels within the asset's
    * `size.min`–`size.max` range. The height follows from the drawing.
    */
-  size?: number;
+  size?: number | undefined;
   /** Foreground color as `#RRGGBB`. Defaults to the asset's default color. */
-  color?: string;
+  color?: string | undefined;
   /** Length of one cycle: whole milliseconds within the asset's `duration` range. */
-  duration?: number;
+  duration?: number | undefined;
   /**
    * How much is done, from 0 to 100. The loader then stands still and its steps
    * turn solid in order. Only for loaders with progress steps. Leave it out
    * while the amount is not known.
    */
-  value?: number;
+  value?: number | undefined;
   /**
    * Accessible name. When set, the SVG gets `role="progressbar"`, this
    * `aria-label` and the value. When omitted, the SVG is marked
    * `aria-hidden="true"`, which suits a loader beside a text such as “Loading”.
    */
-  label?: string;
+  label?: string | undefined;
 }
 
 /** Result of {@link renderLoader}: one standalone SVG that moves by itself. */

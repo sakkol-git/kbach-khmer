@@ -8,14 +8,14 @@ import { validatePatternAsset } from "./validate.js";
 /** Options accepted by {@link renderPattern}. */
 export interface RenderPatternOptions {
   /** Foreground color as `#RRGGBB`. Defaults to the asset's default color. */
-  color?: string;
+  color?: string | undefined;
   /**
    * Rendered width of ONE repeat unit in CSS pixels. Fractions are allowed, but
    * a size that makes `tileWidth` and `tileHeight` whole numbers gives the
    * cleanest joins. Must lie within the asset's `motifSize.min`–`motifSize.max`
    * range. Defaults to the asset's default motif size.
    */
-  motifSize?: number;
+  motifSize?: number | undefined;
 }
 
 /** Options accepted by {@link exportPatternSvg}. */

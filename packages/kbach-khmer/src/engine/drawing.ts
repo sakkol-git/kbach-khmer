@@ -14,7 +14,7 @@ export interface RenderDrawingOptions {
    * follows from the drawing area's aspect ratio. Defaults to the drawing
    * area's width in user units.
    */
-  width?: number;
+  width?: number | undefined;
 }
 
 /** Result of {@link renderDrawing}: one standalone, decorative SVG. */

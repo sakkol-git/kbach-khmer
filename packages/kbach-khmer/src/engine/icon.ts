@@ -11,15 +11,15 @@ export interface RenderIconOptions {
    * the asset's `size.min`–`size.max` range. Defaults to the asset's default
    * size.
    */
-  size?: number;
+  size?: number | undefined;
   /** Foreground color as `#RRGGBB`. Defaults to the asset's default color. */
-  color?: string;
+  color?: string | undefined;
   /**
    * Accessible name. When set, the SVG gets `role="img"` and this
    * `aria-label`. When omitted, the SVG is marked `aria-hidden="true"`, which
    * suits decorative icons and icons inside a control that has its own name.
    */
-  label?: string;
+  label?: string | undefined;
 }
 
 /** Result of {@link renderIcon}: one standalone square SVG. */
