@@ -20,11 +20,10 @@ interface CodeTabsProps {
   readonly tabs: readonly CodeTab[];
   /** Accessible name for the tab list. */
   readonly label: string;
-  readonly wrap?: boolean;
 }
 
 /** Accessible tabs (WAI-ARIA tabs pattern, automatic activation) for code samples. */
-export function CodeTabs({ tabs, label, wrap = false }: CodeTabsProps) {
+export function CodeTabs({ tabs, label }: CodeTabsProps) {
   const t = useTranslations("shell.copy");
   const baseId = useId();
   const choice = useSyncExternalStore(subscribeCodeChoice, codeChoice, () => "");
@@ -92,11 +91,7 @@ export function CodeTabs({ tabs, label, wrap = false }: CodeTabsProps) {
           <span>{current.fileName}</span>
           <CopyButton text={current.code} label={t("code", { name: current.label })} />
         </div>
-        <pre
-          key={current.id}
-          tabIndex={0}
-          className={cx(CODE_PRE, wrap && "break-all whitespace-pre-wrap", changed && "soft-in")}
-        >
+        <pre key={current.id} tabIndex={0} className={cx(CODE_PRE, changed && "soft-in")}>
           <Code>{current.code}</Code>
         </pre>
       </div>

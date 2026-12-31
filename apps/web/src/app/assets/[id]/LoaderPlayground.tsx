@@ -291,7 +291,7 @@ export function LoaderPlayground({
                 {t("code.fix")}
               </p>
             ) : (
-              <CodeTabs tabs={tabs} label={t("code.tabs")} wrap />
+              <CodeTabs tabs={tabs} label={t("code.tabs")} />
             )}
           </section>
           {slots.record}

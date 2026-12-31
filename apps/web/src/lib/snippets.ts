@@ -298,12 +298,13 @@ export function iconAccessibilitySnippet(entry: IconEntry, svg: string): string 
   const action = entry.exampleAction ?? "Action name";
   const alone =
     entry.exampleAction === null
-      ? `<!-- This icon is decorative. For an icon-only button, use a functional icon. -->`
-      : `<!-- Icon-only button: the button has the accessible name; the icon stays hidden. -->
+      ? `<!-- This icon is decorative.
+     For an icon-only button, use a functional icon. -->`
+      : `<!-- Icon-only button: its label is the name, the icon is hidden. -->
 <button type="button" aria-label="${action}">
   ${svg}
 </button>`;
-  return `<!-- Decorative: visible text gives the meaning, so the icon is hidden. -->
+  return `<!-- Decorative: the text gives the meaning, the icon is hidden. -->
 <a href="#">
   ${svg}
   ${action}
