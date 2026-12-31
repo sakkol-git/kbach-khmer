@@ -3692,10 +3692,10 @@
       "romanization": "Kbach Tep Robam",
       "aliases": ["apsara", "ទេពរបាំ"],
       "family": "Mythical figures",
-      "summary": "A crowned dancer with bent knees, flowing sashes and one arm raised beside the head, on a row of lotus petals. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+      "summary": "A dancer in a tall pointed tiara who stands on one bent leg with the other thigh lifted to the side, with a belt of pendants, on a row of lotus petals. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
-      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the dancer’s pose. The plate for this pattern was not checked. For the redraw, the form was compared by eye with photos of dancers carved at Angkor on Wikimedia Commons. Nothing was traced.",
+      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the dancer’s pose. The plate for this pattern was not checked. For the redraw, the form was compared by eye with photos of dancers carved at Angkor on Wikimedia Commons. Nothing was traced. For the redraw, the leaf and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced. For the redraw of 31 December 2026, the pose, tiara, belt and cloth were compared by eye with a photo of dancers carved at the Bayon temple, now in the Guimet Museum, at https://commons.wikimedia.org/wiki/File:Fronton_Guimet_240907_3.jpg. Nothing was traced.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
       "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "32 px",
@@ -3708,7 +3708,7 @@
         },
         {
           "kind": "project-choice",
-          "statement": "The legs and sashes are symmetrical so the figure stays clear at small sizes. It does not claim to show a real dance position.",
+          "statement": "The pose follows the general build of the Bayon relief dancers. The collar, the hands and the row of lotus petals are simplified inventions, and the pose is not named as a dance position.",
           "source": "Designer's own decision for this drawing, 31 December 2026.",
           "scope": "This drawing only"
         }
@@ -3723,8 +3723,8 @@
       "color": "#b5462f",
       "importPath": "kbach-khmer/studies/celestial-dancer",
       "exportName": "celestialDancer",
-      "sourceSha256": "e11378caa4839cc15007f4e898d26655fa95a1715f92d7b4be657a4d0590bdc2",
-      "definitionSha256": "bceb2c7f2cf78642478877bcd8d82b8a195bf519250d1e8443d1d2db0c57a165"
+      "sourceSha256": "de86c6fa7c0ae630e4a1a6184a3efdba5105cf479e716a7ddf4e6b610918ef49",
+      "definitionSha256": "369fa1e8065cb0ac2706176c9fa066f6cba603baebc796e416239b6d405729a4"
     },
     {
       "id": "nilabaddha-monkey",
