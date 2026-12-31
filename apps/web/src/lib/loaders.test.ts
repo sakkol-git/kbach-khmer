@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { DEFAULT_COLOR } from "./artwork";
 import { LOADERS, loaderFile, loaderSamples } from "./loaders";
 
 describe("loaders", () => {
@@ -13,6 +14,7 @@ describe("loaders", () => {
 
   it("gives each loader as a file that moves", () => {
     expect(loaderFile("naga-loader.svg")).toContain("@keyframes kbach-trail");
+    expect(loaderFile("naga-loader.svg")).toContain(`fill="${DEFAULT_COLOR}"`);
     expect(loaderFile("naga-loader.png")).toBeNull();
     expect(loaderFile("missing.svg")).toBeNull();
   });

@@ -6,12 +6,14 @@ import { ColorDots } from "../../../components/ColorPresets";
 import { CopyButton } from "../../../components/CopyButton";
 import { CANVAS, buttonClass, cx } from "../../../components/ui";
 import { DEFAULT_COLOR, inkTheme, shownInk } from "../../../lib/artwork";
+import { saveBlob } from "../../../lib/export";
 
 export interface GalleryLoader {
   readonly id: string;
   readonly name: string;
+  /** Code that draws it in `DEFAULT_COLOR`. */
   readonly code: string;
-  /** Markup the package made on the server. */
+  /** Markup the package made on the server, in `DEFAULT_COLOR`. */
   readonly svg: string;
   readonly wide: boolean;
   readonly progress: boolean;
@@ -22,6 +24,7 @@ export function LoaderGallery({ loaders }: { readonly loaders: readonly GalleryL
   const t = useTranslations("docsNav.loaders");
   const [color, setColor] = useState<string>(DEFAULT_COLOR);
   const [paused, setPaused] = useState(false);
+  const inColor = (text: string) => text.replaceAll(DEFAULT_COLOR, color);
   return (
     <div className="grid grid-cols-1 gap-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
@@ -61,13 +64,18 @@ export function LoaderGallery({ loaders }: { readonly loaders: readonly GalleryL
             </span>
             <span className="text-fg-muted">{progress ? t("showsProgress") : t("endless")}</span>
             <span className="-ml-3 flex flex-wrap">
-              <CopyButton text={code} label={t("codeOf", { name })}>
+              <CopyButton text={inColor(code)} label={t("codeOf", { name })}>
                 {t("copy")}
               </CopyButton>
               <a
                 className={buttonClass("ghost", "compact")}
                 href={`/docs/loaders/${id}.svg`}
                 download
+                onClick={(event) => {
+                  // The file on the server has the first color only.
+                  event.preventDefault();
+                  saveBlob(new Blob([inColor(svg)], { type: "image/svg+xml" }), `${id}.svg`);
+                }}
                 aria-label={t("downloadOf", { name })}
               >
                 {t("download")}

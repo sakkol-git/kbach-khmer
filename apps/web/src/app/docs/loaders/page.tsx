@@ -5,6 +5,7 @@ import { ClientMessages } from "../../../components/ClientMessages";
 import { CodeBlock } from "../../../components/CodeBlock";
 import { LiveExample } from "../../../components/LiveExample";
 import { NOTICE, cx } from "../../../components/ui";
+import { DEFAULT_COLOR } from "../../../lib/artwork";
 import { LOADERS, loaderSamples, type Loader } from "../../../lib/loaders";
 import { DocsPage, Section, code, docsMetadata, linkTo } from "../parts";
 import { LoaderGallery, type GalleryLoader } from "./LoaderGallery";
@@ -38,10 +39,10 @@ function galleryLoader(loader: Loader): GalleryLoader {
     code: `import { renderLoader } from "kbach-khmer";
 import { ${exportName} } from "${importPath}";
 
-const loader = renderLoader(${exportName}, { label: "Loading" });
+const loader = renderLoader(${exportName}, { color: "${DEFAULT_COLOR}", label: "Loading" });
 // In your HTML: <div class="loader"></div>
 document.querySelector(".loader").innerHTML = loader.svg;`,
-    svg: renderLoader(asset, { size: gallerySize(loader) }).svg,
+    svg: renderLoader(asset, { size: gallerySize(loader), color: DEFAULT_COLOR }).svg,
     wide: asset.area.width > asset.area.height * 4,
     progress: record.progress,
   };

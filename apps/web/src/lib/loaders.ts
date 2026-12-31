@@ -16,6 +16,7 @@ import { petalRingLoader } from "kbach-khmer/loaders/petal-ring-loader";
 import { racingBoatLoader } from "kbach-khmer/loaders/racing-boat-loader";
 import { rosetteLoader } from "kbach-khmer/loaders/rosette-loader";
 import { vineLoader } from "kbach-khmer/loaders/vine-loader";
+import { DEFAULT_COLOR } from "./artwork";
 import type { LoaderSample } from "./live-example";
 
 const DEFINITIONS: readonly LoaderAsset[] = [
@@ -47,10 +48,10 @@ export function packageLoaderFromSource(sha256: string | undefined): Loader["rec
   return records.loaders.find(({ sourceSha256 }) => sourceSha256 === sha256) ?? null;
 }
 
-/** A loader's SVG file at its default size and color, by file name. */
+/** A loader's SVG file at its default size, in the color the website starts with, by file name. */
 export function loaderFile(file: string): string | null {
   const loader = LOADERS.find(({ asset }) => `${asset.id}.svg` === file);
-  return loader ? renderLoader(loader.asset).svg : null;
+  return loader ? renderLoader(loader.asset, { color: DEFAULT_COLOR }).svg : null;
 }
 
 /** Loaders for a live docs example, without the record it does not show. */
