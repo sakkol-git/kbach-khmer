@@ -3060,10 +3060,10 @@
       "romanization": "Kbach Phka Mlis Phkol",
       "aliases": ["tuberose"],
       "family": "Flower forms",
-      "summary": "A tall stem with small star flowers in pairs and buds at the top. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+      "summary": "A tall stem with five open, six-petalled flowers, plump buds at the top and long, narrow leaves. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
-      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
+      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced. For the redraw of 31 December 2026, the plant form was compared by eye with small photos at https://commons.wikimedia.org/wiki/Category:Agave_amica. Nothing was traced.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
       "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "48 px",
@@ -3076,8 +3076,8 @@
         },
         {
           "kind": "project-choice",
-          "statement": "Three pairs of flowers were chosen to keep the spike clear.",
-          "source": "Designer's own decision for this drawing, 29 December 2026.",
+          "statement": "Five open flowers were chosen to keep the spike clear.",
+          "source": "Designer's own decision for this drawing, 31 December 2026.",
           "scope": "This drawing only"
         }
       ],
@@ -3090,8 +3090,8 @@
       "color": "#3f6b54",
       "importPath": "kbach-khmer/studies/tuberose-flower",
       "exportName": "tuberoseFlower",
-      "sourceSha256": "3d8e00a56b6726e810cb637ec8badd814dc489d565a9504977f1f92b02c89124",
-      "definitionSha256": "90b66d18a3eb2d6c55c03912bdd55adfe111be71af7c2252e133f74d09e65a0e"
+      "sourceSha256": "b457f3e59bd545bf1741872034ec0db20e87f3c7883f7584f1e31e77a07a0811",
+      "definitionSha256": "e4a16d1eb7b38235f5e2dc81b4553e29e49f198ff1d304744616441211061d09"
     },
     {
       "id": "knok-flower",
@@ -3228,10 +3228,10 @@
       "romanization": "Kbach Phka Kandieng",
       "aliases": ["sagittaria"],
       "family": "Flower forms",
-      "summary": "An arrow-shaped leaf with a three-petal flower in front. AI-drawn study, not reviewed by a Khmer artist or specialist.",
+      "summary": "A leaf shaped like an arrow, with a deep notch and two long back points, above three three-petalled flowers and two buds. AI-drawn study, not reviewed by a Khmer artist or specialist.",
       "creator": "Claude (AI), for the KhmerCanvas project",
       "contributors": [],
-      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced.",
+      "source": "New drawing, not traced or copied. Reference for the form: general knowledge of the plant named in the book. The pattern in the book was not copied, and its plate was not checked. For the redraw, the leaf, petal and flame shapes were compared by eye with page scans of Kbach: A Study of Khmer Ornament (Reyum, 2005) at http://websitebook-kbach-khmer.blogspot.com/. Nothing was traced. For the redraw of 31 December 2026, the flower was compared by eye with small photos of the related Sagittaria trifolia at https://commons.wikimedia.org/w/index.php?search=Sagittaria+trifolia+flower&ns6=1, and the leaf with the description at https://en.wikipedia.org/wiki/Sagittaria_sagittifolia. Nothing was traced.",
       "reuseTerms": "Not decided. Demo and evaluation use only.",
       "permissionEvidence": "Drawn by an AI at the project owner's request on 29 December 2026 and redrawn on 31 December 2026. No third-party artwork was copied or traced.",
       "minimumSize": "24 px",
@@ -3258,8 +3258,8 @@
       "color": "#326453",
       "importPath": "kbach-khmer/studies/arrowhead-flower",
       "exportName": "arrowheadFlower",
-      "sourceSha256": "82a836192323e9bd6d1f38e76588acefd5b27407188a51d20462d814dae08879",
-      "definitionSha256": "9fa798a5d20e4d56773240e87aa0fb7ae9f9c21f1abec9ece39eff33818c2a0e"
+      "sourceSha256": "2d2a2f323766d63b3b8c1e1f72937ce704a313534f6955b8a5e0bdd069ccbf33",
+      "definitionSha256": "141c446d10b7d584b6caec55cf61cfbcfb803d0b750938247367443c9e7bda0e"
     },
     {
       "id": "chili-flower",
