@@ -33,7 +33,9 @@ function invalid(path: string, message: string): never {
 function isPlainObject(value: unknown): value is UnknownRecord {
   if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
   const proto: unknown = Object.getPrototypeOf(value);
-  return proto === Object.prototype || proto === null;
+  // Data from another realm, such as an iframe or a Jest test, has its own `Object.prototype`.
+  // Like ours, that one has no prototype. The prototype of a class instance always has one.
+  return proto === null || Object.getPrototypeOf(proto) === null;
 }
 
 function expectObject(value: unknown, path: string): UnknownRecord {
