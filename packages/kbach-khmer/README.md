@@ -38,6 +38,12 @@ asset has been released yet. Other paths inside the package are not importable.
 
 ## Usage
 
+Put an empty element where the border goes:
+
+```html
+<div class="page-border"></div>
+```
+
 ```js
 import { renderBorder } from "kbach-khmer";
 // An AI-drawn study that no specialist has reviewed.
@@ -48,6 +54,7 @@ const border = renderBorder(kbachAngkorBorder, {
   motifSize: 96,
 });
 
+const element = document.querySelector(".page-border");
 element.style.backgroundImage = border.backgroundImage;
 element.style.backgroundRepeat = border.backgroundRepeat; // "repeat-x"
 element.style.backgroundSize = border.backgroundSize; // "96px 124px"
@@ -59,13 +66,18 @@ element.setAttribute("aria-hidden", "true"); // the border is decorative
 Or use the declaration block directly, for example in server-rendered HTML:
 
 ```js
-const css = `.page-border { ${border.cssText} }`;
+import { renderBorder } from "kbach-khmer";
+import { kbachAngkorBorder } from "kbach-khmer/studies/kbach-angkor-border";
+
+const { cssText } = renderBorder(kbachAngkorBorder);
+const css = `.page-border { ${cssText} }`;
 ```
 
 Export a complete border as a standalone SVG file:
 
 ```js
 import { exportBorderSvg } from "kbach-khmer";
+import { kbachAngkorBorder } from "kbach-khmer/studies/kbach-angkor-border";
 
 const file = exportBorderSvg(kbachAngkorBorder, { color: "#8B5E34", width: 1280 });
 // file.svg       — complete SVG document, 1280 × 120 px
@@ -73,14 +85,20 @@ const file = exportBorderSvg(kbachAngkorBorder, { color: "#8B5E34", width: 1280 
 // file.mimeType  — "image/svg+xml"
 ```
 
-Fill a surface with a pattern:
+Fill a surface with a pattern. It lies behind what the element contains:
+
+```html
+<section class="page-pattern">Your content</section>
+```
 
 ```js
 import { exportPatternSvg, renderPattern } from "kbach-khmer";
 import { jasmineNetPattern } from "kbach-khmer/studies/jasmine-net-pattern";
 
+const element = document.querySelector(".page-pattern");
 element.style.cssText += renderPattern(jasmineNetPattern, { motifSize: 72 }).cssText;
 
+// Or save a filled area as an SVG file:
 const area = exportPatternSvg(jasmineNetPattern, { width: 1280, height: 720 });
 ```
 
@@ -269,9 +287,15 @@ on npm and come with the next version.
 | `naga-loader`        | `nagaLoader`       | Naga progress loader   | Yes            | 160 px wide   |
 | `vine-loader`        | `vineLoader`       | Running vine loader    | No             | 120 px wide   |
 
+```html
+<div class="loader"></div>
+```
+
 ```js
 import { renderLoader } from "kbach-khmer";
 import { petalRingLoader } from "kbach-khmer/loaders/petal-ring-loader";
+
+const element = document.querySelector(".loader");
 
 // While you do not know how long it takes:
 element.innerHTML = renderLoader(petalRingLoader, { label: "Loading" }).svg;
@@ -479,6 +503,9 @@ a readable `message`:
 | `UNSUPPORTED_SCHEMA_VERSION` | An asset `schemaVersion` other than `1`                                                            |
 
 ```js
+import { KbachKhmerError, renderBorder } from "kbach-khmer";
+import { kbachAngkorBorder } from "kbach-khmer/studies/kbach-angkor-border";
+
 try {
   renderBorder(kbachAngkorBorder, { color: "red" });
 } catch (error) {
