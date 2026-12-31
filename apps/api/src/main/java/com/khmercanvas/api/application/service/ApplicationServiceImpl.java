@@ -38,6 +38,7 @@ import com.khmercanvas.api.base.error.FieldErrors;
 import com.khmercanvas.api.base.support.TimeSource;
 import com.khmercanvas.api.base.web.PageQuery;
 import com.khmercanvas.api.base.web.PageResponse;
+import com.khmercanvas.api.source.service.ArtworkVerifier;
 import com.khmercanvas.api.studio.StudioAccess;
 import com.khmercanvas.api.studio.StudioRole;
 import lombok.RequiredArgsConstructor;
@@ -218,7 +219,8 @@ public class ApplicationServiceImpl implements ApplicationService {
   public ApplicationResponse save(String id, int number, RevisionRequests.Save request) {
     access.require(StudioRole.DESIGNER);
     long expected = LifecycleRules.requireExpectedVersion(request.expectedVersion());
-    RevisionContent content = validator.prepare(kindOf(id), request.fields(), false);
+    // Read before the lock: if the artwork changes in between, so does the version, and this is STALE.
+    RevisionContent content = validator.prepareSave(kindOf(id), request.fields(), storedArtwork(id, number));
     return changes.apply(
         StudioRole.DESIGNER,
         id,
@@ -514,6 +516,14 @@ public class ApplicationServiceImpl implements ApplicationService {
     Application application = applications.findById(id).orElseThrow(() -> ApplicationChanges.notFound(id));
     permissions.requireChange(StudioRole.DESIGNER, application);
     return application.getAssetType();
+  }
+
+  private ArtworkVerifier.Verified storedArtwork(String id, int number) {
+    return revisions
+        .findByApplicationIdAndNumber(id, number)
+        .filter(revision -> revision.getArtwork() != null)
+        .map(revision -> new ArtworkVerifier.Verified(revision.getArtwork(), revision.getSourceSha256()))
+        .orElse(null);
   }
 
   /** Adds "artwork-replaced" when a draft's existing artwork changes to a different file. */

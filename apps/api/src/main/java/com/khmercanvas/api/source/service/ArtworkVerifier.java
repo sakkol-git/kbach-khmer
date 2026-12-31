@@ -55,6 +55,25 @@ public class ArtworkVerifier {
   /** Verified artwork and the SHA-256 of its source file. */
   public record Verified(Map<String, Object> artwork, String sourceSha256) {}
 
+  /**
+   * Like {@link #verify(AssetType, Object)}, without converting the file again when the client
+   * sends back exactly the {@code stored} artwork. That is this verifier's own earlier result.
+   */
+  public Verified verify(AssetType kind, Object input, Verified stored) {
+    if (stored != null
+        && SvgConverter.SUPPORTED_CONVERTER.equals(converterOf(stored.artwork()))
+        && comparable(stored.artwork()).equals(comparable(input))) {
+      return stored;
+    }
+    return verify(kind, input);
+  }
+
+  private static Object converterOf(Map<String, Object> artwork) {
+    return artwork.get("origin") instanceof Map<?, ?> origin && origin.get("source") instanceof Map<?, ?> source
+        ? source.get("converter")
+        : null;
+  }
+
   /** Null for null input (a draft without artwork). */
   public Verified verify(AssetType kind, Object input) {
     if (input == null) return null;
@@ -183,7 +202,8 @@ public class ArtworkVerifier {
             + number(viewBox.get("width"))
             + " "
             + number(viewBox.get("height")));
-    source.put("importedAt", importedAt.toString());
+    // Milliseconds, as in JavaScript, so that saving a conversion's artwork leaves it unchanged.
+    source.put("importedAt", importedAt.truncatedTo(ChronoUnit.MILLIS).toString());
     source.put("notes", notes);
 
     Map<String, Object> origin = new LinkedHashMap<>();

@@ -379,6 +379,17 @@ class WorkflowIntegrationTests extends IntegrationTest {
   }
 
   @Test
+  void savingAConversionStoresExactlyItsArtwork() {
+    // An equal artwork is not converted again, see ConverterUnavailableIntegrationTests.
+    String id = uniqueId("same");
+    var app = flow.create(id, "icon");
+    var conversion = flow.artwork(Workflow.icon(id, 5), "icon");
+    var saved = flow.ok(http.put(Workflow.path(id, 1),
+        Map.of("expectedVersion", Workflow.version(app), "fields", Workflow.fields("icon", conversion))));
+    assertThat(saved.at("/revisions/0/fields/artwork")).isEqualTo(conversion.get("artwork"));
+  }
+
+  @Test
   void aSearchThatCannotBeReadIsTheCallersMistake() {
     for (String list : List.of("/api/public/assets", "/api/applications")) {
       Http.Response control = http.get(list + "?q=a%00b");
